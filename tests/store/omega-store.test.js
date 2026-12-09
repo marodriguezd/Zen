@@ -1,0 +1,339 @@
+/**
+ * Tier 5: Real behaviour tests for src/services/omegaStore.ts (Block 1 —
+ * safe persistence). Unlike the string-matching suites, these transpile the
+ * actual TypeScript sources with the project's own `typescript` dependency
+ * and execute them against a mock localStorage with fault injection.
+ *
+ * Covers audit findings 1 (validated, atomic import), 2 (defensive load +
+ * quarantine), 5 (ISO dates and complete legacy sync) and 6 (persistence
+ * failures are propagated, not silently reported as success).
+ */
+import { describe, it, beforeEach } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+
+// --- Transpile the real sources to CJS in a temp dir -----------------------
+const ts = require('typescript');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-store-test-'));
+for (const rel of ['src/platform/storage.ts', 'src/services/omegaStore.ts']) {
+  const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
+    fileName: path.basename(rel)
+  });
+  const outPath = path.join(tmpDir, rel.replace(/^src\//, '').replace(/\.ts$/, '.js'));
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, outputText);
+}
+const storage = require(path.join(tmpDir, 'platform', 'storage.js'));
+const store = require(path.join(tmpDir, 'services', 'omegaStore.js'));
+
+// --- Mock localStorage with fault injection --------------------------------
+class MockStorage {
+  constructor() {
+    this.map = new Map();
+    this.failKeys = new Set();
+    this.failAll = false;
+  }
+  getItem(key) {
+    return this.map.has(key) ? this.map.get(key) : null;
+  }
+  setItem(key, value) {
+    if (this.failAll || this.failKeys.has(key)) {
+      const err = new Error('Quota exceeded');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    this.map.set(String(key), String(value));
+  }
+  removeItem(key) {
+    this.map.delete(key);
+  }
+  clear() {
+    this.map.clear();
+  }
+  key(index) {
+    return Array.from(this.map.keys())[index] ?? null;
+  }
+  get length() {
+    return this.map.size;
+  }
+}
+
+let mock;
+function freshStorage() {
+  mock = new MockStorage();
+  globalThis.localStorage = mock;
+  storage.__resetStorageBackend();
+  return mock;
+}
+
+const STORE_KEY = 'omega_wimhof_store';
+const PREV_KEY = 'omega_wimhof_store_prev';
+const BUBBLE_KEY = 'bubbleBreathingHistory';
+const HYDRO_KEY = 'hydrocicleHistory';
+
+function backupPayload(overrides = {}) {
+  return JSON.stringify({
+    appName: 'Omega Wim Hof Method Suite',
+    exportedAt: '2024-03-01T00:00:00.000Z',
+    version: 1,
+    data: {
+      version: 1,
+      breathingHistory: [],
+      coldHistory: [],
+      pushUpHistory: [],
+      challengeDays: [],
+      badges: [],
+      ...overrides
+    }
+  });
+}
+
+const ISO_BREATHING = {
+  id: 'b-2024-01-15',
+  date: '2024-01-15T10:00:00.000Z',
+  rounds: 3,
+  retentionTimes: [60, 90, 95],
+  totalRetentionTime: 245,
+  breathsPerRound: 30,
+  pace: 'fast'
+};
+const ISO_COLD = {
+  id: 'c-2024-01-16',
+  date: '2024-01-16T07:30:00.000Z',
+  type: 'contrast',
+  totalColdTime: 120,
+  totalWarmTime: 300,
+  rounds: 2
+};
+
+describe('Tier 5: omegaStore safe persistence', () => {
+  beforeEach(() => {
+    freshStorage();
+  });
+
+  it('T5.S1: valid backup imports and syncs complete legacy formats', () => {
+    const result = store.importBackupJson(backupPayload({
+      breathingHistory: [ISO_BREATHING],
+      coldHistory: [ISO_COLD],
+      pushUpHistory: [{ id: 'p-1', date: '2024-01-17T09:00:00.000Z', pushUps: 12, retentionSeconds: 45 }]
+    }), 'overwrite');
+    assert.strictEqual(result.success, true);
+
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.strictEqual(loaded.breathingHistory[0].date, Date.parse('2024-01-15T10:00:00.000Z'));
+    assert.strictEqual(loaded.coldHistory.length, 1);
+    assert.strictEqual(loaded.pushUpHistory.length, 1);
+
+    // Legacy Bubble record: ISO date, retentionSeconds and speed present.
+    const bubbleLegacy = JSON.parse(mock.getItem(BUBBLE_KEY));
+    assert.strictEqual(bubbleLegacy[0].date, '2024-01-15T10:00:00.000Z');
+    assert.strictEqual(bubbleLegacy[0].retentionSeconds, 245);
+    assert.strictEqual(bubbleLegacy[0].speed, 'fast');
+
+    // Legacy Hydro record: totalColdTime plus hot/cold/total durations.
+    const hydroLegacy = JSON.parse(mock.getItem(HYDRO_KEY));
+    assert.strictEqual(hydroLegacy[0].totalColdTime, 120);
+    assert.strictEqual(hydroLegacy[0].hotDuration, 300);
+    assert.strictEqual(hydroLegacy[0].coldDuration, 120);
+    assert.strictEqual(hydroLegacy[0].totalTime, 420);
+  });
+
+  it('T5.S2: foreign backup is rejected and leaves the store untouched', () => {
+    store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
+    const prevBefore = mock.getItem(PREV_KEY);
+    const foreign = JSON.stringify({
+      appName: 'Some Other App',
+      version: 1,
+      data: { breathingHistory: [], coldHistory: [] }
+    });
+    const result = store.importBackupJson(foreign, 'overwrite');
+    assert.strictEqual(result.success, false);
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.strictEqual(mock.getItem(PREV_KEY), prevBefore, 'rejected import must not touch the recovery copy');
+  });
+
+  it('T5.S3: future-version and unrelated JSON are rejected', () => {
+    const futurePayload = JSON.stringify({
+      appName: 'Omega Wim Hof Method Suite',
+      version: 999,
+      data: { version: 999, breathingHistory: [], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] }
+    });
+    const future = store.importBackupJson(futurePayload, 'overwrite');
+    assert.strictEqual(future.success, false);
+
+    const unrelated = store.importBackupJson(JSON.stringify({ breathingHistory: [], coldHistory: [], unrelated: true }), 'overwrite');
+    assert.strictEqual(unrelated.success, false);
+
+    const notJson = store.importBackupJson('{oops', 'overwrite');
+    assert.strictEqual(notJson.success, false);
+  });
+
+  it('T5.S4: malformed records are dropped and counted, never persisted raw', () => {
+    const result = store.importBackupJson(backupPayload({
+      breathingHistory: [
+        { id: 'b-bad-nums', date: '2024-01-15T10:00:00.000Z', rounds: 2, retentionTimes: ['abc'], totalRetentionTime: 'zzz' },
+        { id: 'b-no-date', rounds: 2, retentionTimes: [30] },
+        null
+      ],
+      coldHistory: [{ id: 'c-bad', date: '2024-01-16T07:30:00.000Z', totalColdTime: 'zzz' }],
+      pushUpHistory: [null, { id: 'p-ok', date: '2024-01-17T09:00:00.000Z', pushUps: 5, retentionSeconds: 30 }]
+    }), 'overwrite');
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(result.dropped.pushUpsDropped, 1);
+    assert.strictEqual(result.dropped.breathingDropped, 2);
+
+    // The store must load cleanly afterwards (this exact shape used to brick
+    // every subsequent start) and contain only finite numbers.
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.ok(loaded.breathingHistory[0].retentionTimes.every(t => Number.isFinite(t)));
+    assert.ok(Number.isFinite(loaded.breathingHistory[0].totalRetentionTime));
+    assert.strictEqual(loaded.coldHistory[0].totalColdTime, 0);
+    assert.strictEqual(loaded.pushUpHistory.length, 1);
+    const persistedRaw = mock.getItem(STORE_KEY);
+    assert.ok(!persistedRaw.includes('"date":null'), 'no NaN may be persisted as null dates');
+  });
+
+  it('T5.S5: a failing write mid-import rolls back every key', () => {
+    // Seed an empty but valid live store.
+    store.importBackupJson(backupPayload({}), 'overwrite');
+    mock.removeItem(PREV_KEY);
+    const bubbleBefore = mock.getItem(BUBBLE_KEY);
+
+    mock.failKeys.add('omega_badges');
+    const result = store.importBackupJson(backupPayload({
+      breathingHistory: [ISO_BREATHING],
+      coldHistory: [ISO_COLD]
+    }), 'overwrite');
+    assert.strictEqual(result.success, false);
+
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 0, 'rolled-back import must not leak records');
+    assert.strictEqual(loaded.coldHistory.length, 0);
+    assert.strictEqual(mock.getItem(PREV_KEY), null, 'recovery copy write must be rolled back too');
+    assert.strictEqual(mock.getItem(BUBBLE_KEY), bubbleBefore);
+  });
+
+  it('T5.S6: restorePreviousStore swaps back the pre-import store', () => {
+    store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
+    assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
+
+    store.importBackupJson(backupPayload({
+      breathingHistory: [{ ...ISO_BREATHING, id: 'b-other', date: '2024-05-05T10:00:00.000Z' }]
+    }), 'overwrite');
+    assert.strictEqual(store.loadWimHofStore().breathingHistory[0].id, 'b-other');
+
+    assert.strictEqual(store.restorePreviousStore(), true);
+    assert.strictEqual(store.loadWimHofStore().breathingHistory[0].id, 'b-2024-01-15');
+
+    // Restoring is itself undoable (swap semantics).
+    assert.strictEqual(store.restorePreviousStore(), true);
+    assert.strictEqual(store.loadWimHofStore().breathingHistory[0].id, 'b-other');
+
+    freshStorage();
+    assert.strictEqual(store.restorePreviousStore(), false, 'no recovery copy -> false, no crash');
+  });
+
+  it('T5.S7: a partial store ({"version":1}) loads as a valid empty store', () => {
+    mock.setItem(STORE_KEY, '{"version":1}');
+    const loaded = store.loadWimHofStore();
+    assert.deepStrictEqual(loaded.breathingHistory, []);
+    assert.deepStrictEqual(loaded.coldHistory, []);
+    assert.deepStrictEqual(loaded.pushUpHistory, []);
+    assert.strictEqual(loaded.challengeDays.length, 20);
+    assert.strictEqual(loaded.badges.length, 10);
+    // And it keeps loading on the next start.
+    assert.strictEqual(store.loadWimHofStore().challengeDays.length, 20);
+  });
+
+  it('T5.S8: unparseable payloads are quarantined, first copy kept', () => {
+    mock.setItem(STORE_KEY, '{not json');
+    mock.setItem(BUBBLE_KEY, '##bad##');
+    const loaded = store.loadWimHofStore();
+    assert.deepStrictEqual(loaded.breathingHistory, []);
+    assert.strictEqual(mock.getItem('omega_wimhof_store_quarantine'), '{not json');
+    assert.strictEqual(mock.getItem('bubbleBreathingHistory_quarantine'), '##bad##');
+
+    // A second corruption must not overwrite the first quarantined copy.
+    mock.setItem(STORE_KEY, '{second corruption');
+    store.loadWimHofStore();
+    assert.strictEqual(mock.getItem('omega_wimhof_store_quarantine'), '{not json');
+  });
+
+  it('T5.S9: legacy ISO dates survive migration exactly (never become "today")', () => {
+    mock.setItem(BUBBLE_KEY, JSON.stringify([
+      { id: 'legacy-b', date: '2024-01-15T10:00:00.000Z', retentionSeconds: 95, rounds: 3, speed: 'fast' }
+    ]));
+    mock.setItem(HYDRO_KEY, JSON.stringify([
+      { id: 'legacy-h', date: '2024-02-20T08:00:00.000Z', rounds: 2, hotDuration: 300, coldDuration: 60, totalColdTime: 60, totalTime: 360 }
+    ]));
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.strictEqual(loaded.breathingHistory[0].date, Date.parse('2024-01-15T10:00:00.000Z'));
+    assert.strictEqual(loaded.breathingHistory[0].totalRetentionTime, 95);
+    assert.strictEqual(loaded.breathingHistory[0].pace, 'fast');
+    assert.strictEqual(loaded.coldHistory.length, 1);
+    assert.strictEqual(loaded.coldHistory[0].date, Date.parse('2024-02-20T08:00:00.000Z'));
+    assert.strictEqual(loaded.coldHistory[0].totalWarmTime, 300);
+    assert.strictEqual(loaded.coldHistory[0].totalColdTime, 60);
+  });
+
+  it('T5.S10: record functions report persistence failure instead of silent success', () => {
+    // Resolve the storage backend while healthy, then fill the quota.
+    store.loadWimHofStore();
+    mock.failAll = true;
+    const failed = store.recordBreathingSession({
+      id: 'b-quota', date: Date.now(), rounds: 1, retentionTimes: [30], totalRetentionTime: 30
+    });
+    assert.strictEqual(failed, false);
+    const failedPushUp = store.recordPushUpSession({ id: 'p-quota', date: Date.now(), pushUps: 3, retentionSeconds: 20 });
+    assert.strictEqual(failedPushUp, false);
+
+    mock.failAll = false;
+    const ok = store.recordBreathingSession({
+      id: 'b-quota', date: Date.now(), rounds: 1, retentionTimes: [30], totalRetentionTime: 30
+    });
+    assert.strictEqual(ok, true);
+    assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
+  });
+
+  it('T5.S11: parseDateMs accepts numbers, numeric strings and ISO, rejects the rest', () => {
+    assert.strictEqual(store.parseDateMs(1705312800000), 1705312800000);
+    assert.strictEqual(store.parseDateMs('1705312800000'), 1705312800000);
+    assert.strictEqual(store.parseDateMs('2024-01-15T10:00:00.000Z'), Date.parse('2024-01-15T10:00:00.000Z'));
+    assert.strictEqual(store.parseDateMs('abc'), null);
+    assert.strictEqual(store.parseDateMs(''), null);
+    assert.strictEqual(store.parseDateMs(NaN), null);
+    assert.strictEqual(store.parseDateMs(undefined), null);
+    assert.strictEqual(store.parseDateMs(null), null);
+  });
+
+  it('T5.S12: merge import deduplicates and keeps legacy metrics readable', () => {
+    store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
+    const merged = store.importBackupJson(backupPayload({
+      breathingHistory: [ISO_BREATHING], // duplicate by id + date
+      coldHistory: [ISO_COLD]
+    }), 'merge');
+    assert.strictEqual(merged.success, true);
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1, 'duplicate session must not be merged twice');
+    assert.strictEqual(loaded.coldHistory.length, 1);
+
+    // The Hub reads total retention from the legacy key: it must not read 0.
+    const bubbleLegacy = JSON.parse(mock.getItem(BUBBLE_KEY));
+    const totalRetention = bubbleLegacy.reduce((sum, item) => sum + (Number(item.retentionSeconds) || 0), 0);
+    assert.strictEqual(totalRetention, 245);
+  });
+});

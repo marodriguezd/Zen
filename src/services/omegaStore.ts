@@ -1,4 +1,19 @@
 // Unified offline-first store for sessions, challenge progression, and badges.
+//
+// Block 1 (safe persistence) hardening notes:
+// - Every byte that comes back from storage or from an imported backup is
+//   treated as untrusted: records are sanitized field by field, invalid
+//   records are dropped (never "repaired" with today's date or NaN), and a
+//   structurally broken payload is quarantined under `<key>_quarantine`
+//   (first copy kept) instead of crashing every app start.
+// - Imports are validated and atomic: the new store is fully built and its
+//   badges evaluated in memory before anything is written, the previous
+//   store is kept under `omega_wimhof_store_prev`, and if any write fails
+//   every touched key is rolled back to its previous raw value.
+// - Storage keys intentionally keep their historical `omega_*` names: they
+//   are stable internal identifiers, and renaming them without a migration
+//   would erase every existing user's history. The sanitizers below are
+//   prefix-agnostic so a future key migration only has to move raw values.
 
 export interface BreathingSessionRecord {
   id: string;
@@ -99,10 +114,18 @@ export interface WimHofStoreData {
   badges: BadgeDefinition[];
 }
 
-import { storageGetItem, storageGetJson, storageSetItem, storageSetJson } from '../platform/storage';
+import { storageGetItem, storageGetJson, storageRemoveItem, storageSetItem, storageSetJson } from '../platform/storage';
+
+export const STORE_VERSION = 1;
+
+// Backup `appName` values accepted on import. The historical value is kept
+// because every backup exported by released versions carries it; it is a
+// format identifier, not user-facing branding.
+const ACCEPTED_BACKUP_APP_NAMES = ['Omega Wim Hof Method Suite', 'Zen Wim Hof Method Suite'];
 
 const STORAGE_KEYS = {
   STORE: 'omega_wimhof_store',
+  STORE_PREV: 'omega_wimhof_store_prev',
   BUBBLE_HISTORY: 'bubbleBreathingHistory',
   HYDRO_HISTORY: 'hydrocicleHistory',
   PUSHUP_HISTORY: 'omega_pushup_history',
@@ -118,112 +141,409 @@ function safeSetJson(key: string, value: any): boolean {
   return storageSetJson(key, value);
 }
 
-// Load unified store with migration from legacy sub-app keys.
-export function loadWimHofStore(): WimHofStoreData {
-  let store = safeGetJson<WimHofStoreData | null>(STORAGE_KEYS.STORE, null);
+// ---------------------------------------------------------------------------
+// Primitive validators / normalizers
+// ---------------------------------------------------------------------------
 
-  // If absent or partial, build from backward-compatible keys
-  if (!store || !store.version) {
-    const legacyBubble = safeGetJson<any[]>(STORAGE_KEYS.BUBBLE_HISTORY, []);
-    const legacyHydro = safeGetJson<any[]>(STORAGE_KEYS.HYDRO_HISTORY, []);
-    const pushUps = safeGetJson<PushUpRecord[]>(STORAGE_KEYS.PUSHUP_HISTORY, []);
-    const challenge = safeGetJson<ChallengeDay[]>(STORAGE_KEYS.CHALLENGE, INITIAL_CHALLENGE_DAYS);
-    const badges = safeGetJson<BadgeDefinition[]>(STORAGE_KEYS.BADGES, INITIAL_BADGES);
+function isPlainObject(value: unknown): value is Record<string, any> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
-    // Normalize legacy bubble records
-    const normalizedBubble: BreathingSessionRecord[] = legacyBubble.map((b, idx) => ({
-      id: b.id || `bb-${b.date || Date.now()}-${idx}`,
-      date: Number(b.date) || Date.now(),
-      rounds: Number(b.rounds || b.roundsCompleted || 1),
-      retentionTimes: Array.isArray(b.retentionTimes) ? b.retentionTimes : (b.retentionSeconds ? [b.retentionSeconds] : [0]),
-      totalRetentionTime: Number(b.totalRetentionTime || b.retentionSeconds || 0),
-      breathsPerRound: b.breaths || b.breathsPerRound || 30,
-      pace: b.speed || 'standard'
-    }));
+// Single date normalizer for the whole store. Accepts epoch milliseconds
+// (number or numeric string), ISO strings and Date instances. Returns null
+// for anything else: an invalid date is invalid data, never "now".
+export function parseDateMs(value: unknown): number | null {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+      const asNumber = Number(trimmed);
+      return Number.isFinite(asNumber) && asNumber > 0 ? asNumber : null;
+    }
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  }
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
+  }
+  return null;
+}
 
-    // Normalize legacy hydro records
-    const normalizedCold: ColdSessionRecord[] = legacyHydro.map((h, idx) => ({
-      id: h.id || `hc-${h.date || Date.now()}-${idx}`,
-      date: Number(h.date) || Date.now(),
-      type: (h.type as any) || (h.preset === 'cold_shock' ? 'free_shower' : 'contrast'),
-      totalColdTime: Number(h.totalColdTime || 0),
-      totalWarmTime: Number(h.totalWarmTime || 0),
-      rounds: Number(h.rounds || 1),
-      waterTemp: h.waterTemp,
-      tempUnit: h.tempUnit || 'C'
-    }));
+// Finite number from a number or numeric string; undefined otherwise.
+function finiteNumber(value: unknown): number | undefined {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  return undefined;
+}
 
-    store = {
-      version: 1,
-      breathingHistory: normalizedBubble,
-      coldHistory: normalizedCold,
-      pushUpHistory: pushUps,
-      challengeDays: challenge.length === 20 ? challenge : INITIAL_CHALLENGE_DAYS,
-      badges: badges.length >= INITIAL_BADGES.length ? badges : INITIAL_BADGES
+function clampedNumber(value: unknown, min: number, max: number): number | undefined {
+  const parsed = finiteNumber(value);
+  if (parsed === undefined) return undefined;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function sanitizeStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const strings = value.filter((s): s is string => typeof s === 'string');
+  return strings.length > 0 ? strings : undefined;
+}
+
+function sanitizeId(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() !== '' ? value : fallback;
+}
+
+// ---------------------------------------------------------------------------
+// Record sanitizers. Each returns null when the record is not salvageable
+// (not an object, or no valid date) so callers can drop and count it instead
+// of persisting raw or NaN-poisoned data.
+// ---------------------------------------------------------------------------
+
+export interface SanitizeReport {
+  breathingDropped: number;
+  coldDropped: number;
+  pushUpsDropped: number;
+}
+
+function emptySanitizeReport(): SanitizeReport {
+  return { breathingDropped: 0, coldDropped: 0, pushUpsDropped: 0 };
+}
+
+function sanitizeBreathingRecord(raw: unknown, idx: number): BreathingSessionRecord | null {
+  if (!isPlainObject(raw)) return null;
+  const date = parseDateMs(raw.date);
+  if (date === null) return null;
+
+  let retentionTimes: number[] = [];
+  if (Array.isArray(raw.retentionTimes)) {
+    retentionTimes = raw.retentionTimes
+      .map((t: unknown) => clampedNumber(t, 0, 86400))
+      .filter((t: number | undefined): t is number => t !== undefined);
+  }
+  const legacyRetention = clampedNumber(raw.totalRetentionTime ?? raw.retentionSeconds, 0, 604800);
+  if (retentionTimes.length === 0) {
+    retentionTimes = [legacyRetention ?? 0];
+  }
+  const totalRetentionTime = legacyRetention ?? retentionTimes.reduce((sum, t) => sum + t, 0);
+
+  return {
+    id: sanitizeId(raw.id, `bb-${date}-${idx}`),
+    date,
+    rounds: Math.round(clampedNumber(raw.rounds ?? raw.roundsCompleted, 1, 100) ?? 1),
+    retentionTimes,
+    totalRetentionTime,
+    breathsPerRound: Math.round(clampedNumber(raw.breathsPerRound ?? raw.breaths, 1, 500) ?? 30),
+    pace: typeof raw.pace === 'string' ? raw.pace : typeof raw.speed === 'string' ? raw.speed : 'standard',
+    sensations: sanitizeStringArray(raw.sensations)
+  };
+}
+
+const COLD_TYPES: ColdSessionRecord['type'][] = ['free_shower', 'contrast', 'ice_bath', 'challenge'];
+
+function sanitizeColdRecord(raw: unknown, idx: number): ColdSessionRecord | null {
+  if (!isPlainObject(raw)) return null;
+  const date = parseDateMs(raw.date);
+  if (date === null) return null;
+
+  const type = COLD_TYPES.includes(raw.type)
+    ? (raw.type as ColdSessionRecord['type'])
+    : raw.preset === 'cold_shock' ? 'free_shower' : 'contrast';
+  const waterTemp = clampedNumber(raw.waterTemp, -50, 100);
+  const challengeDay = clampedNumber(raw.challengeDay, 1, 20);
+
+  return {
+    id: sanitizeId(raw.id, `hc-${date}-${idx}`),
+    date,
+    type,
+    totalColdTime: clampedNumber(raw.totalColdTime ?? raw.coldDuration, 0, 86400) ?? 0,
+    totalWarmTime: clampedNumber(raw.totalWarmTime ?? raw.hotDuration, 0, 86400) ?? 0,
+    rounds: Math.round(clampedNumber(raw.rounds, 1, 100) ?? 1),
+    waterTemp,
+    tempUnit: raw.tempUnit === 'F' ? 'F' : 'C',
+    challengeDay: challengeDay !== undefined ? Math.round(challengeDay) : undefined,
+    notes: typeof raw.notes === 'string' ? raw.notes : undefined,
+    sensations: sanitizeStringArray(raw.sensations)
+  };
+}
+
+function sanitizePushUpRecord(raw: unknown, idx: number): PushUpRecord | null {
+  if (!isPlainObject(raw)) return null;
+  const date = parseDateMs(raw.date);
+  if (date === null) return null;
+  const pushUps = clampedNumber(raw.pushUps, 0, 100000);
+  const retentionSeconds = clampedNumber(raw.retentionSeconds, 0, 86400);
+  if (pushUps === undefined || retentionSeconds === undefined) return null;
+  return {
+    id: sanitizeId(raw.id, `pu-${date}-${idx}`),
+    date,
+    pushUps: Math.round(pushUps),
+    retentionSeconds
+  };
+}
+
+function sanitizeChallengeDays(raw: unknown): ChallengeDay[] {
+  const rawList = Array.isArray(raw) ? raw : [];
+  return INITIAL_CHALLENGE_DAYS.map(template => {
+    const found = rawList.find((d: any) => isPlainObject(d) && Number(d.day) === template.day);
+    if (!found) return { ...template };
+    const completedAt = parseDateMs(found.completedAt);
+    const actualSec = clampedNumber(found.actualSec, 0, 86400);
+    return {
+      day: template.day,
+      targetSec: clampedNumber(found.targetSec, 1, 86400) ?? template.targetSec,
+      completed: found.completed === true,
+      completedAt: completedAt !== null ? completedAt : undefined,
+      actualSec
     };
+  });
+}
 
+function sanitizeBadges(raw: unknown): BadgeDefinition[] {
+  const rawList = Array.isArray(raw) ? raw : [];
+  return INITIAL_BADGES.map(template => {
+    const found = rawList.find((b: any) => isPlainObject(b) && b.id === template.id);
+    if (!found) return { ...template };
+    const unlockedAt = parseDateMs(found.unlockedAt);
+    return {
+      ...template,
+      unlocked: found.unlocked === true,
+      unlockedAt: unlockedAt !== null ? unlockedAt : undefined
+    };
+  });
+}
+
+function sanitizeHistory<T>(raw: unknown, sanitize: (item: unknown, idx: number) => T | null, onDrop: () => void): T[] {
+  if (!Array.isArray(raw)) return [];
+  const result: T[] = [];
+  raw.forEach((item, idx) => {
+    const clean = sanitize(item, idx);
+    if (clean) result.push(clean);
+    else onDrop();
+  });
+  return result;
+}
+
+// Build a fully valid store from arbitrary parsed data, section by section.
+export function normalizeStoreData(raw: unknown, report?: SanitizeReport): WimHofStoreData {
+  const rep = report ?? emptySanitizeReport();
+  if (!isPlainObject(raw)) {
+    return {
+      version: STORE_VERSION,
+      breathingHistory: [],
+      coldHistory: [],
+      pushUpHistory: [],
+      challengeDays: sanitizeChallengeDays(undefined),
+      badges: sanitizeBadges(undefined)
+    };
+  }
+  return {
+    version: STORE_VERSION,
+    breathingHistory: sanitizeHistory(raw.breathingHistory, sanitizeBreathingRecord, () => rep.breathingDropped++),
+    coldHistory: sanitizeHistory(raw.coldHistory, sanitizeColdRecord, () => rep.coldDropped++),
+    pushUpHistory: sanitizeHistory(raw.pushUpHistory, sanitizePushUpRecord, () => rep.pushUpsDropped++),
+    challengeDays: sanitizeChallengeDays(raw.challengeDays),
+    badges: sanitizeBadges(raw.badges)
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Raw storage access with quarantine
+// ---------------------------------------------------------------------------
+
+type RawJsonResult =
+  | { status: 'absent' }
+  | { status: 'ok'; value: unknown; raw: string }
+  | { status: 'corrupt'; raw: string };
+
+// Move a structurally broken raw payload aside, keeping the first copy.
+function quarantineRaw(key: string, raw: string): void {
+  const quarantineKey = `${key}_quarantine`;
+  if (storageGetItem(quarantineKey) === null) {
+    storageSetItem(quarantineKey, raw);
+  }
+  storageRemoveItem(key);
+}
+
+function readRawJson(key: string): RawJsonResult {
+  const raw = storageGetItem(key);
+  if (raw === null) return { status: 'absent' };
+  try {
+    return { status: 'ok', value: JSON.parse(raw), raw };
+  } catch {
+    quarantineRaw(key, raw);
+    return { status: 'corrupt', raw };
+  }
+}
+
+// Read a key that must hold an array; anything else is quarantined as corrupt.
+function readRawArray(key: string): unknown[] {
+  const result = readRawJson(key);
+  if (result.status !== 'ok') return [];
+  if (!Array.isArray(result.value)) {
+    quarantineRaw(key, result.raw);
+    return [];
+  }
+  return result.value;
+}
+
+// ---------------------------------------------------------------------------
+// Atomic multi-key persistence with rollback
+// ---------------------------------------------------------------------------
+
+interface RawSnapshotEntry {
+  key: string;
+  raw: string | null;
+}
+
+function captureRawValues(keys: string[]): RawSnapshotEntry[] {
+  return keys.map(key => ({ key, raw: storageGetItem(key) }));
+}
+
+function restoreRawValues(snapshot: RawSnapshotEntry[]): void {
+  for (const entry of snapshot) {
+    if (entry.raw === null) storageRemoveItem(entry.key);
+    else storageSetItem(entry.key, entry.raw);
+  }
+}
+
+// Write a set of JSON values as one logical operation: if any write fails,
+// every key is restored to its previous raw value and false is returned.
+function persistAtomically(entries: { key: string; value: unknown }[]): boolean {
+  const snapshot = captureRawValues(entries.map(e => e.key));
+  for (const entry of entries) {
+    if (!storageSetJson(entry.key, entry.value)) {
+      restoreRawValues(snapshot);
+      return false;
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Legacy sub-app formats (Bubble-Breathing / Hydrocicle localStorage keys)
+// ---------------------------------------------------------------------------
+
+// Bubble-Breathing reads `date` as an ISO string and expects
+// `retentionSeconds`/`speed`; write the complete legacy shape.
+function toLegacyBubbleRecord(session: BreathingSessionRecord): Record<string, unknown> {
+  return {
+    id: session.id,
+    date: new Date(session.date).toISOString(),
+    rounds: session.rounds,
+    roundsCompleted: session.rounds,
+    retentionTimes: session.retentionTimes,
+    retentionSeconds: session.totalRetentionTime,
+    totalRetentionTime: session.totalRetentionTime,
+    breaths: session.breathsPerRound || 30,
+    breathsPerRound: session.breathsPerRound || 30,
+    speed: session.pace || 'standard',
+    pace: session.pace || 'standard',
+    sensations: session.sensations
+  };
+}
+
+// Hydrocicle reads `hotDuration`/`coldDuration`/`totalTime` alongside
+// `totalColdTime`; write the complete legacy shape.
+function toLegacyHydroRecord(session: ColdSessionRecord): Record<string, unknown> {
+  const warm = session.totalWarmTime || 0;
+  return {
+    id: session.id,
+    date: new Date(session.date).toISOString(),
+    preset: session.type === 'contrast' ? 'classic' : 'cold_shock',
+    type: session.type,
+    rounds: session.rounds || 1,
+    hotDuration: warm,
+    coldDuration: session.totalColdTime,
+    totalColdTime: session.totalColdTime,
+    totalWarmTime: warm,
+    totalTime: warm + session.totalColdTime,
+    waterTemp: session.waterTemp,
+    tempUnit: session.tempUnit,
+    sensations: session.sensations
+  };
+}
+
+function emptyStore(): WimHofStoreData {
+  return {
+    version: STORE_VERSION,
+    breathingHistory: [],
+    coldHistory: [],
+    pushUpHistory: [],
+    challengeDays: sanitizeChallengeDays(undefined),
+    badges: sanitizeBadges(undefined)
+  };
+}
+
+// Load unified store with migration from legacy sub-app keys. Defensive by
+// construction: any malformed section is rebuilt, corrupt payloads are
+// quarantined, and the caller always receives a valid store.
+export function loadWimHofStore(): WimHofStoreData {
+  try {
+    return loadWimHofStoreInternal();
+  } catch {
+    return emptyStore();
+  }
+}
+
+function loadWimHofStoreInternal(): WimHofStoreData {
+  const storeResult = readRawJson(STORAGE_KEYS.STORE);
+  let store: WimHofStoreData;
+  let storeRepaired = false;
+
+  if (storeResult.status === 'ok' && isPlainObject(storeResult.value)) {
+    // Present but possibly partial or mistyped: rebuild every section.
+    store = normalizeStoreData(storeResult.value);
+    storeRepaired = JSON.stringify(store) !== JSON.stringify(storeResult.value);
+  } else {
+    // Absent or corrupt (corrupt payloads were quarantined by readRawJson):
+    // build from the backward-compatible legacy keys.
+    if (storeResult.status === 'ok') {
+      // Parsed but not an object (e.g. a bare number): quarantine it too.
+      quarantineRaw(STORAGE_KEYS.STORE, storeResult.raw);
+    }
+    store = {
+      version: STORE_VERSION,
+      breathingHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.BUBBLE_HISTORY), sanitizeBreathingRecord, () => {}),
+      coldHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.HYDRO_HISTORY), sanitizeColdRecord, () => {}),
+      pushUpHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.PUSHUP_HISTORY), sanitizePushUpRecord, () => {}),
+      challengeDays: sanitizeChallengeDays(readRawArray(STORAGE_KEYS.CHALLENGE).length ? readRawArray(STORAGE_KEYS.CHALLENGE) : undefined),
+      badges: sanitizeBadges(readRawArray(STORAGE_KEYS.BADGES).length ? readRawArray(STORAGE_KEYS.BADGES) : undefined)
+    };
+    storeRepaired = true;
+  }
+
+  if (storeRepaired) {
     safeSetJson(STORAGE_KEYS.STORE, store);
   }
 
-  // Ensure all 20 challenge days and badge definitions exist
-  if (!store.challengeDays || store.challengeDays.length !== 20) {
-    store.challengeDays = INITIAL_CHALLENGE_DAYS;
-  }
-  if (!store.badges || store.badges.length < INITIAL_BADGES.length) {
-    store.badges = INITIAL_BADGES;
-  }
-
-  // Reconcile sessions recorded in sub-apps
-  const legacyBubble = safeGetJson<any[]>(STORAGE_KEYS.BUBBLE_HISTORY, []);
-  const legacyHydro = safeGetJson<any[]>(STORAGE_KEYS.HYDRO_HISTORY, []);
+  // Reconcile sessions recorded directly by the sub-apps into legacy keys.
   let storeChanged = false;
-
-  if (Array.isArray(legacyBubble) && legacyBubble.length > 0) {
+  const legacyBubble = sanitizeHistory(readRawArray(STORAGE_KEYS.BUBBLE_HISTORY), sanitizeBreathingRecord, () => {});
+  if (legacyBubble.length > 0) {
     const existingIds = new Set(store.breathingHistory.map(b => String(b.id)));
-    for (let idx = 0; idx < legacyBubble.length; idx++) {
-      const b = legacyBubble[idx];
-      const bId = String(b.id || `bb-${b.date || Date.now()}-${idx}`);
-      if (!existingIds.has(bId)) {
-        const rawDate = typeof b.date === 'string' ? new Date(b.date).getTime() : Number(b.date);
-        const parsedDate = Number.isFinite(rawDate) ? rawDate : Date.now();
-        const retTimes = Array.isArray(b.retentionTimes) ? b.retentionTimes : (b.retentionSeconds ? [b.retentionSeconds] : [0]);
-        const totRet = Number(b.totalRetentionTime || b.retentionSeconds || 0);
-        store.breathingHistory.push({
-          id: bId,
-          date: parsedDate,
-          rounds: Number(b.rounds || b.roundsCompleted || 1),
-          retentionTimes: retTimes,
-          totalRetentionTime: totRet,
-          breathsPerRound: b.breaths || b.breathsPerRound || 30,
-          pace: b.pace || b.speed || 'standard',
-          sensations: Array.isArray(b.sensations) ? b.sensations : undefined
-        });
-        existingIds.add(bId);
+    for (const record of legacyBubble) {
+      if (!existingIds.has(String(record.id))) {
+        store.breathingHistory.push(record);
+        existingIds.add(String(record.id));
         storeChanged = true;
       }
     }
   }
-
-  if (Array.isArray(legacyHydro) && legacyHydro.length > 0) {
+  const legacyHydro = sanitizeHistory(readRawArray(STORAGE_KEYS.HYDRO_HISTORY), sanitizeColdRecord, () => {});
+  if (legacyHydro.length > 0) {
     const existingIds = new Set(store.coldHistory.map(c => String(c.id)));
-    for (let idx = 0; idx < legacyHydro.length; idx++) {
-      const h = legacyHydro[idx];
-      const hId = String(h.id || `hc-${h.date || Date.now()}-${idx}`);
-      if (!existingIds.has(hId)) {
-        const rawDate = typeof h.date === 'string' ? new Date(h.date).getTime() : Number(h.date);
-        const parsedDate = Number.isFinite(rawDate) ? rawDate : Date.now();
-        store.coldHistory.push({
-          id: hId,
-          date: parsedDate,
-          type: (h.type as any) || (h.preset === 'cold_shock' ? 'free_shower' : 'contrast'),
-          totalColdTime: Number(h.totalColdTime || 0),
-          totalWarmTime: Number(h.totalWarmTime || 0),
-          rounds: Number(h.rounds || 1),
-          waterTemp: h.waterTemp,
-          tempUnit: h.tempUnit || 'C',
-          sensations: Array.isArray(h.sensations) ? h.sensations : undefined
-        });
-        existingIds.add(hId);
+    for (const record of legacyHydro) {
+      if (!existingIds.has(String(record.id))) {
+        store.coldHistory.push(record);
+        existingIds.add(String(record.id));
         storeChanged = true;
       }
     }
@@ -242,9 +562,9 @@ export function loadWimHofStore(): WimHofStoreData {
 // Compute active habit streak from all recorded sessions in store.
 export function computeStoreStreak(store: WimHofStoreData): number {
   const dates: Date[] = [
-    ...store.breathingHistory.map(b => new Date(b.date)),
-    ...store.coldHistory.map(c => new Date(c.date)),
-    ...store.pushUpHistory.map(p => new Date(p.date))
+    ...(Array.isArray(store.breathingHistory) ? store.breathingHistory : []).map(b => new Date(b.date)),
+    ...(Array.isArray(store.coldHistory) ? store.coldHistory : []).map(c => new Date(c.date)),
+    ...(Array.isArray(store.pushUpHistory) ? store.pushUpHistory : []).map(p => new Date(p.date))
   ].filter(d => !isNaN(d.getTime()));
 
   if (dates.length === 0) return 0;
@@ -255,7 +575,7 @@ export function computeStoreStreak(store: WimHofStoreData): number {
 
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  
+
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
@@ -298,7 +618,8 @@ export function evaluateBadges(store: WimHofStoreData, currentStreak: number): b
   if (store.coldHistory.length > 0) unlock('first_ice');
 
   const maxRetention = store.breathingHistory.reduce((max, s) => {
-    const highestInSession = Math.max(...(s.retentionTimes || [0]));
+    const times = Array.isArray(s.retentionTimes) && s.retentionTimes.length > 0 ? s.retentionTimes : [0];
+    const highestInSession = Math.max(...times);
     return Math.max(max, highestInSession);
   }, 0);
 
@@ -334,52 +655,43 @@ export function evaluateAndPersistBadges(store: WimHofStoreData, currentStreak?:
 }
 
 // Record breathing session with backward-compatible key synchronization.
+// Returns false when any persistence write fails (e.g. quota exceeded)
+// instead of reporting a success that never reached storage.
 export function recordBreathingSession(session: BreathingSessionRecord): boolean {
   const store = loadWimHofStore();
   store.breathingHistory.unshift(session);
 
-  // Sync backward compatibility for Bubble-Breathing
-  const legacyRecord = {
-    id: session.id,
-    date: session.date,
-    rounds: session.rounds,
-    roundsCompleted: session.rounds,
-    retentionTimes: session.retentionTimes,
-    retentionSeconds: session.totalRetentionTime,
-    totalRetentionTime: session.totalRetentionTime,
-    breaths: session.breathsPerRound || 30,
-    speed: session.pace || 'standard',
-    sensations: session.sensations
-  };
+  const legacyList = readRawArray(STORAGE_KEYS.BUBBLE_HISTORY);
+  legacyList.unshift(toLegacyBubbleRecord(session));
 
-  const legacyList = safeGetJson<any[]>(STORAGE_KEYS.BUBBLE_HISTORY, []);
-  legacyList.unshift(legacyRecord);
-  safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList);
-
-  safeSetJson(STORAGE_KEYS.STORE, store);
+  let ok = true;
+  ok = safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList) && ok;
+  ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
-  broadcastStoreUpdate();
-  return true;
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Update existing breathing session record.
 export function updateBreathingSession(id: string, updates: Partial<BreathingSessionRecord>): boolean {
   const store = loadWimHofStore();
   const session = store.breathingHistory.find(s => s.id === id);
-  if (session) {
-    Object.assign(session, updates);
-    safeSetJson(STORAGE_KEYS.STORE, store);
-    const legacyList = safeGetJson<any[]>(STORAGE_KEYS.BUBBLE_HISTORY, []);
-    const leg = legacyList.find(s => s.id === id);
-    if (leg) {
-      Object.assign(leg, updates);
-      safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList);
-    }
-    evaluateAndPersistBadges(store);
-    broadcastStoreUpdate();
-    return true;
+  if (!session) return false;
+
+  Object.assign(session, updates);
+  let ok = safeSetJson(STORAGE_KEYS.STORE, store);
+
+  const legacyList = readRawArray(STORAGE_KEYS.BUBBLE_HISTORY);
+  const legIndex = legacyList.findIndex((s: any) => isPlainObject(s) && String(s.id) === String(id));
+  if (legIndex >= 0) {
+    // Rewrite the legacy entry in full legacy format so translated fields
+    // (ISO date, retentionSeconds, speed) stay consistent.
+    legacyList[legIndex] = toLegacyBubbleRecord(session);
+    ok = safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList) && ok;
   }
-  return false;
+  evaluateAndPersistBadges(store);
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Record cold session and update corresponding challenge day if present.
@@ -387,68 +699,57 @@ export function recordColdSession(session: ColdSessionRecord): boolean {
   const store = loadWimHofStore();
   store.coldHistory.unshift(session);
 
+  let ok = true;
   if (session.challengeDay && session.challengeDay >= 1 && session.challengeDay <= 20) {
     const dayItem = store.challengeDays.find(d => d.day === session.challengeDay);
     if (dayItem) {
       dayItem.completed = true;
       dayItem.completedAt = session.date;
       dayItem.actualSec = session.totalColdTime;
-      safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays);
+      ok = safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays) && ok;
     }
   }
 
-  // Sync backward compatibility for HydroCycle
-  const legacyRecord = {
-    id: session.id,
-    date: session.date,
-    preset: session.type === 'contrast' ? 'classic' : 'cold_shock',
-    rounds: session.rounds || 1,
-    totalColdTime: session.totalColdTime,
-    totalWarmTime: session.totalWarmTime || 0,
-    waterTemp: session.waterTemp,
-    tempUnit: session.tempUnit,
-    sensations: session.sensations
-  };
+  const legacyList = readRawArray(STORAGE_KEYS.HYDRO_HISTORY);
+  legacyList.unshift(toLegacyHydroRecord(session));
 
-  const legacyList = safeGetJson<any[]>(STORAGE_KEYS.HYDRO_HISTORY, []);
-  legacyList.unshift(legacyRecord);
-  safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList);
-
-  safeSetJson(STORAGE_KEYS.STORE, store);
+  ok = safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList) && ok;
+  ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
-  broadcastStoreUpdate();
-  return true;
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Update existing cold session record.
 export function updateColdSession(id: string, updates: Partial<ColdSessionRecord>): boolean {
   const store = loadWimHofStore();
   const session = store.coldHistory.find(s => s.id === id);
-  if (session) {
-    Object.assign(session, updates);
-    safeSetJson(STORAGE_KEYS.STORE, store);
-    const legacyList = safeGetJson<any[]>(STORAGE_KEYS.HYDRO_HISTORY, []);
-    const leg = legacyList.find(s => s.id === id);
-    if (leg) {
-      Object.assign(leg, updates);
-      safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList);
-    }
-    evaluateAndPersistBadges(store);
-    broadcastStoreUpdate();
-    return true;
+  if (!session) return false;
+
+  Object.assign(session, updates);
+  let ok = safeSetJson(STORAGE_KEYS.STORE, store);
+
+  const legacyList = readRawArray(STORAGE_KEYS.HYDRO_HISTORY);
+  const legIndex = legacyList.findIndex((s: any) => isPlainObject(s) && String(s.id) === String(id));
+  if (legIndex >= 0) {
+    legacyList[legIndex] = toLegacyHydroRecord(session);
+    ok = safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList) && ok;
   }
-  return false;
+  evaluateAndPersistBadges(store);
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Record push-up session.
 export function recordPushUpSession(record: PushUpRecord): boolean {
   const store = loadWimHofStore();
   store.pushUpHistory.unshift(record);
-  safeSetJson(STORAGE_KEYS.PUSHUP_HISTORY, store.pushUpHistory);
-  safeSetJson(STORAGE_KEYS.STORE, store);
+  let ok = true;
+  ok = safeSetJson(STORAGE_KEYS.PUSHUP_HISTORY, store.pushUpHistory) && ok;
+  ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
-  broadcastStoreUpdate();
-  return true;
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Update challenge day progress.
@@ -463,20 +764,23 @@ export function updateChallengeDay(dayNumber: number, completed: boolean, actual
     dayItem.actualSec = actualSec;
   }
 
-  safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays);
-  safeSetJson(STORAGE_KEYS.STORE, store);
+  let ok = true;
+  ok = safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays) && ok;
+  ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
-  broadcastStoreUpdate();
-  return true;
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
-// Reset 20-day challenge back to day 1.
-export function resetChallenge(): void {
+// Reset 20-day challenge back to day 1. Returns false if persistence fails.
+export function resetChallenge(): boolean {
   const store = loadWimHofStore();
   store.challengeDays = INITIAL_CHALLENGE_DAYS.map(d => ({ ...d }));
-  safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays);
-  safeSetJson(STORAGE_KEYS.STORE, store);
-  broadcastStoreUpdate();
+  let ok = true;
+  ok = safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays) && ok;
+  ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
 
 // Dispatch cross-view sync events.
@@ -582,147 +886,221 @@ export function triggerBackupDownload(): boolean {
   }
 }
 
-// Import state from JSON payload with schema normalization and optional merge deduplication.
-export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 'merge'): { success: boolean; message?: string } {
+export interface ImportBackupResult {
+  success: boolean;
+  message?: string;
+  dropped?: SanitizeReport;
+}
+
+// Import state from a JSON backup. The payload is fully validated and the
+// merged store is built and badge-evaluated in memory before anything is
+// persisted; the previous store is kept under `omega_wimhof_store_prev`
+// (see restorePreviousStore) and every write is rolled back if one fails,
+// so a rejected or half-written import never touches the live data.
+export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 'merge'): ImportBackupResult {
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(rawJson);
-    const data = parsed.data || parsed;
-
-    if (!Array.isArray(data.breathingHistory) || !Array.isArray(data.coldHistory)) {
-      return { success: false, message: 'Formato JSON inválido: faltan campos de historial.' };
-    }
-
-    // Sanitize imported records
-    const sanitizedBreathing: BreathingSessionRecord[] = data.breathingHistory
-      .filter((b: any) => b && typeof b === 'object')
-      .map((b: any, idx: number) => ({
-        id: String(b.id || `bb-imported-${idx}`),
-        date: Number(b.date) || Date.now(),
-        rounds: Number(b.rounds || 1),
-        retentionTimes: Array.isArray(b.retentionTimes) ? b.retentionTimes.map(Number) : [Number(b.totalRetentionTime || b.retentionSeconds || 0)],
-        totalRetentionTime: Number(b.totalRetentionTime || b.retentionSeconds || 0),
-        breathsPerRound: Number(b.breathsPerRound || b.breaths || 30),
-        pace: typeof b.pace === 'string' ? b.pace : typeof b.speed === 'string' ? b.speed : 'standard',
-        sensations: Array.isArray(b.sensations) ? b.sensations.filter((s: any) => typeof s === 'string') : undefined
-      }));
-
-    const sanitizedCold: ColdSessionRecord[] = data.coldHistory
-      .filter((c: any) => c && typeof c === 'object')
-      .map((c: any, idx: number) => ({
-        id: String(c.id || `hc-imported-${idx}`),
-        date: Number(c.date) || Date.now(),
-        type: c.type || (c.preset === 'cold_shock' ? 'free_shower' : 'contrast'),
-        totalColdTime: Number(c.totalColdTime || 0),
-        totalWarmTime: Number(c.totalWarmTime || 0),
-        rounds: Number(c.rounds || 1),
-        waterTemp: typeof c.waterTemp === 'number' ? c.waterTemp : undefined,
-        tempUnit: c.tempUnit === 'F' ? 'F' : 'C',
-        challengeDay: typeof c.challengeDay === 'number' ? c.challengeDay : undefined,
-        notes: typeof c.notes === 'string' ? c.notes : undefined,
-        sensations: Array.isArray(c.sensations) ? c.sensations.filter((s: any) => typeof s === 'string') : undefined
-      }));
-
-    let finalBreathing = sanitizedBreathing;
-    let finalCold = sanitizedCold;
-    let finalPushUps = Array.isArray(data.pushUpHistory) ? data.pushUpHistory : [];
-    let finalChallenge = Array.isArray(data.challengeDays) && data.challengeDays.length === 20 ? data.challengeDays : INITIAL_CHALLENGE_DAYS;
-    let finalBadges = Array.isArray(data.badges) ? data.badges : INITIAL_BADGES;
-
-    if (mode === 'merge') {
-      const existing = loadWimHofStore();
-
-      // Merge breathing sessions deduplicating by ID or timestamp
-      const breathingMap = new Map<string, BreathingSessionRecord>();
-      existing.breathingHistory.forEach(b => breathingMap.set(String(b.id), b));
-      sanitizedBreathing.forEach(b => {
-        const id = String(b.id);
-        const dupByDate = existing.breathingHistory.some(eb => Math.abs(eb.date - b.date) < 1000);
-        if (!breathingMap.has(id) && !dupByDate) {
-          breathingMap.set(id, b);
-        }
-      });
-      finalBreathing = Array.from(breathingMap.values()).sort((a, b) => b.date - a.date);
-
-      // Merge cold sessions deduplicating by ID or timestamp
-      const coldMap = new Map<string, ColdSessionRecord>();
-      existing.coldHistory.forEach(c => coldMap.set(String(c.id), c));
-      sanitizedCold.forEach(c => {
-        const id = String(c.id);
-        const dupByDate = existing.coldHistory.some(ec => Math.abs(ec.date - c.date) < 1000);
-        if (!coldMap.has(id) && !dupByDate) {
-          coldMap.set(id, c);
-        }
-      });
-      finalCold = Array.from(coldMap.values()).sort((a, b) => b.date - a.date);
-
-      // Merge push-ups
-      const pushUpMap = new Map<string, PushUpRecord>();
-      existing.pushUpHistory.forEach(p => pushUpMap.set(String(p.id), p));
-      finalPushUps.forEach(p => {
-        const id = String(p.id);
-        if (!pushUpMap.has(id)) {
-          pushUpMap.set(id, p);
-        }
-      });
-      finalPushUps = Array.from(pushUpMap.values()).sort((a, b) => b.date - a.date);
-
-      // Merge challenge days (keep completed days)
-      finalChallenge = existing.challengeDays.map(exDay => {
-        const impDay = finalChallenge.find(d => d.day === exDay.day);
-        if (!impDay) return exDay;
-        const isCompleted = exDay.completed || impDay.completed;
-        return {
-          day: exDay.day,
-          targetSec: exDay.targetSec,
-          completed: isCompleted,
-          completedAt: exDay.completedAt || impDay.completedAt,
-          actualSec: Math.max(exDay.actualSec || 0, impDay.actualSec || 0) || undefined
-        };
-      });
-
-      // Merge badges (keep unlocked badges)
-      finalBadges = existing.badges.map(exBadge => {
-        const impBadge = finalBadges.find(b => b.id === exBadge.id);
-        const unlocked = exBadge.unlocked || (impBadge ? impBadge.unlocked : false);
-        return {
-          ...exBadge,
-          unlocked,
-          unlockedAt: exBadge.unlockedAt || (impBadge ? impBadge.unlockedAt : undefined)
-        };
-      });
-    }
-
-    const store: WimHofStoreData = {
-      version: 1,
-      breathingHistory: finalBreathing,
-      coldHistory: finalCold,
-      pushUpHistory: finalPushUps,
-      challengeDays: finalChallenge,
-      badges: finalBadges
-    };
-
-    safeSetJson(STORAGE_KEYS.STORE, store);
-    safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays);
-    safeSetJson(STORAGE_KEYS.PUSHUP_HISTORY, store.pushUpHistory);
-    safeSetJson(STORAGE_KEYS.BADGES, store.badges);
-
-    // Sync legacy keys
-    safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, store.breathingHistory);
-    safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, store.coldHistory);
-
-    // Restore configs if included
-    if (parsed.configs) {
-      if (parsed.configs.omega_language) storageSetItem('omega_language', parsed.configs.omega_language);
-      if (parsed.configs.omega_theme) storageSetItem('omega_theme', parsed.configs.omega_theme);
-      if (parsed.configs.omega_zoom) storageSetItem('omega_zoom', parsed.configs.omega_zoom);
-      if (parsed.configs.bubbleBreathingConfig) safeSetJson('bubbleBreathingConfig', parsed.configs.bubbleBreathingConfig);
-      if (parsed.configs.hydrocicleConfig) safeSetJson('hydrocicleConfig', parsed.configs.hydrocicleConfig);
-    }
-
-    evaluateAndPersistBadges(store);
-    broadcastStoreUpdate();
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, message: err?.message || 'Error al procesar el archivo JSON.' };
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return { success: false, message: 'El archivo no contiene JSON válido.' };
   }
+  if (!isPlainObject(parsed)) {
+    return { success: false, message: 'Formato JSON inválido: se esperaba un objeto de copia de seguridad.' };
+  }
+
+  // Envelope validation: reject foreign backups and future versions clearly
+  // instead of importing whatever happens to carry two history arrays.
+  if (parsed.appName !== undefined && !ACCEPTED_BACKUP_APP_NAMES.includes(String(parsed.appName))) {
+    return { success: false, message: 'El archivo no es una copia de seguridad de Zen (Wim Hof Method Suite).' };
+  }
+  const versionRaw = parsed.version !== undefined ? parsed.version : isPlainObject(parsed.data) ? parsed.data.version : undefined;
+  if (versionRaw !== undefined) {
+    const version = finiteNumber(versionRaw);
+    if (version === undefined || version < 1) {
+      return { success: false, message: 'Formato de copia no reconocido (versión inválida).' };
+    }
+    if (version > STORE_VERSION) {
+      return { success: false, message: `La copia es de una versión más reciente (v${version}) que esta app (v${STORE_VERSION}); actualiza Zen antes de importarla.` };
+    }
+  } else if (parsed.appName === undefined) {
+    // No envelope at all: only accept a bare store that carries the full
+    // shape, so an unrelated JSON with two arrays is not mistaken for a backup.
+    const bare = parsed as Record<string, unknown>;
+    const looksLikeStore = Array.isArray(bare.breathingHistory) && Array.isArray(bare.coldHistory)
+      && (Array.isArray(bare.pushUpHistory) || Array.isArray(bare.challengeDays) || Array.isArray(bare.badges));
+    if (!looksLikeStore) {
+      return { success: false, message: 'El archivo no parece una copia de seguridad de Zen.' };
+    }
+  }
+
+  const data = isPlainObject(parsed.data) ? parsed.data : parsed;
+  if (!Array.isArray(data.breathingHistory) || !Array.isArray(data.coldHistory)) {
+    return { success: false, message: 'Formato JSON inválido: faltan campos de historial.' };
+  }
+
+  // Sanitize imported records, counting what had to be dropped.
+  const report = emptySanitizeReport();
+  const sanitizedBreathing = sanitizeHistory(data.breathingHistory, sanitizeBreathingRecord, () => report.breathingDropped++);
+  const sanitizedCold = sanitizeHistory(data.coldHistory, sanitizeColdRecord, () => report.coldDropped++);
+  const sanitizedPushUps = sanitizeHistory(data.pushUpHistory, sanitizePushUpRecord, () => report.pushUpsDropped++);
+  const sanitizedChallenge = sanitizeChallengeDays(data.challengeDays);
+  const sanitizedBadges = sanitizeBadges(data.badges);
+
+  let finalBreathing = sanitizedBreathing;
+  let finalCold = sanitizedCold;
+  let finalPushUps = sanitizedPushUps;
+  let finalChallenge = sanitizedChallenge;
+  let finalBadges = sanitizedBadges;
+
+  // The store as it stands before the import: also the recovery copy.
+  const existing = loadWimHofStore();
+
+  if (mode === 'merge') {
+    // Merge breathing sessions deduplicating by ID or timestamp
+    const breathingMap = new Map<string, BreathingSessionRecord>();
+    existing.breathingHistory.forEach(b => breathingMap.set(String(b.id), b));
+    sanitizedBreathing.forEach(b => {
+      const id = String(b.id);
+      const dupByDate = existing.breathingHistory.some(eb => Math.abs(eb.date - b.date) < 1000);
+      if (!breathingMap.has(id) && !dupByDate) {
+        breathingMap.set(id, b);
+      }
+    });
+    finalBreathing = Array.from(breathingMap.values()).sort((a, b) => b.date - a.date);
+
+    // Merge cold sessions deduplicating by ID or timestamp
+    const coldMap = new Map<string, ColdSessionRecord>();
+    existing.coldHistory.forEach(c => coldMap.set(String(c.id), c));
+    sanitizedCold.forEach(c => {
+      const id = String(c.id);
+      const dupByDate = existing.coldHistory.some(ec => Math.abs(ec.date - c.date) < 1000);
+      if (!coldMap.has(id) && !dupByDate) {
+        coldMap.set(id, c);
+      }
+    });
+    finalCold = Array.from(coldMap.values()).sort((a, b) => b.date - a.date);
+
+    // Merge push-ups
+    const pushUpMap = new Map<string, PushUpRecord>();
+    existing.pushUpHistory.forEach(p => pushUpMap.set(String(p.id), p));
+    sanitizedPushUps.forEach(p => {
+      const id = String(p.id);
+      if (!pushUpMap.has(id)) {
+        pushUpMap.set(id, p);
+      }
+    });
+    finalPushUps = Array.from(pushUpMap.values()).sort((a, b) => b.date - a.date);
+
+    // Merge challenge days (keep completed days)
+    finalChallenge = existing.challengeDays.map(exDay => {
+      const impDay = sanitizedChallenge.find(d => d.day === exDay.day);
+      if (!impDay) return exDay;
+      const isCompleted = exDay.completed || impDay.completed;
+      return {
+        day: exDay.day,
+        targetSec: exDay.targetSec,
+        completed: isCompleted,
+        completedAt: exDay.completedAt || impDay.completedAt,
+        actualSec: Math.max(exDay.actualSec || 0, impDay.actualSec || 0) || undefined
+      };
+    });
+
+    // Merge badges (keep unlocked badges)
+    finalBadges = existing.badges.map(exBadge => {
+      const impBadge = sanitizedBadges.find(b => b.id === exBadge.id);
+      const unlocked = exBadge.unlocked || (impBadge ? impBadge.unlocked : false);
+      return {
+        ...exBadge,
+        unlocked,
+        unlockedAt: exBadge.unlockedAt || (impBadge ? impBadge.unlockedAt : undefined)
+      };
+    });
+  }
+
+  const store: WimHofStoreData = {
+    version: STORE_VERSION,
+    breathingHistory: finalBreathing,
+    coldHistory: finalCold,
+    pushUpHistory: finalPushUps,
+    challengeDays: finalChallenge,
+    badges: finalBadges
+  };
+
+  // Evaluate badges on the in-memory store BEFORE persisting anything: a
+  // failure here must never leave a half-imported store behind.
+  evaluateBadges(store, computeStoreStreak(store));
+
+  // Build the full write set, including the previous-store recovery copy and
+  // the legacy keys in their complete legacy formats.
+  const entries: { key: string; value: unknown }[] = [
+    { key: STORAGE_KEYS.STORE_PREV, value: existing },
+    { key: STORAGE_KEYS.STORE, value: store },
+    { key: STORAGE_KEYS.CHALLENGE, value: store.challengeDays },
+    { key: STORAGE_KEYS.PUSHUP_HISTORY, value: store.pushUpHistory },
+    { key: STORAGE_KEYS.BADGES, value: store.badges },
+    { key: STORAGE_KEYS.BUBBLE_HISTORY, value: store.breathingHistory.map(toLegacyBubbleRecord) },
+    { key: STORAGE_KEYS.HYDRO_HISTORY, value: store.coldHistory.map(toLegacyHydroRecord) }
+  ];
+
+  // Restore configs if included and well-formed.
+  if (isPlainObject(parsed.configs)) {
+    const configs = parsed.configs;
+    if (typeof configs.omega_language === 'string') entries.push({ key: 'omega_language', value: configs.omega_language });
+    if (typeof configs.omega_theme === 'string') entries.push({ key: 'omega_theme', value: configs.omega_theme });
+    if (typeof configs.omega_zoom === 'string' || typeof configs.omega_zoom === 'number') entries.push({ key: 'omega_zoom', value: String(configs.omega_zoom) });
+    if (isPlainObject(configs.bubbleBreathingConfig)) entries.push({ key: 'bubbleBreathingConfig', value: configs.bubbleBreathingConfig });
+    if (isPlainObject(configs.hydrocicleConfig)) entries.push({ key: 'hydrocicleConfig', value: configs.hydrocicleConfig });
+  }
+
+  // Config values are plain strings, not JSON: write them through setItem
+  // within the same rollback protection.
+  const jsonEntries = entries.filter(e => typeof e.value !== 'string');
+  const stringEntries = entries.filter(e => typeof e.value === 'string');
+  const snapshot = captureRawValues([...jsonEntries.map(e => e.key), ...stringEntries.map(e => e.key)]);
+  let persisted = true;
+  for (const entry of jsonEntries) {
+    if (!storageSetJson(entry.key, entry.value)) { persisted = false; break; }
+  }
+  if (persisted) {
+    for (const entry of stringEntries) {
+      if (!storageSetItem(entry.key, entry.value as string)) { persisted = false; break; }
+    }
+  }
+  if (!persisted) {
+    restoreRawValues(snapshot);
+    return { success: false, message: 'No se pudo guardar la copia importada (almacenamiento lleno o no disponible). Tus datos anteriores no se han modificado.', dropped: report };
+  }
+
+  broadcastStoreUpdate();
+  const droppedTotal = report.breathingDropped + report.coldDropped + report.pushUpsDropped;
+  return {
+    success: true,
+    message: droppedTotal > 0 ? `Copia importada; se descartaron ${droppedTotal} registros con datos inválidos.` : undefined,
+    dropped: report
+  };
+}
+
+// Restore the store kept aside by the last successful import. The current
+// store and the previous one are swapped atomically, so restoring is itself
+// undoable by restoring again.
+export function restorePreviousStore(): boolean {
+  const prevResult = readRawJson(STORAGE_KEYS.STORE_PREV);
+  if (prevResult.status !== 'ok' || !isPlainObject(prevResult.value)) {
+    return false;
+  }
+  const previous = normalizeStoreData(prevResult.value);
+  evaluateBadges(previous, computeStoreStreak(previous));
+  const current = loadWimHofStore();
+
+  const ok = persistAtomically([
+    { key: STORAGE_KEYS.STORE_PREV, value: current },
+    { key: STORAGE_KEYS.STORE, value: previous },
+    { key: STORAGE_KEYS.CHALLENGE, value: previous.challengeDays },
+    { key: STORAGE_KEYS.PUSHUP_HISTORY, value: previous.pushUpHistory },
+    { key: STORAGE_KEYS.BADGES, value: previous.badges },
+    { key: STORAGE_KEYS.BUBBLE_HISTORY, value: previous.breathingHistory.map(toLegacyBubbleRecord) },
+    { key: STORAGE_KEYS.HYDRO_HISTORY, value: previous.coldHistory.map(toLegacyHydroRecord) }
+  ]);
+  if (ok) broadcastStoreUpdate();
+  return ok;
 }
