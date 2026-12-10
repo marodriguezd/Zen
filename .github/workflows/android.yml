@@ -13,9 +13,14 @@ on:
         required: false
         default: ''
 
-# Least privilege: read-only by default. The single build-apk job below
-# re-elevates to contents:write because v* tag runs publish the GitHub
-# Release and push ci-feedback telemetry from that same job.
+# Least privilege: read-only by default for every job. Only the tag-gated
+# release-android job below re-elevates to contents:write, solely to
+# publish the GitHub Release (mirrors desktop.yml's release-desktop job).
+# Block 3 split the old single job: it held contents:write end-to-end
+# largely so the ci-feedback telemetry step could force-push logs to
+# public branches. That telemetry is deleted — pipeline logs are now
+# workflow artifacts with bounded retention — so the build job itself
+# needs no write grant at all.
 permissions:
   contents: read
 
@@ -23,11 +28,8 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
-    # Tag runs create/update the shared GitHub Release (desktop.yml
-    # publishes DMG/MSI/AppImage to the same tag concurrently) and push
-    # pipeline telemetry; branch runs simply do not use this grant.
-    permissions:
-      contents: write
+    # Build-only job: inherits the read-only default. Publishing lives in
+    # release-android below, the sole holder of contents:write.
 
     steps:
       - name: Checkout repository and submodules
@@ -104,6 +106,21 @@ jobs:
       - name: Sync Capacitor Android
         id: cap_sync
         run: pnpm exec cap sync android 2>&1 | tee cap_sync.log
+
+      - name: Guard — production tags require the production keystore
+        # Fail fast (audit finding 8): docs/SIGNING.md promises a v* tag
+        # build NEVER publishes signed with the ephemeral dev keystore,
+        # but without this guard a missing/renamed secret silently fell
+        # through to exactly that. Branch builds keep the dev fallback.
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "FATAL: tag build without ANDROID_KEYSTORE_BASE64 — refusing to sign a production release with the ephemeral dev keystore." >&2
+            exit 1
+          fi
+          echo "Production keystore secret present; tag build may proceed."
 
       - name: Build Android APK
         id: build_apk
@@ -214,11 +231,79 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+      - name: Summarize pipeline outcome
+        # Replaces the deleted ci-feedback/ci-release telemetry push
+        # (audit finding 10): the same outcome fields, kept as a workflow
+        # artifact with bounded retention instead of force-pushed logs on
+        # public branches. No write credentials are involved.
+        if: always()
+        run: |
+          mkdir -p logs
+          {
+            echo "JOB_STATUS=${{ job.status }}"
+            echo "BUILD_WEB_OUTCOME=${{ steps.build_web.outcome }}"
+            echo "TEST_OUTCOME=${{ steps.test.outcome }}"
+            echo "TEST_PLATFORM_OUTCOME=${{ steps.test_platform.outcome }}"
+            echo "CAP_SYNC_OUTCOME=${{ steps.cap_sync.outcome }}"
+            echo "BUILD_APK_OUTCOME=${{ steps.build_apk.outcome }}"
+            echo "PREPARE_APK_OUTCOME=${{ steps.prepare_apk.outcome }}"
+            echo "UPLOAD_APK_OUTCOME=${{ steps.upload_apk.outcome }}"
+            if [ -f "build-output/Zen.apk" ]; then
+              echo "APK_GENERATED=true"
+              echo "APK_SIZE=$(ls -lh build-output/Zen.apk | awk '{print $5}')"
+            else
+              echo "APK_GENERATED=false"
+              echo "APK_SIZE=none"
+            fi
+            echo "SHA=${{ github.sha }}"
+            echo "REF=${{ github.ref }}"
+            echo "DATE=$(date -u)"
+          } > logs/verify.txt
+          cat logs/verify.txt
+
+      - name: Upload pipeline logs as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-pipeline-logs
+          path: |
+            logs/verify.txt
+            *.log
+            android/*.log
+            android/app/build/**/*.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+
+  release-android:
+    name: Publish Android Release
+    needs: build-apk
+    # Production Releases are tag-only: branch and manual-dispatch runs
+    # never reach this job, so the floating `latest` release can never
+    # serve a dev-signed APK to the public.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # The only Android job allowed to create/update the GitHub Release.
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository (scripts only)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download built APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Zen-Android-APK
+          path: build-output
+
       - name: Create or Update GitHub Release
         id: release
-        # Production Releases are tag-only: branch and manual-dispatch runs
-        # stop after the workflow-artifact upload above, so the floating
-        # `latest` release can never serve a dev-signed APK to the public.
+        # Production Releases are tag-only (the job gate above already
+        # enforces this; kept on the step as defence in depth): branch and
+        # manual-dispatch runs never publish, so the floating `latest`
+        # release can never serve a dev-signed APK to the public.
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -240,32 +325,13 @@ jobs:
           echo "Target release tag: $RELEASE_TAG"
           echo "Target release title: $RELEASE_TITLE"
 
-          cat << 'EOF' > /tmp/release_notes.md
-          ## 🌌 Zen $RELEASE_TAG — Wim Hof Method Suite & Sacred Geometry
-
-          Comprehensive Open Source release featuring the **Wim Hof Method suite**: breathing retention timelines, 4-week progressive cold shower challenges, apnea push-up counter, and offline-first vitality dashboard.
-
-          ### 📥 Direct APK Download
-          Download the attached pre-compiled APK directly:
-          👉 **[Zen-$VERSION.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Zen-$VERSION.apk)**
-          (compat alias: [Zen.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Zen.apk))
-
-          ### 🚀 Installation Instructions
-          1. Download `Zen.apk` on your Android device.
-          2. Tap the downloaded file to install (enable "Allow from this source" if prompted).
-          3. Open Zen and experience the full Wim Hof breathwork, cold exposure, and progress tracking!
-
-          ### ✨ What's New in $RELEASE_TAG
-          - 🧊 **20-Day Cold Shower Challenge**: 4 progressive weeks (15s to 60s) with 432Hz audio feedback and calendar completion tracking.
-          - 💪 **Apnea Push-Up Test**: Wim Hof retention push-up counter, elapsed stopwatch, and auto-logging.
-          - 📊 **Vitality & Progress Screen**: 28-day activity heatmap, 10 unlockable hexagonal badges, and full JSON backup/restore.
-          - 🔷 **Wim Hof Sacred Geometry**: Rounded hexagon SVG (`R=86, cr=14`) with glassmorphism sheen, pulsating halos, and continuous perimeter progress ring.
-          - 🎵 **432Hz Zen Audio Engine**: Web Audio synthesizer with Tibetan singing bowls, smooth bells, and native tactile haptics.
-          - 📱 **5-Tab Navigation**: Fluid switching between Hub, Breathing, Cold Exposure, Challenges, and Progress.
-          - 🛡️ **Zero-Drift Architecture**: Monotonic performance.now() timers immune to background throttling.
-          EOF
-          sed -i "s|\$RELEASE_TAG|$RELEASE_TAG|g" /tmp/release_notes.md
-          sed -i "s|\$VERSION|$VERSION|g" /tmp/release_notes.md
+          # Release notes are generated by scripts/release-meta.mjs
+          # (audit finding 9): every artifact name and download link is
+          # derived from package.json, never hand-written in this YAML —
+          # the old embedded text drifted after the Omega→Zen rename and
+          # linked artifacts that did not exist.
+          node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes > /tmp/release_notes.md
+          cat /tmp/release_notes.md
 
           echo "Publishing release $RELEASE_TAG..."
           # Shared release-creation strategy (mirrored in desktop.yml
@@ -290,45 +356,3 @@ jobs:
               }
           fi
           echo "GitHub Release step completed!"
-
-      - name: Report pipeline telemetry to feedback branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          APK_GEN="false"
-          APK_SZ="none"
-          if [ -f "build-output/Zen.apk" ]; then
-            APK_GEN="true"
-            APK_SZ=$(ls -lh build-output/Zen.apk | awk '{print $5}')
-          fi
-          git fetch origin ci-feedback:refs/remotes/origin/ci-feedback 2>/dev/null || true
-          git checkout -B ci-feedback refs/remotes/origin/ci-feedback 2>/dev/null || git checkout -B ci-feedback
-          mkdir -p logs
-          echo "JOB_STATUS=${{ job.status }}" > logs/verify.txt
-          echo "BUILD_WEB_OUTCOME=${{ steps.build_web.outcome }}" >> logs/verify.txt
-          echo "TEST_OUTCOME=${{ steps.test.outcome }}" >> logs/verify.txt
-          echo "CAP_SYNC_OUTCOME=${{ steps.cap_sync.outcome }}" >> logs/verify.txt
-          echo "BUILD_APK_OUTCOME=${{ steps.build_apk.outcome }}" >> logs/verify.txt
-          echo "PREPARE_APK_OUTCOME=${{ steps.prepare_apk.outcome }}" >> logs/verify.txt
-          echo "UPLOAD_APK_OUTCOME=${{ steps.upload_apk.outcome }}" >> logs/verify.txt
-          echo "RELEASE_OUTCOME=${{ steps.release.outcome }}" >> logs/verify.txt
-          echo "APK_GENERATED=$APK_GEN" >> logs/verify.txt
-          echo "APK_SIZE=$APK_SZ" >> logs/verify.txt
-          echo "SHA=${{ github.sha }}" >> logs/verify.txt
-          echo "REF=${{ github.ref }}" >> logs/verify.txt
-          echo "DATE=$(date -u)" >> logs/verify.txt
-          cp *.log logs/ 2>/dev/null || true
-          cp /tmp/release.log logs/release.log 2>/dev/null || true
-          cp android/*.log logs/ 2>/dev/null || true
-          find android/app/build -name "*.txt" -exec cp {} logs/ \; 2>/dev/null || true
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            cp logs/verify.txt logs/tag_release_verify.txt
-            git add -f logs/
-            git commit -m "ci: release report for ${{ github.ref }} (${{ github.sha }}) [skip ci]" || true
-            git push -f origin HEAD:refs/heads/ci-release 2>&1 || true
-          else
-            git add -f logs/
-            git commit -m "ci: complete build report for ${{ github.ref }} (${{ github.sha }}) [skip ci]" || true
-          fi
-          git push -f origin HEAD:refs/heads/ci-feedback 2>&1 || echo "ci-feedback push skipped"
