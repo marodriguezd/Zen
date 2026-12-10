@@ -46,7 +46,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'pnpm'
 
       - name: Install Dependencies
@@ -104,7 +104,16 @@ jobs:
 
       - name: Sync Capacitor Android
         id: cap_sync
-        run: pnpm exec cap sync android 2>&1 | tee cap_sync.log
+        run: |
+          set -o pipefail
+          pnpm exec cap sync android 2>&1 | tee cap_sync.log
+
+      - name: Guard — web bundle present in Android assets
+        # The Capacitor CLI can die (e.g. Node version) without failing
+        # the sync step; an APK without assets/public is a blank app.
+        run: |
+          test -f android/app/src/main/assets/public/index.html || { echo "FATAL: cap sync did not copy the web bundle into the Android assets." >&2; exit 1; }
+          du -sh android/app/src/main/assets/public
 
       - name: Guard — production tags require the production keystore
         # Fail fast (audit finding 8): docs/SIGNING.md promises a v* tag
