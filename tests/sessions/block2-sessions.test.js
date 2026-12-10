@@ -1,0 +1,282 @@
+/**
+ * Tier 6: Session contract, navigation guard and streak unification
+ * (Block 2 — audit findings 3, 4, 19, 23 and the finding-24 pacing item).
+ *
+ * Harness notes (why each test uses the technique it uses):
+ * - The streak equivalence test (T6.4) executes the REAL code: the hub's
+ *   computeStoreStreak and both submodules' computeStreaks are transpiled
+ *   with the project's own TypeScript (same technique as Tier 5) and run in
+ *   a child Node process pinned to TZ=Europe/Madrid with a controllable
+ *   Date, so the DST cases (23 h / 25 h civil days) are genuinely exercised.
+ * - The pause-contract and isSessionActive tests combine source-level
+ *   contract assertions with a behaviour simulation on the house dom-shim.
+ *   App.tsx and the submodule SessionContexts are React components that
+ *   cannot be mounted with the harness this repo has (no React renderer /
+ *   testing-library anywhere in the suites — the same reason Tiers 3-4 are
+ *   opaque-box). The source assertions pin the wiring that matters (exit ->
+ *   reset, no DOM access in the guard), and the simulation pins the bus
+ *   semantics the guard now relies on.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { setupDOMEnvironment } from '../helpers/dom-shim.js';
+import { readProjectFile } from '../helpers/test-utils.js';
+
+const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+
+function sliceBetween(src, startMarker, endMarker) {
+  const start = src.indexOf(startMarker);
+  assert.notStrictEqual(start, -1, `marker not found: ${startMarker}`);
+  const end = src.indexOf(endMarker, start);
+  assert.notStrictEqual(end, -1, `marker not found: ${endMarker}`);
+  return src.slice(start, end);
+}
+
+describe('Tier 6: Sessions, event contract and streak unification (Block 2)', () => {
+  it('T6.1: Hub defines the shared pause/session-state contract and dispatches it typed', () => {
+    const events = readProjectFile('src/types/events.d.ts') || '';
+    assert.ok(events.includes('ZenPauseSessionDetail'), 'events.d.ts must declare ZenPauseSessionDetail');
+    assert.ok(events.includes('exit?: boolean'), 'ZenPauseSessionDetail must carry the optional exit flag');
+    assert.ok(events.includes('ZenSessionStateDetail'), 'events.d.ts must declare ZenSessionStateDetail');
+
+    const app = readProjectFile('src/App.tsx') || '';
+    assert.ok(app.includes('CustomEvent<ZenPauseSessionDetail>'), 'App.tsx must dispatch zen-pause-session with the shared detail type');
+    assert.ok(app.includes('exit: true'), 'Confirm-exit must dispatch the pause event with exit: true');
+    assert.ok(app.includes('CustomEvent<ZenSessionStateDetail>'),
+      'App.tsx session-state listener must use the shared detail type');
+  });
+
+  it('T6.2: All three zen-pause-session consumers treat exit as a full session reset/stop', () => {
+    const bubble = readProjectFile('Bubble-Breathing/src/contexts/SessionContext.tsx') || '';
+    const bubbleHandler = sliceBetween(bubble, 'handlePauseSession', "addEventListener('zen-pause-session'");
+    assert.ok(bubbleHandler.includes('exit'), 'Bubble handler must inspect the exit flag (finding 3)');
+    assert.ok(bubbleHandler.includes('resetSession()'), 'Bubble handler must reset the session on exit');
+
+    const hydro = readProjectFile('Hydrocicle/src/contexts/SessionContext.tsx') || '';
+    const hydroHandler = sliceBetween(hydro, 'handlePauseSession', "addEventListener('zen-pause-session'");
+    assert.ok(hydroHandler.includes('exit'), 'Hydro handler must inspect the exit flag');
+    assert.ok(hydroHandler.includes('resetSession()'), 'Hydro handler must reset the session on exit');
+
+    const challenges = readProjectFile('src/components/ChallengesScreen.tsx') || '';
+    const challengesHandler = sliceBetween(challenges, 'handlePause', "addEventListener('zen-pause-session'");
+    assert.ok(challengesHandler.includes('exit'), 'Challenges handler must inspect the exit flag');
+    assert.ok(challengesHandler.includes('setIsSessionActive(false)'), 'Challenges handler must stop the session on exit');
+  });
+
+  it('T6.3: isSessionActive answers only from the event bus, never from the DOM', () => {
+    const app = readProjectFile('src/App.tsx') || '';
+    const guard = sliceBetween(app, 'const isSessionActive', 'const handleSelectTab');
+    assert.ok(!guard.includes('querySelector'), 'isSessionActive must not query the DOM (finding 4)');
+    assert.ok(!guard.includes('document.'), 'isSessionActive must not touch the document at all');
+    assert.ok(guard.includes('sessionStatesRef'), 'isSessionActive must read the event-bus state ref');
+
+    // Behaviour: screens present in the DOM (which fooled the old heuristic,
+    // including the formerly duplicated exercise id) must NOT mark a session
+    // active; only zen-session-state bus events may.
+    const env = setupDOMEnvironment();
+    try {
+      const bubbleEl = env.document.createElement('div');
+      bubbleEl.id = 'bubbleExerciseScreen';
+      bubbleEl.className = 'screen active';
+      env.root.appendChild(bubbleEl);
+      const hydroEl = env.document.createElement('div');
+      hydroEl.id = 'hydroExerciseScreen';
+      hydroEl.className = 'screen active shower-screen';
+      env.root.appendChild(hydroEl);
+
+      const states = { bubble: false, hydro: false, challenge: false };
+      env.window.addEventListener('zen-session-state', (e) => {
+        if (e.detail?.app === 'bubble' || e.detail?.app === 'hydro' || e.detail?.app === 'challenge') {
+          states[e.detail.app] = Boolean(e.detail.active);
+        }
+      });
+      const isActive = (tab) =>
+        tab === 'breathing' ? states.bubble : tab === 'hydro' ? states.hydro : states.challenge;
+
+      assert.strictEqual(isActive('breathing'), false, 'DOM screens alone must not activate the guard');
+      assert.strictEqual(isActive('hydro'), false, 'DOM screens alone must not activate the guard');
+
+      env.window.dispatchEvent(new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: true } }));
+      assert.strictEqual(isActive('breathing'), true, 'Bus event must activate the guard for bubble');
+      assert.strictEqual(isActive('hydro'), false, 'Bubble bus event must not leak into the hydro guard');
+
+      env.window.dispatchEvent(new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: false } }));
+      assert.strictEqual(isActive('breathing'), false, 'Bus deactivation must clear the guard');
+    } finally {
+      env.cleanup();
+    }
+  });
+
+  it('T6.4: Civil-day streaks agree across hub and both submodules on DST days (23h/25h)', () => {
+    // Transpile the real implementations (Tier 5 technique).
+    const ts = require('typescript');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-block2-test-'));
+    const transpile = (absPath, outRel) => {
+      const source = fs.readFileSync(absPath, 'utf8');
+      const { outputText } = ts.transpileModule(source, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
+        fileName: path.basename(absPath)
+      });
+      const outPath = path.join(tmpDir, outRel);
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, outputText);
+    };
+    transpile(path.join(PROJECT_ROOT, 'src/platform/storage.ts'), 'platform/storage.js');
+    transpile(path.join(PROJECT_ROOT, 'src/services/zenStore.ts'), 'services/zenStore.js');
+    transpile(path.join(PROJECT_ROOT, 'Bubble-Breathing/src/utils/streak.ts'), 'bubble-streak.js');
+    transpile(path.join(PROJECT_ROOT, 'Hydrocicle/src/utils/streak.ts'), 'hydro-streak.js');
+
+    const driver = `
+      const path = require('path');
+      const TMP = process.argv[2];
+      const map = new Map();
+      globalThis.localStorage = {
+        getItem: k => (map.has(k) ? map.get(k) : null),
+        setItem: (k, v) => map.set(String(k), String(v)),
+        removeItem: k => map.delete(k),
+        clear: () => map.clear(),
+        key: i => [...map.keys()][i] ?? null,
+        get length() { return map.size; }
+      };
+      const RealDate = Date;
+      const holder = { now: 0 };
+      class FakeDate extends RealDate {
+        constructor(...args) { super(...(args.length ? args : [holder.now])); }
+        static now() { return holder.now; }
+      }
+      globalThis.Date = FakeDate;
+      const store = require(path.join(TMP, 'services', 'zenStore.js'));
+      const bubbleStreak = require(path.join(TMP, 'bubble-streak.js'));
+      const hydroStreak = require(path.join(TMP, 'hydro-streak.js'));
+      const localMs = (y, m, d) => new RealDate(y, m, d, 12, 0, 0).getTime();
+      function scenario(nowParts, dayParts) {
+        holder.now = localMs(...nowParts);
+        const dates = dayParts.map(p => localMs(...p));
+        const hubStore = {
+          version: 1,
+          breathingHistory: dates.map((ms, i) => ({ id: 'b' + i, date: ms, rounds: 1, retentionTimes: [60], totalRetentionTime: 60 })),
+          coldHistory: [], pushUpHistory: [], challengeDays: [], badges: []
+        };
+        const iso = dates.map(ms => new RealDate(ms).toISOString());
+        const nowDate = new RealDate(holder.now);
+        return {
+          hub: store.computeStoreStreak(hubStore),
+          bubble: bubbleStreak.computeStreaks(iso, nowDate),
+          hydro: hydroStreak.computeStreaks(iso, nowDate)
+        };
+      }
+      const spring = scenario([2026, 2, 30], [[2026, 2, 28], [2026, 2, 29], [2026, 2, 30]]);
+      const fall = scenario([2026, 9, 26], [[2026, 9, 24], [2026, 9, 25], [2026, 9, 26]]);
+      holder.now = localMs(2026, 2, 30);
+      const pushupOnly = store.computeStoreStreak({
+        version: 1, breathingHistory: [], coldHistory: [],
+        pushUpHistory: [[2026, 2, 28], [2026, 2, 29], [2026, 2, 30]].map((p, i) => ({ id: 'p' + i, date: localMs(...p), pushUps: 10, retentionSeconds: 30 })),
+        challengeDays: [], badges: []
+      });
+      const springSpanH = (new RealDate(2026, 2, 30).getTime() - new RealDate(2026, 2, 29).getTime()) / 3600000;
+      const fallSpanH = (new RealDate(2026, 9, 26).getTime() - new RealDate(2026, 9, 25).getTime()) / 3600000;
+      console.log(JSON.stringify({ spring, fall, pushupOnly, springSpanH, fallSpanH }));
+    `;
+    const driverPath = path.join(tmpDir, 'driver.cjs');
+    fs.writeFileSync(driverPath, driver);
+
+    const out = execFileSync(process.execPath, [driverPath, tmpDir], {
+      env: { ...process.env, TZ: 'Europe/Madrid' },
+      encoding: 'utf8'
+    });
+    const r = JSON.parse(out.trim().split('\n').pop());
+
+    // Prove the DST cases are real in the child process (Europe/Madrid 2026:
+    // 29 Mar is a 23-hour day, 25 Oct is a 25-hour day). A millisecond-floor
+    // algorithm breaks on the spring case: midnight-to-midnight across the
+    // transition is 23h, so floor(23h / 24h) = 0 and two consecutive civil
+    // days look non-consecutive (the scenario's 29 -> 30 pair hits exactly
+    // that boundary).
+    assert.strictEqual(r.springSpanH, 23, 'Spring-forward day must span 23 hours in Europe/Madrid');
+    assert.strictEqual(r.fallSpanH, 25, 'Fall-back day must span 25 hours in Europe/Madrid');
+
+    assert.strictEqual(r.spring.hub, 3, 'Hub streak must count 3 civil days across the 23h day');
+    assert.strictEqual(r.spring.bubble.currentStreak, 3, 'Bubble streak must match the hub across the 23h day');
+    assert.strictEqual(r.spring.hydro.currentStreak, 3, 'Hydro streak must match the hub across the 23h day');
+    assert.strictEqual(r.spring.bubble.longestStreak, 3);
+    assert.strictEqual(r.spring.hydro.longestStreak, 3);
+
+    assert.strictEqual(r.fall.hub, 3, 'Hub streak must count 3 civil days across the 25h day');
+    assert.strictEqual(r.fall.bubble.currentStreak, 3, 'Bubble streak must match the hub across the 25h day');
+    assert.strictEqual(r.fall.hydro.currentStreak, 3, 'Hydro streak must match the hub across the 25h day');
+
+    assert.strictEqual(r.pushupOnly, 3, 'Hub streak must include push-up-only days (finding 23)');
+  });
+
+  it('T6.5: Hub timers run on performance.now() accumulators; pacing goes through platformStorage', () => {
+    const challenges = readProjectFile('src/components/ChallengesScreen.tsx') || '';
+    assert.ok(challenges.includes('performance.now()'), 'ChallengesScreen must use performance.now()');
+    assert.ok(!/Date\.now\(\)\s*-/.test(challenges) && !/-\s*Date\.now\(\)/.test(challenges),
+      'ChallengesScreen must not compute elapsed time from Date.now()');
+    assert.ok(challenges.includes('platformStorage'), 'ChallengesScreen must use platformStorage (finding 24)');
+    assert.ok(!challenges.includes('localStorage.getItem') && !challenges.includes('localStorage.setItem'),
+      'ChallengesScreen must not bypass the storage abstraction');
+    assert.ok(challenges.includes("platformStorage.getItem('zen_cold_pacing')"), 'Pacing flag must be read via platformStorage');
+
+    const pushUp = readProjectFile('src/components/PushUpModal.tsx') || '';
+    assert.ok(pushUp.includes('performance.now()'), 'PushUpModal must use performance.now()');
+    assert.ok(!/Date\.now\(\)\s*-/.test(pushUp) && !/-\s*Date\.now\(\)/.test(pushUp),
+      'PushUpModal must not compute elapsed time from Date.now()');
+    assert.ok(pushUp.includes('retentionSeconds: finalSeconds'),
+      'PushUpModal must record the accumulator value read at finish time, not stale state');
+  });
+
+  it('T6.6: Exercise screens have unique ids across the integrated document', () => {
+    const bubbleScreen = readProjectFile('Bubble-Breathing/src/components/ExerciseScreen.tsx') || '';
+    assert.ok(bubbleScreen.includes('id="bubbleExerciseScreen"'), 'Bubble exercise screen must use its unique id');
+    assert.ok(!bubbleScreen.includes('id="exerciseScreen"'), 'Bubble must not keep the duplicated id');
+
+    const hydroScreen = readProjectFile('Hydrocicle/src/components/ShowerScreen.tsx') || '';
+    assert.ok(hydroScreen.includes('id="hydroExerciseScreen"'), 'Hydro shower screen must use its unique id');
+    assert.ok(!hydroScreen.includes('id="exerciseScreen"'), 'Hydro must not keep the duplicated id');
+
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    assert.ok(hubCss.includes('#bubbleExerciseScreen'), 'hub.css must target the Bubble screen by its new id');
+    assert.ok(hubCss.includes('#hydroExerciseScreen'), 'hub.css must target the Hydro screen by its new id');
+    assert.ok(!/#exerciseScreen/.test(hubCss), 'hub.css must not reference the old shared id');
+
+    const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
+    assert.ok(bubbleCss.includes('#bubbleExerciseScreen'), 'Bubble stylesheet must use the new id');
+    assert.ok(!/#exerciseScreen/.test(bubbleCss), 'Bubble stylesheet must not reference the old id');
+  });
+
+  it('T6.7: Results screens write sensations onto the just-saved record by id, never index [0]', () => {
+    const bubble = readProjectFile('Bubble-Breathing/src/components/ResultsScreen.tsx') || '';
+    assert.ok(!bubble.includes('breathingHistory[0]'), 'Bubble must not assume the newest record is at index 0');
+    assert.ok(bubble.includes('savedIdRef.current'), 'Bubble must locate the store record by the saved session id');
+
+    const hydro = readProjectFile('Hydrocicle/src/components/ResultsScreen.tsx') || '';
+    assert.ok(!hydro.includes('coldHistory[0]'), 'Hydro must not assume the newest record is at index 0');
+    assert.ok(hydro.includes('savedIdRef.current'), 'Hydro must locate the store record by the saved session id');
+  });
+
+  it('T6.8: useZenStats reads the unified store; Bubble duration comes from accumulated active time', () => {
+    const stats = readProjectFile('src/hooks/useZenStats.ts') || '';
+    assert.ok(stats.includes('loadWimHofStore'), 'useZenStats must load the unified store via zenStore');
+    assert.ok(stats.includes('computeStoreStreak'), 'useZenStats must use the single store streak algorithm');
+    assert.ok(!stats.includes("getItem('bubbleBreathingHistory')") && !stats.includes("getItem('hydrocicleHistory')"),
+      'useZenStats must not read only the legacy keys anymore');
+
+    const bubbleCtx = readProjectFile('Bubble-Breathing/src/contexts/SessionContext.tsx') || '';
+    assert.ok(bubbleCtx.includes('getSessionActiveSeconds'), 'Bubble session context must expose accumulated active time');
+    assert.ok(bubbleCtx.includes('performance.now()'), 'Bubble active time must accumulate from performance.now() deltas');
+
+    const bubbleResults = readProjectFile('Bubble-Breathing/src/components/ResultsScreen.tsx') || '';
+    assert.ok(bubbleResults.includes('getSessionActiveSeconds()'), 'Bubble results must use the accumulated active time');
+    assert.ok(!bubbleResults.includes('Date.now() - sessionStartTime'),
+      'Bubble results must not derive duration from a wall-clock delta that includes pauses');
+  });
+});

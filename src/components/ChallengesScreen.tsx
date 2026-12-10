@@ -29,6 +29,8 @@ import {
   playPrepCountdownCue
 } from '../services/zenAudioService';
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
+import { platformStorage } from '../platform/storage';
+import type { ZenPauseSessionDetail, ZenSessionStateDetail } from '../types/events';
 
 interface ChallengesScreenProps {
   langDict: Record<string, string>;
@@ -49,19 +51,51 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const [prepCountdown, setPrepCountdown] = useState(5);
   const [timeLeft, setTimeLeft] = useState(15);
   const [isPacingActive, setIsPacingActive] = useState<boolean>(() => {
-    return localStorage.getItem('zen_cold_pacing') === 'true';
+    return platformStorage.getItem('zen_cold_pacing') === 'true';
   });
   const timerRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number | null>(null);
-  const prepStartTimeRef = useRef<number | null>(null);
-  const accumulatedSecRef = useRef(0);
+  // Monotonic timer state (Block 2, audit findings 19 & 24; AGENTS.md §2.4):
+  // elapsed time is accumulated in *milliseconds* from performance.now()
+  // deltas — never Date.now() — and rounded only when displayed. Pausing
+  // folds the running segment into the accumulator of the *current* stage,
+  // so prep time accumulates across pauses (resume continues the countdown
+  // instead of restarting the 5 s) and the cold phase keeps its sub-second
+  // remainder instead of losing it to a Math.floor at pause time.
+  const stageRef = useRef<'prep' | 'cold'>('cold');
+  const segmentStartRef = useRef<number | null>(null);
+  const prepAccumMsRef = useRef(0);
+  const coldAccumMsRef = useRef(0);
   const lastMilestoneSecRef = useRef<number | null>(null);
   const lastPrepSecRef = useRef<number | null>(null);
+
+  const foldSegment = () => {
+    if (segmentStartRef.current !== null) {
+      const delta = performance.now() - segmentStartRef.current;
+      if (stageRef.current === 'prep') {
+        prepAccumMsRef.current += delta;
+      } else {
+        coldAccumMsRef.current += delta;
+      }
+      segmentStartRef.current = null;
+    }
+  };
+
+  const startSegment = () => {
+    segmentStartRef.current = performance.now();
+  };
+
+  const elapsedMsFor = (stage: 'prep' | 'cold'): number => {
+    const accum = stage === 'prep' ? prepAccumMsRef.current : coldAccumMsRef.current;
+    if (segmentStartRef.current !== null && stageRef.current === stage) {
+      return accum + (performance.now() - segmentStartRef.current);
+    }
+    return accum;
+  };
 
   const togglePacing = () => {
     setIsPacingActive(prev => {
       const next = !prev;
-      localStorage.setItem('zen_cold_pacing', String(next));
+      platformStorage.setItem('zen_cold_pacing', String(next));
       return next;
     });
   };
@@ -81,16 +115,16 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   }, []);
 
   useEffect(() => {
-    const handlePause = (e: any) => {
+    const handlePause = (e: CustomEvent<ZenPauseSessionDetail>) => {
       if (e.detail?.exit) {
         if (timerRef.current) cancelAnimationFrame(timerRef.current);
+        segmentStartRef.current = null;
         setIsSessionActive(false);
         setIsPlaying(false);
         disableKeepAwake();
-      } else if (e.detail?.pause !== undefined) {
-        if (e.detail.pause) {
-          setIsPlaying(false);
-        }
+      } else if (e.detail?.pause) {
+        foldSegment();
+        setIsPlaying(false);
       }
     };
     window.addEventListener('zen-pause-session', handlePause);
@@ -101,7 +135,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
   // Emit active session state to prevent accidental tab navigation.
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('zen-session-state', {
+    window.dispatchEvent(new CustomEvent<ZenSessionStateDetail>('zen-session-state', {
       detail: { app: 'challenge', active: isSessionActive }
     }));
   }, [isSessionActive]);
@@ -120,13 +154,14 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const startDaySession = (day: ChallengeDay) => {
     setSelectedDay(day.day);
     setTimeLeft(day.targetSec);
-    accumulatedSecRef.current = 0;
+    prepAccumMsRef.current = 0;
+    coldAccumMsRef.current = 0;
     lastMilestoneSecRef.current = null;
     lastPrepSecRef.current = 5;
+    stageRef.current = 'prep';
     setSessionStage('prep');
     setPrepCountdown(5);
-    prepStartTimeRef.current = Date.now();
-    startTimeRef.current = null;
+    segmentStartRef.current = performance.now();
     setIsSessionActive(true);
     setIsPlaying(true);
     enableKeepAwake();
@@ -135,17 +170,20 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   };
 
   const skipPrep = () => {
+    stageRef.current = 'cold';
     setSessionStage('cold');
-    startTimeRef.current = Date.now();
-    accumulatedSecRef.current = 0;
+    coldAccumMsRef.current = 0;
+    segmentStartRef.current = isPlaying ? performance.now() : null;
     playTransitionCue('cold', 0.85);
     triggerHaptic('medium');
   };
 
   const stopDaySession = () => {
     if (timerRef.current) cancelAnimationFrame(timerRef.current);
+    segmentStartRef.current = null;
     setIsSessionActive(false);
     setIsPlaying(false);
+    stageRef.current = 'cold';
     setSessionStage('cold');
     disableKeepAwake();
   };
@@ -159,12 +197,9 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     const targetDuration = currentDayItem.targetSec;
 
     const tick = () => {
-      const now = Date.now();
-
       if (sessionStage === 'prep') {
-        if (!prepStartTimeRef.current) prepStartTimeRef.current = now;
-        const elapsedPrep = Math.floor((now - prepStartTimeRef.current) / 1000);
-        const remPrep = Math.max(0, 5 - elapsedPrep);
+        const remPrepMs = Math.max(0, 5000 - elapsedMsFor('prep'));
+        const remPrep = Math.ceil(remPrepMs / 1000);
         setPrepCountdown(remPrep);
 
         if (remPrep !== lastPrepSecRef.current) {
@@ -172,10 +207,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           playPrepCountdownCue(0.85, remPrep);
         }
 
-        if (remPrep <= 0) {
+        if (remPrepMs <= 0) {
+          stageRef.current = 'cold';
           setSessionStage('cold');
-          startTimeRef.current = Date.now();
-          accumulatedSecRef.current = 0;
+          coldAccumMsRef.current = 0;
+          segmentStartRef.current = performance.now();
           playTransitionCue('cold', 0.9);
           triggerHaptic('success');
           return;
@@ -185,8 +221,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         return;
       }
 
-      if (!startTimeRef.current) startTimeRef.current = now;
-      const elapsedSec = accumulatedSecRef.current + Math.floor((now - startTimeRef.current) / 1000);
+      const elapsedSec = Math.floor(elapsedMsFor('cold') / 1000);
       const remaining = Math.max(0, targetDuration - elapsedSec);
       setTimeLeft(remaining);
 
@@ -233,16 +268,13 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
   const handleTogglePlayPause = () => {
     if (isPlaying) {
-      if (sessionStage === 'cold' && startTimeRef.current) {
-        accumulatedSecRef.current += Math.floor((Date.now() - startTimeRef.current) / 1000);
-      }
+      // Fold the running segment into the current stage's accumulator with
+      // millisecond precision: prep resumes where it stopped, and cold
+      // keeps its sub-second remainder.
+      foldSegment();
       setIsPlaying(false);
     } else {
-      if (sessionStage === 'cold') {
-        startTimeRef.current = Date.now();
-      } else {
-        prepStartTimeRef.current = Date.now();
-      }
+      startSegment();
       setIsPlaying(true);
     }
   };

@@ -2,12 +2,13 @@
 
 /**
  * Master Opaque-Box E2E Test Suite Runner for Zen Platform.
- * Executes all 5 tiers of tests:
+ * Executes all 6 tiers of tests:
  * - Tier 1: Feature Coverage (R1, R2, R3, R4)
  * - Tier 2: Boundary & Corner Cases (R1, R2, R3, R4)
  * - Tier 3: Cross-Feature Combinations (Pairwise)
  * - Tier 4: Real-World Application Scenarios (End-to-End User Journeys)
  * - Tier 5: zenStore Safe Persistence (real behaviour tests, Block 1)
+ * - Tier 6: Session Contract & Streak Unification (Block 2)
  */
 
 import { run } from 'node:test';
@@ -60,12 +61,19 @@ const TEST_TIERS = [
     files: [
       path.join(__dirname, 'store/zen-store.test.js')
     ]
+  },
+  {
+    tier: 'Tier 6: Session Contract & Streaks',
+    milestones: 'Block 2',
+    files: [
+      path.join(__dirname, 'sessions/block2-sessions.test.js')
+    ]
   }
 ];
 
 async function runTestSuite() {
   console.log('\n================================================================');
-  console.log('       ZEN COMPREHENSIVE 5-TIER E2E TEST SUITE RUNNER         ');
+  console.log('       ZEN COMPREHENSIVE 6-TIER E2E TEST SUITE RUNNER         ');
   console.log('================================================================');
   console.log(`Environment: Node ${process.version} | Target: Zen Platform`);
   console.log(`Project Root: ${PROJECT_ROOT}\n`);
@@ -90,7 +98,7 @@ async function runTestSuite() {
 
       for await (const event of testStream) {
         const testName = event.data?.name || '';
-        const isTestCase = /^T[1-5]\./.test(testName);
+        const isTestCase = /^T[1-6]\./.test(testName);
 
         if (!isTestCase) continue;
 
@@ -154,7 +162,7 @@ async function runTestSuite() {
       console.log(`   Issue: ${f.error}\n`);
     });
   } else {
-    console.log('🎉 100% of all tests in all 5 tiers PASSED!\n');
+    console.log('🎉 100% of all tests in all 6 tiers PASSED!\n');
   }
 
   const isBaseline = process.argv.includes('--baseline') || process.argv.includes('--allow-pending');

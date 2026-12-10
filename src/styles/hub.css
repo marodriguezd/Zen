@@ -266,7 +266,8 @@ body {
 }
 
 /* Active exercise screens */
-.zen-view #exerciseScreen,
+.zen-view #bubbleExerciseScreen,
+.zen-view #hydroExerciseScreen,
 .zen-view #retentionScreen,
 .zen-view #recoveryScreen {
   justify-content: space-evenly !important;
