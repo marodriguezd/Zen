@@ -2,11 +2,12 @@
 
 /**
  * Master Opaque-Box E2E Test Suite Runner for Omega Platform.
- * Executes all 4 tiers of tests:
+ * Executes all 5 tiers of tests:
  * - Tier 1: Feature Coverage (R1, R2, R3, R4)
  * - Tier 2: Boundary & Corner Cases (R1, R2, R3, R4)
  * - Tier 3: Cross-Feature Combinations (Pairwise)
  * - Tier 4: Real-World Application Scenarios (End-to-End User Journeys)
+ * - Tier 5: omegaStore Safe Persistence (real behaviour tests, Block 1)
  */
 
 import { run } from 'node:test';
@@ -52,12 +53,19 @@ const TEST_TIERS = [
       path.join(__dirname, 'tier4-scenarios/e2e-scenarios.test.js'),
       path.join(__dirname, 'tier4-scenarios/wim-hof-suite.test.js')
     ]
+  },
+  {
+    tier: 'Tier 5: Store Safe Persistence',
+    milestones: 'Block 1',
+    files: [
+      path.join(__dirname, 'store/omega-store.test.js')
+    ]
   }
 ];
 
 async function runTestSuite() {
   console.log('\n================================================================');
-  console.log('       OMEGA COMPREHENSIVE 4-TIER E2E TEST SUITE RUNNER         ');
+  console.log('       OMEGA COMPREHENSIVE 5-TIER E2E TEST SUITE RUNNER         ');
   console.log('================================================================');
   console.log(`Environment: Node ${process.version} | Target: Omega Platform`);
   console.log(`Project Root: ${PROJECT_ROOT}\n`);
@@ -82,7 +90,7 @@ async function runTestSuite() {
 
       for await (const event of testStream) {
         const testName = event.data?.name || '';
-        const isTestCase = /^T[1-4]\./.test(testName);
+        const isTestCase = /^T[1-5]\./.test(testName);
 
         if (!isTestCase) continue;
 
@@ -146,7 +154,7 @@ async function runTestSuite() {
       console.log(`   Issue: ${f.error}\n`);
     });
   } else {
-    console.log('🎉 100% of all tests in all 4 tiers PASSED!\n');
+    console.log('🎉 100% of all tests in all 5 tiers PASSED!\n');
   }
 
   const isBaseline = process.argv.includes('--baseline') || process.argv.includes('--allow-pending');
