@@ -12,14 +12,17 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
       let pendingTab = null;
       let keepAwakeActive = true;
 
-      // Mock active exercise screen in DOM
+      // Mock active exercise screen in DOM (Bubble's screen id is unique
+      // since Block 2; session detection in App.tsx itself is bus-only —
+      // see the Tier 6 contract tests — this simulation keeps the DOM-side
+      // scenario shape with the current ids)
       const exerciseEl = env.document.createElement('div');
-      exerciseEl.id = 'exerciseScreen';
+      exerciseEl.id = 'bubbleExerciseScreen';
       exerciseEl.className = 'screen active';
       env.root.appendChild(exerciseEl);
 
       const isSessionActive = () => {
-        return Boolean(env.document.querySelector('#exerciseScreen, #retentionScreen, #recoveryScreen'));
+        return Boolean(env.document.querySelector('#bubbleExerciseScreen, #retentionScreen, #recoveryScreen'));
       };
 
       const handleSelectTab = (targetTab) => {
@@ -67,15 +70,15 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
       let activeTab = 'hydro';
       let showExitModal = false;
 
-      // In Hydrocicle, ShowerScreen renders id="exerciseScreen" or class="shower-screen"
+      // In Hydrocicle, ShowerScreen renders id="hydroExerciseScreen" and class="shower-screen"
       const showerEl = env.document.createElement('div');
-      showerEl.id = 'exerciseScreen';
+      showerEl.id = 'hydroExerciseScreen';
       showerEl.className = 'screen active';
       env.root.appendChild(showerEl);
 
       // Robust session detection covering both contract specifications
       const isShowerActive = () => {
-        return Boolean(env.document.querySelector('.shower-screen, #exerciseScreen.active, #exerciseScreen'));
+        return Boolean(env.document.querySelector('.shower-screen, #hydroExerciseScreen.active, #hydroExerciseScreen'));
       };
 
       assert.strictEqual(isShowerActive(), true, 'Active shower session is detected');

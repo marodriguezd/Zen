@@ -6,6 +6,7 @@ import { Dashboard } from './components/Dashboard';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
 import { enableKeepAwake, disableKeepAwake, registerBackButtonHandler } from './services/nativeService';
 import { platformStorage } from './platform/storage';
+import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/events';
 
 import BubbleBreathingApp from '../Bubble-Breathing/src/App';
 import HydrocicleApp from '../Hydrocicle/src/App';
@@ -99,7 +100,7 @@ export function App() {
   });
 
   useEffect(() => {
-    const handleSessionState = (e: CustomEvent<{ app: 'bubble' | 'hydro' | 'challenge'; active: boolean }>) => {
+    const handleSessionState = (e: CustomEvent<ZenSessionStateDetail>) => {
       if (e.detail?.app === 'bubble' || e.detail?.app === 'hydro' || e.detail?.app === 'challenge') {
         sessionStatesRef.current[e.detail.app] = Boolean(e.detail.active);
       }
@@ -132,27 +133,16 @@ export function App() {
     setCurrentTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Inspect event bus and scoped DOM screens to detect active sub-app sessions.
+  // Session activity comes exclusively from the `zen-session-state` event
+  // bus (Block 2, audit finding 4). The previous DOM fallback heuristic was
+  // removed entirely: both sub-apps are always mounted and shared screen
+  // markup/IDs, so DOM queries produced cross-app false positives. All three
+  // modules emit their state on the bus with the shared contract
+  // (ZenSessionStateDetail in src/types/events).
   const isSessionActive = useCallback((): boolean => {
-    if (activeTab === 'breathing') {
-      if (sessionStatesRef.current.bubble) return true;
-      const activeScreen = document.querySelector(
-        '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'
-      );
-      return !!activeScreen;
-    }
-    if (activeTab === 'hydro') {
-      if (sessionStatesRef.current.hydro) return true;
-      const showerScreen = document.querySelector(
-        '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
-      );
-      return !!showerScreen;
-    }
-    if (activeTab === 'challenges') {
-      if (sessionStatesRef.current.challenge) return true;
-      const challengeScreen = document.querySelector('.view-challenges .screen.active');
-      return !!challengeScreen;
-    }
+    if (activeTab === 'breathing') return sessionStatesRef.current.bubble;
+    if (activeTab === 'hydro') return sessionStatesRef.current.hydro;
+    if (activeTab === 'challenges') return sessionStatesRef.current.challenge;
     return false;
   }, [activeTab]);
 
@@ -161,7 +151,7 @@ export function App() {
 
     if (isSessionActive()) {
       pendingTabRef.current = targetTab;
-      window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: true } }));
+      window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }));
       setShowExitModal(true);
       return;
     }
@@ -172,7 +162,7 @@ export function App() {
   const handleConfirmExit = useCallback(() => {
     setShowExitModal(false);
     disableKeepAwake();
-    window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: false, exit: true } }));
+    window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: false, exit: true } }));
     if (pendingTabRef.current) {
       setActiveTab(pendingTabRef.current);
       pendingTabRef.current = null;
@@ -183,7 +173,7 @@ export function App() {
 
   const handleCancelExit = useCallback(() => {
     setShowExitModal(false);
-    window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: false } }));
+    window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: false } }));
     pendingTabRef.current = null;
   }, []);
 
@@ -206,7 +196,7 @@ export function App() {
       if (activeTab !== 'hub') {
         if (isSessionActive()) {
           pendingTabRef.current = 'hub';
-          window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: true } }));
+          window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }));
           setShowExitModal(true);
           return true;
         }

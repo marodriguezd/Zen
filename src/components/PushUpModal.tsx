@@ -15,15 +15,28 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   const [phase, setPhase] = useState<'idle' | 'holding' | 'finished'>('idle');
   const [pushUps, setPushUps] = useState(0);
   const [seconds, setSeconds] = useState(0);
-  const startTimeRef = useRef<number | null>(null);
+  // Monotonic timer (Block 2, audit finding 19; AGENTS.md §2.4): elapsed
+  // time accumulates in milliseconds from performance.now() deltas, so a
+  // backgrounded app (rAF throttled/stopped) or a system clock change can
+  // never skew the hold, and finishTest() can read the exact accumulated
+  // value at the moment it is pressed instead of a possibly stale state.
+  const accumMsRef = useRef(0);
+  const segmentStartRef = useRef<number | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const lastChimeMinuteRef = useRef<number>(0);
+
+  const currentElapsedMs = () => {
+    if (segmentStartRef.current === null) return accumMsRef.current;
+    return accumMsRef.current + (performance.now() - segmentStartRef.current);
+  };
 
   useEffect(() => {
     if (!isOpen) {
       setPhase('idle');
       setPushUps(0);
       setSeconds(0);
+      accumMsRef.current = 0;
+      segmentStartRef.current = null;
       lastChimeMinuteRef.current = 0;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       disableKeepAwake();
@@ -36,13 +49,13 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
       return;
     }
 
-    startTimeRef.current = Date.now();
+    segmentStartRef.current = performance.now();
     lastChimeMinuteRef.current = 0;
     enableKeepAwake();
 
     const tick = () => {
-      if (!startTimeRef.current) return;
-      const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+      if (segmentStartRef.current === null) return;
+      const elapsed = Math.floor(currentElapsedMs() / 1000);
       setSeconds(elapsed);
 
       // Minute chime throttled to once per elapsed minute
@@ -67,6 +80,8 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   const startTest = () => {
     setPushUps(0);
     setSeconds(0);
+    accumMsRef.current = 0;
+    segmentStartRef.current = null;
     setPhase('holding');
     triggerHaptic('medium');
   };
@@ -77,6 +92,14 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   };
 
   const finishTest = () => {
+    // Record the timer accumulator's value at this exact instant — not the
+    // `seconds` state, which can lag behind if rAF was throttled while the
+    // app was in the background just before "Terminar" was pressed.
+    const finalMs = currentElapsedMs();
+    const finalSeconds = Math.floor(finalMs / 1000);
+    accumMsRef.current = finalMs;
+    segmentStartRef.current = null;
+    setSeconds(finalSeconds);
     setPhase('finished');
     disableKeepAwake();
     playCompletionFanfare(0.8);
@@ -86,7 +109,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
       id: `pushup-${Date.now()}`,
       date: Date.now(),
       pushUps,
-      retentionSeconds: seconds
+      retentionSeconds: finalSeconds
     });
   };
 
