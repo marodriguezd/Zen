@@ -8,8 +8,18 @@ import { enableKeepAwake, disableKeepAwake, registerBackButtonHandler } from './
 import { platformStorage } from './platform/storage';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/events';
 
-import BubbleBreathingApp from '../Bubble-Breathing/src/App';
-import HydrocicleApp from '../Hydrocicle/src/App';
+// Per-tab code splitting (Block 4, audit finding 24): the two sub-apps are
+// loaded with React.lazy so the main bundle no longer carries them and the
+// hub shell paints first. Both lazy components are still rendered (mounted)
+// unconditionally on app start below — the views are only hidden with CSS —
+// so their chunks are requested immediately, in parallel, and their
+// `zen-session-state` listeners are attached as soon as each chunk lands,
+// exactly as with the previous static imports. The session guard reads a
+// ref that defaults to "no session", which stays correct during the brief
+// load window: an unmounted sub-app cannot have an active session, and its
+// view cannot be interacted with until it has mounted.
+const BubbleBreathingApp = React.lazy(() => import('../Bubble-Breathing/src/App'));
+const HydrocicleApp = React.lazy(() => import('../Hydrocicle/src/App'));
 import { ChallengesScreen } from './components/ChallengesScreen';
 import { ProgressScreen } from './components/ProgressScreen';
 import { useZenStats } from './hooks/useZenStats';
@@ -246,14 +256,18 @@ export function App() {
           className={`zen-view view-bubble ${activeTab === 'breathing' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'breathing'}
         >
-          <BubbleBreathingApp />
+          <React.Suspense fallback={null}>
+            <BubbleBreathingApp />
+          </React.Suspense>
         </div>
 
         <div 
           className={`zen-view view-hydro ${activeTab === 'hydro' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'hydro'}
         >
-          <HydrocicleApp />
+          <React.Suspense fallback={null}>
+            <HydrocicleApp />
+          </React.Suspense>
         </div>
 
         <div 
@@ -267,7 +281,7 @@ export function App() {
           className={`zen-view view-progress ${activeTab === 'progress' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'progress'}
         >
-          <ProgressScreen langDict={langDict} combinedStreak={stats.combinedStreak} />
+          <ProgressScreen langDict={langDict} combinedStreak={stats.combinedStreak} currentLang={currentLang} />
         </div>
       </main>
 

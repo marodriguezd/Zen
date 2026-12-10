@@ -14,6 +14,7 @@ export interface BreathingSphereProps {
   counter?: number | string | React.ReactNode;
   icon?: React.ReactNode;
   onClick?: () => void;
+  ariaLabel?: string;
   className?: string;
   style?: React.CSSProperties;
   id?: string;
@@ -99,6 +100,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
   counter,
   icon,
   onClick,
+  ariaLabel,
   className = '',
   style = {},
   id,
@@ -147,7 +149,18 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
         className={sphereClasses}
         style={sphereStyle}
         onClick={onClick}
+        onKeyDown={onClick ? (e: React.KeyboardEvent) => {
+          // Keyboard operability (Block 4, audit finding 21): when the
+          // sphere is clickable it is focusable (tabIndex + role=button);
+          // Enter/Space must activate it exactly like a click. Space also
+          // scrolls the page by default, so it is prevented here.
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        } : undefined}
         role={onClick ? 'button' : undefined}
+        aria-label={onClick ? ariaLabel : undefined}
         tabIndex={onClick ? 0 : undefined}
       >
         <svg

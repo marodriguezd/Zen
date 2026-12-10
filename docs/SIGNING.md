@@ -96,9 +96,9 @@ authenticity via the published `SHA256SUMS-desktop.txt` and `manifest-*.json`.
 # 2. Full local gate (must all pass):
 pnpm install --frozen-lockfile
 pnpm run build
-pnpm run test                  # 56 core tests
-node tests/runner-platform.js  # 21 platform tests
-node tests/runner-release.js   # 40 release tests
+pnpm run test                  # 95 core tests
+node tests/runner-platform.js  # 26 platform tests
+node tests/runner-release.js   # 45 release tests
 node scripts/validate-build.mjs
 node scripts/release-meta.mjs --tag=v1.0.0
 

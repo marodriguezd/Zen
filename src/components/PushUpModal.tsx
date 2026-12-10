@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, RotateCcw, X, Plus, Check, Award, Flame } from 'lucide-react';
+import { Play, Pause, RotateCcw, X, Plus, Check, Award, Flame, ShieldAlert } from 'lucide-react';
 import { BreathingSphere } from './BreathingSphere';
 import { recordPushUpSession } from '../services/zenStore';
+import { platformStorage } from '../platform/storage';
 import { playSingingBowl, playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
 
@@ -12,6 +13,14 @@ interface PushUpModalProps {
 }
 
 export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langDict }) => {
+  // Health & safety gate (Block 4, audit finding 13): the first time the
+  // push-up test is opened, the localized safety warning must be
+  // acknowledged before the test can start. The acknowledgement persists
+  // under `zen_safety_ack_pushups`; the full warning also stays available
+  // at any time in the About modal.
+  const [safetyAcked, setSafetyAcked] = useState<boolean>(
+    () => platformStorage.getItem('zen_safety_ack_pushups') === 'true'
+  );
   const [phase, setPhase] = useState<'idle' | 'holding' | 'finished'>('idle');
   const [pushUps, setPushUps] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -31,6 +40,11 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   };
 
   useEffect(() => {
+    if (isOpen) {
+      // Re-read the persisted acknowledgement on every open: it may have
+      // been granted in a previous session (or another hub surface).
+      setSafetyAcked(platformStorage.getItem('zen_safety_ack_pushups') === 'true');
+    }
     if (!isOpen) {
       setPhase('idle');
       setPushUps(0);
@@ -76,6 +90,12 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   }, [phase]);
 
   if (!isOpen) return null;
+
+  const acknowledgeSafety = () => {
+    platformStorage.setItem('zen_safety_ack_pushups', 'true');
+    setSafetyAcked(true);
+    triggerHaptic('light');
+  };
 
   const startTest = () => {
     setPushUps(0);
@@ -144,7 +164,31 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
           {langDict.pushUpDesc || 'Haz 30 respiraciones profundas, suelta el aire por completo y realiza todas las flexiones posibles antes de respirar.'}
         </p>
 
-        {phase === 'idle' && (
+        {!safetyAcked && (
+          <div role="alert" style={{ textAlign: 'left' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem', color: 'var(--zen-danger-red, #e74c3c)' }}>
+              <ShieldAlert size={20} style={{ flexShrink: 0 }} />
+              <strong style={{ fontSize: '0.95rem' }}>{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
+            </div>
+            <p style={{ fontSize: '0.84rem', lineHeight: 1.55, color: 'var(--color-text, #e2e8f0)', margin: '0 0 1.1rem' }}>
+              {langDict.safetyWarningShort || 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
+            </p>
+            <button
+              className="start-button"
+              onClick={acknowledgeSafety}
+              style={{
+                width: '100%',
+                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), #ff9d00)',
+                color: '#0a0e13',
+                fontWeight: 700
+              }}
+            >
+              {langDict.safetyAckBtn || 'Entendido'}
+            </button>
+          </div>
+        )}
+
+        {safetyAcked && phase === 'idle' && (
           <div>
             <div style={{ margin: '2rem 0' }}>
               <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--zen-warm-amber, #ff7a00)' }}>
@@ -170,10 +214,10 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
           </div>
         )}
 
-        {phase === 'holding' && (
+        {safetyAcked && phase === 'holding' && (
           <div>
-            <div style={{ fontSize: '0.9rem', color: 'var(--zen-primary-cyan, #00f0ff)', marginBottom: '0.5rem' }}>
-              Apnea activa: {Math.floor(seconds / 60)}:{(seconds % 60).toString().padStart(2, '0')}
+            <div aria-live="polite" style={{ fontSize: '0.9rem', color: 'var(--zen-primary-cyan, #00f0ff)', marginBottom: '0.5rem' }}>
+              {(langDict.pushUpApneaActive || 'Apnea activa: {time}').replace('{time}', `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`)}
             </div>
 
             <div
@@ -199,7 +243,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
                 {pushUps}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 600 }}>
-                ¡TOCA POR CADA FLEXIÓN!
+                {langDict.pushUpTapPerRep || '¡TOCA POR CADA FLEXIÓN!'}
               </div>
             </div>
 
@@ -219,18 +263,18 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
           </div>
         )}
 
-        {phase === 'finished' && (
+        {safetyAcked && phase === 'finished' && (
           <div>
             <div style={{ padding: '1.5rem', borderRadius: '16px', background: 'rgba(46, 204, 113, 0.15)', border: '1px solid #2ecc71', margin: '1rem 0' }}>
               <div style={{ fontSize: '2rem', marginBottom: '0.3rem' }}>🎉</div>
               <h4 style={{ margin: 0, fontSize: '1.2rem', color: '#2ecc71' }}>
-                ¡Excelente Trabajo!
+                {langDict.pushUpFinishedTitle || '¡Excelente Trabajo!'}
               </h4>
               <div style={{ fontSize: '2rem', fontWeight: 800, margin: '0.5rem 0' }}>
-                {pushUps} flexiones
+                {(langDict.pushUpResultCount || '{count} flexiones').replace('{count}', String(pushUps))}
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)' }}>
-                Tiempo en apnea: {seconds} segundos
+                {(langDict.pushUpApneaTime || 'Tiempo en apnea: {seconds} segundos').replace('{seconds}', String(seconds))}
               </div>
             </div>
 
@@ -239,7 +283,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               onClick={onClose}
               style={{ width: '100%', padding: '0.8rem', background: 'var(--zen-warm-amber, #ff7a00)', color: '#0a0e13', fontWeight: 700 }}
             >
-              Cerrar y Ver Progreso
+              {langDict.pushUpCloseBtn || 'Cerrar y Ver Progreso'}
             </button>
           </div>
         )}

@@ -16,6 +16,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck:strict": "tsc -p tsconfig.strict.json",
     "preview": "vite preview",
     "test": "node tests/runner.js",
     "test:platform": "node tests/runner-platform.js",
@@ -59,7 +60,9 @@
     "electron-builder": "^26.18.0",
     "typescript": "~5.8.3",
     "vite": "^6.4.6",
-    "wait-on": "^9.5.1"
+    "vite-plugin-pwa": "^0.21.1",
+    "wait-on": "^9.5.1",
+    "workbox-window": "^7.4.1"
   },
   "build": {
     "appId": "com.marodriguezd.zen",

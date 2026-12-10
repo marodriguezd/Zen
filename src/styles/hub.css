@@ -1744,3 +1744,29 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
   color: #4ca1af;
   border: 1px solid rgba(76, 161, 175, 0.3);
 }
+
+/* ---------------------------------------------------------------------------
+   Visible keyboard focus (Block 4, audit finding 21)
+   A real :focus-visible outline, drawn from the zen tokens, for every
+   interactive element of the hub shell and screens. Mouse/touch focus does
+   not trigger :focus-visible, so pointer UX is unchanged. Range inputs get
+   a thumb glow instead, since their outline is suppressed by design above.
+   --------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--zen-primary-cyan, #00f0ff);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--zen-primary-cyan, #00f0ff);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.18);
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.45);
+}
