@@ -46,7 +46,7 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
       const toggle = () => {
         currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
         env.documentElement.setAttribute('data-theme', currentTheme);
-        env.localStorage.setItem('omega_theme', currentTheme);
+        env.localStorage.setItem('zen_theme', currentTheme);
       };
 
       // Toggle 50 times in rapid succession
@@ -57,7 +57,7 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
       // 50 toggles from 'dark' should end back at 'dark'
       assert.strictEqual(currentTheme, 'dark');
       assert.strictEqual(env.documentElement.getAttribute('data-theme'), 'dark');
-      assert.strictEqual(env.localStorage.getItem('omega_theme'), 'dark');
+      assert.strictEqual(env.localStorage.getItem('zen_theme'), 'dark');
     } finally {
       env.cleanup();
     }
@@ -86,9 +86,9 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
     const hubCss = readProjectFile('src/styles/hub.css') || '';
     const vars = parseCssVariables(tokensCss + '\n' + hubCss);
 
-    const sm = parseInt(vars.get('--omega-radius-squircle-sm') || '0', 10);
-    const md = parseInt(vars.get('--omega-radius-squircle-md') || '0', 10);
-    const lg = parseInt(vars.get('--omega-radius-squircle-lg') || '0', 10);
+    const sm = parseInt(vars.get('--zen-radius-squircle-sm') || '0', 10);
+    const md = parseInt(vars.get('--zen-radius-squircle-md') || '0', 10);
+    const lg = parseInt(vars.get('--zen-radius-squircle-lg') || '0', 10);
 
     assert.ok(sm > 0, 'Small squircle radius must be greater than 0px');
     assert.ok(md > sm, 'Medium squircle radius must be strictly greater than small squircle radius');

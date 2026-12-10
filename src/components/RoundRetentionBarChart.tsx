@@ -40,7 +40,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
       style={{
         width: '100%',
         background: compact ? 'transparent' : 'rgba(255, 255, 255, 0.03)',
-        borderRadius: 'var(--omega-radius-squircle-md, 14px)',
+        borderRadius: 'var(--zen-radius-squircle-md, 14px)',
         border: compact ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
         padding: compact ? '0.4rem 0' : '0.85rem 1rem',
         marginTop: compact ? '0.35rem' : '0.85rem',
@@ -63,7 +63,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             style={{
               fontSize: '0.88rem',
               fontWeight: 700,
-              color: 'var(--omega-primary-cyan, #00f0ff)',
+              color: 'var(--zen-primary-cyan, #00f0ff)',
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem'
@@ -91,7 +91,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                   minWidth: compact ? '26px' : '36px',
                   fontSize: compact ? '0.74rem' : '0.82rem',
                   fontWeight: 600,
-                  color: isBestRound ? 'var(--omega-warm-amber, #ff7a00)' : 'var(--color-muted)',
+                  color: isBestRound ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--color-muted)',
                   textAlign: 'left'
                 }}
               >
@@ -102,7 +102,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                 style={{
                   flex: 1,
                   background: 'rgba(255, 255, 255, 0.06)',
-                  borderRadius: 'var(--omega-radius-squircle-sm, 6px)',
+                  borderRadius: 'var(--zen-radius-squircle-sm, 6px)',
                   height: compact ? '16px' : '22px',
                   position: 'relative',
                   overflow: 'hidden',
@@ -120,7 +120,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                     background: isBestRound
                       ? 'linear-gradient(90deg, #00d2ff 0%, #ff7a00 100%)'
                       : 'linear-gradient(90deg, rgba(0, 210, 255, 0.45) 0%, rgba(0, 240, 255, 0.8) 100%)',
-                    borderRadius: 'var(--omega-radius-squircle-sm, 6px)',
+                    borderRadius: 'var(--zen-radius-squircle-sm, 6px)',
                     transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
                   }}
                 />
@@ -168,8 +168,8 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}: <strong style={{ color: '#fff' }}>{validTimes.length}</strong>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-            <Trophy size={13} color="var(--omega-warm-amber, #ff7a00)" />
-            Max: <strong style={{ color: 'var(--omega-warm-amber, #ff7a00)' }}>{formatTimeDigital(maxInSession)}</strong>
+            <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />
+            Max: <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{formatTimeDigital(maxInSession)}</strong>
           </span>
         </div>
       )}

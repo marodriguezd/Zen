@@ -19,7 +19,7 @@ import {
   updateChallengeDay, 
   resetChallenge,
   recordColdSession
-} from '../services/omegaStore';
+} from '../services/zenStore';
 import { BreathingSphere } from './BreathingSphere';
 import { 
   playTransitionCue, 
@@ -49,7 +49,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const [prepCountdown, setPrepCountdown] = useState(5);
   const [timeLeft, setTimeLeft] = useState(15);
   const [isPacingActive, setIsPacingActive] = useState<boolean>(() => {
-    return localStorage.getItem('omega_cold_pacing') === 'true';
+    return localStorage.getItem('zen_cold_pacing') === 'true';
   });
   const timerRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
@@ -61,7 +61,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const togglePacing = () => {
     setIsPacingActive(prev => {
       const next = !prev;
-      localStorage.setItem('omega_cold_pacing', String(next));
+      localStorage.setItem('zen_cold_pacing', String(next));
       return next;
     });
   };
@@ -72,11 +72,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   };
 
   useEffect(() => {
-    window.addEventListener('omega-store-update', refreshData);
-    window.addEventListener('omega-sync', refreshData);
+    window.addEventListener('zen-store-update', refreshData);
+    window.addEventListener('zen-sync', refreshData);
     return () => {
-      window.removeEventListener('omega-store-update', refreshData);
-      window.removeEventListener('omega-sync', refreshData);
+      window.removeEventListener('zen-store-update', refreshData);
+      window.removeEventListener('zen-sync', refreshData);
     };
   }, []);
 
@@ -93,15 +93,15 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         }
       }
     };
-    window.addEventListener('omega-pause-session', handlePause);
+    window.addEventListener('zen-pause-session', handlePause);
     return () => {
-      window.removeEventListener('omega-pause-session', handlePause);
+      window.removeEventListener('zen-pause-session', handlePause);
     };
   }, []);
 
   // Emit active session state to prevent accidental tab navigation.
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('omega-session-state', {
+    window.dispatchEvent(new CustomEvent('zen-session-state', {
       detail: { app: 'challenge', active: isSessionActive }
     }));
   }, [isSessionActive]);
@@ -289,11 +289,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))' 
         }}
       >
-        <div className="round-info" style={{ color: 'var(--omega-warm-amber, #ff7a00)', fontWeight: 700 }}>
+        <div className="round-info" style={{ color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 700 }}>
           {langDict.challengeTitle || 'Reto de 20 Días'} • {langDict.dayLabel === '第' ? `第 ${currentDayItem.day} 天` : `${langDict.dayLabel || 'Día'} ${currentDayItem.day}`}
         </div>
 
-        <div className="instruction" style={{ color: sessionStage === 'prep' ? 'var(--omega-warm-amber, #ff7a00)' : 'var(--omega-cold-blue, #00d2ff)', fontSize: '1.3rem', fontWeight: 700, minHeight: '2rem' }}>
+        <div className="instruction" style={{ color: sessionStage === 'prep' ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--zen-cold-blue, #00d2ff)', fontSize: '1.3rem', fontWeight: 700, minHeight: '2rem' }}>
           {instructionTitle}
         </div>
 
@@ -307,7 +307,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               alignItems: 'center',
               gap: '0.4rem',
               backgroundColor: isPacingActive ? 'rgba(0, 210, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${isPacingActive ? 'var(--omega-cold-blue, #00d2ff)' : 'rgba(255, 255, 255, 0.15)'}`,
+              border: `1px solid ${isPacingActive ? 'var(--zen-cold-blue, #00d2ff)' : 'rgba(255, 255, 255, 0.15)'}`,
               color: isPacingActive ? '#00d2ff' : 'var(--color-muted)',
               padding: '0.25rem 0.75rem',
               borderRadius: '9999px',
@@ -411,13 +411,13 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         style={{ 
           width: '100%', 
           marginBottom: '1.2rem',
-          border: '1px solid var(--omega-warm-amber, #ff7a00)',
+          border: '1px solid var(--zen-warm-amber, #ff7a00)',
           boxShadow: '0 4px 20px rgba(255, 122, 0, 0.15)'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={20} color="var(--omega-warm-amber, #ff7a00)" />
+            <Sparkles size={20} color="var(--zen-warm-amber, #ff7a00)" />
             <h4 style={{ margin: 0, fontSize: '1.1rem' }}>
               {langDict.dayLabel === '第' ? `第 ${currentDayItem.day} 天` : `${langDict.dayLabel || 'Día'} ${currentDayItem.day}`} ({currentDayItem.targetSec}s)
             </h4>
@@ -443,7 +443,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           onClick={() => startDaySession(currentDayItem)}
           style={{ 
             width: '100%', 
-            background: 'linear-gradient(135deg, var(--omega-warm-amber, #ff7a00), var(--omega-cold-blue, #00d2ff))',
+            background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), var(--zen-cold-blue, #00d2ff))',
             color: '#fff',
             display: 'flex',
             alignItems: 'center',
@@ -478,12 +478,12 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                           ? 'rgba(255, 122, 0, 0.22)' 
                           : 'rgba(255, 255, 255, 0.03)',
                       border: isSelected 
-                        ? '2px solid var(--omega-warm-amber, #ff7a00)' 
+                        ? '2px solid var(--zen-warm-amber, #ff7a00)' 
                         : d.completed 
                           ? '1px solid rgba(46, 204, 113, 0.55)' 
                           : '1px solid rgba(255, 255, 255, 0.06)',
                       boxShadow: d.completed ? '0 2px 8px rgba(46, 204, 113, 0.15)' : 'none',
-                      borderRadius: 'var(--omega-radius-squircle-sm, 12px)',
+                      borderRadius: 'var(--zen-radius-squircle-sm, 12px)',
                       padding: '0.55rem 0.2rem',
                       display: 'flex',
                       flexDirection: 'column',
@@ -505,7 +505,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                           width: 6, 
                           height: 6, 
                           borderRadius: '50%', 
-                          background: isSelected ? 'var(--omega-warm-amber, #ff7a00)' : 'rgba(255, 255, 255, 0.22)',
+                          background: isSelected ? 'var(--zen-warm-amber, #ff7a00)' : 'rgba(255, 255, 255, 0.22)',
                           margin: '4px 0 5px' 
                         }} 
                       />

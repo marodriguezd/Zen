@@ -5,28 +5,28 @@ export interface SubAppSyncDetail {
   app?: string;
 }
 
-export interface OmegaSessionStateDetail {
+export interface ZenSessionStateDetail {
   active: boolean;
   isPaused?: boolean;
   app: 'bubble' | 'hydro' | 'challenge';
 }
 
-export interface OmegaPauseSessionDetail {
+export interface ZenPauseSessionDetail {
   pause: boolean;
   exit?: boolean;
 }
 
-export interface OmegaTabChangeDetail {
+export interface ZenTabChangeDetail {
   tab: string;
 }
 
 declare global {
   interface WindowEventMap {
-    'omega-sync': CustomEvent<void>;
+    'zen-sync': CustomEvent<void>;
     'subapp-sync': CustomEvent<SubAppSyncDetail>;
-    'omega-session-state': CustomEvent<OmegaSessionStateDetail>;
-    'omega-pause-session': CustomEvent<OmegaPauseSessionDetail>;
-    'omega-store-update': CustomEvent<void>;
-    'omega-tab-change': CustomEvent<OmegaTabChangeDetail>;
+    'zen-session-state': CustomEvent<ZenSessionStateDetail>;
+    'zen-pause-session': CustomEvent<ZenPauseSessionDetail>;
+    'zen-store-update': CustomEvent<void>;
+    'zen-tab-change': CustomEvent<ZenTabChangeDetail>;
   }
 }

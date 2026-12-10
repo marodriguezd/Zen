@@ -1,11 +1,11 @@
-# 🌌 Omega - Hub de Respiración Consciente y Adaptación al Frío
+# 🌌 Zen - Hub de Respiración Consciente y Adaptación al Frío
 
 <div align="center">
-  <img src="public/assets/icon.svg" alt="Logo de Omega" width="128" height="128">
+  <img src="public/assets/icon.svg" alt="Logo de Zen" width="128" height="128">
   <h3>Suite de Código Abierto de Respiración Consciente, Frío y Vitalidad para Android</h3>
 
-  [![Build & Release Android APK](https://github.com/marodriguezd/Omega/actions/workflows/android.yml/badge.svg)](https://github.com/marodriguezd/Omega/actions/workflows/android.yml)
-  [![Última Versión](https://img.shields.io/github/v/release/marodriguezd/Omega?color=4ca1af&label=Android%20APK)](https://github.com/marodriguezd/Omega/releases/latest)
+  [![Build & Release Android APK](https://github.com/marodriguezd/Zen/actions/workflows/android.yml/badge.svg)](https://github.com/marodriguezd/Zen/actions/workflows/android.yml)
+  [![Última Versión](https://img.shields.io/github/v/release/marodriguezd/Zen?color=4ca1af&label=Android%20APK)](https://github.com/marodriguezd/Zen/releases/latest)
   [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
   [![Hecho con](https://img.shields.io/badge/Hecho%20con-React%2019%20%2B%20Vite%20%2B%20TS-61DAFB?logo=react&logoColor=white)](https://react.dev/)
   [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg)](LICENSE)
@@ -19,7 +19,7 @@
 
 ## 🌟 Descripción
 
-**Omega v1.0** es una aplicación móvil nativa para Android y hub de salud 100% libre e independiente desarrollado con **Capacitor 8**, **React 19** y **Vite**. Omega proporciona un entorno con privacidad total (sin telemetría ni publicidad), combinando respiración consciente profunda, retención en apnea, pautas progresivas de adaptación al agua fría, reto de flexiones en apnea y analítica gamificada:
+**Zen v1.0** es una aplicación móvil nativa para Android y hub de salud 100% libre e independiente desarrollado con **Capacitor 8**, **React 19** y **Vite**. Zen proporciona un entorno con privacidad total (sin telemetría ni publicidad), combinando respiración consciente profunda, retención en apnea, pautas progresivas de adaptación al agua fría, reto de flexiones en apnea y analítica gamificada:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Respiración rítmica guiada, cronómetro de retención pulmonar en vacío y recuperación de 15 segundos con geometría hexagonal redondeada.
 2. ❄️ **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Temporizador interactivo de terapia de contraste (frío/calor), ducha fría libre y asistente para baños de hielo.
@@ -33,15 +33,15 @@
 
 Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
-👉 **[Descargar Zen-1.0.4.apk (v1.0.4)](https://github.com/marodriguezd/Omega/releases/download/v1.0.4/Zen-1.0.4.apk)**
+👉 **[Descargar Zen-1.0.4.apk (v1.0.4)](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.apk)**
 
-**v1.0.4 es la versión oficial multiplataforma**. Las versiones de escritorio de la misma release — `Zen-1.0.4.dmg` (macOS), `Zen-1.0.4.msi` (Windows), `Zen-1.0.4.AppImage` (Linux) — están adjuntas en la [página de la release v1.0.4](https://github.com/marodriguezd/Omega/releases/tag/v1.0.4). Verifica Android con `sha256sum -c SHA256SUMS-android.txt` y escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
+**v1.0.4 es la versión oficial multiplataforma**. Las versiones de escritorio de la misma release — `Zen-1.0.4.dmg` (macOS), `Zen-1.0.4.msi` (Windows), `Zen-1.0.4.AppImage` (Linux) — están adjuntas en la [página de la release v1.0.4](https://github.com/marodriguezd/Zen/releases/tag/v1.0.4). Verifica Android con `sha256sum -c SHA256SUMS-android.txt` y escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
 
 ### Pasos de Instalación:
 1. Abre el enlace anterior desde el navegador de tu móvil Android y descarga `Zen-1.0.4.apk`.
 2. Toca la notificación de descarga o localiza el archivo en tu carpeta de **Descargas**.
 3. Si Android te lo solicita, activa la opción **"Permitir desde esta fuente"** para tu navegador o gestor de archivos.
-4. Pulsa **Instalar** y ¡abre Omega en tu dispositivo!
+4. Pulsa **Instalar** y ¡abre Zen en tu dispositivo!
 
 ---
 
@@ -82,7 +82,7 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
 ## ⚖️ Aviso Legal y Descargo de Marcas
 
-- **Proyecto Independiente**: Omega es un proyecto de software libre independiente y **no está afiliado, patrocinado, respaldado ni oficialmente vinculado** a Wim Hof, Innerfire B.V., ni a ninguna de sus filiales o entidades comerciales.
+- **Proyecto Independiente**: Zen es un proyecto de software libre independiente y **no está afiliado, patrocinado, respaldado ni oficialmente vinculado** a Wim Hof, Innerfire B.V., ni a ninguna de sus filiales o entidades comerciales.
 - **Uso Justo Nominativo**: Cualquier alusión a "Wim Hof", "Método Wim Hof" o términos similares se realiza con carácter estrictamente descriptivo, informativo e histórico (*Nominative Fair Use*), para hacer referencia a las técnicas de respiración consciente e hidroterapia tradicionales.
 - **Aviso de Salud y Seguridad**: Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua (piscinas, bañeras), conduciendo, de pie o manejando maquinaria. Nunca practiques inmersión en frío en solitario en aguas abiertas; sal del frío y respira con normalidad si sientes mareo, entumecimiento o malestar. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.
 
@@ -91,8 +91,8 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
 ## 🛠️ Arquitectura y Stack Tecnológico
 
 - **Estructura Monorepo**: Gestionado con **PNPM Workspaces** y **Git Submodules**, manteniendo sincronizados `Bubble-Breathing` e `Hydrocicle`.
-- **Capacitor 8 Android**: Wrapper nativo que genera el proyecto Android Gradle oficial en `android/` (`com.marodriguezd.omega`).
-- **CI/CD Automatizado**: Flujo de GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)) con OpenJDK 21, Android SDK y Gradle para compilar, probar y publicar `Omega.apk` automáticamente.
+- **Capacitor 8 Android**: Wrapper nativo que genera el proyecto Android Gradle oficial en `android/` (`com.marodriguezd.zen`).
+- **CI/CD Automatizado**: Flujo de GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)) con OpenJDK 21, Android SDK y Gradle para compilar, probar y publicar `Zen.apk` automáticamente.
 
 ---
 
@@ -104,8 +104,8 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
 ### Clonar y Ejecutar
 ```bash
-git clone --recursive https://github.com/marodriguezd/Omega.git
-cd Omega
+git clone --recursive https://github.com/marodriguezd/Zen.git
+cd Zen
 pnpm install
 pnpm test
 pnpm dev

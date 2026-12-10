@@ -17,7 +17,7 @@ import {
   Snowflake,
   Info
 } from 'lucide-react';
-import { useOmegaStats, formatTimeSeconds } from '../hooks/useOmegaStats';
+import { useZenStats, formatTimeSeconds } from '../hooks/useZenStats';
 import { ZoomModal } from './ZoomModal';
 import { PushUpModal } from './PushUpModal';
 import { AboutModal } from './AboutModal';
@@ -54,7 +54,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   currentZoom,
   onZoomChange,
 }) => {
-  const { stats } = useOmegaStats();
+  const { stats } = useZenStats();
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [isPushUpModalOpen, setIsPushUpModalOpen] = useState(false);
@@ -70,8 +70,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <img src="/assets/zen-icon.svg" alt="Zen" />
           </div>
           <div className="hub-brand-titles">
-            <h1>{langDict.omegaTitle || 'Zen'}</h1>
-            <p>{langDict.omegaSubtitle || 'Hub de Bienestar y Vitalidad'}</p>
+            <h1>{langDict.zenTitle || 'Zen'}</h1>
+            <p>{langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}</p>
           </div>
         </div>
 
@@ -245,7 +245,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         <div className="quick-card" style={{ borderColor: 'rgba(255, 122, 0, 0.4)' }} onClick={() => onNavigate('challenges')}>
           <div className="quick-card-top">
-            <div className="quick-card-icon" style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--omega-warm-amber, #ff7a00)' }}>
+            <div className="quick-card-icon" style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--zen-warm-amber, #ff7a00)' }}>
               <Award size={22} />
             </div>
             <ChevronRight size={18} color="var(--color-muted)" />
@@ -255,7 +255,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <p>{langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría.'}</p>
           </div>
           <div className="quick-card-action">
-            <span style={{ color: 'var(--omega-warm-amber, #ff7a00)' }}>{langDict.viewChallengeBtn || 'Ver Reto'}</span>
+            <span style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{langDict.viewChallengeBtn || 'Ver Reto'}</span>
             <ChevronRight size={14} />
           </div>
         </div>
@@ -336,7 +336,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: '1.8rem 1rem',
-                  borderRadius: 'var(--omega-radius-squircle-sm, 12px)',
+                  borderRadius: 'var(--zen-radius-squircle-sm, 12px)',
                   background: 'rgba(255, 255, 255, 0.02)',
                   border: '1px dashed rgba(255, 255, 255, 0.08)',
                   gap: '0.5rem',

@@ -1,4 +1,4 @@
-# Third-party notices — Omega v1.0.0
+# Third-party notices — Zen v1.0.0
 
 Only factual, directly verifiable information. No legal conclusions are made
 here; the project owner is responsible for license compliance review.

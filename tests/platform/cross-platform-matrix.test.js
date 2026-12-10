@@ -11,8 +11,8 @@ describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   });
 
   it('P16. Storage flows through one abstraction on every runtime', () => {
-    const store = readProjectFile('src/services/omegaStore.ts') || '';
-    assert.match(store, /platform\/storage|storageGetJson|storageSetJson/, 'omegaStore must use the platform storage abstraction');
+    const store = readProjectFile('src/services/zenStore.ts') || '';
+    assert.match(store, /platform\/storage|storageGetJson|storageSetJson/, 'zenStore must use the platform storage abstraction');
   });
 
   it('P17. Audio/haptics stay platform-agnostic (Web Audio + abstraction)', () => {
@@ -59,7 +59,7 @@ describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   });
 
   it('P19. Offline-first: persistence never requires network', () => {
-    const store = readProjectFile('src/services/omegaStore.ts') || '';
+    const store = readProjectFile('src/services/zenStore.ts') || '';
     assert.doesNotMatch(store, /fetch\s*\(\s*['"]https?:/, 'store must not fetch remote state over network');
   });
 });

@@ -1,4 +1,4 @@
-package com.marodriguezd.omega;
+package com.marodriguezd.zen;
 
 import android.os.Bundle;
 import android.view.View;

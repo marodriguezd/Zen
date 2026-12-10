@@ -1,5 +1,5 @@
 /**
- * Tier 5: Real behaviour tests for src/services/omegaStore.ts (Block 1 —
+ * Tier 5: Real behaviour tests for src/services/zenStore.ts (Block 1 —
  * safe persistence). Unlike the string-matching suites, these transpile the
  * actual TypeScript sources with the project's own `typescript` dependency
  * and execute them against a mock localStorage with fault injection.
@@ -7,6 +7,10 @@
  * Covers audit findings 1 (validated, atomic import), 2 (defensive load +
  * quarantine), 5 (ISO dates and complete legacy sync) and 6 (persistence
  * failures are propagated, not silently reported as success).
+ *
+ * The second describe block covers the Omega -> Zen clean rename: automatic
+ * `omega_*` -> `zen_*` key migration at startup and acceptance of legacy
+ * backups (Omega appName, `omega_*` config spellings).
  */
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert';
@@ -23,7 +27,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 // --- Transpile the real sources to CJS in a temp dir -----------------------
 const ts = require('typescript');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-store-test-'));
-for (const rel of ['src/platform/storage.ts', 'src/services/omegaStore.ts']) {
+for (const rel of ['src/platform/storage.ts', 'src/services/zenStore.ts']) {
   const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
@@ -34,7 +38,7 @@ for (const rel of ['src/platform/storage.ts', 'src/services/omegaStore.ts']) {
   fs.writeFileSync(outPath, outputText);
 }
 const storage = require(path.join(tmpDir, 'platform', 'storage.js'));
-const store = require(path.join(tmpDir, 'services', 'omegaStore.js'));
+const store = require(path.join(tmpDir, 'services', 'zenStore.js'));
 
 // --- Mock localStorage with fault injection --------------------------------
 class MockStorage {
@@ -76,14 +80,14 @@ function freshStorage() {
   return mock;
 }
 
-const STORE_KEY = 'omega_wimhof_store';
-const PREV_KEY = 'omega_wimhof_store_prev';
+const STORE_KEY = 'zen_wimhof_store';
+const PREV_KEY = 'zen_wimhof_store_prev';
 const BUBBLE_KEY = 'bubbleBreathingHistory';
 const HYDRO_KEY = 'hydrocicleHistory';
 
 function backupPayload(overrides = {}) {
   return JSON.stringify({
-    appName: 'Omega Wim Hof Method Suite',
+    appName: 'Zen Wim Hof Method Suite',
     exportedAt: '2024-03-01T00:00:00.000Z',
     version: 1,
     data: {
@@ -116,7 +120,7 @@ const ISO_COLD = {
   rounds: 2
 };
 
-describe('Tier 5: omegaStore safe persistence', () => {
+describe('Tier 5: zenStore safe persistence', () => {
   beforeEach(() => {
     freshStorage();
   });
@@ -166,7 +170,7 @@ describe('Tier 5: omegaStore safe persistence', () => {
 
   it('T5.S3: future-version and unrelated JSON are rejected', () => {
     const futurePayload = JSON.stringify({
-      appName: 'Omega Wim Hof Method Suite',
+      appName: 'Zen Wim Hof Method Suite',
       version: 999,
       data: { version: 999, breathingHistory: [], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] }
     });
@@ -212,7 +216,7 @@ describe('Tier 5: omegaStore safe persistence', () => {
     mock.removeItem(PREV_KEY);
     const bubbleBefore = mock.getItem(BUBBLE_KEY);
 
-    mock.failKeys.add('omega_badges');
+    mock.failKeys.add('zen_badges');
     const result = store.importBackupJson(backupPayload({
       breathingHistory: [ISO_BREATHING],
       coldHistory: [ISO_COLD]
@@ -263,13 +267,13 @@ describe('Tier 5: omegaStore safe persistence', () => {
     mock.setItem(BUBBLE_KEY, '##bad##');
     const loaded = store.loadWimHofStore();
     assert.deepStrictEqual(loaded.breathingHistory, []);
-    assert.strictEqual(mock.getItem('omega_wimhof_store_quarantine'), '{not json');
+    assert.strictEqual(mock.getItem('zen_wimhof_store_quarantine'), '{not json');
     assert.strictEqual(mock.getItem('bubbleBreathingHistory_quarantine'), '##bad##');
 
     // A second corruption must not overwrite the first quarantined copy.
     mock.setItem(STORE_KEY, '{second corruption');
     store.loadWimHofStore();
-    assert.strictEqual(mock.getItem('omega_wimhof_store_quarantine'), '{not json');
+    assert.strictEqual(mock.getItem('zen_wimhof_store_quarantine'), '{not json');
   });
 
   it('T5.S9: legacy ISO dates survive migration exactly (never become "today")', () => {
@@ -335,5 +339,93 @@ describe('Tier 5: omegaStore safe persistence', () => {
     const bubbleLegacy = JSON.parse(mock.getItem(BUBBLE_KEY));
     const totalRetention = bubbleLegacy.reduce((sum, item) => sum + (Number(item.retentionSeconds) || 0), 0);
     assert.strictEqual(totalRetention, 245);
+  });
+});
+
+describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
+  beforeEach(() => {
+    freshStorage();
+  });
+
+  const LEGACY_KEYS = {
+    omega_wimhof_store: JSON.stringify({ version: 1, breathingHistory: [ISO_BREATHING], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] }),
+    omega_wimhof_store_prev: '{"version":1,"breathingHistory":[]}',
+    omega_wimhof_store_quarantine: '{not json',
+    omega_pushup_history: '[{"id":"p-1"}]',
+    omega_challenge_days: '[{"day":1}]',
+    omega_badges: '[{"id":"first_breath"}]',
+    omega_language: 'en',
+    omega_theme: 'light',
+    omega_zoom: '125',
+    omega_cold_pacing: 'true'
+  };
+
+  it('T5.M1: seeded omega_* keys migrate to zen_* with values intact and legacy keys removed', () => {
+    for (const [key, value] of Object.entries(LEGACY_KEYS)) mock.setItem(key, value);
+
+    storage.migrateLegacyStorageKeys();
+
+    for (const [legacyKey, value] of Object.entries(LEGACY_KEYS)) {
+      const newKey = legacyKey.replace(/^omega_/, 'zen_');
+      assert.strictEqual(mock.getItem(newKey), value, `${newKey} must hold the legacy value verbatim`);
+      assert.strictEqual(mock.getItem(legacyKey), null, `${legacyKey} must be removed after migration`);
+    }
+
+    // The migrated store loads through the normal path.
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.strictEqual(loaded.breathingHistory[0].id, 'b-2024-01-15');
+  });
+
+  it('T5.M2: migration is idempotent — a second pass changes nothing', () => {
+    for (const [key, value] of Object.entries(LEGACY_KEYS)) mock.setItem(key, value);
+    storage.migrateLegacyStorageKeys();
+    const afterFirst = Array.from(mock.map.entries()).sort();
+
+    storage.migrateLegacyStorageKeys();
+    assert.deepStrictEqual(Array.from(mock.map.entries()).sort(), afterFirst);
+  });
+
+  it('T5.M3: an existing zen_* value is never overwritten by a legacy one', () => {
+    mock.setItem('omega_language', 'en');
+    mock.setItem('zen_language', 'fr');
+    storage.migrateLegacyStorageKeys();
+    assert.strictEqual(mock.getItem('zen_language'), 'fr');
+  });
+
+  it('T5.M4: a legacy Omega backup imports and its omega_* configs land on zen_* keys', () => {
+    const legacyBackup = JSON.stringify({
+      appName: 'Omega Wim Hof Method Suite',
+      exportedAt: '2024-03-01T00:00:00.000Z',
+      version: 1,
+      data: {
+        version: 1,
+        breathingHistory: [ISO_BREATHING],
+        coldHistory: [ISO_COLD],
+        pushUpHistory: [],
+        challengeDays: [],
+        badges: []
+      },
+      configs: {
+        omega_language: 'en',
+        omega_theme: 'light',
+        omega_zoom: '125'
+      }
+    });
+    const result = store.importBackupJson(legacyBackup, 'overwrite');
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(mock.getItem('zen_language'), 'en');
+    assert.strictEqual(mock.getItem('zen_theme'), 'light');
+    assert.strictEqual(mock.getItem('zen_zoom'), '125');
+    assert.strictEqual(mock.getItem('omega_language'), null, 'import must write the new key spelling only');
+    assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
+  });
+
+  it('T5.M5: export uses the Zen appName, zen_* config keys and current values', () => {
+    mock.setItem('zen_language', 'de');
+    const parsed = JSON.parse(store.exportBackupJson());
+    assert.strictEqual(parsed.appName, 'Zen Wim Hof Method Suite');
+    assert.strictEqual(parsed.configs.zen_language, 'de');
+    assert.strictEqual(parsed.configs.omega_language, undefined);
   });
 });

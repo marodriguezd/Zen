@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.marodriguezd.omega',
+  appId: 'com.marodriguezd.zen',
   appName: 'Zen',
   webDir: 'dist',
   server: {

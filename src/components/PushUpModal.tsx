@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, X, Plus, Check, Award, Flame } from 'lucide-react';
 import { BreathingSphere } from './BreathingSphere';
-import { recordPushUpSession } from '../services/omegaStore';
+import { recordPushUpSession } from '../services/zenStore';
 import { playSingingBowl, playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
 
@@ -112,7 +112,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
           <X size={20} />
         </button>
 
-        <h3 style={{ margin: '0 0 0.4rem', fontSize: '1.25rem', color: 'var(--omega-warm-amber, #ff7a00)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
+        <h3 style={{ margin: '0 0 0.4rem', fontSize: '1.25rem', color: 'var(--zen-warm-amber, #ff7a00)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
           <Award size={22} />
           <span>{langDict.pushUpTitle || 'Test de Flexiones en Apnea'}</span>
         </h3>
@@ -124,7 +124,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
         {phase === 'idle' && (
           <div>
             <div style={{ margin: '2rem 0' }}>
-              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--omega-warm-amber, #ff7a00)' }}>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--zen-warm-amber, #ff7a00)' }}>
                 0
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)' }}>
@@ -137,7 +137,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               onClick={startTest}
               style={{
                 width: '100%',
-                background: 'linear-gradient(135deg, var(--omega-warm-amber, #ff7a00), #ff9d00)',
+                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), #ff9d00)',
                 color: '#0a0e13',
                 fontWeight: 700
               }}
@@ -149,7 +149,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
 
         {phase === 'holding' && (
           <div>
-            <div style={{ fontSize: '0.9rem', color: 'var(--omega-primary-cyan, #00f0ff)', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: '0.9rem', color: 'var(--zen-primary-cyan, #00f0ff)', marginBottom: '0.5rem' }}>
               Apnea activa: {Math.floor(seconds / 60)}:{(seconds % 60).toString().padStart(2, '0')}
             </div>
 
@@ -161,7 +161,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
                 margin: '1rem auto',
                 borderRadius: '50%',
                 background: 'rgba(255, 122, 0, 0.15)',
-                border: '3px solid var(--omega-warm-amber, #ff7a00)',
+                border: '3px solid var(--zen-warm-amber, #ff7a00)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -175,7 +175,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               <div style={{ fontSize: '3.6rem', fontWeight: 900, color: '#fff' }}>
                 {pushUps}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--omega-warm-amber, #ff7a00)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 600 }}>
                 ¡TOCA POR CADA FLEXIÓN!
               </div>
             </div>
@@ -186,7 +186,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               style={{
                 width: '100%',
                 marginTop: '1rem',
-                background: 'var(--omega-success-green, #2ecc71)',
+                background: 'var(--zen-success-green, #2ecc71)',
                 color: '#fff',
                 fontWeight: 700
               }}
@@ -214,7 +214,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             <button
               className="modal-btn primary"
               onClick={onClose}
-              style={{ width: '100%', padding: '0.8rem', background: 'var(--omega-warm-amber, #ff7a00)', color: '#0a0e13', fontWeight: 700 }}
+              style={{ width: '100%', padding: '0.8rem', background: 'var(--zen-warm-amber, #ff7a00)', color: '#0a0e13', fontWeight: 700 }}
             >
               Cerrar y Ver Progreso
             </button>

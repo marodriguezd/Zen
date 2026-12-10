@@ -11,7 +11,7 @@ export interface RecentActivityItem {
   sensations?: string[];
 }
 
-export interface OmegaStats {
+export interface ZenStats {
   totalBreathingSessions: number;
   totalRetentionSeconds: number;
   totalHydroSessions: number;
@@ -73,8 +73,8 @@ export function formatTimeSeconds(seconds: number): string {
   return s > 0 ? `${m}m ${s}s` : `${m}m`;
 }
 
-export function useOmegaStats() {
-  const [stats, setStats] = useState<OmegaStats>({
+export function useZenStats() {
+  const [stats, setStats] = useState<ZenStats>({
     totalBreathingSessions: 0,
     totalRetentionSeconds: 0,
     totalHydroSessions: 0,
@@ -171,11 +171,11 @@ export function useOmegaStats() {
   useEffect(() => {
     loadStats();
     window.addEventListener('storage', loadStats);
-    window.addEventListener('omega-sync', loadStats);
+    window.addEventListener('zen-sync', loadStats);
     window.addEventListener('subapp-sync', loadStats);
     return () => {
       window.removeEventListener('storage', loadStats);
-      window.removeEventListener('omega-sync', loadStats);
+      window.removeEventListener('zen-sync', loadStats);
       window.removeEventListener('subapp-sync', loadStats);
     };
   }, [loadStats]);

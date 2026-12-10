@@ -96,7 +96,7 @@
 }
 
 /* Modal enter/exit keyframes */
-@keyframes omegaModalIn {
+@keyframes zenModalIn {
   from {
     opacity: 0;
     transform: scale(0.92) translate3d(0, 12px, 0);
@@ -107,7 +107,7 @@
   }
 }
 
-@keyframes omegaModalOut {
+@keyframes zenModalOut {
   from {
     opacity: 1;
     transform: scale(1) translate3d(0, 0, 0);
@@ -118,7 +118,7 @@
   }
 }
 
-@keyframes omegaFadeIn {
+@keyframes zenFadeIn {
   from {
     opacity: 0;
   }
@@ -127,7 +127,7 @@
   }
 }
 
-@keyframes omegaFadeOut {
+@keyframes zenFadeOut {
   from {
     opacity: 1;
   }
@@ -195,7 +195,7 @@
 }
 
 /* Tab and view transitions */
-.omega-views-container {
+.zen-views-container {
   flex: 1 1 auto;
   position: relative;
   width: 100%;
@@ -206,7 +206,7 @@
   box-sizing: border-box;
 }
 
-.omega-view {
+.zen-view {
   position: absolute;
   top: 0;
   left: 0;
@@ -229,8 +229,8 @@
   z-index: 1;
 }
 
-.omega-view.active,
-.omega-view:not(.hidden) {
+.zen-view.active,
+.zen-view:not(.hidden) {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -240,7 +240,7 @@
   z-index: 2;
 }
 
-.omega-view.hidden {
+.zen-view.hidden {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -248,7 +248,7 @@
   z-index: 1;
 }
 
-.omega-view .screen {
+.zen-view .screen {
   animation: viewScreenEnter 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
   will-change: opacity, transform;
 }
@@ -322,11 +322,11 @@
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .omega-view,
+  .zen-view,
   .modal-overlay,
   .modal-content,
   .nav-tab-indicator,
-  .omega-view .screen,
+  .zen-view .screen,
   .streak-flame,
   .breathing-sphere.pulsing,
   .hexagon.pulsing {

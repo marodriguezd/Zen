@@ -8,12 +8,12 @@
 //   (first copy kept) instead of crashing every app start.
 // - Imports are validated and atomic: the new store is fully built and its
 //   badges evaluated in memory before anything is written, the previous
-//   store is kept under `omega_wimhof_store_prev`, and if any write fails
+//   store is kept under `zen_wimhof_store_prev`, and if any write fails
 //   every touched key is rolled back to its previous raw value.
-// - Storage keys intentionally keep their historical `omega_*` names: they
-//   are stable internal identifiers, and renaming them without a migration
-//   would erase every existing user's history. The sanitizers below are
-//   prefix-agnostic so a future key migration only has to move raw values.
+// - Storage keys use the `zen_*` prefix since the Omega -> Zen clean rename.
+//   Releases up to v1.0.4 wrote `omega_*` keys; platform/storage migrates
+//   them automatically at startup (copy + delete), so no user history is
+//   lost. The sanitizers below are prefix-agnostic.
 
 export interface BreathingSessionRecord {
   id: string;
@@ -124,13 +124,13 @@ export const STORE_VERSION = 1;
 const ACCEPTED_BACKUP_APP_NAMES = ['Omega Wim Hof Method Suite', 'Zen Wim Hof Method Suite'];
 
 const STORAGE_KEYS = {
-  STORE: 'omega_wimhof_store',
-  STORE_PREV: 'omega_wimhof_store_prev',
+  STORE: 'zen_wimhof_store',
+  STORE_PREV: 'zen_wimhof_store_prev',
   BUBBLE_HISTORY: 'bubbleBreathingHistory',
   HYDRO_HISTORY: 'hydrocicleHistory',
-  PUSHUP_HISTORY: 'omega_pushup_history',
-  CHALLENGE: 'omega_challenge_days',
-  BADGES: 'omega_badges'
+  PUSHUP_HISTORY: 'zen_pushup_history',
+  CHALLENGE: 'zen_challenge_days',
+  BADGES: 'zen_badges'
 };
 
 function safeGetJson<T>(key: string, fallback: T): T {
@@ -648,7 +648,7 @@ export function evaluateAndPersistBadges(store: WimHofStoreData, currentStreak?:
     safeSetJson(STORAGE_KEYS.BADGES, store.badges);
     safeSetJson(STORAGE_KEYS.STORE, store);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('omega-badge-unlocked', { detail: { badges: store.badges } }));
+      window.dispatchEvent(new CustomEvent('zen-badge-unlocked', { detail: { badges: store.badges } }));
     }
   }
   return changed;
@@ -786,22 +786,22 @@ export function resetChallenge(): boolean {
 // Dispatch cross-view sync events.
 export function broadcastStoreUpdate(): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent('omega-sync'));
-  window.dispatchEvent(new CustomEvent('omega-store-update'));
+  window.dispatchEvent(new CustomEvent('zen-sync'));
+  window.dispatchEvent(new CustomEvent('zen-store-update'));
 }
 
 // Export state and settings as JSON string.
 export function exportBackupJson(): string {
   const store = loadWimHofStore();
   const exportPayload = {
-    appName: 'Omega Wim Hof Method Suite',
+    appName: 'Zen Wim Hof Method Suite',
     exportedAt: new Date().toISOString(),
     version: store.version,
     data: store,
     configs: {
-      omega_language: storageGetItem('omega_language') || 'es',
-      omega_theme: storageGetItem('omega_theme') || 'dark',
-      omega_zoom: storageGetItem('omega_zoom') || '100',
+      zen_language: storageGetItem('zen_language') || 'es',
+      zen_theme: storageGetItem('zen_theme') || 'dark',
+      zen_zoom: storageGetItem('zen_zoom') || '100',
       bubbleBreathingConfig: safeGetJson('bubbleBreathingConfig', {}),
       hydrocicleConfig: safeGetJson('hydrocicleConfig', {})
     }
@@ -841,19 +841,19 @@ export async function shareBackupJson(): Promise<boolean> {
     const jsonStr = exportBackupJson();
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       const dateStr = new Date().toISOString().split('T')[0];
-      const filename = `omega_wimhof_backup_${dateStr}.json`;
+      const filename = `zen_wimhof_backup_${dateStr}.json`;
       if (typeof File !== 'undefined' && typeof navigator.canShare === 'function') {
         const file = new File([jsonStr], filename, { type: 'application/json' });
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: 'Omega Wim Hof Backup',
+            title: 'Zen Wim Hof Backup',
             files: [file]
           });
           return true;
         }
       }
       await navigator.share({
-        title: 'Omega Wim Hof Backup',
+        title: 'Zen Wim Hof Backup',
         text: jsonStr
       });
       return true;
@@ -874,7 +874,7 @@ export function triggerBackupDownload(): boolean {
     const dateStr = new Date().toISOString().split('T')[0];
     const link = document.createElement('a');
     link.href = url;
-    link.download = `omega_wimhof_backup_${dateStr}.json`;
+    link.download = `zen_wimhof_backup_${dateStr}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -894,7 +894,7 @@ export interface ImportBackupResult {
 
 // Import state from a JSON backup. The payload is fully validated and the
 // merged store is built and badge-evaluated in memory before anything is
-// persisted; the previous store is kept under `omega_wimhof_store_prev`
+// persisted; the previous store is kept under `zen_wimhof_store_prev`
 // (see restorePreviousStore) and every write is rolled back if one fails,
 // so a rejected or half-written import never touches the live data.
 export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 'merge'): ImportBackupResult {
@@ -1045,9 +1045,15 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
   // Restore configs if included and well-formed.
   if (isPlainObject(parsed.configs)) {
     const configs = parsed.configs;
-    if (typeof configs.omega_language === 'string') entries.push({ key: 'omega_language', value: configs.omega_language });
-    if (typeof configs.omega_theme === 'string') entries.push({ key: 'omega_theme', value: configs.omega_theme });
-    if (typeof configs.omega_zoom === 'string' || typeof configs.omega_zoom === 'number') entries.push({ key: 'omega_zoom', value: String(configs.omega_zoom) });
+    // Config keys are accepted in both spellings: backups exported before
+    // the rename carry `omega_*`, current ones carry `zen_*`. Values are
+    // always written under the new `zen_*` keys.
+    const language = configs.zen_language ?? configs.omega_language;
+    const theme = configs.zen_theme ?? configs.omega_theme;
+    const zoom = configs.zen_zoom ?? configs.omega_zoom;
+    if (typeof language === 'string') entries.push({ key: 'zen_language', value: language });
+    if (typeof theme === 'string') entries.push({ key: 'zen_theme', value: theme });
+    if (typeof zoom === 'string' || typeof zoom === 'number') entries.push({ key: 'zen_zoom', value: String(zoom) });
     if (isPlainObject(configs.bubbleBreathingConfig)) entries.push({ key: 'bubbleBreathingConfig', value: configs.bubbleBreathingConfig });
     if (isPlainObject(configs.hydrocicleConfig)) entries.push({ key: 'hydrocicleConfig', value: configs.hydrocicleConfig });
   }

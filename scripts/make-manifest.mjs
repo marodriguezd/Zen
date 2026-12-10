@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Omega deterministic release manifest generator.
+ * Zen deterministic release manifest generator.
  *
  * Usage:
  *   node scripts/make-manifest.mjs <dir> --platform=<android|mac|windows|linux>

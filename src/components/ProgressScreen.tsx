@@ -29,8 +29,8 @@ import {
   copyBackupJsonToClipboard,
   shareBackupJson,
   importBackupJson 
-} from '../services/omegaStore';
-import { formatTimeSeconds } from '../hooks/useOmegaStats';
+} from '../services/zenStore';
+import { formatTimeSeconds } from '../hooks/useZenStats';
 import { RoundRetentionBarChart } from './RoundRetentionBarChart';
 
 interface ProgressScreenProps {
@@ -100,11 +100,11 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
   useEffect(() => {
     refreshData();
-    window.addEventListener('omega-store-update', refreshData);
-    window.addEventListener('omega-sync', refreshData);
+    window.addEventListener('zen-store-update', refreshData);
+    window.addEventListener('zen-sync', refreshData);
     return () => {
-      window.removeEventListener('omega-store-update', refreshData);
-      window.removeEventListener('omega-sync', refreshData);
+      window.removeEventListener('zen-store-update', refreshData);
+      window.removeEventListener('zen-sync', refreshData);
       if (importTimeoutRef.current) {
         clearTimeout(importTimeoutRef.current);
       }
@@ -304,7 +304,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             </p>
           </div>
         </div>
-        <div className="routine-badge" style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--omega-warm-amber, #ff7a00)' }}>
+        <div className="routine-badge" style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--zen-warm-amber, #ff7a00)' }}>
           {storeData.badges.filter(b => b.unlocked).length}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias'}
         </div>
       </div>
@@ -363,7 +363,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 title={`${d.date.toLocaleDateString()}: ${d.level === 2 ? 'Respiración + Frío' : d.hasBreath ? 'Respiración' : d.hasCold ? 'Frío' : 'Sin sesión'}`}
                 style={{
                   aspectRatio: '1 / 1',
-                  borderRadius: 'var(--omega-radius-squircle-sm, 8px)',
+                  borderRadius: 'var(--zen-radius-squircle-sm, 8px)',
                   background: d.isFuture ? 'rgba(255, 255, 255, 0.015)' : bg,
                   border: d.isToday 
                     ? '2px solid var(--zen-teal-accent, #02c39a)' 
@@ -443,7 +443,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4 style={{ margin: '0 0 0.4rem', fontSize: '1rem', color: 'var(--omega-primary-cyan, #00f0ff)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4 style={{ margin: '0 0 0.4rem', fontSize: '1rem', color: 'var(--zen-primary-cyan, #00f0ff)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <History size={19} />
           <span>{langDict.recentBreathingHistory || 'Historial de Respiración'}</span>
         </h4>
@@ -460,7 +460,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               alignItems: 'center',
               justifyContent: 'center',
               padding: '2rem 1rem',
-              borderRadius: 'var(--omega-radius-squircle-sm, 12px)',
+              borderRadius: 'var(--zen-radius-squircle-sm, 12px)',
               background: 'rgba(255, 255, 255, 0.02)',
               border: '1px dashed rgba(255, 255, 255, 0.08)',
               gap: '0.6rem',
@@ -508,7 +508,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     style={{
                       background: 'rgba(255, 255, 255, 0.03)',
                       border: '1px solid var(--color-glass-border)',
-                      borderRadius: 'var(--omega-radius-squircle-sm, 10px)',
+                      borderRadius: 'var(--zen-radius-squircle-sm, 10px)',
                       padding: '0.7rem 0.85rem',
                       display: 'flex',
                       flexDirection: 'column'
@@ -528,12 +528,12 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                           {dateStr}
                         </span>
                         <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                          {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max: <strong style={{ color: 'var(--omega-warm-amber, #ff7a00)' }}>{formatTimeSeconds(maxHold)}</strong>
+                          {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max: <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{formatTimeSeconds(maxHold)}</strong>
                         </span>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--omega-primary-cyan, #00f0ff)' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--zen-primary-cyan, #00f0ff)' }}>
                           {formatTimeSeconds(session.totalRetentionTime || 0)}
                         </span>
                         {isExpanded ? <ChevronUp size={16} color="var(--color-muted)" /> : <ChevronDown size={16} color="var(--color-muted)" />}
@@ -551,7 +551,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                               borderRadius: '9999px',
                               background: 'rgba(0, 240, 255, 0.12)',
                               border: '1px solid rgba(0, 240, 255, 0.28)',
-                              color: 'var(--omega-primary-cyan, #00f0ff)',
+                              color: 'var(--zen-primary-cyan, #00f0ff)',
                               fontWeight: 600
                             }}
                           >
@@ -579,7 +579,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--omega-warm-amber, #ff7a00)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--zen-warm-amber, #ff7a00)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <Award size={20} />
           <span>{langDict.badgesTitle || 'Insignias Hexagonales de Logro'}</span>
         </h4>
@@ -598,12 +598,12 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     ? 'linear-gradient(145deg, rgba(255, 122, 0, 0.16) 0%, rgba(255, 122, 0, 0.04) 100%)' 
                     : 'linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%)',
                   border: b.unlocked 
-                    ? '1.5px solid var(--omega-warm-amber, #ff7a00)' 
+                    ? '1.5px solid var(--zen-warm-amber, #ff7a00)' 
                     : '1px solid var(--color-glass-border)',
                   borderTop: b.unlocked 
                     ? '1.5px solid rgba(255, 180, 0, 0.8)' 
                     : '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRadius: 'var(--omega-radius-squircle-md, 18px)',
+                  borderRadius: 'var(--zen-radius-squircle-md, 18px)',
                   padding: '0.85rem',
                   display: 'flex',
                   flexDirection: 'column',
@@ -644,7 +644,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     <path
                       d="M 87.88 21.00 Q 100.00 14.00 112.12 21.00 L 162.35 50.00 Q 174.48 57.00 174.48 71.00 L 174.48 129.00 Q 174.48 143.00 162.35 150.00 L 112.12 179.00 Q 100.00 186.00 87.88 179.00 L 37.65 150.00 Q 25.52 143.00 25.52 129.00 L 25.52 71.00 Q 25.52 57.00 37.65 50.00 Z"
                       fill={b.unlocked ? 'rgba(255, 122, 0, 0.25)' : 'rgba(255, 255, 255, 0.05)'}
-                      stroke={b.unlocked ? 'var(--omega-warm-amber, #ff7a00)' : `url(#metallicBevel-${b.id})`}
+                      stroke={b.unlocked ? 'var(--zen-warm-amber, #ff7a00)' : `url(#metallicBevel-${b.id})`}
                       strokeWidth="6"
                     />
                   </svg>
@@ -705,7 +705,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: 'var(--omega-text-primary, #f0f6fc)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: 'var(--zen-text-primary, #f0f6fc)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <ShieldCheck size={18} color="#2ecc71" />
           <span>{langDict.backupTitle || 'Privacidad y Copias de Seguridad'}</span>
         </h4>
@@ -726,7 +726,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             onClick={() => setImportMode('merge')}
             style={{
               background: importMode === 'merge' ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: importMode === 'merge' ? '1px solid var(--omega-primary-cyan, #00f0ff)' : '1px solid rgba(255, 255, 255, 0.1)',
+              border: importMode === 'merge' ? '1px solid var(--zen-primary-cyan, #00f0ff)' : '1px solid rgba(255, 255, 255, 0.1)',
               color: importMode === 'merge' ? '#00f0ff' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',
@@ -741,7 +741,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             onClick={() => setImportMode('overwrite')}
             style={{
               background: importMode === 'overwrite' ? 'rgba(255, 122, 0, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: importMode === 'overwrite' ? '1px solid var(--omega-warm-amber, #ff7a00)' : '1px solid rgba(255, 255, 255, 0.1)',
+              border: importMode === 'overwrite' ? '1px solid var(--zen-warm-amber, #ff7a00)' : '1px solid rgba(255, 255, 255, 0.1)',
               color: importMode === 'overwrite' ? '#ff7a00' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',

@@ -1,4 +1,4 @@
-# Workflow for building and releasing Omega Android APK
+# Workflow for building and releasing Zen Android APK
 name: Build & Release Android APK
 
 on:
@@ -128,13 +128,13 @@ jobs:
             # Ephemeral throwaway dev keystore when ANDROID_KEYSTORE_BASE64 secret is absent.
             # Works for dev builds and private repository testing releases.
             keytool -genkeypair -v -keystore app/dev-local-key.jks \
-              -alias omega-dev -keyalg RSA -keysize 2048 -validity 30 \
-              -storepass omega-dev-local -keypass omega-dev-local \
-              -dname "CN=Omega Dev, OU=Dev, O=Omega, C=US" 2>&1 | tail -n 2
+              -alias zen-dev -keyalg RSA -keysize 2048 -validity 30 \
+              -storepass zen-dev-local -keypass zen-dev-local \
+              -dname "CN=Zen Dev, OU=Dev, O=Zen, C=US" 2>&1 | tail -n 2
             export KEYSTORE_FILE='dev-local-key.jks'
-            export KEYSTORE_PASSWORD='omega-dev-local'
-            export KEY_ALIAS='omega-dev'
-            export KEY_PASSWORD='omega-dev-local'
+            export KEYSTORE_PASSWORD='zen-dev-local'
+            export KEY_ALIAS='zen-dev'
+            export KEY_PASSWORD='zen-dev-local'
             echo "SIGNING=android-dev" >> "$GITHUB_ENV"
             echo "### Android signing: DEV keystore (ephemeral fallback — see docs/SIGNING.md)" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -206,7 +206,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: Omega-Android-APK
+          name: Zen-Android-APK
           path: |
             build-output/*.apk
             build-output/SHA256SUMS-android.txt
@@ -241,19 +241,19 @@ jobs:
           echo "Target release title: $RELEASE_TITLE"
 
           cat << 'EOF' > /tmp/release_notes.md
-          ## 🌌 Omega $RELEASE_TAG — Wim Hof Method Suite & Sacred Geometry
+          ## 🌌 Zen $RELEASE_TAG — Wim Hof Method Suite & Sacred Geometry
 
           Comprehensive Open Source release featuring the **Wim Hof Method suite**: breathing retention timelines, 4-week progressive cold shower challenges, apnea push-up counter, and offline-first vitality dashboard.
 
           ### 📥 Direct APK Download
           Download the attached pre-compiled APK directly:
-          👉 **[Omega-$VERSION.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Omega-$VERSION.apk)**
-          (compat alias: [Omega.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Omega.apk))
+          👉 **[Zen-$VERSION.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Zen-$VERSION.apk)**
+          (compat alias: [Zen.apk](https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Zen.apk))
 
           ### 🚀 Installation Instructions
-          1. Download `Omega.apk` on your Android device.
+          1. Download `Zen.apk` on your Android device.
           2. Tap the downloaded file to install (enable "Allow from this source" if prompted).
-          3. Open Omega and experience the full Wim Hof breathwork, cold exposure, and progress tracking!
+          3. Open Zen and experience the full Wim Hof breathwork, cold exposure, and progress tracking!
 
           ### ✨ What's New in $RELEASE_TAG
           - 🧊 **20-Day Cold Shower Challenge**: 4 progressive weeks (15s to 60s) with 432Hz audio feedback and calendar completion tracking.
@@ -298,9 +298,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           APK_GEN="false"
           APK_SZ="none"
-          if [ -f "build-output/Omega.apk" ]; then
+          if [ -f "build-output/Zen.apk" ]; then
             APK_GEN="true"
-            APK_SZ=$(ls -lh build-output/Omega.apk | awk '{print $5}')
+            APK_SZ=$(ls -lh build-output/Zen.apk | awk '{print $5}')
           fi
           git fetch origin ci-feedback:refs/remotes/origin/ci-feedback 2>/dev/null || true
           git checkout -B ci-feedback refs/remotes/origin/ci-feedback 2>/dev/null || git checkout -B ci-feedback

@@ -8,14 +8,14 @@ import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 
 describe('Release hardening — checksums, signing optionality, CI integrity', () => {
   it('R13. make-checksums emits verifiable SHA-256 manifests', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-checksums-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-checksums-'));
     try {
-      fs.writeFileSync(path.join(tmp, 'Omega-1.0.0.apk'), 'fake-apk-bytes');
+      fs.writeFileSync(path.join(tmp, 'Zen-1.0.0.apk'), 'fake-apk-bytes');
       fs.writeFileSync(path.join(tmp, 'notes.txt'), 'must be ignored');
       const out = execFileSync('node', ['scripts/make-checksums.mjs', tmp], { encoding: 'utf8' });
       assert.match(out, /SHA-256 checksums \(1 artifact/);
       const manifest = fs.readFileSync(path.join(tmp, 'SHA256SUMS.txt'), 'utf8');
-      assert.match(manifest, /^[0-9a-f]{64}  Omega-1\.0\.0\.apk$/m, 'manifest line must be "<sha256>  <file>"');
+      assert.match(manifest, /^[0-9a-f]{64}  Zen-1\.0\.0\.apk$/m, 'manifest line must be "<sha256>  <file>"');
       assert.doesNotMatch(manifest, /notes\.txt/, 'non-artifact files must be excluded');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -23,7 +23,7 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
   });
 
   it('R14. make-checksums fails loudly when no artifacts exist', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-empty-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-empty-'));
     try {
       assert.throws(
         () => execFileSync('node', ['scripts/make-checksums.mjs', tmp], { stdio: 'pipe' }),

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Master Opaque-Box E2E Test Suite Runner for Omega Platform.
+ * Master Opaque-Box E2E Test Suite Runner for Zen Platform.
  * Executes all 5 tiers of tests:
  * - Tier 1: Feature Coverage (R1, R2, R3, R4)
  * - Tier 2: Boundary & Corner Cases (R1, R2, R3, R4)
  * - Tier 3: Cross-Feature Combinations (Pairwise)
  * - Tier 4: Real-World Application Scenarios (End-to-End User Journeys)
- * - Tier 5: omegaStore Safe Persistence (real behaviour tests, Block 1)
+ * - Tier 5: zenStore Safe Persistence (real behaviour tests, Block 1)
  */
 
 import { run } from 'node:test';
@@ -58,16 +58,16 @@ const TEST_TIERS = [
     tier: 'Tier 5: Store Safe Persistence',
     milestones: 'Block 1',
     files: [
-      path.join(__dirname, 'store/omega-store.test.js')
+      path.join(__dirname, 'store/zen-store.test.js')
     ]
   }
 ];
 
 async function runTestSuite() {
   console.log('\n================================================================');
-  console.log('       OMEGA COMPREHENSIVE 5-TIER E2E TEST SUITE RUNNER         ');
+  console.log('       ZEN COMPREHENSIVE 5-TIER E2E TEST SUITE RUNNER         ');
   console.log('================================================================');
-  console.log(`Environment: Node ${process.version} | Target: Omega Platform`);
+  console.log(`Environment: Node ${process.version} | Target: Zen Platform`);
   console.log(`Project Root: ${PROJECT_ROOT}\n`);
 
   const tierSummaries = [];

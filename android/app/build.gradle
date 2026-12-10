@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.marodriguezd.omega"
+    namespace = "com.marodriguezd.zen"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.marodriguezd.omega"
+        applicationId "com.marodriguezd.zen"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // versionCode is the CI run number (monotonically increasing per
@@ -32,9 +32,9 @@ android {
             // that key is compromised (see docs/SIGNING.md) and must not look
             // like the canonical signing mechanism.
             storeFile file(System.getenv("KEYSTORE_FILE") ?: 'dev-local-key.jks')
-            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "omega-dev-local"
-            keyAlias System.getenv("KEY_ALIAS") ?: "omega-dev"
-            keyPassword System.getenv("KEY_PASSWORD") ?: "omega-dev-local"
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "zen-dev-local"
+            keyAlias System.getenv("KEY_ALIAS") ?: "zen-dev"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "zen-dev-local"
         }
     }
     buildTypes {

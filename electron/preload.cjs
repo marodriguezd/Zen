@@ -1,7 +1,7 @@
 // ContextBridge exposing isolated keep-awake API to renderer.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const KEEP_AWAKE_CHANNEL = 'omega:set-keep-awake';
+const KEEP_AWAKE_CHANNEL = 'zen:set-keep-awake';
 
 function assertBoolean(value) {
   if (typeof value !== 'boolean') {

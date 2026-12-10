@@ -41,8 +41,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       INITIAL_CHALLENGE[0].completedAt = Date.now();
       INITIAL_CHALLENGE[0].actualSec = 15;
 
-      env.localStorage.setItem('omega_challenge_days', JSON.stringify(INITIAL_CHALLENGE));
-      const loaded = JSON.parse(env.localStorage.getItem('omega_challenge_days'));
+      env.localStorage.setItem('zen_challenge_days', JSON.stringify(INITIAL_CHALLENGE));
+      const loaded = JSON.parse(env.localStorage.getItem('zen_challenge_days'));
       assert.strictEqual(loaded[0].completed, true);
       assert.strictEqual(loaded[1].completed, false);
     } finally {
@@ -61,9 +61,9 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       };
 
       const history = [pushUpRecord];
-      env.localStorage.setItem('omega_pushup_history', JSON.stringify(history));
+      env.localStorage.setItem('zen_pushup_history', JSON.stringify(history));
 
-      const loaded = JSON.parse(env.localStorage.getItem('omega_pushup_history'));
+      const loaded = JSON.parse(env.localStorage.getItem('zen_pushup_history'));
       assert.strictEqual(loaded.length, 1);
       assert.strictEqual(loaded[0].pushUps, 24);
       assert.strictEqual(loaded[0].retentionSeconds, 58);
@@ -104,8 +104,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // Verify persistence mechanism
     const env = setupDOMEnvironment();
     try {
-      env.localStorage.setItem('omega_badges', JSON.stringify(badges));
-      const persisted = JSON.parse(env.localStorage.getItem('omega_badges'));
+      env.localStorage.setItem('zen_badges', JSON.stringify(badges));
+      const persisted = JSON.parse(env.localStorage.getItem('zen_badges'));
       assert.strictEqual(persisted.find(b => b.id === 'first_breath').unlocked, true);
     } finally {
       env.cleanup();
@@ -124,18 +124,18 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       };
 
       // Export JSON
-      const exportedJson = JSON.stringify({ appName: 'Omega', data: originalStore });
-      assert.ok(exportedJson.includes('"appName":"Omega"'));
+      const exportedJson = JSON.stringify({ appName: 'Zen', data: originalStore });
+      assert.ok(exportedJson.includes('"appName":"Zen"'));
 
       // Clean local storage
       env.localStorage.clear();
-      assert.strictEqual(env.localStorage.getItem('omega_wimhof_store'), null);
+      assert.strictEqual(env.localStorage.getItem('zen_wimhof_store'), null);
 
       // Restore JSON (overwrite)
       const parsed = JSON.parse(exportedJson);
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(parsed.data));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(parsed.data));
 
-      const restored = JSON.parse(env.localStorage.getItem('omega_wimhof_store'));
+      const restored = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
       assert.strictEqual(restored.breathingHistory.length, 1);
       assert.strictEqual(restored.coldHistory.length, 1);
       assert.strictEqual(restored.pushUpHistory[0].pushUps, 20);
@@ -242,8 +242,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         challengeDays: []
       };
 
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('omega_wimhof_store'));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
+      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
 
       assert.strictEqual(loaded.breathingHistory.length, 1);
       assert.deepStrictEqual(loaded.breathingHistory[0].retentionTimes, [60, 95, 130]);
@@ -359,10 +359,10 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       assert.strictEqual(getPacingPhase(14), 'exhale');
 
       // 2. Local storage persistence of pacing preference
-      env.localStorage.setItem('omega_cold_pacing', 'true');
-      assert.strictEqual(env.localStorage.getItem('omega_cold_pacing'), 'true');
-      env.localStorage.setItem('omega_cold_pacing', 'false');
-      assert.strictEqual(env.localStorage.getItem('omega_cold_pacing'), 'false');
+      env.localStorage.setItem('zen_cold_pacing', 'true');
+      assert.strictEqual(env.localStorage.getItem('zen_cold_pacing'), 'true');
+      env.localStorage.setItem('zen_cold_pacing', 'false');
+      assert.strictEqual(env.localStorage.getItem('zen_cold_pacing'), 'false');
     } finally {
       env.cleanup();
     }
@@ -424,11 +424,11 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
           { id: '1', date: Date.now() - 86400000, retentionTimes: [45, 90, 110], totalRetentionTime: 245 }
         ]
       };
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(store));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
 
       // Calculate historical best
       let best = 0;
-      const loadedStore = JSON.parse(env.localStorage.getItem('omega_wimhof_store') || '{}');
+      const loadedStore = JSON.parse(env.localStorage.getItem('zen_wimhof_store') || '{}');
       if (loadedStore.breathingHistory) {
         loadedStore.breathingHistory.forEach((s) => {
           if (Array.isArray(s.retentionTimes)) {
@@ -510,8 +510,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         challengeDays: []
       };
 
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('omega_wimhof_store'));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
+      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
 
       assert.strictEqual(loaded.breathingHistory.length, 1);
       assert.deepStrictEqual(loaded.breathingHistory[0].sensations, ['tingling', 'calm', 'euphoria']);
@@ -524,9 +524,9 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       updated.push('heat');
 
       loaded.breathingHistory[0].sensations = updated;
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(loaded));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(loaded));
 
-      const reloaded = JSON.parse(env.localStorage.getItem('omega_wimhof_store'));
+      const reloaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
       assert.deepStrictEqual(reloaded.breathingHistory[0].sensations, ['tingling', 'calm', 'heat']);
     } finally {
       env.cleanup();
@@ -554,8 +554,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         challengeDays: []
       };
 
-      env.localStorage.setItem('omega_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('omega_wimhof_store'));
+      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
+      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
 
       assert.strictEqual(loaded.coldHistory.length, 1);
       assert.deepStrictEqual(loaded.coldHistory[0].sensations, ['no_shivering', 'core_control', 'energized']);

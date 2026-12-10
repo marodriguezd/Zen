@@ -5,7 +5,7 @@ import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 describe('Packaging configuration (electron-builder + Capacitor + scripts)', () => {
   it('P11. electron-builder targets DMG, MSI and AppImage with stable appId', () => {
     const pkg = JSON.parse(readProjectFile('package.json') || '{}');
-    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.omega');
+    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.zen');
     assert.strictEqual(pkg?.build?.productName, 'Zen');
     assert.match(JSON.stringify(pkg?.build?.mac ?? {}), /dmg/i, 'mac must target dmg');
     assert.match(JSON.stringify(pkg?.build?.win ?? {}), /msi/i, 'win must target msi');
@@ -47,7 +47,7 @@ describe('Packaging configuration (electron-builder + Capacitor + scripts)', () 
 
   it('P13. Capacitor Android config and manifest cover release APK needs', () => {
     const cap = readProjectFile('capacitor.config.ts') || '';
-    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.omega['"]/, 'appId must be stable');
+    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.zen['"]/, 'appId must be stable');
     assert.match(cap, /webDir:\s*['"]dist['"]/, 'webDir must be dist');
     const manifest = readProjectFile('android/app/src/main/AndroidManifest.xml') || '';
     for (const perm of ['WAKE_LOCK', 'VIBRATE', 'INTERNET']) {

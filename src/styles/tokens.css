@@ -1,16 +1,16 @@
-/* Omega design tokens */
+/* Zen design tokens */
 
 /* Light theme adaptation; higher specificity overrides :root default */
 html[data-theme="light"],
 [data-theme="light"] {
   /* Surfaces */
-  --omega-bg-base: #edf4f9;
-  --omega-bg-surface: rgba(255, 255, 255, 0.85);
-  --omega-bg-surface-1: #ffffff;
-  --omega-bg-surface-2: #f4f8fb;
-  --omega-bg-surface-3: #e5edf3;
-  --omega-bg-surface-translucent: rgba(255, 255, 255, 0.78);
-  --omega-bg-surface-elevated: rgba(255, 255, 255, 0.92);
+  --zen-bg-base: #edf4f9;
+  --zen-bg-surface: rgba(255, 255, 255, 0.85);
+  --zen-bg-surface-1: #ffffff;
+  --zen-bg-surface-2: #f4f8fb;
+  --zen-bg-surface-3: #e5edf3;
+  --zen-bg-surface-translucent: rgba(255, 255, 255, 0.78);
+  --zen-bg-surface-elevated: rgba(255, 255, 255, 0.92);
 
   /* Chromatic accents */
   --zen-teal-primary: #008080;
@@ -19,82 +19,82 @@ html[data-theme="light"],
   --zen-teal-deep: #05668d;
   --zen-teal-glow: rgba(0, 128, 128, 0.25);
   --zen-teal-gradient: linear-gradient(135deg, #008080, #028090);
-  --omega-primary-cyan: #008cb0;
-  --omega-glacier-neon: #008cb0;
-  --omega-glacier-300: #0099b8;
-  --omega-glacier-400: #007a99;
-  --omega-glacier-500: #00607a;
-  --omega-glacier-deep: #0066cc;
-  --omega-glacier-glow: rgba(0, 140, 176, 0.20);
+  --zen-primary-cyan: #008cb0;
+  --zen-glacier-neon: #008cb0;
+  --zen-glacier-300: #0099b8;
+  --zen-glacier-400: #007a99;
+  --zen-glacier-500: #00607a;
+  --zen-glacier-deep: #0066cc;
+  --zen-glacier-glow: rgba(0, 140, 176, 0.20);
 
-  --omega-primary-water: #0070d6;
-  --omega-water-pure: #0070d6;
-  --omega-cold-blue: #0099ff;
-  --omega-water-light: #0099ff;
-  --omega-water-abyss: #004499;
-  --omega-water-glow: rgba(0, 112, 214, 0.20);
+  --zen-primary-water: #0070d6;
+  --zen-water-pure: #0070d6;
+  --zen-cold-blue: #0099ff;
+  --zen-water-light: #0099ff;
+  --zen-water-abyss: #004499;
+  --zen-water-glow: rgba(0, 112, 214, 0.20);
 
-  --omega-warm-amber: #e66a00;
-  --omega-fire-amber: #e66a00;
-  --omega-fire-gold: #f57c00;
-  --omega-fire-crimson: #d32f2f;
-  --omega-fire-glow: rgba(230, 106, 0, 0.20);
+  --zen-warm-amber: #e66a00;
+  --zen-fire-amber: #e66a00;
+  --zen-fire-gold: #f57c00;
+  --zen-fire-crimson: #d32f2f;
+  --zen-fire-glow: rgba(230, 106, 0, 0.20);
 
-  --omega-success-green: #1b8744;
-  --omega-success-emerald: #107c41;
-  --omega-success-glow: rgba(27, 135, 68, 0.20);
+  --zen-success-green: #1b8744;
+  --zen-success-emerald: #107c41;
+  --zen-success-glow: rgba(27, 135, 68, 0.20);
 
-  --omega-danger-red: #d32f2f;
-  --omega-danger-crimson: #c62828;
-  --omega-danger-glow: rgba(211, 47, 47, 0.20);
+  --zen-danger-red: #d32f2f;
+  --zen-danger-crimson: #c62828;
+  --zen-danger-glow: rgba(211, 47, 47, 0.20);
 
   /* Typography */
-  --omega-text-primary: #0d1821;
-  --omega-text-secondary: #455a6a;
-  --omega-text-tertiary: #758a99;
-  --omega-text-muted: rgba(13, 24, 33, 0.55);
-  --omega-divider: rgba(10, 30, 50, 0.08);
+  --zen-text-primary: #0d1821;
+  --zen-text-secondary: #455a6a;
+  --zen-text-tertiary: #758a99;
+  --zen-text-muted: rgba(13, 24, 33, 0.55);
+  --zen-divider: rgba(10, 30, 50, 0.08);
 
   /* Glassmorphism */
-  --omega-bg-glass: rgba(255, 255, 255, 0.65);
-  --omega-glass-fill: rgba(255, 255, 255, 0.65);
-  --omega-glass-fill-elevated: rgba(255, 255, 255, 0.88);
-  --omega-glass-fill-subtle: rgba(255, 255, 255, 0.40);
+  --zen-bg-glass: rgba(255, 255, 255, 0.65);
+  --zen-glass-fill: rgba(255, 255, 255, 0.65);
+  --zen-glass-fill-elevated: rgba(255, 255, 255, 0.88);
+  --zen-glass-fill-subtle: rgba(255, 255, 255, 0.40);
 
-  --omega-border-glass: rgba(10, 30, 50, 0.08);
-  --omega-glass-border: rgba(10, 30, 50, 0.08);
-  --omega-glass-border-subtle: rgba(10, 30, 50, 0.04);
-  --omega-glass-border-top: rgba(255, 255, 255, 0.95);
+  --zen-border-glass: rgba(10, 30, 50, 0.08);
+  --zen-glass-border: rgba(10, 30, 50, 0.08);
+  --zen-glass-border-subtle: rgba(10, 30, 50, 0.04);
+  --zen-glass-border-top: rgba(255, 255, 255, 0.95);
 
-  --omega-border-luminous: rgba(0, 140, 176, 0.30);
-  --omega-border-luminous-cyan: rgba(0, 140, 176, 0.30);
-  --omega-border-luminous-amber: rgba(230, 106, 0, 0.30);
-  --omega-border-luminous-green: rgba(27, 135, 68, 0.30);
+  --zen-border-luminous: rgba(0, 140, 176, 0.30);
+  --zen-border-luminous-cyan: rgba(0, 140, 176, 0.30);
+  --zen-border-luminous-amber: rgba(230, 106, 0, 0.30);
+  --zen-border-luminous-green: rgba(27, 135, 68, 0.30);
 
-  --omega-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
-  --omega-glass-shadow: 0 8px 24px 0 rgba(10, 30, 50, 0.06);
-  --omega-glass-shadow-elevated: 0 16px 36px -6px rgba(10, 30, 50, 0.12);
+  --zen-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+  --zen-glass-shadow: 0 8px 24px 0 rgba(10, 30, 50, 0.06);
+  --zen-glass-shadow-elevated: 0 16px 36px -6px rgba(10, 30, 50, 0.12);
 
   /* Backward compatibility aliases */
-  --color-primary: var(--omega-primary-cyan);
-  --color-secondary: var(--omega-primary-water);
-  --color-accent: var(--omega-warm-amber);
-  --color-success: var(--omega-success-green);
-  --color-danger: var(--omega-danger-crimson);
-  --color-text: var(--omega-text-primary);
-  --color-muted: var(--omega-text-secondary);
-  --color-border: var(--omega-border-glass);
+  --color-primary: var(--zen-primary-cyan);
+  --color-secondary: var(--zen-primary-water);
+  --color-accent: var(--zen-warm-amber);
+  --color-success: var(--zen-success-green);
+  --color-danger: var(--zen-danger-crimson);
+  --color-text: var(--zen-text-primary);
+  --color-muted: var(--zen-text-secondary);
+  --color-border: var(--zen-border-glass);
 
-  --color-glass-white: var(--omega-bg-glass);
-  --color-glass-border: var(--omega-border-glass);
-  --color-glass-shadow: var(--omega-glass-shadow);
+  --color-glass-white: var(--zen-bg-glass);
+  --color-glass-border: var(--zen-border-glass);
+  --color-glass-shadow: var(--zen-glass-shadow);
 
   --color-bg-start: #edf4f9;
   --color-bg-mid: #ffffff;
   --color-bg-end: #f4f8fb;
 
   --color-dropdown-bg: rgba(255, 255, 255, 0.98);
-  --color-dropdown-shadow: var(--omega-glass-shadow-elevated);
+  --color-dropdown-shadow: var(--zen-glass-shadow-elevated);
   --color-dropdown-option-hover: rgba(0, 140, 176, 0.08);
   --color-dropdown-option-active: rgba(0, 140, 176, 0.15);
   --color-dropdown-scrollbar-track: rgba(0, 0, 0, 0.05);
@@ -115,142 +115,142 @@ html[data-theme="light"],
   --zen-teal-gradient: linear-gradient(135deg, #00a896, #028090);
 
   /* Structural backgrounds */
-  --omega-bg-base: #0a0e13;
-  --omega-bg-surface: rgba(16, 26, 38, 0.72);
-  --omega-bg-surface-1: #101720;
-  --omega-bg-surface-2: #16222f;
-  --omega-bg-surface-3: #1e2e3e;
-  --omega-bg-surface-translucent: rgba(16, 26, 38, 0.72);
-  --omega-bg-surface-elevated: rgba(22, 34, 50, 0.82);
+  --zen-bg-base: #0a0e13;
+  --zen-bg-surface: rgba(16, 26, 38, 0.72);
+  --zen-bg-surface-1: #101720;
+  --zen-bg-surface-2: #16222f;
+  --zen-bg-surface-3: #1e2e3e;
+  --zen-bg-surface-translucent: rgba(16, 26, 38, 0.72);
+  --zen-bg-surface-elevated: rgba(22, 34, 50, 0.82);
 
   /* Glacier cyan palette */
-  --omega-primary-cyan: #00f0ff;
-  --omega-glacier-neon: #00f0ff;
-  --omega-glacier-300: #80deea;
-  --omega-glacier-400: #26c6da;
-  --omega-glacier-500: #00bcd4;
-  --omega-glacier-deep: #0088ff;
-  --omega-glacier-glow: rgba(0, 240, 255, 0.35);
+  --zen-primary-cyan: #00f0ff;
+  --zen-glacier-neon: #00f0ff;
+  --zen-glacier-300: #80deea;
+  --zen-glacier-400: #26c6da;
+  --zen-glacier-500: #00bcd4;
+  --zen-glacier-deep: #0088ff;
+  --zen-glacier-glow: rgba(0, 240, 255, 0.35);
 
   /* Water palette */
-  --omega-primary-water: #0088ff;
-  --omega-water-pure: #0088ff;
-  --omega-cold-blue: #00d2ff;
-  --omega-water-light: #00d2ff;
-  --omega-water-abyss: #004499;
-  --omega-water-glow: rgba(0, 136, 255, 0.30);
+  --zen-primary-water: #0088ff;
+  --zen-water-pure: #0088ff;
+  --zen-cold-blue: #00d2ff;
+  --zen-water-light: #00d2ff;
+  --zen-water-abyss: #004499;
+  --zen-water-glow: rgba(0, 136, 255, 0.30);
 
   /* Warm fire palette */
-  --omega-warm-amber: #ff7a00;
-  --omega-fire-amber: #ff7a00;
-  --omega-fire-gold: #ff9d00;
-  --omega-fire-crimson: #ff5722;
-  --omega-fire-glow: rgba(255, 122, 0, 0.35);
+  --zen-warm-amber: #ff7a00;
+  --zen-fire-amber: #ff7a00;
+  --zen-fire-gold: #ff9d00;
+  --zen-fire-crimson: #ff5722;
+  --zen-fire-glow: rgba(255, 122, 0, 0.35);
 
   /* Recovery green palette */
-  --omega-success-green: #2ecc71;
-  --omega-success-emerald: #00e676;
-  --omega-success-glow: rgba(46, 204, 113, 0.30);
+  --zen-success-green: #2ecc71;
+  --zen-success-emerald: #00e676;
+  --zen-success-glow: rgba(46, 204, 113, 0.30);
 
   /* Danger palette */
-  --omega-danger-red: #ff4d4f;
-  --omega-danger-crimson: #e74c3c;
-  --omega-danger-glow: rgba(255, 77, 79, 0.30);
+  --zen-danger-red: #ff4d4f;
+  --zen-danger-crimson: #e74c3c;
+  --zen-danger-glow: rgba(255, 77, 79, 0.30);
 
   /* Typography and separators */
-  --omega-text-primary: #f0f6fc;
-  --omega-text-secondary: #8b9bb4;
-  --omega-text-tertiary: #55687d;
-  --omega-text-muted: rgba(240, 246, 252, 0.55);
-  --omega-divider: rgba(255, 255, 255, 0.08);
+  --zen-text-primary: #f0f6fc;
+  --zen-text-secondary: #8b9bb4;
+  --zen-text-tertiary: #55687d;
+  --zen-text-muted: rgba(240, 246, 252, 0.55);
+  --zen-divider: rgba(255, 255, 255, 0.08);
 
   /* Frosted glassmorphism */
-  --omega-glass-blur: blur(16px);
-  --omega-glass-blur-deep: blur(24px) saturate(180%);
-  --omega-bg-glass: rgba(255, 255, 255, 0.05);
-  --omega-glass-fill: rgba(255, 255, 255, 0.05);
-  --omega-glass-fill-elevated: rgba(255, 255, 255, 0.08);
-  --omega-glass-fill-subtle: rgba(255, 255, 255, 0.03);
+  --zen-glass-blur: blur(16px);
+  --zen-glass-blur-deep: blur(24px) saturate(180%);
+  --zen-bg-glass: rgba(255, 255, 255, 0.05);
+  --zen-glass-fill: rgba(255, 255, 255, 0.05);
+  --zen-glass-fill-elevated: rgba(255, 255, 255, 0.08);
+  --zen-glass-fill-subtle: rgba(255, 255, 255, 0.03);
 
-  --omega-border-glass: rgba(255, 255, 255, 0.12);
-  --omega-glass-border: rgba(255, 255, 255, 0.12);
-  --omega-glass-border-subtle: rgba(255, 255, 255, 0.06);
-  --omega-glass-border-top: rgba(255, 255, 255, 0.22);
+  --zen-border-glass: rgba(255, 255, 255, 0.12);
+  --zen-glass-border: rgba(255, 255, 255, 0.12);
+  --zen-glass-border-subtle: rgba(255, 255, 255, 0.06);
+  --zen-glass-border-top: rgba(255, 255, 255, 0.22);
 
-  --omega-border-luminous: rgba(0, 240, 255, 0.25);
-  --omega-border-luminous-cyan: rgba(0, 240, 255, 0.25);
-  --omega-border-luminous-amber: rgba(255, 122, 0, 0.25);
-  --omega-border-luminous-green: rgba(46, 204, 113, 0.25);
+  --zen-border-luminous: rgba(0, 240, 255, 0.25);
+  --zen-border-luminous-cyan: rgba(0, 240, 255, 0.25);
+  --zen-border-luminous-amber: rgba(255, 122, 0, 0.25);
+  --zen-border-luminous-green: rgba(46, 204, 113, 0.25);
 
-  --omega-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.16);
-  --omega-glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  --omega-glass-shadow-elevated: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
-  --omega-glass-shadow-glow-cyan: 0 0 25px rgba(0, 240, 255, 0.22);
-  --omega-glass-shadow-glow-amber: 0 0 25px rgba(255, 122, 0, 0.22);
+  --zen-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.16);
+  --zen-glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --zen-glass-shadow-elevated: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+  --zen-glass-shadow-glow-cyan: 0 0 25px rgba(0, 240, 255, 0.22);
+  --zen-glass-shadow-glow-amber: 0 0 25px rgba(255, 122, 0, 0.22);
 
   /* Squircle curvature tokens */
-  --omega-radius-squircle-sm: 12px;
-  --omega-radius-squircle-md: 20px;
-  --omega-radius-squircle-lg: 28px;
-  --omega-radius-xs: 8px;
-  --omega-radius-sm: 12px;
-  --omega-radius-md: 20px;
-  --omega-radius-lg: 28px;
-  --omega-radius-xl: 36px;
-  --omega-radius-pill: 9999px;
-  --omega-radius-bubble: 50%;
+  --zen-radius-squircle-sm: 12px;
+  --zen-radius-squircle-md: 20px;
+  --zen-radius-squircle-lg: 28px;
+  --zen-radius-xs: 8px;
+  --zen-radius-sm: 12px;
+  --zen-radius-md: 20px;
+  --zen-radius-lg: 28px;
+  --zen-radius-xl: 36px;
+  --zen-radius-pill: 9999px;
+  --zen-radius-bubble: 50%;
 
   /* Typography and scaling tokens */
-  --omega-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --omega-font-weight-normal: 400;
-  --omega-font-weight-medium: 500;
-  --omega-font-weight-semibold: 600;
-  --omega-font-weight-bold: 700;
+  --zen-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --zen-font-weight-normal: 400;
+  --zen-font-weight-medium: 500;
+  --zen-font-weight-semibold: 600;
+  --zen-font-weight-bold: 700;
 
   /* UI scale applied to root html font-size */
   --ui-scale: 1;
   --ui-scale-clamped: 1;
 
   /* Layout boundaries */
-  --omega-app-max-width-mobile: 480px;
-  --omega-app-max-width-desktop: 1200px;
+  --zen-app-max-width-mobile: 480px;
+  --zen-app-max-width-desktop: 1200px;
   --bottom-nav-base-height: 58px;
   --bottom-nav-height: calc(var(--bottom-nav-base-height) + env(safe-area-inset-bottom, 0px));
   --rail-nav-width: 80px;
 
   /* Motion and timing tokens */
-  --omega-duration-instant: 100ms;
-  --omega-duration-fast: 200ms;
-  --omega-duration-normal: 300ms;
-  --omega-duration-slow: 500ms;
-  --omega-duration-breath: 2000ms;
+  --zen-duration-instant: 100ms;
+  --zen-duration-fast: 200ms;
+  --zen-duration-normal: 300ms;
+  --zen-duration-slow: 500ms;
+  --zen-duration-breath: 2000ms;
 
-  --omega-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --omega-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --omega-ease-decelerate: cubic-bezier(0.0, 0, 0.2, 1);
-  --omega-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
-  --omega-ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --zen-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --zen-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --zen-ease-decelerate: cubic-bezier(0.0, 0, 0.2, 1);
+  --zen-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --zen-ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Backward compatibility aliases */
-  --color-primary: var(--omega-primary-cyan);
-  --color-secondary: var(--omega-primary-water);
-  --color-accent: var(--omega-warm-amber);
-  --color-success: var(--omega-success-green);
-  --color-danger: var(--omega-danger-crimson);
-  --color-text: var(--omega-text-primary);
-  --color-muted: var(--omega-text-secondary);
-  --color-border: var(--omega-border-glass);
+  --color-primary: var(--zen-primary-cyan);
+  --color-secondary: var(--zen-primary-water);
+  --color-accent: var(--zen-warm-amber);
+  --color-success: var(--zen-success-green);
+  --color-danger: var(--zen-danger-crimson);
+  --color-text: var(--zen-text-primary);
+  --color-muted: var(--zen-text-secondary);
+  --color-border: var(--zen-border-glass);
 
-  --color-glass-white: var(--omega-bg-glass);
-  --color-glass-border: var(--omega-border-glass);
-  --color-glass-shadow: var(--omega-glass-shadow);
+  --color-glass-white: var(--zen-bg-glass);
+  --color-glass-border: var(--zen-border-glass);
+  --color-glass-shadow: var(--zen-glass-shadow);
 
-  --color-bg-start: var(--omega-bg-base);
+  --color-bg-start: var(--zen-bg-base);
   --color-bg-mid: #101720;
   --color-bg-end: #16222f;
 
   --color-dropdown-bg: rgba(16, 26, 38, 0.95);
-  --color-dropdown-shadow: var(--omega-glass-shadow-elevated);
+  --color-dropdown-shadow: var(--zen-glass-shadow-elevated);
   --color-dropdown-option-hover: rgba(255, 255, 255, 0.08);
   --color-dropdown-option-active: rgba(0, 240, 255, 0.15);
   --color-dropdown-scrollbar-track: rgba(255, 255, 255, 0.05);

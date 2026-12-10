@@ -1,4 +1,4 @@
-# Workflow for building and releasing Omega desktop artifacts (DMG / MSI / AppImage)
+# Workflow for building and releasing Zen desktop artifacts (DMG / MSI / AppImage)
 # Uses native GitHub-hosted runners per platform — no brittle cross-compilation.
 #
 # Signing is OPTIONAL and secret-driven (see docs/SIGNING.md):
@@ -112,7 +112,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: Omega-macOS-DMG
+          name: Zen-macOS-DMG
           path: |
             release/*.dmg
             release/SHA256SUMS.txt
@@ -216,7 +216,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: Omega-Windows-MSI
+          name: Zen-Windows-MSI
           path: |
             release/*.msi
             release/SHA256SUMS.txt
@@ -294,7 +294,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: Omega-Linux-AppImage
+          name: Zen-Linux-AppImage
           path: |
             release/*.AppImage
             release/SHA256SUMS.txt
@@ -343,21 +343,21 @@ jobs:
             echo "found $count .$ext artifact(s) in $dir"
             test -f "$dir/manifest.json" || { echo "FATAL: manifest.json missing in $dir"; exit 1; }
           }
-          check_one Omega-macOS-DMG dmg
-          check_one Omega-Windows-MSI msi
-          check_one Omega-Linux-AppImage AppImage
+          check_one Zen-macOS-DMG dmg
+          check_one Zen-Windows-MSI msi
+          check_one Zen-Linux-AppImage AppImage
           echo "Desktop per-job payloads verified for v$VERSION."
 
       - name: Assemble clean release payload
         run: |
           set -e
           rm -rf payload && mkdir -p payload
-          cp desktop-artifacts/Omega-macOS-DMG/*.dmg payload/
-          cp desktop-artifacts/Omega-Windows-MSI/*.msi payload/
-          cp desktop-artifacts/Omega-Linux-AppImage/*.AppImage payload/
-          cp desktop-artifacts/Omega-macOS-DMG/manifest.json payload/manifest-mac.json
-          cp desktop-artifacts/Omega-Windows-MSI/manifest.json payload/manifest-windows.json
-          cp desktop-artifacts/Omega-Linux-AppImage/manifest.json payload/manifest-linux.json
+          cp desktop-artifacts/Zen-macOS-DMG/*.dmg payload/
+          cp desktop-artifacts/Zen-Windows-MSI/*.msi payload/
+          cp desktop-artifacts/Zen-Linux-AppImage/*.AppImage payload/
+          cp desktop-artifacts/Zen-macOS-DMG/manifest.json payload/manifest-mac.json
+          cp desktop-artifacts/Zen-Windows-MSI/manifest.json payload/manifest-windows.json
+          cp desktop-artifacts/Zen-Linux-AppImage/manifest.json payload/manifest-linux.json
           # Desktop-scoped checksum name: android.yml uploads
           # SHA256SUMS-android.txt + manifest-android.json to the same tag
           # concurrently, so a shared SHA256SUMS.txt would clobber the other
@@ -394,8 +394,8 @@ jobs:
             gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber
           else
             gh release create "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt \
-              --title "Omega $RELEASE_TAG" \
-              --notes "Omega $RELEASE_TAG — desktop artifacts (DMG / MSI / AppImage) with per-platform manifests and SHA-256 checksums. Android APK assets are published to this same release by the Android workflow." \
+              --title "Zen $RELEASE_TAG" \
+              --notes "Zen $RELEASE_TAG — desktop artifacts (DMG / MSI / AppImage) with per-platform manifests and SHA-256 checksums. Android APK assets are published to this same release by the Android workflow." \
               2>&1 | tee /tmp/desktop-release.log || {
                 echo "Create raced with a concurrent publish, falling back to clobber upload..."
                 gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber

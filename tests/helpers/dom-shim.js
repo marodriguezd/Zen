@@ -1,5 +1,5 @@
 /**
- * DOM and Browser Environment Shim for Omega Opaque-Box E2E Tests.
+ * DOM and Browser Environment Shim for Zen Opaque-Box E2E Tests.
  * Provides self-contained window, document, localStorage, navigator, and event bus
  * without requiring heavy browser binaries.
  */
@@ -323,7 +323,7 @@ export function setupDOMEnvironment() {
       return true;
     },
     navigator: {
-      userAgent: 'Mozilla/5.0 (Linux; Android 17; Omega) AppleWebKit/537.36',
+      userAgent: 'Mozilla/5.0 (Linux; Android 17; Zen) AppleWebKit/537.36',
       vibrate(pattern) {
         windowObj._lastVibration = pattern;
         return true;
