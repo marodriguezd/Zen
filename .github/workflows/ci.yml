@@ -20,10 +20,9 @@ jobs:
     name: Test suites + web build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository and submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
