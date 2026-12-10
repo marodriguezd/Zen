@@ -159,7 +159,11 @@
 
   .rail-tab.active,
   .nav-rail-item.active {
-    background: rgba(255, 255, 255, 0.09);
+    /* Active pill treatment (frontend refresh): teal tint + glow,
+       mirroring the BottomNav pill in hub.css */
+    background: linear-gradient(135deg, rgba(0, 168, 150, 0.20), rgba(0, 240, 255, 0.10));
+    box-shadow: 0 0 16px var(--zen-teal-glow, rgba(0, 168, 150, 0.35)),
+                var(--zen-glass-specular, inset 0 1px 1px 0 rgba(255, 255, 255, 0.16));
     color: #fff;
   }
 
@@ -182,6 +186,9 @@
   html[data-theme="light"] .nav-rail-item.active {
     color: #2c3e50;
     background: rgba(0, 0, 0, 0.05);
+    /* Softer glow on the light theme (frontend refresh) */
+    box-shadow: 0 0 12px rgba(0, 128, 128, 0.18),
+                var(--zen-glass-specular, inset 0 1px 1px 0 rgba(255, 255, 255, 0.9));
   }
 
   .rail-indicator {

@@ -13,6 +13,8 @@
               var(--zen-glass-specular, inset 0 1px 1px 0 rgba(255, 255, 255, 0.16));
   border-radius: var(--zen-radius-squircle-md, 20px);
   box-sizing: border-box;
+  /* Card padding from the shared spacing scale (frontend refresh) */
+  padding: var(--zen-space-5, 1.25rem);
   transition: transform var(--zen-duration-fast, 200ms) var(--zen-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
               border-color var(--zen-duration-fast, 200ms) var(--zen-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
               box-shadow var(--zen-duration-fast, 200ms) var(--zen-ease-standard, cubic-bezier(0.2, 0, 0, 1));
@@ -81,17 +83,18 @@
   transform: scale(0.96);
 }
 
-/* Primary glacier button */
+/* Primary button: brand teal gradient token (frontend refresh).
+   Hover/active stay on transform/opacity per the repo GPU rule. */
 .zen-btn-primary {
-  background: linear-gradient(135deg, var(--zen-primary-cyan, #00f0ff), var(--zen-primary-water, #0088ff));
+  background: var(--zen-teal-gradient, linear-gradient(135deg, #00a896, #028090));
   color: #0a0e13;
   font-weight: 700;
-  box-shadow: 0 4px 16px var(--zen-glacier-glow, rgba(0, 240, 255, 0.35));
+  box-shadow: 0 4px 16px var(--zen-teal-glow, rgba(0, 168, 150, 0.4));
 }
 
 .zen-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 22px var(--zen-glacier-glow, rgba(0, 240, 255, 0.45));
+  box-shadow: 0 6px 22px var(--zen-teal-glow, rgba(0, 168, 150, 0.4));
 }
 
 /* Fire amber button */
@@ -250,15 +253,15 @@ input[type="range"].zen-slider {
 }
 
 .modal-btn.primary {
-  background: linear-gradient(135deg, var(--zen-primary-cyan, #00f0ff), var(--zen-primary-water, #0088ff));
+  background: var(--zen-teal-gradient, linear-gradient(135deg, #00a896, #028090));
   color: #0a0e13;
   font-weight: 700;
-  box-shadow: 0 4px 14px var(--zen-glacier-glow, rgba(0, 240, 255, 0.35));
+  box-shadow: 0 4px 14px var(--zen-teal-glow, rgba(0, 168, 150, 0.4));
 }
 
 .modal-btn.primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px var(--zen-glacier-glow, rgba(0, 240, 255, 0.45));
+  box-shadow: 0 6px 18px var(--zen-teal-glow, rgba(0, 168, 150, 0.4));
 }
 
 .modal-btn.danger {

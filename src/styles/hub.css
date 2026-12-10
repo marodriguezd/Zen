@@ -79,6 +79,8 @@ body {
   height: 100dvh;
   position: relative;
   overflow: hidden;
+  /* Ambient glacier/teal backdrop (frontend refresh): static token layer */
+  background: var(--zen-bg-ambient);
   display: flex;
   flex-direction: column;
   padding-left: env(safe-area-inset-left, 0px);
@@ -183,7 +185,8 @@ body {
 .zen-view .header h1 {
   flex: 1 !important;
   margin: 0 0.5rem !important;
-  font-size: 1.15rem !important;
+  font-size: var(--zen-text-lg, 1.125rem) !important;
+  letter-spacing: 0.01em !important;
   text-align: center !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -816,10 +819,20 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* Gradient title treatment (frontend refresh): teal -> glacier */
+  background: linear-gradient(120deg, var(--zen-teal-accent, #02c39a) 0%, var(--zen-glacier-400, #26c6da) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .hub-brand-titles p {
-  font-size: clamp(0.7rem, 3vw, 0.8rem);
+  /* Eyebrow treatment (frontend refresh): uppercase, wide tracking */
+  font-size: var(--zen-text-xs, 0.75rem);
+  font-weight: var(--zen-font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: var(--color-muted);
   margin: 0.15rem 0 0;
   white-space: nowrap;
@@ -974,10 +987,12 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--color-glass-border);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px var(--color-glass-shadow);
+  /* Luminous top edge + specular from the shared glass tokens (refresh) */
+  border-top: 1px solid var(--zen-glass-border-top, rgba(255, 255, 255, 0.22));
+  box-shadow: 0 8px 24px var(--color-glass-shadow),
+              var(--zen-glass-specular, inset 0 1px 1px 0 rgba(255, 255, 255, 0.16));
   border-radius: 1.25rem;
-  padding: 1.1rem;
+  padding: var(--zen-space-5, 1.25rem);
   margin-bottom: 1.1rem;
   box-sizing: border-box;
 }
@@ -1034,11 +1049,13 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   text-overflow: ellipsis;
 }
 
-/* Today's goals */
+/* Today's goals — unified section heading on the type scale (refresh) */
 .routine-title {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0 0 0.75rem;
+  font-size: var(--zen-text-lg, 1.125rem);
+  line-height: var(--zen-leading-lg, 1.4);
+  font-weight: var(--zen-font-weight-semibold, 600);
+  letter-spacing: 0.01em;
+  margin: 0 0 var(--zen-space-3, 0.75rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1753,7 +1770,7 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
    a thumb glow instead, since their outline is suppressed by design above.
    --------------------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid var(--zen-primary-cyan, #00f0ff);
+  outline: 2px solid var(--zen-focus-ring, #00f0ff);
   outline-offset: 2px;
 }
 
@@ -1761,12 +1778,80 @@ button:focus-visible,
 a:focus-visible,
 [role="button"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--zen-primary-cyan, #00f0ff);
+  outline: 2px solid var(--zen-focus-ring, #00f0ff);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 0 4px var(--zen-focus-ring-halo, rgba(0, 240, 255, 0.18));
 }
 
 input[type="range"]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 0 3px var(--zen-focus-ring-halo-strong, rgba(0, 240, 255, 0.45));
+}
+
+/* ---------------------------------------------------------------------------
+   Frontend refresh: shared section headings + active-nav pill
+   Additive rules only — they layer over the treatments above using the
+   type/spacing/motion scales from tokens.css. Motion stays on
+   transform/opacity, per the repo GPU rule.
+   --------------------------------------------------------------------------- */
+
+/* Unified section heading + eyebrow utilities (same treatment the
+   dashboard .routine-title and the brand subtitle now carry) */
+.zen-section-title {
+  font-size: var(--zen-text-lg, 1.125rem);
+  line-height: var(--zen-leading-lg, 1.4);
+  font-weight: var(--zen-font-weight-semibold, 600);
+  letter-spacing: 0.01em;
+  color: var(--zen-text-primary, #f0f6fc);
+  margin: 0 0 var(--zen-space-3, 0.75rem);
+}
+
+.zen-eyebrow {
+  font-size: var(--zen-text-xs, 0.75rem);
+  line-height: var(--zen-leading-xs, 1.3);
+  font-weight: var(--zen-font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--zen-text-secondary, #8b9bb4);
+}
+
+/* BottomNav: active tab sits on a soft teal pill with a glow (refresh).
+   The pill is a ::before layer behind the icon/label; the existing top
+   indicator bar stays as part of the current identity. */
+.bottom-nav .nav-tab {
+  isolation: isolate;
+}
+
+.bottom-nav .nav-tab::before {
+  content: "";
+  position: absolute;
+  inset: var(--zen-space-1, 0.25rem) var(--zen-space-2, 0.5rem);
+  border-radius: var(--zen-radius-pill, 9999px);
+  background: linear-gradient(135deg, rgba(0, 168, 150, 0.22), rgba(0, 240, 255, 0.12));
+  box-shadow: 0 0 18px var(--zen-teal-glow, rgba(0, 168, 150, 0.4));
+  opacity: 0;
+  transform: scale(0.82);
+  transition: opacity var(--zen-duration-fast, 200ms) var(--zen-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+              transform var(--zen-duration-fast, 200ms) var(--zen-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bottom-nav .nav-tab.active::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+html[data-theme="light"] .bottom-nav .nav-tab::before {
+  background: linear-gradient(135deg, rgba(0, 128, 128, 0.16), rgba(0, 140, 176, 0.10));
+  box-shadow: 0 0 14px rgba(0, 128, 128, 0.25);
+}
+
+/* The refresh's new transitions respect reduced motion (transform/opacity
+   only, so a duration collapse is the whole treatment) */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .nav-tab::before,
+  .bottom-nav .nav-tab.active::before {
+    transition-duration: 0.01ms !important;
+  }
 }
