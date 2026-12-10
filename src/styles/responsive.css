@@ -41,7 +41,7 @@
 
 /* Desktop adaptive mode (>= 768px) */
 @media (min-width: 768px) {
-  .omega-app {
+  .zen-app {
     flex-direction: row !important;
     height: 100vh !important;
     height: 100dvh !important;
@@ -65,10 +65,10 @@
     height: 100% !important;
     height: 100dvh !important;
     flex-shrink: 0 !important;
-    background: var(--omega-bg-surface, rgba(16, 26, 38, 0.72)) !important;
-    backdrop-filter: var(--omega-glass-blur, blur(16px)) !important;
-    -webkit-backdrop-filter: var(--omega-glass-blur, blur(16px)) !important;
-    border-right: 1px solid var(--omega-border-glass, rgba(255, 255, 255, 0.12)) !important;
+    background: var(--zen-bg-surface, rgba(16, 26, 38, 0.72)) !important;
+    backdrop-filter: var(--zen-glass-blur, blur(16px)) !important;
+    -webkit-backdrop-filter: var(--zen-glass-blur, blur(16px)) !important;
+    border-right: 1px solid var(--zen-border-glass, rgba(255, 255, 255, 0.12)) !important;
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35) !important;
     padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 0.5rem calc(0.85rem + env(safe-area-inset-bottom, 0px)) calc(0.5rem + env(safe-area-inset-left, 0px)) !important;
     box-sizing: border-box !important;
@@ -95,7 +95,7 @@
   .rail-logo-badge {
     width: 44px;
     height: 44px;
-    border-radius: var(--omega-radius-squircle-sm, 12px);
+    border-radius: var(--zen-radius-squircle-sm, 12px);
     background: linear-gradient(135deg, #4ca1af, #3498db);
     display: flex;
     align-items: center;
@@ -133,7 +133,7 @@
     justify-content: center;
     width: 64px;
     min-height: 48px;
-    border-radius: var(--omega-radius-squircle-md, 16px);
+    border-radius: var(--zen-radius-squircle-md, 16px);
     background: transparent;
     border: none;
     color: var(--color-muted, #8b9bb4);
@@ -170,7 +170,7 @@
 
   .rail-tab.active.tab-breathing,
   .nav-rail-item.active.tab-breathing {
-    color: var(--omega-primary-cyan, #00f0ff);
+    color: var(--zen-primary-cyan, #00f0ff);
   }
 
   .rail-tab.active.tab-hydro,
@@ -224,7 +224,7 @@
     margin: 0 !important;
     width: 40px;
     height: 40px;
-    border-radius: var(--omega-radius-squircle-sm, 12px);
+    border-radius: var(--zen-radius-squircle-sm, 12px);
     background: var(--color-glass-white, rgba(255, 255, 255, 0.05));
     border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.12));
     color: var(--color-text, #f0f6fc);
@@ -237,7 +237,7 @@
     box-sizing: border-box;
   }
 
-  .omega-views-container {
+  .zen-views-container {
     flex: 1 1 auto !important;
     width: calc(100% - var(--rail-nav-width, 80px)) !important;
     max-height: 100vh !important;
@@ -248,7 +248,7 @@
   }
 
   /* Desktop bounding box */
-  .omega-view .container,
+  .zen-view .container,
   .hub-dashboard {
     max-width: 1440px !important;
     width: 100% !important;
@@ -278,7 +278,7 @@
 /* Ultra-wide display bounding */
 @media (min-width: 1440px) {
   .hub-dashboard,
-  .omega-view .container {
+  .zen-view .container {
     max-width: 1440px !important;
   }
 }

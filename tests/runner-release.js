@@ -24,7 +24,7 @@ let failed = 0;
 const failures = [];
 
 console.log('\n===============================================');
-console.log('       OMEGA RELEASE TEST SUITE RUNNER         ');
+console.log('       ZEN RELEASE TEST SUITE RUNNER         ');
 console.log('===============================================\n');
 
 for (const file of files) {

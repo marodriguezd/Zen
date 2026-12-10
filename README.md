@@ -1,12 +1,12 @@
-# 🌌 Omega - Conscious Breathwork & Cold Adaptation Hub
+# 🌌 Zen - Conscious Breathwork & Cold Adaptation Hub
 
 <div align="center">
-  <img src="public/assets/icon.svg" alt="Omega Logo" width="128" height="128">
+  <img src="public/assets/icon.svg" alt="Zen Logo" width="128" height="128">
   <h3>Open Source Multiplatform Vitality & Breathwork Suite for Android, Windows, macOS & Linux</h3>
 
-  [![Build & Release Android APK](https://github.com/marodriguezd/Omega/actions/workflows/android.yml/badge.svg)](https://github.com/marodriguezd/Omega/actions/workflows/android.yml)
-  [![Build & Release Desktop](https://github.com/marodriguezd/Omega/actions/workflows/desktop.yml/badge.svg)](https://github.com/marodriguezd/Omega/actions/workflows/desktop.yml)
-  [![Latest Release](https://img.shields.io/github/v/release/marodriguezd/Omega?color=4ca1af&label=Release)](https://github.com/marodriguezd/Omega/releases/latest)
+  [![Build & Release Android APK](https://github.com/marodriguezd/Zen/actions/workflows/android.yml/badge.svg)](https://github.com/marodriguezd/Zen/actions/workflows/android.yml)
+  [![Build & Release Desktop](https://github.com/marodriguezd/Zen/actions/workflows/desktop.yml/badge.svg)](https://github.com/marodriguezd/Zen/actions/workflows/desktop.yml)
+  [![Latest Release](https://img.shields.io/github/v/release/marodriguezd/Zen?color=4ca1af&label=Release)](https://github.com/marodriguezd/Zen/releases/latest)
   [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
   [![Electron](https://img.shields.io/badge/Electron-Desktop-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
   [![Made With](https://img.shields.io/badge/Made%20With-React%2019%20%2B%20Vite%20%2B%20TS-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -21,7 +21,7 @@
 
 ## 🌟 Overview
 
-**Omega v1.0.4** is an independent, 100% Free and Open Source production-grade vitality and wellness application available natively across **Android**, **Windows**, **macOS**, and **Linux**. Inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic tuning, Omega delivers an offline-first, zero-telemetry private sanctuary combining:
+**Zen v1.0.4** is an independent, 100% Free and Open Source production-grade vitality and wellness application available natively across **Android**, **Windows**, **macOS**, and **Linux**. Inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic tuning, Zen delivers an offline-first, zero-telemetry private sanctuary combining:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Rhythmic deep breathing with multi-layer concentric ripple hexagons, retention apnea open stopwatch, personal best tracking, and recovery breath holds.
 2. 🧊 **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Contrast therapy (hot/cold intervals), cold shower tracking, water temperature logging (°C / °F), and ice plunge guidance.
@@ -37,10 +37,10 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 | Platform | Package Format | Direct Download Link |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 8) | 👉 **[Download Zen-1.0.4.apk](https://github.com/marodriguezd/Omega/releases/download/v1.0.4/Zen-1.0.4.apk)** |
-| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.0.4.dmg](https://github.com/marodriguezd/Omega/releases/download/v1.0.4/Zen-1.0.4.dmg)** |
-| **Windows** | MSI Installer | 👉 **[Download Zen-1.0.4.msi](https://github.com/marodriguezd/Omega/releases/download/v1.0.4/Zen-1.0.4.msi)** |
-| **Linux** | Universal AppImage | 👉 **[Download Zen-1.0.4.AppImage](https://github.com/marodriguezd/Omega/releases/download/v1.0.4/Zen-1.0.4.AppImage)** |
+| **Android** | APK (Capacitor 8) | 👉 **[Download Zen-1.0.4.apk](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.apk)** |
+| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.0.4.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.dmg)** |
+| **Windows** | MSI Installer | 👉 **[Download Zen-1.0.4.msi](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.msi)** |
+| **Linux** | Universal AppImage | 👉 **[Download Zen-1.0.4.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.AppImage)** |
 
 > **Verification**: Checksums are provided for every artifact. Verify Android downloads with `sha256sum -c SHA256SUMS-android.txt` and desktop binaries with `sha256sum -c SHA256SUMS-desktop.txt`.
 
@@ -77,7 +77,7 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 ## ⚖️ Legal Notice & Trademark Disclaimer
 
-- **Independent Project**: Omega is an independent open-source project and is **not affiliated, associated, authorized, endorsed by, or in any way officially connected** with Wim Hof, Innerfire B.V., or any of their subsidiaries or affiliates.
+- **Independent Project**: Zen is an independent open-source project and is **not affiliated, associated, authorized, endorsed by, or in any way officially connected** with Wim Hof, Innerfire B.V., or any of their subsidiaries or affiliates.
 - **Nominative Fair Use**: Any references to the "Wim Hof Method", "Wim Hof", or related terminology are used solely for descriptive, informational, and historical nominative fair use purposes to describe traditional breathwork and cold exposure techniques.
 - **Health & Safety Advisory**: Deep breathing with retention and extreme cold exposure induce powerful physiological effects. Never practice breath retention or hyperventilation in water, while driving, standing up, or operating machinery. Never practice cold immersion alone in open water; exit the cold and breathe normally if you feel dizzy, numb, or unwell. Consult a physician prior to practicing if you have cardiovascular conditions, epilepsy, or are pregnant. These techniques are not medical treatment.
 
@@ -87,15 +87,15 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 - **Monorepo Structure**: Managed with **PNPM Workspaces** and **Git Submodules**, synchronizing `Bubble-Breathing` and `Hydrocicle`.
 - **One shared React/Vite layer**: `src/` stays platform-agnostic. All native differences live in the small explicit adapter `src/platform/` (`runtime`, `storage`, `keepAwake`, `haptics`, `lifecycle`). `src/services/nativeService.ts` is a thin backward-compatible facade over it — no duplicated business logic.
-- **Capacitor 8 Android**: Native wrapper generating the standard Android Gradle project in `android/` (`com.marodriguezd.omega`).
-- **Electron desktop (macOS / Windows / Linux)**: Secure defaults (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, no `webviewTag`, no insecure content), preload-only allowlisted bridge (`window.electronAPI`: `isElectron`, `platform`, `setKeepAwake`), strictly validated boolean IPC (`omega:set-keep-awake` + legacy aliases), navigation locked to the bundled app (popups denied, external `https://` opens in OS browser, all permissions denied, devtools gated on unpackaged runs), `powerSaveBlocker` for keep-awake. Packaged with `electron-builder` as DMG / MSI / AppImage with native `.icns` / `.ico` / PNG icons.
+- **Capacitor 8 Android**: Native wrapper generating the standard Android Gradle project in `android/` (`com.marodriguezd.zen`).
+- **Electron desktop (macOS / Windows / Linux)**: Secure defaults (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, no `webviewTag`, no insecure content), preload-only allowlisted bridge (`window.electronAPI`: `isElectron`, `platform`, `setKeepAwake`), strictly validated boolean IPC (`zen:set-keep-awake` + legacy aliases), navigation locked to the bundled app (popups denied, external `https://` opens in OS browser, all permissions denied, devtools gated on unpackaged runs), `powerSaveBlocker` for keep-awake. Packaged with `electron-builder` as DMG / MSI / AppImage with native `.icns` / `.ico` / PNG icons.
 - **Automated CI/CD**: [`android.yml`](.github/workflows/android.yml) builds the release APK on `ubuntu-latest`; [`desktop.yml`](.github/workflows/desktop.yml) builds DMG on `macos-latest`, MSI on `windows-latest`, and AppImage on `ubuntu-latest`. No cross-compilation.
 
 ### Platform compatibility matrix
 
 | Capability | Android (Capacitor 8) | macOS (Electron) | Windows (Electron) | Linux (Electron) | Web fallback |
 |---|---|---|---|---|---|
-| App ID | `com.marodriguezd.omega` | `com.marodriguezd.omega` | `com.marodriguezd.omega` | `com.marodriguezd.omega` | n/a |
+| App ID | `com.marodriguezd.zen` | `com.marodriguezd.zen` | `com.marodriguezd.zen` | `com.marodriguezd.zen` | n/a |
 | Keep screen awake | KeepAwake plugin | `powerSaveBlocker` via IPC | `powerSaveBlocker` via IPC | `powerSaveBlocker` via IPC | Screen Wake Lock API |
 | Haptics | `@capacitor/haptics` | safe no-op | safe no-op | safe no-op | `navigator.vibrate` |
 | Back navigation | `App.backButton` → exit/modal | in-app React state | in-app React state | in-app React state | browser history |
@@ -103,7 +103,7 @@ Pre-compiled native binaries for all major platforms are built and published aut
 | Audio | Web Audio | Web Audio | Web Audio | Web Audio | Web Audio |
 | Safe areas | `viewport-fit=cover` + `env()` | window chrome native | window chrome native | window chrome native | `env()` |
 | Offline | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline |
-| Artifact | `Omega-<version>.apk` | `Omega-<version>.dmg` | `Omega-<version>.msi` | `Omega-<version>.AppImage` | `dist/` |
+| Artifact | `Zen-<version>.apk` | `Zen-<version>.dmg` | `Zen-<version>.msi` | `Zen-<version>.AppImage` | `dist/` |
 
 ### Commands
 
@@ -119,9 +119,9 @@ pnpm run release:meta # print deterministic artifact names for package.json vers
 pnpm run checksums    # SHA-256 manifest for ./release (usage: pnpm run checksums -- <dir>)
 pnpm run electron:dev # desktop development (Vite + Electron)
 pnpm run electron:pack# unpacked desktop build (no installer)
-pnpm run dist:mac     # → Omega-<version>.dmg (run on macOS)
-pnpm run dist:win     # → Omega-<version>.msi (run on Windows)
-pnpm run dist:linux   # → Omega-<version>.AppImage (run on Linux)
+pnpm run dist:mac     # → Zen-<version>.dmg (run on macOS)
+pnpm run dist:win     # → Zen-<version>.msi (run on Windows)
+pnpm run dist:linux   # → Zen-<version>.AppImage (run on Linux)
 pnpm run android:sync # build web + cap sync android
 pnpm run android:build# assemble release APK via Gradle
 ```
@@ -130,7 +130,7 @@ pnpm run android:build# assemble release APK via Gradle
 
 1. Tag must match the version: `node scripts/release-meta.mjs --tag=v1.0.4` fails CI otherwise (`package.json` is the single source of truth).
 2. Each job runs the full gate: `build` → 4-tier tests (56) → platform tests (21) → release tests (40) → `validate`.
-3. `android.yml` (ubuntu): syncs Capacitor, assembles the APK, writes `Omega.apk` + `Omega-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`. Only `v*` tag runs publish to GitHub Releases (`v*` tags require the `ANDROID_KEYSTORE_BASE64` secret); branch builds upload the APK as a CI workflow artifact for testing and never touch a Release.
+3. `android.yml` (ubuntu): syncs Capacitor, assembles the APK, writes `Zen.apk` + `Zen-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`. Only `v*` tag runs publish to GitHub Releases (`v*` tags require the `ANDROID_KEYSTORE_BASE64` secret); branch builds upload the APK as a CI workflow artifact for testing and never touch a Release.
 4. `desktop.yml`: three native jobs package DMG / MSI / AppImage, each with its own `SHA256SUMS.txt` + `manifest.json` workflow artifact. On tags, `release-desktop` verifies every expected artifact exists, assembles a clean allowlisted payload (`*.dmg`, `*.msi`, `*.AppImage`, `manifest-*.json`, `SHA256SUMS-desktop.txt`), and uploads exactly those files to the GitHub Release. Both workflows share one race-safe strategy (reuse-or-create with clobber-upload fallback, never delete), and platform-scoped checksum/manifest names keep concurrent publishes from overwriting each other.
 5. Verify downloads per platform: `sha256sum -c SHA256SUMS-android.txt` (APK) and `sha256sum -c SHA256SUMS-desktop.txt` (desktop). Each manifest entry records version, commit, platform, filename, SHA-256, signing status, and build timestamp.
 
@@ -151,7 +151,7 @@ All artifacts build and run **unsigned** with no secrets configured, and CI repo
 
 ### Offline guarantee
 
-Outfit (variable wght 100–900, latin + latin-ext) is bundled in `src/assets/fonts/` and emitted into `dist/assets/` with relative URLs — every target renders identically with no network. No remote stylesheets remain. The system stack in `--omega-font-family` is the deterministic fallback.
+Outfit (variable wght 100–900, latin + latin-ext) is bundled in `src/assets/fonts/` and emitted into `dist/assets/` with relative URLs — every target renders identically with no network. No remote stylesheets remain. The system stack in `--zen-font-family` is the deterministic fallback.
 
 ### Limitations
 
@@ -170,8 +170,8 @@ Outfit (variable wght 100–900, latin + latin-ext) is bundled in `src/assets/fo
 
 ### Clone & Run
 ```bash
-git clone --recursive https://github.com/marodriguezd/Omega.git
-cd Omega
+git clone --recursive https://github.com/marodriguezd/Zen.git
+cd Zen
 pnpm install
 pnpm test
 pnpm dev

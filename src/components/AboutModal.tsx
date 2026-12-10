@@ -52,7 +52,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <h3 id="about-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>
-                {langDict.omegaTitle || 'Zen'}
+                {langDict.zenTitle || 'Zen'}
               </h3>
               <span 
                 style={{
@@ -69,7 +69,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
               </span>
             </div>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: 'var(--color-muted, #94a3b8)' }}>
-              {langDict.omegaSubtitle || 'Hub de Bienestar y Vitalidad'}
+              {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           >
             <p style={{ margin: 0 }}>
               {langDict.aboutDesc || 
-                'Omega es una plataforma libre y open source diseñada para la maestría de la respiración consciente y la exposición progresiva al agua fría inspirada en el Método Wim Hof. Todo funciona 100% offline en tu dispositivo con privacidad total.'}
+                'Zen es una plataforma libre y open source diseñada para la maestría de la respiración consciente y la exposición progresiva al agua fría inspirada en el Método Wim Hof. Todo funciona 100% offline en tu dispositivo con privacidad total.'}
             </p>
           </div>
 

@@ -129,16 +129,16 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
     try {
       let currentLang = 'es';
       let currentTheme = 'dark';
-      let omegaSyncDispatched = false;
+      let zenSyncDispatched = false;
 
-      env.window.addEventListener('omega-sync', () => {
-        omegaSyncDispatched = true;
+      env.window.addEventListener('zen-sync', () => {
+        zenSyncDispatched = true;
       });
 
       // Simulating Hub settings change
       const changeLanguage = (newLang) => {
         currentLang = newLang;
-        env.localStorage.setItem('omega_language', newLang);
+        env.localStorage.setItem('zen_language', newLang);
 
         const bCfg = JSON.parse(env.localStorage.getItem('bubbleBreathingConfig') || '{}');
         bCfg.language = newLang;
@@ -148,16 +148,16 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
         hCfg.language = newLang;
         env.localStorage.setItem('hydrocicleConfig', JSON.stringify(hCfg));
 
-        env.window.dispatchEvent(new env.window.CustomEvent('omega-sync'));
+        env.window.dispatchEvent(new env.window.CustomEvent('zen-sync'));
       };
 
       changeLanguage('en');
 
       assert.strictEqual(currentLang, 'en');
-      assert.strictEqual(env.localStorage.getItem('omega_language'), 'en');
+      assert.strictEqual(env.localStorage.getItem('zen_language'), 'en');
       assert.strictEqual(JSON.parse(env.localStorage.getItem('bubbleBreathingConfig')).language, 'en');
       assert.strictEqual(JSON.parse(env.localStorage.getItem('hydrocicleConfig')).language, 'en');
-      assert.strictEqual(omegaSyncDispatched, true, 'omega-sync event was broadcast to sub-apps');
+      assert.strictEqual(zenSyncDispatched, true, 'zen-sync event was broadcast to sub-apps');
 
       // Simulating sub-app sync event back to Hub
       env.window.addEventListener('subapp-sync', (e) => {

@@ -49,10 +49,10 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
   });
 
   it('R20. release manifest is correct and deterministic', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-manifest-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-manifest-'));
     try {
-      fs.writeFileSync(path.join(tmp, 'Omega-9.9.9.apk'), 'bytes-one');
-      fs.writeFileSync(path.join(tmp, 'Omega-9.9.9.AppImage'), 'bytes-two');
+      fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.apk'), 'bytes-one');
+      fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.AppImage'), 'bytes-two');
       const run = (extra = []) =>
         execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=android', '--signing=android-dev', ...extra], {
           encoding: 'utf8',
@@ -72,7 +72,7 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
         assert.strictEqual(entry.sha256, expected, `sha256 must match file bytes for ${entry.artifact}`);
       }
       // Sorted by filename, stable across runs apart from builtAt.
-      assert.deepStrictEqual(first.map((e) => e.artifact), ['Omega-9.9.9.AppImage', 'Omega-9.9.9.apk']);
+      assert.deepStrictEqual(first.map((e) => e.artifact), ['Zen-9.9.9.AppImage', 'Zen-9.9.9.apk']);
       const strip = (list) => list.map(({ builtAt, ...rest }) => rest);
       run();
       const second = JSON.parse(fs.readFileSync(path.join(tmp, 'manifest.json'), 'utf8'));
@@ -83,9 +83,9 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
   });
 
   it('R21. checksums and manifest agree on every artifact hash', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-agree-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-agree-'));
     try {
-      fs.writeFileSync(path.join(tmp, 'Omega-9.9.9.dmg'), 'dmg-bytes');
+      fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.dmg'), 'dmg-bytes');
       execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=mac', '--signing=mac-unsigned'], { stdio: 'pipe' });
       execFileSync('node', ['scripts/make-checksums.mjs', tmp, '--extra=manifest.json'], { stdio: 'pipe' });
       const sums = new Map(
@@ -105,9 +105,9 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
   });
 
   it('R22. manifest tooling fails loudly without signing context', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-nosign-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-nosign-'));
     try {
-      fs.writeFileSync(path.join(tmp, 'Omega-9.9.9.msi'), 'msi-bytes');
+      fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.msi'), 'msi-bytes');
       assert.throws(
         () => execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=windows'], { stdio: 'pipe' }),
         /Command failed/,

@@ -12,11 +12,11 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   it('T1.R1.1: Wim Hof palette tokens must be defined with exact hex color specifications', () => {
     // Authoritative source: PROJECT.md lines 81-94
     const requiredColors = {
-      '--omega-bg-base': '#0a0e13',
-      '--omega-primary-cyan': '#00f0ff',
-      '--omega-warm-amber': '#ff7a00',
-      '--omega-cold-blue': '#00d2ff',
-      '--omega-text-primary': '#f0f6fc'
+      '--zen-bg-base': '#0a0e13',
+      '--zen-primary-cyan': '#00f0ff',
+      '--zen-warm-amber': '#ff7a00',
+      '--zen-cold-blue': '#00d2ff',
+      '--zen-text-primary': '#f0f6fc'
     };
 
     for (const [tokenName, expectedValue] of Object.entries(requiredColors)) {
@@ -36,10 +36,10 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   it('T1.R1.2: Continuous squircle border-radius tokens must match Android 17 specifications', () => {
     // Authoritative source: PROJECT.md lines 94-98
     const requiredRadii = {
-      '--omega-radius-squircle-sm': '12px',
-      '--omega-radius-squircle-md': '20px',
-      '--omega-radius-squircle-lg': '28px',
-      '--omega-radius-bubble': '50%'
+      '--zen-radius-squircle-sm': '12px',
+      '--zen-radius-squircle-md': '20px',
+      '--zen-radius-squircle-lg': '28px',
+      '--zen-radius-bubble': '50%'
     };
 
     for (const [tokenName, expectedValue] of Object.entries(requiredRadii)) {
@@ -59,21 +59,21 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   it('T1.R1.3: Frosted glassmorphism tokens and luminous borders must be declared', () => {
     // Authoritative source: PROJECT.md lines 99-102
     assert.ok(
-      variables.has('--omega-glass-blur'),
-      'Expected "--omega-glass-blur" token to be defined'
+      variables.has('--zen-glass-blur'),
+      'Expected "--zen-glass-blur" token to be defined'
     );
     assert.strictEqual(
-      variables.get('--omega-glass-blur'),
+      variables.get('--zen-glass-blur'),
       'blur(16px)',
       'Glass blur must specify blur(16px)'
     );
 
     assert.ok(
-      variables.has('--omega-border-luminous'),
-      'Expected "--omega-border-luminous" token to be defined'
+      variables.has('--zen-border-luminous'),
+      'Expected "--zen-border-luminous" token to be defined'
     );
     assert.match(
-      variables.get('--omega-border-luminous'),
+      variables.get('--zen-border-luminous'),
       /rgba\(\s*0\s*,\s*240\s*,\s*255/i,
       'Luminous border must use glacier cyan tint rgba(0, 240, 255, ...)'
     );
@@ -84,7 +84,7 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
     const glassStyle = readProjectFile('src/styles/glassmorphism.css') || combinedCss;
 
     // Check for backdrop-filter blur usage on cards or modals
-    const hasBackdropBlur = /backdrop-filter:\s*var\(--omega-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle);
+    const hasBackdropBlur = /backdrop-filter:\s*var\(--zen-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle);
     assert.ok(
       hasBackdropBlur,
       'Frosted glass elements must implement backdrop-filter blur'
@@ -92,7 +92,7 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
 
     // Check for glass surface background definition
     assert.ok(
-      variables.has('--omega-bg-glass') || /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(combinedCss),
+      variables.has('--zen-bg-glass') || /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(combinedCss),
       'Unified controls must share translucent glass surface tokens'
     );
   });
@@ -106,7 +106,7 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
     if (breathingSphereComponent) {
       assert.match(
         breathingSphereComponent,
-        /border-radius:\s*(?:50%|var\(--omega-radius-bubble\))|rounded-full|radius-bubble/i,
+        /border-radius:\s*(?:50%|var\(--zen-radius-bubble\))|rounded-full|radius-bubble/i,
         'BreathingSphere must use circular border-radius (50%)'
       );
     }

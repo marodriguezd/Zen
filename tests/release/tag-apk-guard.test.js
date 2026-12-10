@@ -47,7 +47,7 @@ echo "GUARD_OK=$APK_FILE"
 `;
 
 function makeOutputs({ release = false, debug = false } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-apk-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-apk-'));
   const out = path.join(tmp, 'apk');
   fs.mkdirSync(path.join(out, 'release'), { recursive: true });
   fs.mkdirSync(path.join(out, 'debug'), { recursive: true });
@@ -131,7 +131,7 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
   });
 
   it('R27. production manifest guard rejects debug APKs', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-guard-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-guard-'));
     try {
       const ok = runBash(SIGNING_GUARD_SNIPPET, ['/x/app-release.apk', 'android-production'], tmp);
       assert.match(ok, /GUARD_OK=/, 'release APK with production signing passes');
@@ -144,7 +144,7 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
   });
 
   it('R28. failed assembleRelease fails the tag job (no silent fallback)', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omega-exit-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-exit-'));
     try {
       // Failing producer through tee must propagate under pipefail.
       expectFails(() =>

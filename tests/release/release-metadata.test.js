@@ -6,18 +6,18 @@ describe('Release hardening — metadata, naming and version truth', () => {
   const pkg = JSON.parse(readProjectFile('package.json') || '{}');
 
   it('R1. package.json carries full release identity (appId, names, license, repo)', () => {
-    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.omega');
+    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.zen');
     assert.strictEqual(pkg?.build?.productName, 'Zen');
     assert.strictEqual(pkg?.license, 'MIT');
-    assert.strictEqual(pkg?.repository?.url, 'https://github.com/marodriguezd/Omega.git');
-    assert.strictEqual(pkg?.homepage, 'https://github.com/marodriguezd/Omega');
+    assert.strictEqual(pkg?.repository?.url, 'https://github.com/marodriguezd/Zen.git');
+    assert.strictEqual(pkg?.homepage, 'https://github.com/marodriguezd/Zen');
     assert.strictEqual(pkg?.main, 'electron/main.cjs');
   });
 
   it('R2. version is semver and the single source of truth', () => {
     assert.match(pkg?.version ?? '', /^\d+\.\d+\.\d+(-[\w.]+)?$/, 'version must be semver');
     const cap = readProjectFile('capacitor.config.ts') || '';
-    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.omega['"]/, 'capacitor appId must match builder appId');
+    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.zen['"]/, 'capacitor appId must match builder appId');
     assert.match(cap, /appName:\s*['"]Zen['"]/, 'capacitor appName must match productName');
   });
 

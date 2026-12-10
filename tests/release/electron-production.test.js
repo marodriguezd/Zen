@@ -17,7 +17,7 @@ describe('Release hardening — Electron production security', () => {
   });
 
   it('R6. IPC stays allowlisted with strict boolean validation', () => {
-    assert.match(main, /omega:set-keep-awake/, 'canonical channel must be defined');
+    assert.match(main, /zen:set-keep-awake/, 'canonical channel must be defined');
     assert.match(main, /typeof enable !== ['"]boolean['"]/, 'main must reject non-boolean payloads');
     assert.match(preload, /contextBridge\.exposeInMainWorld/, 'preload must use contextBridge');
     assert.match(preload, /typeof (value|enable) !== ['"]boolean['"]/, 'preload must validate booleans');

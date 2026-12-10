@@ -2,8 +2,8 @@
 
 export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
   es: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Hub de Bienestar y Vitalidad",
+    zenTitle: "Zen",
+    zenSubtitle: "Hub de Bienestar y Vitalidad",
     tabHub: "Inicio",
     tabBreathing: "Respiración",
     tabHydro: "Frío",
@@ -153,8 +153,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Reanudar",
   },
   en: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Wellness & Vitality Hub",
+    zenTitle: "Zen",
+    zenSubtitle: "Wellness & Vitality Hub",
     tabHub: "Home",
     tabBreathing: "Breathing",
     tabHydro: "Cold",
@@ -304,8 +304,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Resume",
   },
   fr: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Hub Bien-être & Vitalité",
+    zenTitle: "Zen",
+    zenSubtitle: "Hub Bien-être & Vitalité",
     tabHub: "Accueil",
     tabBreathing: "Respiration",
     tabHydro: "Douches",
@@ -455,8 +455,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Reprendre",
   },
   de: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Wellness & Vitalität Hub",
+    zenTitle: "Zen",
+    zenSubtitle: "Wellness & Vitalität Hub",
     tabHub: "Home",
     tabBreathing: "Atmung",
     tabHydro: "Duschen",
@@ -606,8 +606,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Fortsetzen",
   },
   it: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Hub Benessere & Vitalità",
+    zenTitle: "Zen",
+    zenSubtitle: "Hub Benessere & Vitalità",
     tabHub: "Home",
     tabBreathing: "Respirazione",
     tabHydro: "Docce",
@@ -757,8 +757,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Riprendi",
   },
   pt: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "Hub de Bem-Estar e Vitalidade",
+    zenTitle: "Zen",
+    zenSubtitle: "Hub de Bem-Estar e Vitalidade",
     tabHub: "Início",
     tabBreathing: "Respiração",
     tabHydro: "Duchas",
@@ -908,8 +908,8 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     resumeLabel: "Retomar",
   },
   zh: {
-    omegaTitle: "Zen",
-    omegaSubtitle: "身心健康与活力中心",
+    zenTitle: "Zen",
+    zenSubtitle: "身心健康与活力中心",
     tabHub: "首页",
     tabBreathing: "深呼吸",
     tabHydro: "冷热淋浴",
@@ -1089,7 +1089,7 @@ export function initAllTranslations() {
 
 export function getActiveTranslation(key: string, defaultVal: string): string {
   if (typeof window === 'undefined') return defaultVal;
-  let lang = localStorage.getItem('omega_language');
+  let lang = localStorage.getItem('zen_language');
   if (!lang) {
     try {
       lang = JSON.parse(localStorage.getItem('bubbleBreathingConfig') || '{}').language;

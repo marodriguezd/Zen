@@ -207,15 +207,15 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
     const env = setupDOMEnvironment();
     try {
       // 1. App starts in default Spanish
-      assert.strictEqual(env.localStorage.getItem('omega_language'), null);
+      assert.strictEqual(env.localStorage.getItem('zen_language'), null);
 
       // 2. User switches to English
-      env.localStorage.setItem('omega_language', 'en');
-      assert.strictEqual(env.localStorage.getItem('omega_language'), 'en');
+      env.localStorage.setItem('zen_language', 'en');
+      assert.strictEqual(env.localStorage.getItem('zen_language'), 'en');
 
       // 3. User switches to Light theme
       env.documentElement.setAttribute('data-theme', 'light');
-      env.localStorage.setItem('omega_theme', 'light');
+      env.localStorage.setItem('zen_theme', 'light');
       assert.strictEqual(env.documentElement.getAttribute('data-theme'), 'light');
 
       // 4. User adjusts UI scale to 125%
@@ -224,16 +224,16 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
       const clampedScale = Math.min(2.2, Math.max(0.8, scaleFactor));
       env.documentElement.style.setProperty('--ui-scale', scaleFactor.toString());
       env.documentElement.style.setProperty('--ui-scale-clamped', clampedScale.toString());
-      env.localStorage.setItem('omega_zoom', zoom.toString());
+      env.localStorage.setItem('zen_zoom', zoom.toString());
 
       assert.strictEqual(env.documentElement.style.getPropertyValue('--ui-scale'), '1.25');
       assert.strictEqual(env.documentElement.style.getPropertyValue('--ui-scale-clamped'), '1.25');
-      assert.strictEqual(env.localStorage.getItem('omega_zoom'), '125');
+      assert.strictEqual(env.localStorage.getItem('zen_zoom'), '125');
 
       // 5. Verify simulated app reload restores all customized settings
-      const restoredLang = env.localStorage.getItem('omega_language');
-      const restoredTheme = env.localStorage.getItem('omega_theme');
-      const restoredZoom = Number(env.localStorage.getItem('omega_zoom'));
+      const restoredLang = env.localStorage.getItem('zen_language');
+      const restoredTheme = env.localStorage.getItem('zen_theme');
+      const restoredZoom = Number(env.localStorage.getItem('zen_zoom'));
 
       assert.strictEqual(restoredLang, 'en');
       assert.strictEqual(restoredTheme, 'light');

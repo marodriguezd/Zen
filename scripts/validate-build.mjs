@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Omega build/packaging validator.
+ * Zen build/packaging validator.
  * Fails (exit 1) when any required production target or config is missing.
  * Run: pnpm run validate
  */
@@ -41,7 +41,7 @@ try {
 } catch {
   errors.push('package.json is not valid JSON');
 }
-check(pkg?.build?.appId === 'com.marodriguezd.omega', 'electron-builder appId must be com.marodriguezd.omega');
+check(pkg?.build?.appId === 'com.marodriguezd.zen', 'electron-builder appId must be com.marodriguezd.zen');
 check(pkg?.build?.productName === 'Zen', 'electron-builder productName must be Zen');
 check(pkg?.main === 'electron/main.cjs', 'package.json main must be electron/main.cjs');
 const macTargets = JSON.stringify(pkg?.build?.mac ?? {});
@@ -55,8 +55,8 @@ for (const s of ['dist:mac', 'dist:win', 'dist:linux', 'electron:dev', 'electron
 }
 // Release metadata: repository / homepage / license / version source of truth
 check(pkg?.license === 'MIT', 'package.json license must be MIT');
-check(pkg?.repository?.url === 'https://github.com/marodriguezd/Omega.git', 'package.json repository must point at marodriguezd/Omega');
-check(pkg?.homepage === 'https://github.com/marodriguezd/Omega', 'package.json homepage must be set');
+check(pkg?.repository?.url === 'https://github.com/marodriguezd/Zen.git', 'package.json repository must point at marodriguezd/Zen');
+check(pkg?.homepage === 'https://github.com/marodriguezd/Zen', 'package.json homepage must be set');
 check(/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(pkg?.version ?? ''), 'package.json version must be semver (single source of truth)');
 check(pkg?.build?.win?.executableName === 'Zen', 'win executableName must be Zen');
 check(pkg?.build?.linux?.executableName === 'Zen', 'linux executableName must be Zen');
@@ -100,7 +100,7 @@ check(!/require\(['"]electron['"]\)\s*;?\s*\n.*expose.*require/i.test(preload), 
 
 // --- Capacitor Android ---
 const cap = read('capacitor.config.ts') ?? '';
-check(/appId:\s*['"]com\.marodriguezd\.omega['"]/.test(cap), 'capacitor appId must be com.marodriguezd.omega');
+check(/appId:\s*['"]com\.marodriguezd\.zen['"]/.test(cap), 'capacitor appId must be com.marodriguezd.zen');
 check(/webDir:\s*['"]dist['"]/.test(cap), 'capacitor webDir must be dist');
 const manifest = read('android/app/src/main/AndroidManifest.xml') ?? '';
 check(/WAKE_LOCK/.test(manifest), 'AndroidManifest must declare WAKE_LOCK');
@@ -140,7 +140,7 @@ check(/base:\s*['"]\.\/['"]/.test(vite), 'vite base must be "./" for Electron fi
 // --- dist (warning only; build may not have run yet) ---
 warn(exists('dist/index.html'), 'dist/index.html not found — run pnpm run build first');
 
-console.log('\nOmega build validation');
+console.log('\nZen build validation');
 console.log('----------------------');
 if (warnings.length > 0) {
   console.log('Warnings:');

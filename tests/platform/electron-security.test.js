@@ -14,7 +14,7 @@ describe('Electron security (main + preload)', () => {
   it('P9. Main process validates IPC payloads and allowlists channels', () => {
     const main = readProjectFile('electron/main.cjs') || '';
     assert.match(main, /typeof enable !== ['"]boolean['"]/, 'main must reject non-boolean IPC payloads');
-    assert.match(main, /omega:set-keep-awake/, 'main must define a canonical allowlisted channel');
+    assert.match(main, /zen:set-keep-awake/, 'main must define a canonical allowlisted channel');
     assert.match(main, /powerSaveBlocker/, 'main must drive keep-awake via powerSaveBlocker');
   });
 

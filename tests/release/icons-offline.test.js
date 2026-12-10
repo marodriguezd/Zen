@@ -54,6 +54,6 @@ describe('Release hardening — native icons and offline fonts', () => {
     assert.match(app, /styles\/fonts\.css/, 'App must import the bundled fonts stylesheet');
     // Deterministic fallback stack survives even if woff2 files are blocked.
     const tokens = readProjectFile('src/styles/tokens.css') || '';
-    assert.match(tokens, /--omega-font-family:.*sans-serif/, 'system fallback stack must remain defined');
+    assert.match(tokens, /--zen-font-family:.*sans-serif/, 'system fallback stack must remain defined');
   });
 });

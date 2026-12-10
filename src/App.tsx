@@ -11,7 +11,7 @@ import BubbleBreathingApp from '../Bubble-Breathing/src/App';
 import HydrocicleApp from '../Hydrocicle/src/App';
 import { ChallengesScreen } from './components/ChallengesScreen';
 import { ProgressScreen } from './components/ProgressScreen';
-import { useOmegaStats } from './hooks/useOmegaStats';
+import { useZenStats } from './hooks/useZenStats';
 
 import './styles/fonts.css';
 import './styles/hub.css';
@@ -23,16 +23,16 @@ export function App() {
     initAllTranslations();
     return true;
   });
-  const { stats } = useOmegaStats();
+  const { stats } = useZenStats();
   const [activeTab, setActiveTab] = useState<TabType>('hub');
   const [currentLang, setCurrentLang] = useState<string>(() => {
-    return platformStorage.getItem('omega_language') || 'es';
+    return platformStorage.getItem('zen_language') || 'es';
   });
   const [currentTheme, setCurrentTheme] = useState<string>(() => {
-    return platformStorage.getItem('omega_theme') || 'dark';
+    return platformStorage.getItem('zen_theme') || 'dark';
   });
   const [currentZoom, setCurrentZoom] = useState<number>(() => {
-    const saved = platformStorage.getItem('omega_zoom');
+    const saved = platformStorage.getItem('zen_zoom');
     if (!saved) return 100;
     const parsed = Number(saved);
     return Number.isFinite(parsed) ? Math.min(220, Math.max(80, parsed)) : 100;
@@ -45,7 +45,7 @@ export function App() {
   const pendingTabRef = useRef<TabType | null>(null);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('omega-tab-change', { detail: { tab: activeTab } }));
+    window.dispatchEvent(new CustomEvent('zen-tab-change', { detail: { tab: activeTab } }));
   }, [activeTab]);
 
   useEffect(() => {
@@ -58,12 +58,12 @@ export function App() {
     const clampedScale = Math.min(2.2, Math.max(0.8, scaleFactor));
     document.documentElement.style.setProperty('--ui-scale-clamped', clampedScale.toString());
 
-    platformStorage.setItem('omega_zoom', currentZoom.toString());
+    platformStorage.setItem('zen_zoom', currentZoom.toString());
   }, [currentZoom]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', currentTheme);
-    platformStorage.setItem('omega_theme', currentTheme);
+    platformStorage.setItem('zen_theme', currentTheme);
 
     const bCfg = platformStorage.getJson<Record<string, unknown>>('bubbleBreathingConfig', {});
     bCfg.theme = currentTheme;
@@ -73,12 +73,12 @@ export function App() {
     hCfg.theme = currentTheme;
     platformStorage.setJson('hydrocicleConfig', hCfg);
 
-    window.dispatchEvent(new CustomEvent('omega-sync'));
+    window.dispatchEvent(new CustomEvent('zen-sync'));
   }, [currentTheme]);
 
   const handleLanguageChange = useCallback((lang: string) => {
     setCurrentLang(lang);
-    platformStorage.setItem('omega_language', lang);
+    platformStorage.setItem('zen_language', lang);
 
     const bCfg = platformStorage.getJson<Record<string, unknown>>('bubbleBreathingConfig', {});
     bCfg.language = lang;
@@ -88,7 +88,7 @@ export function App() {
     hCfg.language = lang;
     platformStorage.setJson('hydrocicleConfig', hCfg);
 
-    window.dispatchEvent(new CustomEvent('omega-sync'));
+    window.dispatchEvent(new CustomEvent('zen-sync'));
   }, []);
 
   // Session state event tracker from sub-apps
@@ -104,9 +104,9 @@ export function App() {
         sessionStatesRef.current[e.detail.app] = Boolean(e.detail.active);
       }
     };
-    window.addEventListener('omega-session-state', handleSessionState as EventListener);
+    window.addEventListener('zen-session-state', handleSessionState as EventListener);
     return () => {
-      window.removeEventListener('omega-session-state', handleSessionState as EventListener);
+      window.removeEventListener('zen-session-state', handleSessionState as EventListener);
     };
   }, []);
 
@@ -119,7 +119,7 @@ export function App() {
         setCurrentTheme(e.detail.theme);
       }
       if (e.detail?.type) {
-        window.dispatchEvent(new CustomEvent('omega-sync'));
+        window.dispatchEvent(new CustomEvent('zen-sync'));
       }
     };
     window.addEventListener('subapp-sync', handleSubappSync as EventListener);
@@ -161,7 +161,7 @@ export function App() {
 
     if (isSessionActive()) {
       pendingTabRef.current = targetTab;
-      window.dispatchEvent(new CustomEvent('omega-pause-session', { detail: { pause: true } }));
+      window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: true } }));
       setShowExitModal(true);
       return;
     }
@@ -172,7 +172,7 @@ export function App() {
   const handleConfirmExit = useCallback(() => {
     setShowExitModal(false);
     disableKeepAwake();
-    window.dispatchEvent(new CustomEvent('omega-pause-session', { detail: { pause: false, exit: true } }));
+    window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: false, exit: true } }));
     if (pendingTabRef.current) {
       setActiveTab(pendingTabRef.current);
       pendingTabRef.current = null;
@@ -183,7 +183,7 @@ export function App() {
 
   const handleCancelExit = useCallback(() => {
     setShowExitModal(false);
-    window.dispatchEvent(new CustomEvent('omega-pause-session', { detail: { pause: false } }));
+    window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: false } }));
     pendingTabRef.current = null;
   }, []);
 
@@ -206,7 +206,7 @@ export function App() {
       if (activeTab !== 'hub') {
         if (isSessionActive()) {
           pendingTabRef.current = 'hub';
-          window.dispatchEvent(new CustomEvent('omega-pause-session', { detail: { pause: true } }));
+          window.dispatchEvent(new CustomEvent('zen-pause-session', { detail: { pause: true } }));
           setShowExitModal(true);
           return true;
         }
@@ -226,7 +226,7 @@ export function App() {
   const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS['es']) as Record<string, string>;
 
   return (
-    <div className="omega-app">
+    <div className="zen-app">
       <NavigationRail
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -235,9 +235,9 @@ export function App() {
         onThemeToggle={toggleTheme}
       />
 
-      <main className="omega-views-container">
+      <main className="zen-views-container">
         <div 
-          className={`omega-view view-hub ${activeTab === 'hub' ? 'active' : 'hidden'}`}
+          className={`zen-view view-hub ${activeTab === 'hub' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'hub'}
         >
           <Dashboard
@@ -253,28 +253,28 @@ export function App() {
         </div>
 
         <div 
-          className={`omega-view view-bubble ${activeTab === 'breathing' ? 'active' : 'hidden'}`}
+          className={`zen-view view-bubble ${activeTab === 'breathing' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'breathing'}
         >
           <BubbleBreathingApp />
         </div>
 
         <div 
-          className={`omega-view view-hydro ${activeTab === 'hydro' ? 'active' : 'hidden'}`}
+          className={`zen-view view-hydro ${activeTab === 'hydro' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'hydro'}
         >
           <HydrocicleApp />
         </div>
 
         <div 
-          className={`omega-view view-challenges ${activeTab === 'challenges' ? 'active' : 'hidden'}`}
+          className={`zen-view view-challenges ${activeTab === 'challenges' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'challenges'}
         >
           <ChallengesScreen langDict={langDict} />
         </div>
 
         <div 
-          className={`omega-view view-progress ${activeTab === 'progress' ? 'active' : 'hidden'}`}
+          className={`zen-view view-progress ${activeTab === 'progress' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'progress'}
         >
           <ProgressScreen langDict={langDict} combinedStreak={stats.combinedStreak} />

@@ -6,7 +6,7 @@
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
 
-    <linearGradient id="omega-flow" x1="20%" y1="80%" x2="80%" y2="80%">
+    <linearGradient id="zen-flow" x1="20%" y1="80%" x2="80%" y2="80%">
       <stop offset="0%" stop-color="#0284c7"/>
       <stop offset="25%" stop-color="#06b6d4"/>
       <stop offset="50%" stop-color="#818cf8"/>
@@ -33,9 +33,9 @@
   <!-- Ambient Glow -->
   <circle cx="54" cy="52" r="38" fill="url(#ambient-glow)"/>
 
-  <!-- Main Omega Ribbon -->
+  <!-- Main Zen Ribbon -->
   <path d="M 23 80.5 L 38.5 80.5 C 46 80.5 43.8 64.5 39.2 56 C 34.2 46.8 37.1 29.1 54 29.1 C 70.9 29.1 73.8 46.8 68.8 56 C 64.2 64.5 62 80.5 69.5 80.5 L 85 80.5"
-        fill="none" stroke="url(#omega-flow)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        fill="none" stroke="url(#zen-flow)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Highlight Reflection on Apex -->
   <path d="M 43.5 33.3 C 46.5 30.3 50.1 29.1 54 29.1 C 57.9 29.1 61.5 30.3 64.5 33.3"

@@ -1,6 +1,6 @@
-# Omega v1.0.0 — Official Multiplatform Release
+# Zen v1.0.0 — Official Multiplatform Release
 
-We are excited to announce the first official production release of **Omega (v1.0.0)**, an open-source, privacy-first vitality and breathwork hub inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic principles.
+We are excited to announce the first official production release of **Zen (v1.0.0)**, an open-source, privacy-first vitality and breathwork hub inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic principles.
 
 This milestone introduces full native multiplatform availability with dedicated automated builds for **Android** (Capacitor 8 APK), **macOS** (Universal DMG), **Windows** (MSI installer), and **Linux** (standalone AppImage). Designed strictly offline-first with zero telemetry and no tracking, all user sessions and personal records remain private on your device with complete local JSON backup and restore capabilities.
 

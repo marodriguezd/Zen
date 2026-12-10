@@ -15,7 +15,7 @@ are not supported.
 ## Reporting a Vulnerability
 
 Report vulnerabilities privately via
-[GitHub Security Advisories](https://github.com/marodriguezd/Omega/security/advisories/new)
+[GitHub Security Advisories](https://github.com/marodriguezd/Zen/security/advisories/new)
 for this repository. Do not open a public issue for a suspected
 vulnerability.
 

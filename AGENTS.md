@@ -1,6 +1,6 @@
 # 🤖 Zen — Agent Operating System & Repository Guidelines
 
-Welcome to **Zen** (repository `marodriguezd/Zen`, formerly *Omega*). This document provides authoritative guidelines, architectural context, and development rules for AI coding agents operating on this repository.
+Welcome to **Zen** (repository `marodriguezd/Zen`). This document provides authoritative guidelines, architectural context, and development rules for AI coding agents operating on this repository.
 
 ---
 
@@ -57,7 +57,7 @@ rtk pnpm run android:sync
 ## 📁 4. Repository Structure
 
 ```text
-Zen/ (local dir: Omega/)
+Zen/
 ├── .agents/               # 🔒 Local agent memory, prompt history, scratchpads (GITIGNORED)
 ├── .github/workflows/     # CI/CD pipelines (android.yml, desktop.yml, pages.yml)
 ├── Bubble-Breathing/      # Git submodule: Breathwork engine
@@ -69,7 +69,7 @@ Zen/ (local dir: Omega/)
 ├── scripts/               # Build, icon generation, manifest, and checksum tools
 ├── src/                   # Core application source code
 │   ├── components/        # Modals, navigation, charts, badge display
-│   ├── hooks/             # Custom React hooks (useOmegaStats, useTranslation)
+│   ├── hooks/             # Custom React hooks (useZenStats, useTranslation)
 │   ├── platform/          # Native hardware abstraction (Haptics, KeepAwake)
 │   ├── services/          # Audio engine (zenAudioService) and persistence
 │   ├── styles/            # Design tokens, themes, glassmorphism CSS

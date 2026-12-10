@@ -1,4 +1,4 @@
-# Omega signing and release procedure
+# Zen signing and release procedure
 
 ## Credential policy
 
@@ -31,9 +31,9 @@ Generate a throwaway local dev keystore once (gitignored, never committed):
 
 ```bash
 keytool -genkeypair -keystore android/app/dev-local-key.jks \
-  -alias omega-dev -keyalg RSA -keysize 2048 -validity 365 \
-  -storepass omega-dev-local -keypass omega-dev-local \
-  -dname "CN=Omega Dev, OU=Dev, O=Omega, C=US"
+  -alias zen-dev -keyalg RSA -keysize 2048 -validity 365 \
+  -storepass zen-dev-local -keypass zen-dev-local \
+  -dname "CN=Zen Dev, OU=Dev, O=Zen, C=US"
 pnpm run android:build
 ```
 
@@ -110,8 +110,8 @@ git push origin main v1.0.0
 CI then validates the tag, runs every suite, builds APK (ubuntu),
 DMG (macOS), MSI (Windows), AppImage (Linux), and publishes:
 
-- `Omega-<version>.apk`, `Omega.apk` (compat alias), `SHA256SUMS-android.txt`, `manifest-android.json`
-- `Omega-<version>.dmg`, `Omega-<version>.msi`, `Omega-<version>.AppImage`
+- `Zen-<version>.apk`, `Zen.apk` (compat alias), `SHA256SUMS-android.txt`, `manifest-android.json`
+- `Zen-<version>.dmg`, `Zen-<version>.msi`, `Zen-<version>.AppImage`
 - `manifest-mac.json`, `manifest-windows.json`, `manifest-linux.json`, `SHA256SUMS-desktop.txt`
 
 Checksum/manifest names are platform-scoped on purpose: both workflows

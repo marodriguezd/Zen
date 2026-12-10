@@ -19,8 +19,8 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
     const capConfig = readProjectFile('capacitor.config.ts') || '';
     assert.match(
       capConfig,
-      /appId:\s*['"]com\.marodriguezd\.omega['"]/i,
-      'capacitor.config.ts must set appId to "com.marodriguezd.omega"'
+      /appId:\s*['"]com\.marodriguezd\.zen['"]/i,
+      'capacitor.config.ts must set appId to "com.marodriguezd.zen"'
     );
     assert.match(
       capConfig,

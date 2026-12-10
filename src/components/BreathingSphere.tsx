@@ -110,7 +110,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
   const sphereStyle: React.CSSProperties = {
     transform: `scale(${scale}) translateZ(0)`,
     transition: durationMs > 0 ? `transform ${durationMs}ms ${easing}` : 'none',
-    borderRadius: 'var(--omega-radius-bubble, 50%)',
+    borderRadius: 'var(--zen-radius-bubble, 50%)',
     aspectRatio: '1 / 1',
     willChange: 'transform, opacity',
     position: 'relative',

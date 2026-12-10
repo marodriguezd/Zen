@@ -29,9 +29,9 @@ html {
 html,
 body,
 #root,
-.omega-app,
-.omega-views-container,
-.omega-view,
+.zen-app,
+.zen-views-container,
+.zen-view,
 .screen,
 .hub-dashboard,
 main,
@@ -43,9 +43,9 @@ main,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 #root::-webkit-scrollbar,
-.omega-app::-webkit-scrollbar,
-.omega-views-container::-webkit-scrollbar,
-.omega-view::-webkit-scrollbar,
+.zen-app::-webkit-scrollbar,
+.zen-views-container::-webkit-scrollbar,
+.zen-view::-webkit-scrollbar,
 .screen::-webkit-scrollbar,
 .hub-dashboard::-webkit-scrollbar,
 main::-webkit-scrollbar,
@@ -73,7 +73,7 @@ body {
 }
 
 /* Master app container */
-.omega-app {
+.zen-app {
   width: 100vw;
   height: 100%;
   height: 100dvh;
@@ -87,7 +87,7 @@ body {
 }
 
 /* Viewport container */
-.omega-views-container {
+.zen-views-container {
   flex: 1 1 auto;
   position: relative;
   width: 100%;
@@ -98,7 +98,7 @@ body {
   box-sizing: border-box;
 }
 
-.omega-view {
+.zen-view {
   position: absolute;
   top: 0;
   left: 0;
@@ -121,8 +121,8 @@ body {
   z-index: 1;
 }
 
-.omega-view.active,
-.omega-view:not(.hidden) {
+.zen-view.active,
+.zen-view:not(.hidden) {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -132,7 +132,7 @@ body {
   z-index: 2;
 }
 
-.omega-view.hidden {
+.zen-view.hidden {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -141,7 +141,7 @@ body {
 }
 
 /* Sub-app container override */
-.omega-view .container {
+.zen-view .container {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   max-height: 100% !important;
@@ -158,7 +158,7 @@ body {
 }
 
 /* Sub-app header flex layout */
-.omega-view .header {
+.zen-view .header {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -173,14 +173,14 @@ body {
   box-sizing: border-box !important;
 }
 
-.omega-view .header .lang-container {
+.zen-view .header .lang-container {
   position: static !important;
   transform: none !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
 }
 
-.omega-view .header h1 {
+.zen-view .header h1 {
   flex: 1 !important;
   margin: 0 0.5rem !important;
   font-size: 1.15rem !important;
@@ -192,8 +192,8 @@ body {
   line-height: 1.2 !important;
 }
 
-.omega-view .header .theme-toggle-btn,
-.omega-view .header .finish-btn {
+.zen-view .header .theme-toggle-btn,
+.zen-view .header .finish-btn {
   position: static !important;
   transform: none !important;
   flex-shrink: 0 !important;
@@ -204,7 +204,7 @@ body {
   min-height: 36px !important;
 }
 
-.omega-view .header #progressBar {
+.zen-view .header #progressBar {
   position: absolute !important;
   bottom: 0 !important;
   left: 0 !important;
@@ -216,7 +216,7 @@ body {
   overflow: hidden !important;
 }
 
-.omega-view .header #progressFill {
+.zen-view .header #progressFill {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -230,8 +230,8 @@ body {
 }
 
 /* Pseudo-elements reset */
-.omega-view .screen.active::before,
-.omega-view .screen.active::after {
+.zen-view .screen.active::before,
+.zen-view .screen.active::after {
   display: none !important;
   content: none !important;
   margin: 0 !important;
@@ -239,7 +239,7 @@ body {
 }
 
 /* Sub-app screen container */
-.omega-view .screen {
+.zen-view .screen {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   max-height: 100% !important;
@@ -259,25 +259,25 @@ body {
   box-sizing: border-box !important;
 }
 
-.omega-view .screen::-webkit-scrollbar {
+.zen-view .screen::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
 /* Active exercise screens */
-.omega-view #exerciseScreen,
-.omega-view #retentionScreen,
-.omega-view #recoveryScreen {
+.zen-view #exerciseScreen,
+.zen-view #retentionScreen,
+.zen-view #recoveryScreen {
   justify-content: space-evenly !important;
 }
 
 /* Safe area padding for scrollable views */
-.omega-view #configScreen,
-.omega-view #statsScreen,
-.omega-view #resultsScreen,
-.omega-view.view-challenges .screen,
-.omega-view.view-progress .screen {
+.zen-view #configScreen,
+.zen-view #statsScreen,
+.zen-view #resultsScreen,
+.zen-view.view-challenges .screen,
+.zen-view.view-progress .screen {
   justify-content: flex-start !important;
   padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
   padding-bottom: clamp(5.5rem, 12vh, 7.5rem) !important;
@@ -285,15 +285,15 @@ body {
   padding-right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
 }
 
-.omega-view #resultsContent {
+.zen-view #resultsContent {
   max-height: none !important;
   overflow-y: visible !important;
   padding-right: 0 !important;
 }
 
 /* Hexagon responsive adaptation */
-.omega-view .breathing-sphere-container,
-.omega-view .hexagon-container {
+.zen-view .breathing-sphere-container,
+.zen-view .hexagon-container {
   margin: clamp(0.2rem, 1vh, 0.8rem) auto !important;
   flex-shrink: 1 !important;
   display: flex !important;
@@ -305,19 +305,19 @@ body {
   max-height: 40vh !important;
 }
 
-.omega-view #configScreen .breathing-sphere-container,
-.omega-view #configScreen .hexagon-container {
+.zen-view #configScreen .breathing-sphere-container,
+.zen-view #configScreen .hexagon-container {
   width: clamp(105px, 22vmin, 135px) !important;
   height: clamp(105px, 22vmin, 135px) !important;
   margin: 0.15rem auto 0.1rem !important;
 }
 
-.omega-view .breathing-sphere,
-.omega-view .hexagon {
+.zen-view .breathing-sphere,
+.zen-view .hexagon {
   width: 100% !important;
   height: 100% !important;
   aspect-ratio: 1 / 1 !important;
-  border-radius: var(--omega-radius-bubble, 50%) !important;
+  border-radius: var(--zen-radius-bubble, 50%) !important;
   clip-path: none !important;
   -webkit-clip-path: none !important;
   max-width: 90vw !important;
@@ -331,14 +331,14 @@ body {
   justify-content: center !important;
 }
 
-.omega-view .breathing-sphere::before,
-.omega-view .hexagon::before,
-.omega-view .breathing-sphere::after,
-.omega-view .hexagon::after {
+.zen-view .breathing-sphere::before,
+.zen-view .hexagon::before,
+.zen-view .breathing-sphere::after,
+.zen-view .hexagon::after {
   display: none !important;
 }
 
-.omega-view .breath-counter {
+.zen-view .breath-counter {
   font-size: 2.6rem !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
@@ -346,26 +346,26 @@ body {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
-.omega-view .round-info {
+.zen-view .round-info {
   font-size: 1rem !important;
   margin-bottom: 0.15rem !important;
   flex-shrink: 0 !important;
 }
 
-.omega-view .instruction {
+.zen-view .instruction {
   font-size: 1.2rem !important;
   margin-bottom: 0.15rem !important;
   flex-shrink: 0 !important;
 }
 
-.omega-view .timer-display {
+.zen-view .timer-display {
   font-size: 3.4rem !important;
   flex-shrink: 0 !important;
 }
 
 /* Sub-app footers and buttons */
-.omega-view .exercise-footer,
-.omega-view .timer-footer {
+.zen-view .exercise-footer,
+.zen-view .timer-footer {
   min-height: auto !important;
   height: auto !important;
   padding: 0.4rem 0 !important;
@@ -378,8 +378,8 @@ body {
   align-items: center !important;
 }
 
-.omega-view .skip-button,
-.omega-view .start-button {
+.zen-view .skip-button,
+.zen-view .start-button {
   padding: 0.75rem 1.6rem !important;
   font-size: 1rem !important;
   min-height: 2.7rem !important;
@@ -390,7 +390,7 @@ body {
   box-shadow: 0 4px 16px rgba(0, 168, 150, 0.4) !important;
 }
 
-.omega-view .config-buttons {
+.zen-view .config-buttons {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -401,7 +401,7 @@ body {
   gap: 0.65rem !important;
 }
 
-.omega-view .config-buttons .start-button {
+.zen-view .config-buttons .start-button {
   flex: 2 !important;
   min-width: 130px !important;
   padding: 0.85rem 1.6rem !important;
@@ -417,11 +417,11 @@ body {
   transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-.omega-view .config-buttons .start-button:active {
+.zen-view .config-buttons .start-button:active {
   transform: scale(0.97) !important;
 }
 
-.omega-view .config-buttons .reset-config-btn {
+.zen-view .config-buttons .reset-config-btn {
   flex: 1 !important;
   max-width: 6.5rem !important;
   padding: 0.7rem 0.5rem !important;
@@ -436,13 +436,13 @@ body {
   transition: all 0.2s ease !important;
 }
 
-.omega-view .config-buttons .reset-config-btn:hover {
+.zen-view .config-buttons .reset-config-btn:hover {
   background: rgba(255, 255, 255, 0.1) !important;
   color: var(--color-text) !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-.omega-view .advanced-settings-details {
+.zen-view .advanced-settings-details {
   width: 100% !important;
   border: 1px solid var(--color-glass-border) !important;
   background: var(--color-glass-white) !important;
@@ -452,15 +452,15 @@ body {
   margin-top: 0.2rem !important;
 }
 
-.omega-view .advanced-settings-details[open] {
+.zen-view .advanced-settings-details[open] {
   background: rgba(20, 35, 45, 0.45) !important;
 }
 
-html[data-theme="light"] .omega-view .advanced-settings-details[open] {
+html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   background: rgba(255, 255, 255, 0.7) !important;
 }
 
-.omega-view .advanced-settings-summary {
+.zen-view .advanced-settings-summary {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
@@ -470,11 +470,11 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   user-select: none !important;
 }
 
-.omega-view .advanced-settings-summary::-webkit-details-marker {
+.zen-view .advanced-settings-summary::-webkit-details-marker {
   display: none !important;
 }
 
-.omega-view .advanced-settings-summary-left {
+.zen-view .advanced-settings-summary-left {
   display: flex !important;
   align-items: center !important;
   gap: 0.6rem !important;
@@ -482,17 +482,17 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   font-size: 0.95rem !important;
 }
 
-.omega-view .advanced-settings-arrow {
+.zen-view .advanced-settings-arrow {
   font-size: 0.75rem !important;
   color: var(--color-muted) !important;
   transition: transform 0.3s ease !important;
 }
 
-.omega-view .advanced-settings-details[open] .advanced-settings-arrow {
+.zen-view .advanced-settings-details[open] .advanced-settings-arrow {
   transform: rotate(180deg) !important;
 }
 
-.omega-view .advanced-settings-expanded-content {
+.zen-view .advanced-settings-expanded-content {
   padding: 0.5rem 1rem 1rem 1rem !important;
   display: flex !important;
   flex-direction: column !important;
@@ -501,15 +501,15 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   box-sizing: border-box !important;
 }
 
-.omega-view .speed-selector,
-.omega-view .preset-selector {
+.zen-view .speed-selector,
+.zen-view .preset-selector {
   margin: 0.4rem 0 !important;
   gap: 0.4rem !important;
   flex-shrink: 0 !important;
 }
 
-.omega-view .speed-btn,
-.omega-view .preset-btn {
+.zen-view .speed-btn,
+.zen-view .preset-btn {
   padding: 0.55rem 0.5rem !important;
   min-height: 2.3rem !important;
   font-size: 0.9rem !important;
@@ -517,8 +517,8 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
 }
 
 .view-bubble .speed-btn.active,
-.omega-view .speed-btn.active,
-.omega-view .preset-btn.active {
+.zen-view .speed-btn.active,
+.zen-view .preset-btn.active {
   border: 1.5px solid var(--zen-teal-primary, #00a896) !important;
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35), inset 0 0 8px rgba(0, 168, 150, 0.15) !important;
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15)) !important;
@@ -526,7 +526,7 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   font-weight: 700 !important;
 }
 
-.omega-view .soundscape-btn.active {
+.zen-view .soundscape-btn.active {
   border: 1.5px solid var(--zen-teal-primary, #00a896) !important;
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35) !important;
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15)) !important;
@@ -534,63 +534,63 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   font-weight: 700 !important;
 }
 
-.omega-view .preset-btn-name {
+.zen-view .preset-btn-name {
   font-size: 0.95rem !important;
 }
 
-.omega-view .preset-btn-desc {
+.zen-view .preset-btn-desc {
   font-size: 0.75rem !important;
 }
 
-.omega-view .soundscape-grid {
+.zen-view .soundscape-grid {
   gap: 0.4rem !important;
   margin: 0.35rem 0 !important;
 }
 
-.omega-view .soundscape-summary {
+.zen-view .soundscape-summary {
   font-size: 0.95rem !important;
   padding: 0.8rem 1rem !important;
 }
 
-.omega-view .soundscape-current-value {
+.zen-view .soundscape-current-value {
   font-size: 0.9rem !important;
 }
 
-.omega-view .soundscape-label {
+.zen-view .soundscape-label {
   font-size: 0.95rem !important;
 }
 
-.omega-view .soundscape-btn {
+.zen-view .soundscape-btn {
   padding: 0.65rem 0.35rem !important;
   border-radius: 0.85rem !important;
 }
 
-.omega-view .soundscape-icon {
+.zen-view .soundscape-icon {
   font-size: 1.35rem !important;
 }
 
-.omega-view .soundscape-name {
+.zen-view .soundscape-name {
   font-size: 0.75rem !important;
 }
 
-.omega-view .soundscape-test-btn {
+.zen-view .soundscape-test-btn {
   font-size: 0.85rem !important;
   padding: 0.45rem 1.3rem !important;
   border-radius: 0.85rem !important;
 }
 
-.omega-view .controls-panel {
+.zen-view .controls-panel {
   margin-top: 0.5rem !important;
   gap: 0.8rem !important;
   flex-shrink: 0 !important;
 }
 
-.omega-view .control-btn {
+.zen-view .control-btn {
   width: 3.2rem !important;
   height: 3.2rem !important;
 }
 
-.omega-view .control-btn.primary-btn {
+.zen-view .control-btn.primary-btn {
   width: 4.2rem !important;
   height: 4.2rem !important;
 }
@@ -622,31 +622,31 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
 
 /* Semantic colors: HydroCycle exclusive cold cyan/ice palette */
 .view-hydro {
-  --color-accent: var(--omega-primary-cyan, #00f0ff) !important;
+  --color-accent: var(--zen-primary-cyan, #00f0ff) !important;
 }
 
 .view-hydro .soundscape-btn.active {
-  border-color: var(--omega-primary-cyan, #00f0ff) !important;
+  border-color: var(--zen-primary-cyan, #00f0ff) !important;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.4) !important;
   background: rgba(0, 240, 255, 0.2) !important;
   color: #fff !important;
 }
 
 .view-hydro .preset-btn.active {
-  border-color: var(--omega-primary-cyan, #00f0ff) !important;
+  border-color: var(--zen-primary-cyan, #00f0ff) !important;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.35) !important;
   background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 136, 255, 0.25)) !important;
   color: #fff !important;
 }
 
 .view-hydro .soundscape-test-btn.testing {
-  background: var(--omega-primary-cyan, #00f0ff) !important;
+  background: var(--zen-primary-cyan, #00f0ff) !important;
   color: #0a0e13 !important;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.45) !important;
 }
 
 /* Sub-app slider controls */
-.omega-view .slider-group {
+.zen-view .slider-group {
   padding: 0 0.5rem !important;
   display: flex !important;
   flex-direction: column !important;
@@ -654,7 +654,7 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   box-sizing: border-box !important;
 }
 
-.omega-view .slider-group label {
+.zen-view .slider-group label {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
@@ -665,7 +665,7 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   color: var(--color-text) !important;
 }
 
-.omega-view .slider-group label span:last-child {
+.zen-view .slider-group label span:last-child {
   font-variant-numeric: tabular-nums !important;
   font-weight: 600 !important;
   font-size: 1rem !important;
@@ -677,7 +677,7 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   box-shadow: none !important;
 }
 
-.omega-view .slider {
+.zen-view .slider {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   appearance: none !important;
@@ -694,7 +694,7 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   accent-color: var(--zen-teal-primary, #00a896) !important;
 }
 
-.omega-view .slider::-webkit-slider-thumb {
+.zen-view .slider::-webkit-slider-thumb {
   -webkit-appearance: none !important;
   appearance: none !important;
   width: 1.6rem !important;
@@ -708,12 +708,12 @@ html[data-theme="light"] .omega-view .advanced-settings-details[open] {
   transition: transform 0.2s ease !important;
 }
 
-.omega-view .slider::-webkit-slider-thumb:hover,
-.omega-view .slider::-webkit-slider-thumb:active {
+.zen-view .slider::-webkit-slider-thumb:hover,
+.zen-view .slider::-webkit-slider-thumb:active {
   transform: scale(1.1) !important;
 }
 
-.omega-view .slider::-moz-range-thumb {
+.zen-view .slider::-moz-range-thumb {
   width: 1.6rem !important;
   height: 1.6rem !important;
   border-radius: 50% !important;
@@ -1421,7 +1421,7 @@ html[data-theme="light"] .nav-tab.active {
 }
 
 .nav-tab.active.tab-challenges {
-  color: var(--omega-warm-amber, #ff7a00);
+  color: var(--zen-warm-amber, #ff7a00);
 }
 
 .nav-tab.active.tab-progress {
@@ -1585,9 +1585,9 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 .zoom-modal-icon-badge {
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--omega-radius-squircle-sm, 12px);
+  border-radius: var(--zen-radius-squircle-sm, 12px);
   background: rgba(0, 240, 255, 0.15);
-  color: var(--omega-primary-cyan, #00f0ff);
+  color: var(--zen-primary-cyan, #00f0ff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1597,7 +1597,7 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 .zoom-display-badge {
   text-align: center;
   padding: 0.85rem;
-  border-radius: var(--omega-radius-squircle-md, 20px);
+  border-radius: var(--zen-radius-squircle-md, 20px);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--color-glass-border);
   margin-bottom: 1.15rem;
@@ -1606,7 +1606,7 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 .zoom-value {
   font-size: 2.2rem;
   font-weight: 700;
-  color: var(--omega-primary-cyan, #00f0ff);
+  color: var(--zen-primary-cyan, #00f0ff);
   letter-spacing: -0.02em;
 }
 
@@ -1620,7 +1620,7 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 .zoom-step-btn {
   width: 2.6rem;
   height: 2.6rem;
-  border-radius: var(--omega-radius-squircle-sm, 12px);
+  border-radius: var(--zen-radius-squircle-sm, 12px);
   background: var(--color-glass-white);
   border: 1px solid var(--color-glass-border);
   color: var(--color-text);
@@ -1658,9 +1658,9 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--omega-primary-cyan, #00f0ff), var(--omega-primary-water, #0088ff));
+  background: linear-gradient(135deg, var(--zen-primary-cyan, #00f0ff), var(--zen-primary-water, #0088ff));
   cursor: pointer;
-  box-shadow: 0 2px 10px var(--omega-glacier-glow, rgba(0, 240, 255, 0.45));
+  box-shadow: 0 2px 10px var(--zen-glacier-glow, rgba(0, 240, 255, 0.45));
   border: 2px solid #fff;
 }
 
@@ -1673,7 +1673,7 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 
 .zoom-preset-btn {
   padding: 0.55rem 0.15rem;
-  border-radius: var(--omega-radius-squircle-sm, 12px);
+  border-radius: var(--zen-radius-squircle-sm, 12px);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--color-glass-border);
   color: var(--color-text);
@@ -1689,11 +1689,11 @@ html[data-theme="light"] .nav-tab.active.tab-progress {
 }
 
 .zoom-preset-btn.active {
-  background: linear-gradient(135deg, var(--omega-primary-cyan, #00f0ff), var(--omega-primary-water, #0088ff));
-  border-color: var(--omega-primary-cyan, #00f0ff);
+  background: linear-gradient(135deg, var(--zen-primary-cyan, #00f0ff), var(--zen-primary-water, #0088ff));
+  border-color: var(--zen-primary-cyan, #00f0ff);
   color: #0a0e13;
   font-weight: 700;
-  box-shadow: 0 4px 12px var(--omega-glacier-glow, rgba(0, 240, 255, 0.4));
+  box-shadow: 0 4px 12px var(--zen-glacier-glow, rgba(0, 240, 255, 0.4));
 }
 
 .zoom-preset-btn.recommended:not(.active) {

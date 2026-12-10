@@ -7,10 +7,10 @@
   "desktopName": "Zen",
   "author": "marodriguezd",
   "license": "MIT",
-  "homepage": "https://github.com/marodriguezd/Omega",
+  "homepage": "https://github.com/marodriguezd/Zen",
   "repository": {
     "type": "git",
-    "url": "https://github.com/marodriguezd/Omega.git"
+    "url": "https://github.com/marodriguezd/Zen.git"
   },
   "description": "Zen — Conscious Breathwork & Cold Adaptation Hub (React + Capacitor + Electron)",
   "scripts": {
@@ -62,7 +62,7 @@
     "wait-on": "^9.5.1"
   },
   "build": {
-    "appId": "com.marodriguezd.omega",
+    "appId": "com.marodriguezd.zen",
     "productName": "Zen",
     "copyright": "Copyright © 2026 marodriguezd",
     "directories": {

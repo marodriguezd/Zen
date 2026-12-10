@@ -6,7 +6,7 @@ let mainWindow = null;
 let keepAwakeBlockerId = null;
 
 // Canonical and legacy IPC channel names for keep-awake.
-const CHANNEL_KEEP_AWAKE_CANONICAL = 'omega:set-keep-awake';
+const CHANNEL_KEEP_AWAKE_CANONICAL = 'zen:set-keep-awake';
 const CHANNEL_KEEP_AWAKE_ALIASES = ['set-keep-awake', 'power:keep-awake'];
 
 function stopKeepAwakeBlocker() {
@@ -99,7 +99,7 @@ function isAllowedNavigationTarget(url) {
 // Validate boolean payload and toggle display sleep blocker.
 async function handleSetKeepAwake(_event, enable) {
   if (typeof enable !== 'boolean') {
-    throw new TypeError('omega:set-keep-awake expects a boolean payload');
+    throw new TypeError('zen:set-keep-awake expects a boolean payload');
   }
   try {
     if (enable) {

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Omega release metadata — single source of truth for versioning.
+ * Zen release metadata — single source of truth for versioning.
  *
  * Source of truth: package.json "version".
  * Derives the deterministic artifact names for all four targets:
- *   Omega-<version>.apk / .dmg / .msi / .AppImage
+ *   Zen-<version>.apk / .dmg / .msi / .AppImage
  *
  * Usage:
  *   node scripts/release-meta.mjs [--tag=v1.0.0] [--json]
@@ -50,7 +50,7 @@ if (tagArg) {
 if (args.includes('--json')) {
   console.log(JSON.stringify({ version, appId: pkg?.build?.appId ?? null, artifacts }, null, 2));
 } else {
-  console.log(`Omega release metadata (version ${version})`);
+  console.log(`Zen release metadata (version ${version})`);
   for (const [kind, name] of Object.entries(artifacts)) {
     console.log(`  ${kind.padEnd(9)} ${name}`);
   }
