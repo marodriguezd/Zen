@@ -1,0 +1,55 @@
+# CI — runs on every pull request and on pushes to main.
+#
+# Until block 3, Zen's workflows only ran on pushes to main and on v* tags,
+# so a PR could be merged with zero automated verification (audit block 3).
+# This workflow closes that gap with the project's own gates: the three
+# test suites, the web build and the packaging validator. It publishes
+# nothing and needs read-only permissions only.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test suites + web build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Test Suite
+        run: node tests/runner.js
+
+      - name: Run Platform Suite
+        run: node tests/runner-platform.js
+
+      - name: Run Release Suite
+        run: node tests/runner-release.js
+
+      - name: Build Web Application
+        run: pnpm run build
+
+      - name: Validate Packaging
+        run: node scripts/validate-build.mjs

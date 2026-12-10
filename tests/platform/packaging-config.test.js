@@ -50,9 +50,11 @@ describe('Packaging configuration (electron-builder + Capacitor + scripts)', () 
     assert.match(cap, /appId:\s*['"]com\.marodriguezd\.zen['"]/, 'appId must be stable');
     assert.match(cap, /webDir:\s*['"]dist['"]/, 'webDir must be dist');
     const manifest = readProjectFile('android/app/src/main/AndroidManifest.xml') || '';
-    for (const perm of ['WAKE_LOCK', 'VIBRATE', 'INTERNET']) {
+    for (const perm of ['WAKE_LOCK', 'VIBRATE']) {
       assert.ok(manifest.includes(perm), `manifest must declare ${perm}`);
     }
+    // INTERNET is intentionally absent (audit finding 7): the app is 100%
+    // offline at runtime. P21 in android-privacy.test.js pins this.
   });
 
   it('P14. Icons, Vite base and validator script are present', () => {

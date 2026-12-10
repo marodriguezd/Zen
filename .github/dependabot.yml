@@ -1,0 +1,15 @@
+# Dependabot — audit finding 12: dependencies had no automated watching,
+# so advisories (Electron, Vite) surfaced only by chance. Weekly cadence,
+# npm for the hub (root package) and github-actions for the workflows,
+# mirroring Miguel's other projects. Major bumps still land as individual
+# PRs and must pass the three suites + build gate like any other change.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
