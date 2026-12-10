@@ -8,7 +8,7 @@
   [![Build & Release Desktop](https://github.com/marodriguezd/Zen/actions/workflows/desktop.yml/badge.svg)](https://github.com/marodriguezd/Zen/actions/workflows/desktop.yml)
   [![Latest Release](https://img.shields.io/github/v/release/marodriguezd/Zen?color=4ca1af&label=Release)](https://github.com/marodriguezd/Zen/releases/latest)
   [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
-  [![Electron](https://img.shields.io/badge/Electron-Desktop-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+  [![Tauri](https://img.shields.io/badge/Tauri-Desktop-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
   [![Made With](https://img.shields.io/badge/Made%20With-React%2019%20%2B%20Vite%20%2B%20TS-61DAFB?logo=react&logoColor=white)](https://react.dev/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -37,7 +37,7 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 | Platform | Package Format | Direct Download Link |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 8) | 👉 **[Download Zen-1.0.4.apk](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.apk)** |
+| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.0.4.apk](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.apk)** |
 | **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.0.4.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.dmg)** |
 | **Windows** | MSI Installer | 👉 **[Download Zen-1.0.4.msi](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.msi)** |
 | **Linux** | Universal AppImage | 👉 **[Download Zen-1.0.4.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.0.4/Zen-1.0.4.AppImage)** |
@@ -85,21 +85,21 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 ## 🛠️ Architecture & Tech Stack
 
-- **Monorepo Structure**: Managed with **PNPM Workspaces** and **Git Submodules**, synchronizing `Bubble-Breathing` and `Hydrocicle`.
+- **Monorepo Structure**: Managed with **PNPM Workspaces**. `Bubble-Breathing` and `Hydrocicle` are vendored in-tree (since Dec 2026, formerly git submodules): Zen is the single living repository and the standalone module repos remain as legacy.
 - **One shared React/Vite layer**: `src/` stays platform-agnostic. All native differences live in the small explicit adapter `src/platform/` (`runtime`, `storage`, `keepAwake`, `haptics`, `lifecycle`). `src/services/nativeService.ts` is a thin backward-compatible facade over it — no duplicated business logic.
-- **Capacitor 8 Android**: Native wrapper generating the standard Android Gradle project in `android/` (`com.marodriguezd.zen`).
-- **Electron desktop (macOS / Windows / Linux)**: Secure defaults (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, no `webviewTag`, no insecure content), preload-only allowlisted bridge (`window.electronAPI`: `isElectron`, `platform`, `setKeepAwake`), strictly validated boolean IPC (`zen:set-keep-awake` + legacy aliases), navigation locked to the bundled app (popups denied, external `https://` opens in OS browser, all permissions denied, devtools gated on unpackaged runs), `powerSaveBlocker` for keep-awake. Packaged with `electron-builder` as DMG / MSI / AppImage with native `.icns` / `.ico` / PNG icons.
+- **Capacitor 9 Android**: Native wrapper generating the standard Android Gradle project in `android/` (`com.marodriguezd.zen`).
+- **Tauri desktop (macOS / Windows / Linux)**: A thin Rust shell (`src-tauri/`) around the same web bundle — no bundled Chromium, the OS webview renders the app. Secure defaults: strict CSP in `tauri.conf.json` (same policy the Electron header used), a minimal capability set (`core:default` + `os:default` only), exactly one allowlisted bridge command (`set_keep_awake`, strictly typed boolean, adapted in `src/platform/tauri.ts` to the same `setKeepAwake` contract), navigation locked to the bundled app (external `https://` opens in the OS browser, everything else denied), release builds compiled without devtools, and the `keepawake` crate for display-sleep inhibition (the `powerSaveBlocker` equivalent). Packaged with the Tauri bundler as DMG / MSI / AppImage (+ deb) with native `.icns` / `.ico` / PNG icons.
 - **Automated CI/CD**: [`android.yml`](.github/workflows/android.yml) builds the release APK on `ubuntu-latest`; [`desktop.yml`](.github/workflows/desktop.yml) builds DMG on `macos-latest`, MSI on `windows-latest`, and AppImage on `ubuntu-latest`. No cross-compilation.
 
 ### Platform compatibility matrix
 
-| Capability | Android (Capacitor 8) | macOS (Electron) | Windows (Electron) | Linux (Electron) | Web fallback |
+| Capability | Android (Capacitor 9) | macOS (Tauri) | Windows (Tauri) | Linux (Tauri) | Web fallback |
 |---|---|---|---|---|---|
 | App ID | `com.marodriguezd.zen` | `com.marodriguezd.zen` | `com.marodriguezd.zen` | `com.marodriguezd.zen` | n/a |
-| Keep screen awake | KeepAwake plugin | `powerSaveBlocker` via IPC | `powerSaveBlocker` via IPC | `powerSaveBlocker` via IPC | Screen Wake Lock API |
+| Keep screen awake | KeepAwake plugin | `keepawake` crate via `set_keep_awake` command | `keepawake` crate via `set_keep_awake` command | `keepawake` crate via `set_keep_awake` command | Screen Wake Lock API |
 | Haptics | `@capacitor/haptics` | safe no-op | safe no-op | safe no-op | `navigator.vibrate` |
 | Back navigation | `App.backButton` → exit/modal | in-app React state | in-app React state | in-app React state | browser history |
-| Storage | `localStorage` (WebView) | `localStorage` (renderer) | `localStorage` (renderer) | `localStorage` (renderer) | `localStorage` (+ memory fallback) |
+| Storage | `localStorage` (WebView) | `localStorage` (webview) | `localStorage` (webview) | `localStorage` (webview) | `localStorage` (+ memory fallback) |
 | Audio | Web Audio | Web Audio | Web Audio | Web Audio | Web Audio |
 | Safe areas | `viewport-fit=cover` + `env()` | window chrome native | window chrome native | window chrome native | `env()` |
 | Offline | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline (bundled Outfit woff2) | 100% offline |
@@ -111,17 +111,17 @@ Pre-compiled native binaries for all major platforms are built and published aut
 pnpm dev              # web development (Vite)
 pnpm build            # TypeScript + Vite production build → dist/
 pnpm test             # 6-tier suite (95 tests)
-pnpm run test:platform# platform suite (26 tests: abstraction, Electron, packaging, matrix)
+pnpm run test:platform# platform suite (26 tests: abstraction, Tauri, packaging, matrix)
 pnpm run test:release # release suite (45 tests: metadata, security, icons, checksums, CI)
 pnpm run validate     # fail-fast packaging validator (targets, security, configs)
 pnpm run icons        # regenerate native icons from public/assets/icon.png
 pnpm run release:meta # print deterministic artifact names for package.json version
 pnpm run checksums    # SHA-256 manifest for ./release (usage: pnpm run checksums -- <dir>)
-pnpm run electron:dev # desktop development (Vite + Electron)
-pnpm run electron:pack# unpacked desktop build (no installer)
-pnpm run dist:mac     # → Zen-<version>.dmg (run on macOS)
-pnpm run dist:win     # → Zen-<version>.msi (run on Windows)
-pnpm run dist:linux   # → Zen-<version>.AppImage (run on Linux)
+pnpm run tauri:dev    # desktop development (Vite + Tauri shell)
+pnpm run tauri:build  # desktop packaging for the current OS (Tauri bundler)
+pnpm run dist:mac     # → DMG bundle (run on macOS; CI renames to Zen-<version>.dmg)
+pnpm run dist:win     # → MSI bundle (run on Windows; CI renames to Zen-<version>.msi)
+pnpm run dist:linux   # → AppImage + deb bundles (run on Linux)
 pnpm run android:sync # build web + cap sync android
 pnpm run android:build# assemble release APK via Gradle
 ```
@@ -170,7 +170,7 @@ Outfit (variable wght 100–900, latin + latin-ext) is bundled in `src/assets/fo
 
 ### Clone & Run
 ```bash
-git clone --recursive https://github.com/marodriguezd/Zen.git
+git clone https://github.com/marodriguezd/Zen.git
 cd Zen
 pnpm install
 pnpm test

@@ -17,11 +17,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "allowJs": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@bubble/*": ["Bubble-Breathing/src/*"],
-      "@hydro/*": ["Hydrocicle/src/*"]
+      "@/*": ["./src/*"],
+      "@bubble/*": ["./Bubble-Breathing/src/*"],
+      "@hydro/*": ["./Hydrocicle/src/*"]
     }
   },
   "include": ["src"]

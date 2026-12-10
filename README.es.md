@@ -19,7 +19,7 @@
 
 ## 🌟 Descripción
 
-**Zen v1.0** es una aplicación móvil nativa para Android y hub de salud 100% libre e independiente desarrollado con **Capacitor 8**, **React 19** y **Vite**. Zen proporciona un entorno con privacidad total (sin telemetría ni publicidad), combinando respiración consciente profunda, retención en apnea, pautas progresivas de adaptación al agua fría, reto de flexiones en apnea y analítica gamificada:
+**Zen v1.0** es una aplicación móvil nativa para Android y hub de salud 100% libre e independiente desarrollado con **Capacitor 9**, **React 19** y **Vite**. Zen proporciona un entorno con privacidad total (sin telemetría ni publicidad), combinando respiración consciente profunda, retención en apnea, pautas progresivas de adaptación al agua fría, reto de flexiones en apnea y analítica gamificada:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Respiración rítmica guiada, cronómetro de retención pulmonar en vacío y recuperación de 15 segundos con geometría hexagonal redondeada.
 2. ❄️ **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Temporizador interactivo de terapia de contraste (frío/calor), ducha fría libre y asistente para baños de hielo.
@@ -90,8 +90,8 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
 ## 🛠️ Arquitectura y Stack Tecnológico
 
-- **Estructura Monorepo**: Gestionado con **PNPM Workspaces** y **Git Submodules**, manteniendo sincronizados `Bubble-Breathing` e `Hydrocicle`.
-- **Capacitor 8 Android**: Wrapper nativo que genera el proyecto Android Gradle oficial en `android/` (`com.marodriguezd.zen`).
+- **Estructura Monorepo**: Gestionado con **PNPM Workspaces**. `Bubble-Breathing` e `Hydrocicle` están integrados en el árbol (vendored, desde dic 2026; antes eran submódulos Git): Zen es el único repositorio vivo y los repos independientes de los módulos quedan como legacy.
+- **Capacitor 9 Android**: Wrapper nativo que genera el proyecto Android Gradle oficial en `android/` (`com.marodriguezd.zen`).
 - **CI/CD Automatizado**: Flujo de GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)) con OpenJDK 21, Android SDK y Gradle para compilar, probar y publicar `Zen.apk` automáticamente.
 
 ---
@@ -104,7 +104,7 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
 ### Clonar y Ejecutar
 ```bash
-git clone --recursive https://github.com/marodriguezd/Zen.git
+git clone https://github.com/marodriguezd/Zen.git
 cd Zen
 pnpm install
 pnpm test

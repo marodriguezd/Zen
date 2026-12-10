@@ -130,9 +130,10 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
       );
     }
     const workspace = readProjectFile('pnpm-workspace.yaml') || '';
-    for (const dep of ['electron', 'electron-builder', 'esbuild']) {
+    for (const dep of ['esbuild']) {
       assert.ok(workspace.includes(dep), `pnpm-workspace.yaml must allowlist the ${dep} postinstall`);
     }
+    assert.doesNotMatch(workspace, /electron/, 'pnpm-workspace.yaml must not allowlist Electron postinstalls anymore');
   });
 
   it('R40. internal agent state is not product/release content', () => {

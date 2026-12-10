@@ -1,13 +1,10 @@
-// Runtime detection: Electron bridge > Capacitor native > Web fallback.
+// Runtime detection: Tauri shell > Capacitor native > Web fallback.
 import type { PlatformInfo, RuntimeKind } from './types';
+import { getTauriBridge, isTauriRuntime } from './tauri';
 
 export function getRuntimeKind(): RuntimeKind {
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.electronAPI?.isElectron !== 'undefined' &&
-    window.electronAPI.isElectron === true
-  ) {
-    return 'electron';
+  if (isTauriRuntime() && getTauriBridge()?.isTauri === true) {
+    return 'tauri';
   }
   try {
     // Detect Capacitor platform without eager plugin imports.
@@ -27,8 +24,8 @@ export function getRuntimeKind(): RuntimeKind {
   return 'web';
 }
 
-export function isElectron(): boolean {
-  return getRuntimeKind() === 'electron';
+export function isTauri(): boolean {
+  return getRuntimeKind() === 'tauri';
 }
 
 export function isCapacitorNative(): boolean {
@@ -39,18 +36,15 @@ export function isWeb(): boolean {
   return getRuntimeKind() === 'web';
 }
 
-export function getElectronPlatform(): string {
-  if (typeof window !== 'undefined' && window.electronAPI?.platform) {
-    return window.electronAPI.platform;
-  }
-  return 'web';
+export function getTauriPlatform(): string {
+  return getTauriBridge()?.platform ?? 'web';
 }
 
 export function getPlatformInfo(): PlatformInfo {
   const runtime = getRuntimeKind();
   const platform =
-    runtime === 'electron'
-      ? getElectronPlatform()
+    runtime === 'tauri'
+      ? getTauriPlatform()
       : runtime === 'capacitor'
         ? 'android'
         : 'web';
@@ -66,11 +60,11 @@ export function getPlatformInfo(): PlatformInfo {
     runtime,
     platform,
     isNative: runtime === 'capacitor',
-    isElectron: runtime === 'electron',
+    isTauri: runtime === 'tauri',
     // Desktop has no vibration actuators; mobile/web may.
-    supportsHaptics: runtime !== 'electron' && (runtime === 'capacitor' || hasVibrate),
-    // Electron uses powerSaveBlocker via IPC; wakeLock flag reports web API only.
+    supportsHaptics: runtime !== 'tauri' && (runtime === 'capacitor' || hasVibrate),
+    // Tauri uses the keepawake command bridge; wakeLock flag reports web API only.
     supportsWakeLock:
-      runtime === 'electron' || runtime === 'capacitor' || hasWakeLock,
+      runtime === 'tauri' || runtime === 'capacitor' || hasWakeLock,
   };
 }

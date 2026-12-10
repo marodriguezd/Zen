@@ -31,6 +31,14 @@ const ROOT = path.resolve(__dirname, '..');
 
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const version = pkg.version;
+// Desktop appId lives in the Tauri shell config since the Electron ->
+// Tauri migration (package.json no longer carries a builder block).
+let tauriConf = {};
+try {
+  tauriConf = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri/tauri.conf.json'), 'utf8'));
+} catch {
+  tauriConf = {};
+}
 if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version ?? '')) {
   console.error(`FATAL: package.json version "${version}" is not semver`);
   process.exit(1);
@@ -114,7 +122,7 @@ if (notesArg) {
   }
   console.log(buildReleaseNotes(platform));
 } else if (args.includes('--json')) {
-  console.log(JSON.stringify({ version, appId: pkg?.build?.appId ?? null, artifacts }, null, 2));
+  console.log(JSON.stringify({ version, appId: tauriConf?.identifier ?? null, artifacts }, null, 2));
 } else {
   console.log(`Zen release metadata (version ${version})`);
   for (const [kind, name] of Object.entries(artifacts)) {

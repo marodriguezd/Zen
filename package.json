@@ -3,7 +3,6 @@
   "version": "1.0.4",
   "private": true,
   "type": "module",
-  "main": "electron/main.cjs",
   "desktopName": "Zen",
   "author": "marodriguezd",
   "license": "MIT",
@@ -12,7 +11,7 @@
     "type": "git",
     "url": "https://github.com/marodriguezd/Zen.git"
   },
-  "description": "Zen — Conscious Breathwork & Cold Adaptation Hub (React + Capacitor + Electron)",
+  "description": "Zen — Conscious Breathwork & Cold Adaptation Hub (React + Capacitor + Tauri)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -30,103 +29,38 @@
     "android:sync": "pnpm run build && cap sync android",
     "android:build": "pnpm run android:sync && ./android/gradlew -p android assembleRelease",
     "android:apk": "pnpm run android:build",
-    "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "electron:build": "tsc -b && vite build && electron-builder --publish never",
-    "electron:pack": "tsc -b && vite build && electron-builder --dir --publish never",
-    "electron:preview": "tsc -b && vite build && electron .",
-    "dist:mac": "tsc -b && vite build && electron-builder --mac dmg --publish never",
-    "dist:win": "tsc -b && vite build && electron-builder --win msi --publish never",
-    "dist:linux": "tsc -b && vite build && electron-builder --linux AppImage --publish never",
-    "dist:all": "tsc -b && vite build && electron-builder --mac dmg --win msi --linux AppImage --publish never"
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "dist:mac": "tauri build --bundles dmg",
+    "dist:win": "tauri build --bundles msi",
+    "dist:linux": "tauri build --bundles appimage,deb",
+    "dist:all": "tauri build"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.6.3",
-    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/haptics": "^9.0.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-os": "^2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.1.1",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^5.2.0",
-    "concurrently": "^10.1.0",
-    "electron": "^45.6.2",
-    "electron-builder": "^26.18.0",
-    "typescript": "~5.8.3",
-    "vite": "^6.4.6",
-    "vite-plugin-pwa": "^0.21.1",
-    "wait-on": "^9.5.1",
-    "workbox-window": "^7.4.1"
-  },
-  "build": {
-    "appId": "com.marodriguezd.zen",
-    "productName": "Zen",
-    "copyright": "Copyright © 2026 marodriguezd",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**",
-      "electron/**",
-      "package.json"
-    ],
-    "extraMetadata": {
-      "main": "electron/main.cjs"
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "category": "public.app-category.healthcare-fitness",
-      "icon": "build/icon.icns",
-      "artifactName": "Zen-${version}.${ext}"
-    },
-    "win": {
-      "target": [
-        {
-          "target": "msi",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.ico",
-      "executableName": "Zen",
-      "artifactName": "Zen-${version}.${ext}"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icons/512x512.png",
-      "executableName": "Zen",
-      "syncDesktopName": true,
-      "category": "Health",
-      "artifactName": "Zen-${version}.${ext}"
-    },
-    "dmg": {
-      "artifactName": "Zen-${version}.${ext}"
-    },
-    "msi": {
-      "artifactName": "Zen-${version}.${ext}"
-    }
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-window": "^7.4.1",
+    "@tauri-apps/cli": "^2"
   }
 }

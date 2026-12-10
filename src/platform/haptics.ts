@@ -1,8 +1,8 @@
-// Haptic feedback abstraction for Capacitor, Web, and Electron.
+// Haptic feedback abstraction for Capacitor, Web, and Tauri.
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import type { HapticType } from './types';
-import { isElectron } from './runtime';
+import { isTauri } from './runtime';
 
 export type { HapticType };
 
@@ -11,10 +11,7 @@ export async function triggerHaptic(
   pattern?: number | number[],
 ): Promise<void> {
   // Desktop has no vibration actuators.
-  if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
-    return;
-  }
-  if (isElectron()) return;
+  if (isTauri()) return;
 
   // Capacitor native haptics.
   try {

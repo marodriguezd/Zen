@@ -116,15 +116,23 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
   });
 
   it('T6.4: Civil-day streaks agree across hub and both submodules on DST days (23h/25h)', () => {
-    // Transpile the real implementations (Tier 5 technique).
-    const ts = require('typescript');
+    // Transpile the real implementations (Tier 5 technique). TypeScript 7
+    // no longer ships the JS compiler API (no ts.transpileModule), so this
+    // goes through the project's own tsc CLI: same options, emit-only.
+    const tscBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsc');
+    const transpileViaCli = (source, fileName) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-tsc-'));
+      const inFile = path.join(dir, fileName);
+      fs.writeFileSync(inFile, source);
+      execFileSync(tscBin, [inFile, '--module', 'commonjs', '--target', 'es2020',
+        '--esModuleInterop', '--skipLibCheck', '--noCheck', '--ignoreConfig', '--outDir', dir],
+        { stdio: 'pipe' });
+      return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
+    };
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-block2-test-'));
     const transpile = (absPath, outRel) => {
       const source = fs.readFileSync(absPath, 'utf8');
-      const { outputText } = ts.transpileModule(source, {
-        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-        fileName: path.basename(absPath)
-      });
+      const outputText = transpileViaCli(source, path.basename(absPath));
       const outPath = path.join(tmpDir, outRel);
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, outputText);

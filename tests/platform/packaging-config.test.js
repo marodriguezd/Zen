@@ -2,26 +2,32 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 
-describe('Packaging configuration (electron-builder + Capacitor + scripts)', () => {
-  it('P11. electron-builder targets DMG, MSI and AppImage with stable appId', () => {
-    const pkg = JSON.parse(readProjectFile('package.json') || '{}');
-    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.zen');
-    assert.strictEqual(pkg?.build?.productName, 'Zen');
-    assert.match(JSON.stringify(pkg?.build?.mac ?? {}), /dmg/i, 'mac must target dmg');
-    assert.match(JSON.stringify(pkg?.build?.win ?? {}), /msi/i, 'win must target msi');
-    assert.match(JSON.stringify(pkg?.build?.linux ?? {}), /AppImage/i, 'linux must target AppImage');
-    assert.match(JSON.stringify(pkg?.build ?? {}), /Zen-\$\{version\}/, 'artifacts must be named Zen-${version}');
+describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
+  const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
+  const pkg = JSON.parse(readProjectFile('package.json') || '{}');
+
+  it('P11. Tauri bundles DMG, MSI and AppImage with the stable identifier', () => {
+    assert.strictEqual(conf?.identifier, 'com.marodriguezd.zen');
+    assert.strictEqual(conf?.productName, 'Zen');
+    assert.strictEqual(conf?.version, pkg?.version, 'tauri.conf.json version must match package.json (single source of truth)');
+    const targets = conf?.bundle?.targets ?? [];
+    for (const t of ['dmg', 'msi', 'appimage']) {
+      assert.ok(targets.includes(t), `bundle targets must include ${t}`);
+    }
+    // Canonical artifact names (Zen-${version}.<ext>) are produced by the
+    // desktop workflow's rename step from release-meta's artifact map;
+    // R3/R4 in the release suite pin that derivation.
   });
 
   it('P12. Maintainable npm scripts exist for every platform flow', () => {
-    const pkg = JSON.parse(readProjectFile('package.json') || '{}');
     for (const s of [
       'dev',
       'build',
       'validate',
-      'electron:dev',
-      'electron:build',
-      'electron:pack',
+      'tauri:dev',
+      'tauri:build',
+      'desktop:dev',
+      'desktop:build',
       'dist:all',
       'dist:mac',
       'dist:win',
@@ -31,18 +37,18 @@ describe('Packaging configuration (electron-builder + Capacitor + scripts)', () 
     ]) {
       assert.ok(pkg?.scripts?.[s], `script "${s}" must exist`);
     }
-    // electron-builder must never self-publish: releases ship only via the
-    // allowlisted release-desktop payload job.
-    for (const s of ['dist:mac', 'dist:win', 'dist:linux']) {
-      assert.match(pkg?.scripts?.[s] ?? '', /--publish never/, `"${s}" must disable electron-builder publish`);
+    // Local distribution scripts go through the Tauri CLI only; publishing
+    // happens exclusively via the allowlisted release-desktop payload job.
+    for (const s of ['dist:mac', 'dist:win', 'dist:linux', 'dist:all']) {
+      assert.match(pkg?.scripts?.[s] ?? '', /tauri build/, `"${s}" must build via the Tauri CLI`);
+      assert.doesNotMatch(pkg?.scripts?.[s] ?? '', /electron-builder/, `"${s}" must not invoke electron-builder`);
     }
-    // An empty CSC_LINK secret must be unset before packaging: electron-builder
-    // resolves "" to the project dir and aborts with "<dir> not a file".
+    // Desktop signing continuity: the workflow maps the EXISTING signing
+    // secrets onto Tauri's environment instead of the removed CSC_* env.
     const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
-    assert.match(desktop, /unset CSC_LINK/, 'mac packaging must unset an empty CSC_LINK');
-    // Windows must mirror macOS: an empty CSC_LINK is removed, never passed
-    // through, so absent secrets yield a valid unsigned MSI.
-    assert.match(desktop, /Remove-Item Env:\\CSC_LINK/, 'win packaging must unset an empty CSC_LINK like mac');
+    assert.match(desktop, /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/, 'mac signing must reuse the existing MAC_CSC_LINK secret as APPLE_CERTIFICATE');
+    assert.match(desktop, /secrets\.WIN_CSC_LINK/, 'win signing must reuse the existing WIN_CSC_LINK secret');
+    assert.doesNotMatch(desktop, /electron-builder/, 'desktop workflow must not reference electron-builder');
   });
 
   it('P13. Capacitor Android config and manifest cover release APK needs', () => {
@@ -58,28 +64,26 @@ describe('Packaging configuration (electron-builder + Capacitor + scripts)', () 
   });
 
   it('P14. Icons, Vite base and validator script are present', () => {
-    assert.ok(fileExists('build/icon.png'), 'build/icon.png must exist for electron-builder');
+    assert.ok(fileExists('src-tauri/icons/icon.icns'), 'src-tauri/icons/icon.icns must exist for the macOS bundle');
+    assert.ok(fileExists('src-tauri/icons/icon.ico'), 'src-tauri/icons/icon.ico must exist for the Windows bundle');
+    assert.ok(fileExists('src-tauri/icons/128x128.png'), 'src-tauri/icons/128x128.png must exist for the Linux bundles');
     const vite = readProjectFile('vite.config.ts') || '';
-    assert.match(vite, /base:\s*['"]\.\/['"]/, 'vite base must be "./" for file:// bundles');
+    assert.match(vite, /base:\s*['"]\.\/['"]/, 'vite base must be "./" for locally-served bundles');
     assert.ok(fileExists('scripts/validate-build.mjs'), 'scripts/validate-build.mjs must exist');
   });
 
-  it('P15. every local electron-builder command is publish-safe', () => {
-    // A developer running any local distribution script must never trigger
-    // a GitHub publish by accident: publication happens ONLY via the
-    // allowlisted release-desktop job (`gh release upload`).
-    const pkg = JSON.parse(readProjectFile('package.json') || '{}');
-    const builderScripts = Object.entries(pkg?.scripts ?? {}).filter(([, cmd]) =>
-      String(cmd).includes('electron-builder'),
-    );
-    assert.ok(builderScripts.length >= 5, 'expected at least the six distribution scripts');
-    for (const [name, cmd] of builderScripts) {
-      assert.match(
-        String(cmd),
-        /--publish never/,
-        `"${name}" invokes electron-builder and must pass --publish never`,
-      );
+  it('P15. Electron packaging is fully removed from package.json', () => {
+    // A developer must never be able to resurrect the old stack by
+    // accident: no builder config block, no Electron entry point, no
+    // electron/electron-builder dependencies anywhere in the manifest.
+    assert.strictEqual(pkg?.build, undefined, 'the electron-builder "build" block must be gone');
+    assert.strictEqual(pkg?.main, undefined, 'the Electron "main" entry must be gone');
+    const allDeps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+    for (const dep of ['electron', 'electron-builder']) {
+      assert.ok(!(dep in allDeps), `${dep} must not be a dependency anymore`);
     }
+    assert.ok(allDeps['@tauri-apps/cli'], '@tauri-apps/cli must be a devDependency');
+    assert.ok(allDeps['@tauri-apps/api'], '@tauri-apps/api must be a dependency');
   });
 
   it('P16. production web build does not require mixed content', () => {

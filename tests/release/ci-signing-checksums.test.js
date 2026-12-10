@@ -38,9 +38,13 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
   it('R15. signing is optional: unsigned builds work, secrets only opt in', () => {
     const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
     const android = readProjectFile('.github/workflows/android.yml') || '';
-    // Desktop: signing inputs exist but every build job runs without them by default.
-    assert.match(desktop, /MAC_CSC_LINK/, 'mac signing input must be wired');
-    assert.match(desktop, /WIN_CSC_LINK/, 'windows signing input must be wired');
+    // Desktop (Tauri): signing inputs exist but every build job runs
+    // without them by default. The pre-migration secrets are reused:
+    // MAC_CSC_LINK feeds Tauri's APPLE_CERTIFICATE, WIN_CSC_LINK is
+    // imported into the Windows certificate store for the MSI signing.
+    assert.match(desktop, /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/, 'mac signing input must be wired (MAC_CSC_LINK -> APPLE_CERTIFICATE)');
+    assert.match(desktop, /APPLE_CERTIFICATE_PASSWORD:\s*\$\{\{ secrets\.MAC_CSC_KEY_PASSWORD \}\}/, 'mac signing password must be wired');
+    assert.match(desktop, /secrets\.WIN_CSC_LINK/, 'windows signing input must be wired');
     assert.match(desktop, /UNSIGNED/, 'CI must explicitly report unsigned artifacts');
     // Android: committed dev keystore fallback preserved; custom keystore opt-in.
     assert.match(android, /ANDROID_KEYSTORE_BASE64/, 'custom keystore opt-in must exist');

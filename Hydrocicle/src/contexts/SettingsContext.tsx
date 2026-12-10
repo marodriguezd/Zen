@@ -1,0 +1,108 @@
+import React, { createContext, useState, useEffect, useContext } from 'react';
+
+export interface AppConfig {
+  hotDuration: number;
+  coldDuration: number;
+  rounds: number;
+  volume: number;
+  soundscape: string;
+  language: string;
+  theme: string;
+  preset: string;
+}
+
+interface SettingsState {
+  config: AppConfig;
+  updateConfig: (updates: Partial<AppConfig>) => void;
+}
+
+export const SettingsContext = createContext<SettingsState | null>(null);
+
+export const SettingsProvider = ({ children }: { children: React.ReactNode }) => {
+  const [config, setConfig] = useState<AppConfig>(() => {
+    const saved = localStorage.getItem('hydrocicleConfig');
+    const zenLang = localStorage.getItem('zen_language');
+    const zenTheme = localStorage.getItem('zen_theme');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          hotDuration: parsed.hotDuration !== undefined ? parsed.hotDuration : 120,
+          coldDuration: parsed.coldDuration !== undefined ? parsed.coldDuration : 60,
+          rounds: parsed.rounds || 1,
+          volume: parsed.volume !== undefined ? parsed.volume : 0.5,
+          soundscape: parsed.soundscape || 'none',
+          language: parsed.language || zenLang || 'es',
+          theme: parsed.theme || zenTheme || 'dark',
+          preset: parsed.preset || 'standard'
+        };
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    return {
+      hotDuration: 120,
+      coldDuration: 60,
+      rounds: 1,
+      volume: 0.5,
+      soundscape: 'none',
+      language: zenLang || 'es',
+      theme: zenTheme || 'dark',
+      preset: 'standard'
+    };
+  });
+
+  const updateConfig = (updates: Partial<AppConfig>) => {
+    setConfig(prev => {
+      const next = { ...prev, ...updates };
+      if (updates.language) {
+        localStorage.setItem('zen_language', updates.language);
+        window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { language: updates.language } }));
+      }
+      if (updates.theme) {
+        localStorage.setItem('zen_theme', updates.theme);
+        window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { theme: updates.theme } }));
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const handleSync = () => {
+      const zenLang = localStorage.getItem('zen_language');
+      const zenTheme = localStorage.getItem('zen_theme');
+      setConfig(prev => {
+        const nextLang = zenLang || prev.language;
+        const nextTheme = zenTheme || prev.theme;
+        if (nextLang !== prev.language || nextTheme !== prev.theme) {
+          return { ...prev, language: nextLang, theme: nextTheme };
+        }
+        return prev;
+      });
+    };
+
+    window.addEventListener('zen-sync', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('zen-sync', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('hydrocicleConfig', JSON.stringify(config));
+    document.documentElement.setAttribute('data-theme', config.theme);
+  }, [config]);
+
+  return (
+    <SettingsContext.Provider value={{ config, updateConfig }}>
+      {children}
+    </SettingsContext.Provider>
+  );
+};
+
+export const useSettings = () => {
+  const context = useContext(SettingsContext);
+  if (!context) throw new Error('useSettings must be used within SettingsProvider');
+  return context;
+};

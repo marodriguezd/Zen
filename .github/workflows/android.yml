@@ -32,11 +32,10 @@ jobs:
     # release-android below, the sole holder of contents:write.
 
     steps:
-      - name: Checkout repository and submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          submodules: recursive
           fetch-depth: 0
 
       - name: Install pnpm
@@ -98,7 +97,7 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           cat android/local.properties
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>&1 | tee sdkmanager_licenses.log || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "platforms;android-35" 2>&1 | tee sdkmanager_install.log || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37" 2>&1 | tee sdkmanager_install.log || true
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew 2>&1 | tee chmod_gradlew.log

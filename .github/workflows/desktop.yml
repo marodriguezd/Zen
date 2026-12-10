@@ -1,10 +1,20 @@
 # Workflow for building and releasing Zen desktop artifacts (DMG / MSI / AppImage)
 # Uses native GitHub-hosted runners per platform — no brittle cross-compilation.
 #
+# The desktop shell is Tauri v2 (src-tauri/) since the Electron migration:
+# each job builds the shared web bundle, then packages it with the Tauri
+# CLI. Tauri's own bundle names (Zen_<version>_<arch>) are renamed to the
+# canonical release names (Zen-<version>.<ext>) before upload, matching
+# scripts/release-meta.mjs.
+#
 # Signing is OPTIONAL and secret-driven (see docs/SIGNING.md):
-#   macOS:  MAC_CSC_LINK (base64 .p12) + MAC_CSC_KEY_PASSWORD, optionally
-#           APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID for notarization.
-#   Windows: WIN_CSC_LINK (base64 .pfx) + WIN_CSC_KEY_PASSWORD.
+#   macOS:  APPLE_CERTIFICATE (base64 .p12) + APPLE_CERTIFICATE_PASSWORD,
+#           fed from the pre-migration MAC_CSC_LINK / MAC_CSC_KEY_PASSWORD
+#           secrets; optionally APPLE_ID + APPLE_PASSWORD + APPLE_TEAM_ID
+#           for notarization.
+#   Windows: WIN_CSC_LINK (base64 .pfx) + WIN_CSC_KEY_PASSWORD; the PFX is
+#           imported into the runner's certificate store and its thumbprint
+#           is passed to the Tauri bundler via a temporary --config file.
 # When secrets are absent, artifacts build UNSIGNED and CI reports it explicitly.
 name: Build & Release Desktop
 
@@ -26,10 +36,9 @@ jobs:
     name: Build macOS DMG
     runs-on: macos-latest
     steps:
-      - name: Checkout repository and submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
       - name: Install pnpm
@@ -46,8 +55,8 @@ jobs:
       - name: Install dependencies
         # Reproducible CI install: --frozen-lockfile resolves only from the
         # committed pnpm-lock.yaml and never mutates it. Postinstall builds
-        # (electron, electron-builder, esbuild, …) are already allowlisted
-        # in pnpm-workspace.yaml (onlyBuiltDependencies).
+        # (esbuild, …) are already allowlisted in pnpm-workspace.yaml
+        # (onlyBuiltDependencies).
         run: pnpm install --frozen-lockfile
 
       - name: Build web app
@@ -59,7 +68,7 @@ jobs:
 
       - name: Ensure native icons (regenerate if missing)
         run: |
-          if [ ! -f build/icon.icns ] || [ ! -f build/icon.ico ] || [ ! -f build/icons/512x512.png ]; then
+          if [ ! -f src-tauri/icons/icon.icns ] || [ ! -f src-tauri/icons/icon.ico ] || [ ! -f src-tauri/icons/128x128.png ]; then
             python3 -c "import PIL" 2>/dev/null || pip install pillow
             python3 scripts/generate-icons.py
           else
@@ -73,19 +82,29 @@ jobs:
           node tests/runner-release.js
           node scripts/validate-build.mjs
 
-      - name: Package macOS DMG
+      - name: Setup Rust (universal macOS target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Package macOS DMG (Tauri, universal)
         env:
-          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.MAC_CSC_LINK }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          # An empty CSC_LINK (secret absent) must be unset: electron-builder
-          # resolves an empty string to the project dir and aborts with
-          # "<dir> not a file" instead of building an unsigned DMG.
-          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
-          pnpm run dist:mac
+          # An empty APPLE_CERTIFICATE (secret absent) must be unset: the
+          # Tauri bundler would otherwise try to import an empty identity
+          # instead of building an unsigned DMG.
+          if [ -z "$APPLE_CERTIFICATE" ]; then unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD; fi
+          ./node_modules/.bin/tauri build --target universal-apple-darwin --bundles dmg
 
       - name: Report signing status
         env:
@@ -99,14 +118,18 @@ jobs:
             echo '### macOS signing: UNSIGNED (no MAC_CSC_LINK secret — see docs/SIGNING.md)' >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Collect artifact under its canonical release name
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p release
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "release/Zen-$VERSION.dmg"
+          ls -lh release/
+
       - name: Generate release manifest
         run: node scripts/make-manifest.mjs release --platform=mac --signing="${SIGNING:-mac-unknown}"
 
       - name: Generate SHA-256 checksums
         run: node scripts/make-checksums.mjs release --extra=manifest.json
-
-      - name: List artifacts
-        run: ls -lh release/
 
       - name: Upload DMG artifact
         continue-on-error: true
@@ -124,10 +147,9 @@ jobs:
     name: Build Windows MSI
     runs-on: windows-latest
     steps:
-      - name: Checkout repository and submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
       - name: Install pnpm
@@ -143,9 +165,7 @@ jobs:
 
       - name: Install dependencies
         # Reproducible CI install: --frozen-lockfile resolves only from the
-        # committed pnpm-lock.yaml and never mutates it. Postinstall builds
-        # (electron, electron-builder, esbuild, …) are already allowlisted
-        # in pnpm-workspace.yaml (onlyBuiltDependencies).
+        # committed pnpm-lock.yaml and never mutates it.
         run: pnpm install --frozen-lockfile
 
       - name: Build web app
@@ -158,7 +178,7 @@ jobs:
       - name: Ensure native icons (regenerate if missing)
         shell: pwsh
         run: |
-          if (-not (Test-Path build/icon.icns) -or -not (Test-Path build/icon.ico) -or -not (Test-Path build/icons/512x512.png)) {
+          if (-not (Test-Path src-tauri/icons/icon.icns) -or -not (Test-Path src-tauri/icons/icon.ico) -or -not (Test-Path src-tauri/icons/128x128.png)) {
             python -c "import PIL" 2>$null; if ($LASTEXITCODE -ne 0) { pip install pillow }
             python scripts/generate-icons.py
           } else {
@@ -172,20 +192,37 @@ jobs:
           node tests/runner-release.js
           node scripts/validate-build.mjs
 
-      - name: Package Windows MSI
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Package Windows MSI (Tauri)
         shell: pwsh
         env:
-          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: |
-          # Symmetrical with macOS: an empty CSC_LINK (secret absent) must be
-          # removed, not passed as an empty string, so electron-builder
-          # produces a valid unsigned MSI instead of failing on a bad path.
-          if ([string]::IsNullOrEmpty($env:CSC_LINK)) {
-            Remove-Item Env:\CSC_LINK -ErrorAction SilentlyContinue
-            Remove-Item Env:\CSC_KEY_PASSWORD -ErrorAction SilentlyContinue
+          # Symmetrical with macOS: when the secret is absent, build a
+          # valid unsigned MSI; when present, import the PFX into the
+          # runner's certificate store and hand its thumbprint to the
+          # Tauri bundler through a temporary --config override (the
+          # committed tauri.conf.json never carries a thumbprint).
+          if ([string]::IsNullOrEmpty($env:WIN_CSC_LINK)) {
+            ./node_modules/.bin/tauri build --bundles msi
+          } else {
+            $pfx = Join-Path $env:RUNNER_TEMP 'win-signing.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WIN_CSC_LINK))
+            $secure = ConvertTo-SecureString $env:WIN_CSC_KEY_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $secure
+            @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint } } } |
+              ConvertTo-Json -Depth 5 | Set-Content (Join-Path $env:RUNNER_TEMP 'tauri-signing.json')
+            ./node_modules/.bin/tauri build --bundles msi --config (Join-Path $env:RUNNER_TEMP 'tauri-signing.json')
+            Remove-Item $pfx -Force
           }
-          pnpm run dist:win
 
       - name: Report signing status
         shell: pwsh
@@ -200,6 +237,14 @@ jobs:
             "### Windows signing: UNSIGNED (no WIN_CSC_LINK secret — see docs/SIGNING.md)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           }
 
+      - name: Collect artifact under its canonical release name
+        shell: pwsh
+        run: |
+          $VERSION = node -p "require('./package.json').version"
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item src-tauri/target/release/bundle/msi/*.msi "release/Zen-$VERSION.msi"
+          Get-ChildItem release/
+
       - name: Generate release manifest
         shell: pwsh
         run: |
@@ -208,9 +253,6 @@ jobs:
 
       - name: Generate SHA-256 checksums
         run: node scripts/make-checksums.mjs release --extra=manifest.json
-
-      - name: List artifacts
-        run: Get-ChildItem release/
 
       - name: Upload MSI artifact
         continue-on-error: true
@@ -228,10 +270,9 @@ jobs:
     name: Build Linux AppImage
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository and submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
       - name: Install pnpm
@@ -247,10 +288,13 @@ jobs:
 
       - name: Install dependencies
         # Reproducible CI install: --frozen-lockfile resolves only from the
-        # committed pnpm-lock.yaml and never mutates it. Postinstall builds
-        # (electron, electron-builder, esbuild, …) are already allowlisted
-        # in pnpm-workspace.yaml (onlyBuiltDependencies).
+        # committed pnpm-lock.yaml and never mutates it.
         run: pnpm install --frozen-lockfile
+
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Build web app
         run: pnpm run build
@@ -261,7 +305,7 @@ jobs:
 
       - name: Ensure native icons (regenerate if missing)
         run: |
-          if [ ! -f build/icon.icns ] || [ ! -f build/icon.ico ] || [ ! -f build/icons/512x512.png ]; then
+          if [ ! -f src-tauri/icons/icon.icns ] || [ ! -f src-tauri/icons/icon.ico ] || [ ! -f src-tauri/icons/128x128.png ]; then
             python3 -c "import PIL" 2>/dev/null || pip install pillow
             python3 scripts/generate-icons.py
           else
@@ -275,20 +319,33 @@ jobs:
           node tests/runner-release.js
           node scripts/validate-build.mjs
 
-      - name: Package Linux AppImage
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Package Linux AppImage + deb (Tauri)
         run: pnpm run dist:linux
 
       - name: Report signing status
         run: 'echo "### Linux signing: UNSIGNED (AppImage ships unsigned by design)" >> "$GITHUB_STEP_SUMMARY"'
+
+      - name: Collect artifacts under their canonical release names
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p release
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "release/Zen-$VERSION.AppImage"
+          cp src-tauri/target/release/bundle/deb/*.deb "release/Zen-$VERSION.deb" || true
+          ls -lh release/
 
       - name: Generate release manifest
         run: node scripts/make-manifest.mjs release --platform=linux --signing=linux-unsigned
 
       - name: Generate SHA-256 checksums
         run: node scripts/make-checksums.mjs release --extra=manifest.json
-
-      - name: List artifacts
-        run: ls -lh release/
 
       - name: Upload AppImage artifact
         continue-on-error: true
@@ -297,6 +354,7 @@ jobs:
           name: Zen-Linux-AppImage
           path: |
             release/*.AppImage
+            release/*.deb
             release/SHA256SUMS.txt
             release/manifest.json
           retention-days: 14
@@ -381,6 +439,11 @@ jobs:
               exit 1
               ;;
           esac
+          # Release notes are generated by scripts/release-meta.mjs
+          # (audit finding 9): artifact names and download links are
+          # derived from package.json, never hand-written in this YAML.
+          node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes=desktop > /tmp/desktop_release_notes.md
+          cat /tmp/desktop_release_notes.md
           # Shared release-creation strategy (mirrored in android.yml):
           # never delete the release — android.yml uploads APK assets to
           # this same tag concurrently, and a delete would silently wipe
@@ -390,11 +453,6 @@ jobs:
           # Per-platform names (SHA256SUMS-desktop.txt, manifest-*.json vs
           # android's SHA256SUMS-android.txt, manifest-android.json)
           # guarantee the clobber sets are disjoint.
-          # Release notes are generated by scripts/release-meta.mjs
-          # (audit finding 9): artifact names and download links are
-          # derived from package.json, never hand-written in this YAML.
-          node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes=desktop > /tmp/desktop_release_notes.md
-          cat /tmp/desktop_release_notes.md
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber
           else

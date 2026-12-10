@@ -1,6 +1,6 @@
-// Shared platform type definitions for Web, Capacitor, and Electron runtimes.
+// Shared platform type definitions for Web, Capacitor, and Tauri runtimes.
 
-export type RuntimeKind = 'electron' | 'capacitor' | 'web';
+export type RuntimeKind = 'tauri' | 'capacitor' | 'web';
 
 export type DesktopPlatform = 'darwin' | 'win32' | 'linux' | 'unknown';
 
@@ -9,14 +9,15 @@ export interface PlatformInfo {
   /** Platform identifier ('android', 'web', or OS platform). */
   platform: string;
   isNative: boolean;
-  isElectron: boolean;
+  isTauri: boolean;
   supportsHaptics: boolean;
   supportsWakeLock: boolean;
 }
 
-// Electron bridge interface exposed via preload.
-export interface ElectronBridgeAPI {
-  isElectron?: boolean;
+// Tauri bridge interface: the desktop shell's only frontend surface
+// (src/platform/tauri.ts adapts the shell's `set_keep_awake` command).
+export interface TauriBridgeAPI {
+  isTauri?: boolean;
   platform?: string;
   setKeepAwake?: (enable: boolean) => Promise<boolean | void>;
 }
@@ -31,7 +32,7 @@ export type HapticType =
 
 declare global {
   interface Window {
-    electronAPI?: ElectronBridgeAPI;
+    tauriAPI?: TauriBridgeAPI;
     Capacitor?: unknown;
   }
 }

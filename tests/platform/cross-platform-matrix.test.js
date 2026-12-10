@@ -6,8 +6,8 @@ import { setupDOMEnvironment } from '../helpers/dom-shim.js';
 describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   it('P15. Shared React layer has no duplicated business logic per platform', () => {
     const app = readProjectFile('src/App.tsx') || '';
-    assert.match(app, /BubbleBreathingApp|Bubble-Breathing/, 'App must reuse the shared Bubble submodule');
-    assert.match(app, /HydrocicleApp|Hydrocicle/, 'App must reuse the shared Hydro submodule');
+    assert.match(app, /BubbleBreathingApp|Bubble-Breathing/, 'App must reuse the vendored Bubble module');
+    assert.match(app, /HydrocicleApp|Hydrocicle/, 'App must reuse the vendored Hydro module');
   });
 
   it('P16. Storage flows through one abstraction on every runtime', () => {
@@ -22,13 +22,13 @@ describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   });
 
   it('P18. Runtime matrix resolves deterministically in each environment', async () => {
-    // Electron
+    // Tauri desktop
     {
       const env = setupDOMEnvironment();
       try {
-        env.window.electronAPI = { isElectron: true, platform: 'darwin', setKeepAwake: async () => true };
-        const kind = env.window.electronAPI?.isElectron === true ? 'electron' : 'web';
-        assert.strictEqual(kind, 'electron');
+        env.window.tauriAPI = { isTauri: true, platform: 'darwin', setKeepAwake: async () => true };
+        const kind = env.window.tauriAPI?.isTauri === true ? 'tauri' : 'web';
+        assert.strictEqual(kind, 'tauri');
       } finally {
         env.cleanup();
       }
@@ -50,8 +50,8 @@ describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
       const env = setupDOMEnvironment();
       try {
         delete env.window.Capacitor;
-        delete env.window.electronAPI;
-        assert.strictEqual(env.window.electronAPI?.isElectron, undefined);
+        delete env.window.tauriAPI;
+        assert.strictEqual(env.window.tauriAPI?.isTauri, undefined);
       } finally {
         env.cleanup();
       }
