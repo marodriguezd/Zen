@@ -1,18 +1,23 @@
 /* Glassmorphism Theme (Unified/Premium) for Hydrocicle */
+/* Frontend refresh: the palette below drinks from the shared Zen tokens
+   (src/styles/tokens.css) whenever they exist — i.e. when this module runs
+   inside the Zen hub — staying in the water/glacier family that is
+   Hydrocicle's identity. Every mapping keeps the previous value as
+   fallback, so the standalone app renders exactly as before. */
 :root {
-  --color-bg-start: #0f2027;
+  --color-bg-start: var(--zen-bg-base, #0f2027);
   --color-bg-mid: #203a43;
   --color-bg-end: #2c5364;
-  --color-glass-white: rgba(255, 255, 255, 0.08);
-  --color-glass-border: rgba(255, 255, 255, 0.12);
+  --color-glass-white: var(--zen-glass-fill-elevated, rgba(255, 255, 255, 0.08));
+  --color-glass-border: var(--zen-glass-border, rgba(255, 255, 255, 0.12));
   --color-glass-shadow: rgba(0, 0, 0, 0.3);
 
-  --color-primary: #3498db;
-  --color-accent: #00f0ff;
-  --color-success: #2ecc71;
-  --color-danger: #e74c3c;
-  --color-text: #ffffff;
-  --color-muted: rgba(255, 255, 255, 0.6);
+  --color-primary: var(--zen-primary-water, #3498db);
+  --color-accent: var(--zen-glacier-neon, #00f0ff);
+  --color-success: var(--zen-success-green, #2ecc71);
+  --color-danger: var(--zen-danger-crimson, #e74c3c);
+  --color-text: var(--zen-text-primary, #ffffff);
+  --color-muted: var(--zen-text-muted, rgba(255, 255, 255, 0.6));
   --color-border: rgba(255, 255, 255, 0.1);
 
   --color-dropdown-bg: rgba(30, 45, 54, 0.95);
@@ -22,21 +27,21 @@
   --color-dropdown-scrollbar-track: rgba(255, 255, 255, 0.1);
   --color-dropdown-scrollbar-thumb: rgba(255, 255, 255, 0.3);
   --color-dropdown-scrollbar-thumb-hover: rgba(255, 255, 255, 0.5);
-  --color-secondary: #2980b9;
+  --color-secondary: var(--zen-glacier-deep, #2980b9);
 }
 
 html[data-theme="light"] {
-  --color-bg-start: #e0eafc;
+  --color-bg-start: var(--zen-bg-base, #e0eafc);
   --color-bg-mid: #cfdef3;
   --color-bg-end: #f5f7fa;
-  --color-glass-white: rgba(255, 255, 255, 0.4);
+  --color-glass-white: var(--zen-glass-fill-subtle, rgba(255, 255, 255, 0.4));
   --color-glass-border: rgba(255, 255, 255, 0.5);
   --color-glass-shadow: rgba(0, 0, 0, 0.1);
 
-  --color-primary: #2980b9;
-  --color-accent: #ff9500;
-  --color-text: #2c3e50;
-  --color-muted: #5a6a7a;
+  --color-primary: var(--zen-primary-water, #2980b9);
+  --color-accent: var(--zen-fire-gold, #ff9500);
+  --color-text: var(--zen-text-primary, #2c3e50);
+  --color-muted: var(--zen-text-secondary, #5a6a7a);
   --color-border: rgba(0, 0, 0, 0.05);
 
   --color-dropdown-bg: rgba(255, 255, 255, 0.9);
@@ -111,7 +116,7 @@ body {
 }
 
 .header h1 {
-  font-size: 1.2rem;
+  font-size: var(--zen-text-xl, 1.2rem);
   font-weight: 500;
 }
 
@@ -759,7 +764,7 @@ body {
 }
 
 .start-button {
-  background: linear-gradient(135deg, var(--color-primary), #2980b9);
+  background: linear-gradient(135deg, var(--color-primary), var(--zen-water-abyss, #2980b9));
   color: #fff;
   border: none;
   padding: 1rem;
@@ -834,7 +839,7 @@ body {
 }
 
 .skip-button {
-  background: linear-gradient(135deg, var(--color-primary), #2980b9);
+  background: linear-gradient(135deg, var(--color-primary), var(--zen-water-abyss, #2980b9));
   color: #fff;
   border: none;
   padding: 0.9rem 2.5rem;
@@ -1112,7 +1117,7 @@ body {
 
 .safety-ack-btn {
   align-self: flex-end;
-  background: linear-gradient(135deg, var(--color-primary), #2980b9);
+  background: linear-gradient(135deg, var(--color-primary), var(--zen-water-abyss, #2980b9));
   color: #fff;
   border: none;
   padding: 0.6rem 1.4rem;
