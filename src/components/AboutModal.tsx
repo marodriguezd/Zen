@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Wind, Snowflake, Flame, Trophy, ShieldCheck, Heart } from 'lucide-react';
+import { Info, Wind, Snowflake, Flame, Trophy, ShieldCheck, ShieldAlert, Heart } from 'lucide-react';
 import { useModalAnimation } from '../hooks/useModalAnimation';
 
 interface AboutModalProps {
@@ -161,15 +161,32 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             </span>
           </div>
 
+          <div
+            style={{
+              padding: '0.85rem',
+              borderRadius: '0.75rem',
+              background: 'rgba(231, 76, 60, 0.08)',
+              border: '1px solid rgba(231, 76, 60, 0.3)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.45rem', color: '#e74c3c' }}>
+              <ShieldAlert size={17} style={{ flexShrink: 0 }} />
+              <strong style={{ fontSize: '0.84rem' }}>{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
+            </div>
+            <p style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--color-text, #e2e8f0)' }}>
+              {langDict.safetyWarningFull || 'Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua, conduciendo, de pie o manejando maquinaria. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.'}
+            </p>
+          </div>
+
           <div style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--color-muted, #94a3b8)', marginTop: '0.25rem' }}>
             <p style={{ margin: '0 0 0.35rem' }}>
-              Licencia MIT • Código Abierto
+              {langDict.aboutLicenseLabel || 'Licencia MIT • Código Abierto'}
             </p>
             <p style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-              Creado con <Heart size={13} color="#e74c3c" fill="#e74c3c" /> para la comunidad de biohacking y respiración consciente.
+              {langDict.aboutCreatedWith || 'Creado con'} <Heart size={13} color="#e74c3c" fill="#e74c3c" /> {langDict.aboutForCommunity || 'para la comunidad de biohacking y respiración consciente.'}
             </p>
             <p style={{ margin: 0, fontSize: '0.68rem', opacity: 0.75, lineHeight: 1.35 }}>
-              Proyecto independiente sin afiliación con Innerfire B.V. ni Wim Hof. Práctica bajo tu propia responsabilidad; nunca realices hiperventilación o retenciones dentro del agua ni de pie.
+              {langDict.aboutIndependentLabel || 'Proyecto independiente sin afiliación con Innerfire B.V. ni Wim Hof. Práctica bajo tu propia responsabilidad.'}
             </p>
           </div>
         </div>

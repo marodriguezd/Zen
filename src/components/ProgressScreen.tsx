@@ -36,9 +36,13 @@ import { RoundRetentionBarChart } from './RoundRetentionBarChart';
 interface ProgressScreenProps {
   langDict: Record<string, string>;
   combinedStreak: number;
+  currentLang?: string;
 }
 
-export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combinedStreak }) => {
+export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combinedStreak, currentLang = 'es' }) => {
+  // BCP-47 locale for Intl formatting (month names, weekday initials):
+  // derived from the active UI language, never hard-coded (audit 18).
+  const activeLocale = currentLang || 'es';
   const [storeData, setStoreData] = useState<WimHofStoreData>(() => loadWimHofStore());
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -171,23 +175,29 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       });
     }
 
-    const headers = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    // Localized weekday initials (audit 18): format a known Monday-first
+    // reference week (2024-01-01 was a Monday) with the active locale
+    // instead of a hard-coded Spanish array.
+    const headers = Array.from({ length: 7 }, (_, i) => {
+      const ref = new Date(2024, 0, 1 + i);
+      return ref.toLocaleString(activeLocale, { weekday: 'narrow' });
+    });
     return { heatmapDays: days, weekDayHeaders: headers };
-  }, [storeData.breathingHistory, storeData.coldHistory]);
+  }, [storeData.breathingHistory, storeData.coldHistory, activeLocale]);
 
   const monthRangeLabel = useMemo(() => {
     if (!heatmapDays || heatmapDays.length === 0) return '';
     const first = heatmapDays[0].date;
     const last = heatmapDays[heatmapDays.length - 1].date;
-    const m1 = first.toLocaleString('es', { month: 'long' });
+    const m1 = first.toLocaleString(activeLocale, { month: 'long' });
     const y1 = first.getFullYear();
-    const m2 = last.toLocaleString('es', { month: 'long' });
+    const m2 = last.toLocaleString(activeLocale, { month: 'long' });
     const y2 = last.getFullYear();
     if (m1 === m2 && y1 === y2) {
       return `${m1.charAt(0).toUpperCase() + m1.slice(1)} ${y1}`;
     }
     return `${m1.charAt(0).toUpperCase() + m1.slice(1)} – ${m2.charAt(0).toUpperCase() + m2.slice(1)} ${y2}`;
-  }, [heatmapDays]);
+  }, [heatmapDays, activeLocale]);
 
   const monthlyAdherence = useMemo(() => {
     const eligibleDays = heatmapDays.filter(d => !d.isFuture);
@@ -200,11 +210,11 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     switch (badgeId) {
       case 'first_breath': {
         const cur = Math.min(1, storeData.breathingHistory.length);
-        return { current: cur, target: 1, label: `${cur}/1 sesión`, pct: (cur / 1) * 100 };
+        return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`, pct: (cur / 1) * 100 };
       }
       case 'first_ice': {
         const cur = Math.min(1, storeData.coldHistory.length);
-        return { current: cur, target: 1, label: `${cur}/1 sesión`, pct: (cur / 1) * 100 };
+        return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`, pct: (cur / 1) * 100 };
       }
       case 'retention_2m': {
         const cur = Math.min(120, maxRetentionSec);
@@ -216,29 +226,29 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       }
       case 'pushup_apnea': {
         const cur = Math.min(1, storeData.pushUpHistory.length);
-        return { current: cur, target: 1, label: `${cur}/1 test`, pct: (cur / 1) * 100 };
+        return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitTest || 'test'}`, pct: (cur / 1) * 100 };
       }
       case 'ice_plunge': {
         const hasIce = storeData.coldHistory.some(c => c.type === 'ice_bath');
-        return { current: hasIce ? 1 : 0, target: 1, label: `${hasIce ? 1 : 0}/1 baño`, pct: hasIce ? 100 : 0 };
+        return { current: hasIce ? 1 : 0, target: 1, label: `${hasIce ? 1 : 0}/1 ${langDict.badgeUnitBath || 'baño'}`, pct: hasIce ? 100 : 0 };
       }
       case 'streak_7': {
         const cur = Math.min(7, combinedStreak);
-        return { current: cur, target: 7, label: `${cur}/7 días`, pct: Math.round((cur / 7) * 100) };
+        return { current: cur, target: 7, label: `${cur}/7 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 7) * 100) };
       }
       case 'streak_21': {
         const cur = Math.min(21, combinedStreak);
-        return { current: cur, target: 21, label: `${cur}/21 días`, pct: Math.round((cur / 21) * 100) };
+        return { current: cur, target: 21, label: `${cur}/21 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 21) * 100) };
       }
       case 'challenge_week1': {
         const completedCount = storeData.challengeDays.filter(d => d.completed).length;
         const cur = Math.min(5, completedCount);
-        return { current: cur, target: 5, label: `${cur}/5 días`, pct: Math.round((cur / 5) * 100) };
+        return { current: cur, target: 5, label: `${cur}/5 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 5) * 100) };
       }
       case 'challenge_completed': {
         const completedCount = storeData.challengeDays.filter(d => d.completed).length;
         const cur = Math.min(20, completedCount);
-        return { current: cur, target: 20, label: `${cur}/20 días`, pct: Math.round((cur / 20) * 100) };
+        return { current: cur, target: 20, label: `${cur}/20 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 20) * 100) };
       }
       default:
         return { current: 0, target: 1, label: '0/1', pct: 0 };
@@ -360,7 +370,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             return (
               <div
                 key={idx}
-                title={`${d.date.toLocaleDateString()}: ${d.level === 2 ? 'Respiración + Frío' : d.hasBreath ? 'Respiración' : d.hasCold ? 'Frío' : 'Sin sesión'}`}
+                title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? (langDict.heatmapBothLabel || 'Respiración + Frío') : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? (langDict.heatmapColdLabel || 'Frío') : (langDict.heatmapNoneLabel || 'Sin sesión')}`}
                 style={{
                   aspectRatio: '1 / 1',
                   borderRadius: 'var(--zen-radius-squircle-sm, 8px)',
@@ -683,7 +693,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
                 <div style={{ width: '100%', marginTop: 'auto', paddingTop: '0.45rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: b.unlocked ? '#2ecc71' : 'var(--color-muted)', marginBottom: '0.25rem' }}>
-                    <span style={{ fontWeight: 600 }}>{b.unlocked ? 'Desbloqueado' : 'Progreso'}</span>
+                    <span style={{ fontWeight: 600 }}>{b.unlocked ? (langDict.badgeUnlockedLabel || 'Desbloqueado') : (langDict.badgeProgressLabel || 'Progreso')}</span>
                     <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{prog.label}</span>
                   </div>
                   <div style={{ width: '100%', height: '4px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '2px', overflow: 'hidden' }}>

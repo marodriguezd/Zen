@@ -43,7 +43,7 @@
 - **macOS**: Native DMG installer for Apple Silicon and Intel architecture packaged with Electron.
 - **Windows**: Modern MSI installer optimized for touch screens, high-DPI displays, and desktop precision.
 - **Linux**: Universal AppImage standalone portable binary with zero external runtime dependencies.
-- **Web**: Progressive Web App (PWA) with offline caching and responsive desktop layout.
+- **Web**: Progressive Web App (PWA) — installable, with a service worker that precaches the full built bundle (including fonts and soundscapes) for offline use, plus a responsive desktop layout.
 
 ---
 

@@ -8,7 +8,7 @@ Welcome to **Zen** (repository `marodriguezd/Zen`). This document provides autho
 
 **Zen** is a production-grade, offline-first multiplatform application unifying the **Wim Hof Method** with sacred geometry, 432Hz soundscapes, and advanced vitality tracking.
 
-- **Stack**: React 19, TypeScript, Vite, Tailwind CSS / custom design tokens.
+- **Stack**: React 19, TypeScript, Vite, custom CSS design tokens (`src/styles/` — no Tailwind).
 - **Targets**: Android (Capacitor 8), Desktop (Electron for macOS, Windows, Linux), and Modern Web (PWA + GitHub Pages Demo).
 - **Submodules**:
   - [`Bubble-Breathing`](https://github.com/marodriguezd/Bubble-Breathing): Rhythmic breathing, retention open stopwatch, and recovery breath holds.
@@ -37,13 +37,13 @@ Welcome to **Zen** (repository `marodriguezd/Zen`). This document provides autho
 All changes must be verified against the test suites before completing a turn:
 
 ```bash
-# Functional 4-Tier Test Suite (70 tests: Features, Boundaries, Combinations, Scenarios)
+# Functional 6-Tier Test Suite (95 tests: Features, Boundaries, Combinations, Scenarios, Store, Sessions)
 rtk pnpm run test
 
-# Platform Suite (21 tests: Electron security, Capacitor config, Native APIs)
+# Platform Suite (26 tests: Electron security, Capacitor config, Native APIs)
 rtk node tests/runner-platform.js
 
-# Release & Hardening Suite (40 tests: Metadata, Checksums, Tag guards, Manifests)
+# Release & Hardening Suite (45 tests: Metadata, Checksums, Tag guards, Manifests)
 rtk node tests/runner-release.js
 
 # Build & Validation

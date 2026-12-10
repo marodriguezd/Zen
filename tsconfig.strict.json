@@ -1,0 +1,13 @@
+{
+  // Incremental strict typing (Block 4, audit finding 20): the base config
+  // keeps "strict": false for the whole app, but the data-boundary modules —
+  // the unified store and the platform abstraction — are held to full
+  // strict mode. Widen the "include" list module by module as they are
+  // cleaned up; `pnpm run typecheck:strict` must stay green.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["src/services/zenStore.ts", "src/platform"]
+}

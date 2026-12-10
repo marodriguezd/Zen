@@ -44,6 +44,12 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     return firstPending ? firstPending.day : 20;
   });
 
+  // Health & safety gate (Block 4, audit finding 13): the first time a
+  // cold-shower day is started, the localized safety warning must be
+  // acknowledged first. The acknowledgement persists under
+  // `zen_safety_ack_cold`; the pending day starts right after confirming.
+  const [pendingSafetyDay, setPendingSafetyDay] = useState<ChallengeDay | null>(null);
+
   // Active challenge session runner
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -150,6 +156,22 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     { number: 3, title: langDict.week3Title || 'Semana 3: Fortaleza (45s)', days: storeData.challengeDays.slice(10, 15) },
     { number: 4, title: langDict.week4Title || 'Semana 4: Maestría (60s)', days: storeData.challengeDays.slice(15, 20) }
   ];
+
+  const requestStartDaySession = (day: ChallengeDay) => {
+    if (platformStorage.getItem('zen_safety_ack_cold') === 'true') {
+      startDaySession(day);
+    } else {
+      setSelectedDay(day.day);
+      setPendingSafetyDay(day);
+    }
+  };
+
+  const acknowledgeSafetyAndStart = () => {
+    platformStorage.setItem('zen_safety_ack_cold', 'true');
+    const day = pendingSafetyDay;
+    setPendingSafetyDay(null);
+    if (day) startDaySession(day);
+  };
 
   const startDaySession = (day: ChallengeDay) => {
     setSelectedDay(day.day);
@@ -322,7 +344,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         }}
       >
         <div className="round-info" style={{ color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 700 }}>
-          {langDict.challengeTitle || 'Reto de 20 Días'} • {langDict.dayLabel === '第' ? `第 ${currentDayItem.day} 天` : `${langDict.dayLabel || 'Día'} ${currentDayItem.day}`}
+          {langDict.challengeTitle || 'Reto de 20 Días'} • {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))}
         </div>
 
         <div className="instruction" style={{ color: sessionStage === 'prep' ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--zen-cold-blue, #00d2ff)', fontSize: '1.3rem', fontWeight: 700, minHeight: '2rem' }}>
@@ -365,9 +387,10 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           progress={sessionStage === 'prep' ? Math.min(100, Math.max(0, ((5 - prepCountdown) / 5) * 100)) : ringPercent}
           icon={sessionStage === 'prep' ? <Flame size={52} color="white" /> : <Snowflake size={52} color="white" />}
           onClick={handleTogglePlayPause}
+          ariaLabel={isPlaying ? (langDict.pauseLabel || 'Pausa') : (langDict.resumeLabel || 'Reanudar')}
         />
 
-        <div className="timer-display" style={{ margin: '0.4rem 0', color: '#fff', fontWeight: 800 }}>
+        <div className="timer-display" aria-live="polite" style={{ margin: '0.4rem 0', color: '#fff', fontWeight: 800 }}>
           {sessionStage === 'prep' ? `${prepCountdown}s` : `${timeLeft}s`}
         </div>
 
@@ -423,6 +446,52 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))' 
       }}
     >
+      {pendingSafetyDay && (
+        <div
+          className="glass-card"
+          role="alert"
+          style={{
+            width: '100%',
+            marginBottom: '1.2rem',
+            border: '1px solid var(--zen-danger-red, #e74c3c)',
+            boxShadow: '0 4px 20px rgba(231, 76, 60, 0.18)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem', color: 'var(--zen-danger-red, #e74c3c)' }}>
+            <ShieldAlert size={20} style={{ flexShrink: 0 }} />
+            <h4 style={{ margin: 0, fontSize: '1rem' }}>{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</h4>
+          </div>
+          <p style={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'var(--color-text, #e2e8f0)', margin: '0 0 1rem' }}>
+            {langDict.safetyWarningShort || 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
+          </p>
+          <div style={{ display: 'flex', gap: '0.6rem' }}>
+            <button
+              className="start-button"
+              onClick={acknowledgeSafetyAndStart}
+              style={{
+                flex: 1,
+                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), var(--zen-cold-blue, #00d2ff))',
+                color: '#fff',
+                fontWeight: 700
+              }}
+            >
+              {langDict.safetyAckBtn || 'Entendido'}
+            </button>
+            <button
+              className="start-button"
+              onClick={() => setPendingSafetyDay(null)}
+              style={{
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: 'var(--color-muted)',
+                fontWeight: 600
+              }}
+            >
+              {langDict.cancelBtn || 'Continuar'}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="glass-card streak-card" style={{ width: '100%', marginBottom: '1rem' }}>
         <div className="streak-info">
           <div className="streak-flame" style={{ fontSize: '2.4rem' }}>❄️</div>
@@ -451,7 +520,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Sparkles size={20} color="var(--zen-warm-amber, #ff7a00)" />
             <h4 style={{ margin: 0, fontSize: '1.1rem' }}>
-              {langDict.dayLabel === '第' ? `第 ${currentDayItem.day} 天` : `${langDict.dayLabel || 'Día'} ${currentDayItem.day}`} ({currentDayItem.targetSec}s)
+              {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} ({currentDayItem.targetSec}s)
             </h4>
           </div>
           <span style={{ 
@@ -472,7 +541,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
         <button 
           className="start-button" 
-          onClick={() => startDaySession(currentDayItem)}
+          onClick={() => requestStartDaySession(currentDayItem)}
           style={{ 
             width: '100%', 
             background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), var(--zen-cold-blue, #00d2ff))',
@@ -484,7 +553,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           }}
         >
           <Play size={18} fill="currentColor" />
-          <span>{langDict.dayLabel === '第' ? `开始挑战：第 ${currentDayItem.day} 天` : `${langDict.startDayChallengeBtn || 'Iniciar Día'} ${currentDayItem.day}`} ({currentDayItem.targetSec}s)</span>
+          <span>{(langDict.startChallengeDayLabel || 'Iniciar Día {day}').replace('{day}', String(currentDayItem.day))} ({currentDayItem.targetSec}s)</span>
         </button>
       </div>
 
