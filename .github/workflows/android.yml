@@ -220,7 +220,7 @@ jobs:
       - name: Upload APK as Workflow Artifact
         id: upload_apk
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Zen-Android-APK
           path: |
@@ -262,7 +262,7 @@ jobs:
 
       - name: Upload pipeline logs as workflow artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-pipeline-logs
           path: |
