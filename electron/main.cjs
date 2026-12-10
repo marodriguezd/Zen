@@ -1,6 +1,46 @@
 // Electron main process configured with sandboxed browser window and restricted IPC.
 const { app, BrowserWindow, ipcMain, powerSaveBlocker, Menu, shell, session } = require('electron');
 const path = require('path');
+const { pathToFileURL } = require('url');
+
+// Content-Security-Policy for the packaged app (audit finding 22). Mirrors
+// the <meta> policy in index.html (which also covers web/Capacitor) and adds
+// frame-ancestors, a directive meta tags cannot express. 'unsafe-inline' is
+// confined to style-src because React renders per-component style
+// attributes; script-src stays strict — the bundle is external files only.
+const CSP_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "media-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+// The one bundled document the packaged app may ever display/navigate to.
+const BUNDLED_INDEX_URL = pathToFileURL(path.join(__dirname, '../dist/index.html')).href;
+
+// Send the CSP as a response header for the app's own bundled content.
+// (For file:// documents Chromium may not surface response headers; the
+// identical <meta> policy in index.html is the enforcing layer there, and
+// this header covers any own-content response that does carry headers.)
+function installContentSecurityPolicy() {
+  session.defaultSession.webRequest.onHeadersReceived({ urls: ['file:///*'] }, (details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [CSP_POLICY],
+      },
+    });
+  });
+}
 
 let mainWindow = null;
 let keepAwakeBlockerId = null;
@@ -88,9 +128,12 @@ function lockDownWindow(win, isDev) {
   });
 }
 
-// Allow local development server and bundled file:// protocol targets only.
+// Allow the local development server and the bundled index document only.
+// Any other file:// target (audit finding 22) is refused: the packaged app
+// has exactly one document, and arbitrary local files must never load in a
+// window that holds the app's preload bridge.
 function isAllowedNavigationTarget(url) {
-  if (url.startsWith('file://')) return true;
+  if (url === BUNDLED_INDEX_URL) return true;
   if (/^https?:\/\/localhost(:\d+)?\//.test(url)) return true;
   if (/^https?:\/\/127\.0\.0\.1(:\d+)?\//.test(url)) return true;
   return false;
@@ -129,6 +172,8 @@ app.whenReady().then(() => {
     callback(false);
   });
 
+  installContentSecurityPolicy();
+
   createWindow();
 
   app.on('activate', () => {
@@ -151,5 +196,7 @@ app.on('window-all-closed', () => {
 module.exports = {
   CHANNEL_KEEP_AWAKE_CANONICAL,
   CHANNEL_KEEP_AWAKE_ALIASES,
+  CSP_POLICY,
+  BUNDLED_INDEX_URL,
   isAllowedNavigationTarget,
 };
