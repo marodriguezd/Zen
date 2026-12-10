@@ -53,9 +53,12 @@ pnpm run android:build
 base64 -i DeveloperID.p12 | pbcopy   # paste into MAC_CSC_LINK
 ```
 
-Without these secrets the DMG builds unsigned (ad-hoc). Notarization runs
-automatically via electron-builder only when `APPLE_ID`,
-`APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` are all present.
+Without these secrets the DMG builds unsigned (ad-hoc). The desktop
+workflow maps these same secrets onto Tauri's signing environment
+(`APPLE_CERTIFICATE` ← `MAC_CSC_LINK`, `APPLE_CERTIFICATE_PASSWORD` ←
+`MAC_CSC_KEY_PASSWORD`); notarization runs automatically via the Tauri
+bundler only when `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and
+`APPLE_TEAM_ID` are all present.
 
 ## Windows (code signing)
 
@@ -69,7 +72,10 @@ automatically via electron-builder only when `APPLE_ID`,
 ```
 
 Without these secrets the MSI builds unsigned (Windows SmartScreen will
-warn on install — expected for unsigned builds).
+warn on install — expected for unsigned builds). When present, the
+workflow imports the `.pfx` into the runner's certificate store and
+passes its thumbprint to the Tauri bundler via a temporary `--config`
+override; the committed `tauri.conf.json` never carries a thumbprint.
 
 ## Android (release keystore)
 

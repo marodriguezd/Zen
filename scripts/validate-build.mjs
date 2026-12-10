@@ -32,7 +32,7 @@ function warn(cond, msg) {
   if (!cond) warnings.push(msg);
 }
 
-// --- package.json / electron-builder ---
+// --- package.json / Tauri shell ---
 const pkgRaw = read('package.json');
 check(pkgRaw, 'package.json is missing');
 let pkg = {};
@@ -41,62 +41,80 @@ try {
 } catch {
   errors.push('package.json is not valid JSON');
 }
-check(pkg?.build?.appId === 'com.marodriguezd.zen', 'electron-builder appId must be com.marodriguezd.zen');
-check(pkg?.build?.productName === 'Zen', 'electron-builder productName must be Zen');
-check(pkg?.main === 'electron/main.cjs', 'package.json main must be electron/main.cjs');
-const macTargets = JSON.stringify(pkg?.build?.mac ?? {});
-const winTargets = JSON.stringify(pkg?.build?.win ?? {});
-const linuxTargets = JSON.stringify(pkg?.build?.linux ?? {});
-check(/dmg/i.test(macTargets), 'mac target must include dmg');
-check(/msi/i.test(winTargets), 'win target must include msi');
-check(/AppImage/i.test(linuxTargets), 'linux target must include AppImage');
-for (const s of ['dist:mac', 'dist:win', 'dist:linux', 'electron:dev', 'electron:build', 'android:sync', 'android:build', 'validate', 'icons', 'release:meta', 'checksums', 'test:platform', 'test:release']) {
+// Electron must stay gone: no builder block, no Electron entry point.
+check(pkg?.build === undefined, 'package.json must not carry an electron-builder "build" block');
+check(pkg?.main === undefined, 'package.json must not declare an Electron "main" entry');
+const allDeps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+check(!('electron' in allDeps), 'electron must not be a dependency');
+check(!('electron-builder' in allDeps), 'electron-builder must not be a dependency');
+check(Boolean(allDeps['@tauri-apps/cli']), '@tauri-apps/cli must be a devDependency');
+check(Boolean(allDeps['@tauri-apps/api']), '@tauri-apps/api must be a dependency');
+for (const s of ['dist:mac', 'dist:win', 'dist:linux', 'tauri:dev', 'tauri:build', 'desktop:build', 'android:sync', 'android:build', 'validate', 'icons', 'release:meta', 'checksums', 'test:platform', 'test:release']) {
   check(pkg?.scripts?.[s], `package.json script "${s}" is missing`);
 }
+// Tauri shell config: identifier, product, targets, frontend dist.
+const confRaw = read('src-tauri/tauri.conf.json');
+check(confRaw, 'src-tauri/tauri.conf.json is missing');
+let conf = {};
+try {
+  conf = JSON.parse(confRaw ?? '{}');
+} catch {
+  errors.push('src-tauri/tauri.conf.json is not valid JSON');
+}
+check(conf?.identifier === 'com.marodriguezd.zen', 'Tauri identifier must be com.marodriguezd.zen');
+check(conf?.productName === 'Zen', 'Tauri productName must be Zen');
+check(conf?.version === pkg?.version, 'Tauri version must match package.json version');
+check(conf?.build?.frontendDist === '../dist', 'Tauri frontendDist must be ../dist');
+const bundleTargets = conf?.bundle?.targets ?? [];
+check(bundleTargets.includes('dmg'), 'Tauri bundle targets must include dmg');
+check(bundleTargets.includes('msi'), 'Tauri bundle targets must include msi');
+check(bundleTargets.includes('appimage'), 'Tauri bundle targets must include appimage');
 // Release metadata: repository / homepage / license / version source of truth
 check(pkg?.license === 'MIT', 'package.json license must be MIT');
 check(pkg?.repository?.url === 'https://github.com/marodriguezd/Zen.git', 'package.json repository must point at marodriguezd/Zen');
 check(pkg?.homepage === 'https://github.com/marodriguezd/Zen', 'package.json homepage must be set');
 check(/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(pkg?.version ?? ''), 'package.json version must be semver (single source of truth)');
-check(pkg?.build?.win?.executableName === 'Zen', 'win executableName must be Zen');
-check(pkg?.build?.linux?.executableName === 'Zen', 'linux executableName must be Zen');
-// Artifact naming must derive from ${version} on every target
-for (const section of ['mac', 'win', 'linux', 'dmg', 'msi']) {
-  const name = pkg?.build?.[section]?.artifactName ?? '';
-  check(/Zen-\$\{version\}/.test(name), `build.${section}.artifactName must be Zen-\${version}.\${ext}`);
-}
-// Native icons per target (generated from public/assets/icon.png)
+// Native icons per target (build/ holds the generation sources;
+// src-tauri/icons/ holds the set the Tauri bundler consumes)
 check(exists('build/icon.png'), 'build/icon.png is missing (authoritative 512x512 copy)');
 check(exists('build/icon.icns'), 'build/icon.icns is missing for macOS (run pnpm run icons)');
 check(exists('build/icon.ico'), 'build/icon.ico is missing for Windows (run pnpm run icons)');
 check(exists('build/icons/512x512.png'), 'build/icons/512x512.png is missing for Linux (run pnpm run icons)');
-check((pkg?.build?.mac?.icon ?? '') === 'build/icon.icns', 'mac icon must be build/icon.icns');
-check((pkg?.build?.win?.icon ?? '') === 'build/icon.ico', 'win icon must be build/icon.ico');
-check((pkg?.build?.linux?.icon ?? '') === 'build/icons/512x512.png', 'linux icon must be build/icons/512x512.png');
-check(exists('electron/main.cjs'), 'electron/main.cjs is missing');
-check(exists('electron/preload.cjs'), 'electron/preload.cjs is missing');
+for (const icon of ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']) {
+  check(exists(`src-tauri/${icon}`), `src-tauri/${icon} is missing for the Tauri bundler`);
+  check((conf?.bundle?.icon ?? []).includes(icon), `Tauri bundle.icon must reference ${icon}`);
+}
+check(exists('src-tauri/Cargo.toml'), 'src-tauri/Cargo.toml is missing');
+check(exists('src-tauri/src/lib.rs'), 'src-tauri/src/lib.rs is missing');
+check(!exists('electron/main.cjs'), 'electron/main.cjs must be gone (Tauri migration)');
+check(!exists('electron/preload.cjs'), 'electron/preload.cjs must be gone (Tauri migration)');
 
-// --- Electron security ---
-const main = read('electron/main.cjs') ?? '';
-check(/contextIsolation:\s*true/.test(main), 'electron main must set contextIsolation: true');
-check(/nodeIntegration:\s*false/.test(main), 'electron main must set nodeIntegration: false');
-check(/sandbox:\s*true/.test(main), 'electron main must set sandbox: true');
-check(/webviewTag:\s*false/.test(main), 'electron main must disable webviewTag');
-check(/allowRunningInsecureContent:\s*false/.test(main), 'electron main must set allowRunningInsecureContent: false');
-check(/typeof enable !== ['"]boolean['"]/.test(main), 'electron main must validate IPC boolean payload');
-check(/setWindowOpenHandler/.test(main), 'electron main must restrict new windows via setWindowOpenHandler');
-check(/shell\.openExternal/.test(main), 'electron main must open external https links via shell.openExternal');
-check(/will-navigate/.test(main), 'electron main must guard will-navigate');
-check(/setPermissionRequestHandler/.test(main), 'electron main must deny permission requests');
-check(/app\.isPackaged/.test(main), 'electron main must gate dev behavior on app.isPackaged');
-const preload = read('electron/preload.cjs') ?? '';
-check(/contextBridge\.exposeInMainWorld/.test(preload), 'preload must use contextBridge.exposeInMainWorld');
-check(/electronAPI/.test(preload), 'preload must expose window.electronAPI allowlist');
-check(/setKeepAwake/.test(preload), 'preload must expose setKeepAwake');
-check(!/exposeInMainWorld\(\s*['"]ipc/i.test(preload), 'preload must not expose raw ipcRenderer');
-check(!/ipcRenderer\s*[:,]\s*ipcRenderer/.test(preload), 'preload must not expose raw ipcRenderer object');
-check(/typeof value !== ['"]boolean['"]|typeof enable !== ['"]boolean['"]/.test(preload), 'preload must validate boolean payload');
-check(!/require\(['"]electron['"]\)\s*;?\s*\n.*expose.*require/i.test(preload), 'preload must not leak require() to renderer');
+// --- Tauri shell security ---
+const shellLib = read('src-tauri/src/lib.rs') ?? '';
+check(/fn set_keep_awake\(enable: bool/.test(shellLib), 'Tauri shell must expose the typed set_keep_awake command');
+check(/keepawake::Builder/.test(shellLib), 'Tauri shell must drive keep-awake via the keepawake crate');
+check(/generate_handler!\[set_keep_awake\]/.test(shellLib), 'set_keep_awake must be the only registered command');
+check(/on_navigation/.test(shellLib), 'Tauri shell must guard navigation via on_navigation');
+check(/open_url/.test(shellLib), 'Tauri shell must open external https links in the OS browser');
+const shellCsp = conf?.app?.security?.csp ?? '';
+check(/default-src 'self'/.test(shellCsp), 'Tauri CSP must keep default-src self');
+check(/script-src 'self'/.test(shellCsp), 'Tauri CSP must keep script-src self');
+check(/frame-ancestors 'none'/.test(shellCsp), 'Tauri CSP must keep frame-ancestors none');
+const capsRaw = read('src-tauri/capabilities/default.json');
+check(capsRaw, 'src-tauri/capabilities/default.json is missing');
+let caps = {};
+try {
+  caps = JSON.parse(capsRaw ?? '{}');
+} catch {
+  errors.push('src-tauri/capabilities/default.json is not valid JSON');
+}
+check(
+  JSON.stringify([...(caps?.permissions ?? [])].sort()) === JSON.stringify(['core:default', 'os:default']),
+  'Tauri capability permissions must stay minimal (core:default + os:default)',
+);
+const bridge = read('src/platform/tauri.ts') ?? '';
+check(/invoke<boolean>\('set_keep_awake'/.test(bridge), 'frontend bridge must invoke set_keep_awake');
+check(/typeof enable !== ['"]boolean['"]/.test(bridge), 'frontend bridge must validate boolean payload');
 
 // --- Capacitor Android ---
 const cap = read('capacitor.config.ts') ?? '';
@@ -133,9 +151,9 @@ for (const sym of ['enableKeepAwake', 'disableKeepAwake', 'triggerHaptic', 'regi
 const native = read('src/services/nativeService.ts') ?? '';
 check(/triggerHaptic/.test(native), 'nativeService must preserve triggerHaptic export');
 
-// --- Vite base for file:// ---
+// --- Vite base for locally-served bundles ---
 const vite = read('vite.config.ts') ?? '';
-check(/base:\s*['"]\.\/['"]/.test(vite), 'vite base must be "./" for Electron file://');
+check(/base:\s*['"]\.\/['"]/.test(vite), 'vite base must be "./" for Tauri/Capacitor local bundles');
 
 // --- dist (warning only; build may not have run yet) ---
 warn(exists('dist/index.html'), 'dist/index.html not found — run pnpm run build first');

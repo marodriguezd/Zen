@@ -11,7 +11,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 
 // Service worker registration (Block 4, audit finding 14): web only. The
 // packaged apps load the bundle from local files (Capacitor serves over a
-// local scheme, Electron over file://), where a service worker is useless
+// local scheme, Tauri over its internal protocol), where a service worker is useless
 // and registering one could fail noisily — so registration is gated on the
 // page being served over http/https, and the virtual module is imported
 // lazily only in that case.

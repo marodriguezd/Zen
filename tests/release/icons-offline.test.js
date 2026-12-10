@@ -10,14 +10,17 @@ function magic(rel) {
 }
 
 describe('Release hardening — native icons and offline fonts', () => {
-  it('R9. per-target desktop icons exist and reference the builder config', () => {
-    const pkg = JSON.parse(readProjectFile('package.json') || '{}');
-    assert.ok(fileExists('build/icon.icns'), 'build/icon.icns required for macOS');
-    assert.ok(fileExists('build/icons/512x512.png'), 'Linux PNG set required');
-    assert.ok(fileExists('build/icon.ico'), 'build/icon.ico required for Windows');
-    assert.strictEqual(pkg?.build?.mac?.icon, 'build/icon.icns');
-    assert.strictEqual(pkg?.build?.win?.icon, 'build/icon.ico');
-    assert.strictEqual(pkg?.build?.linux?.icon, 'build/icons/512x512.png');
+  it('R9. per-target desktop icons exist and are referenced by the Tauri config', () => {
+    const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
+    assert.ok(fileExists('build/icon.icns'), 'build/icon.icns (generation source) required for macOS');
+    assert.ok(fileExists('build/icons/512x512.png'), 'Linux PNG generation set required');
+    assert.ok(fileExists('build/icon.ico'), 'build/icon.ico (generation source) required for Windows');
+    // The Tauri bundler consumes the icon set under src-tauri/icons/,
+    // generated from the same build/ sources.
+    for (const icon of ['icons/icon.icns', 'icons/icon.ico', 'icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png']) {
+      assert.ok(fileExists(`src-tauri/${icon}`), `src-tauri/${icon} missing`);
+      assert.ok((conf?.bundle?.icon ?? []).includes(icon), `tauri.conf.json bundle.icon must reference ${icon}`);
+    }
     for (const size of [16, 32, 48, 64, 128, 256, 512]) {
       assert.ok(fileExists(`build/icons/${size}x${size}.png`), `Linux ${size}px icon missing`);
     }

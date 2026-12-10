@@ -9,10 +9,11 @@ Welcome to **Zen** (repository `marodriguezd/Zen`). This document provides autho
 **Zen** is a production-grade, offline-first multiplatform application unifying the **Wim Hof Method** with sacred geometry, 432Hz soundscapes, and advanced vitality tracking.
 
 - **Stack**: React 19, TypeScript, Vite, custom CSS design tokens (`src/styles/` — no Tailwind).
-- **Targets**: Android (Capacitor 8), Desktop (Electron for macOS, Windows, Linux), and Modern Web (PWA + GitHub Pages Demo).
-- **Submodules**:
-  - [`Bubble-Breathing`](https://github.com/marodriguezd/Bubble-Breathing): Rhythmic breathing, retention open stopwatch, and recovery breath holds.
-  - [`Hydrocicle`](https://github.com/marodriguezd/Hydrocicle): Contrast shower protocols, 20-day cold challenge, and water temperature tracking.
+- **Targets**: Android (Capacitor 9), Desktop (Tauri v2 for macOS, Windows, Linux), and Modern Web (PWA + GitHub Pages Demo).
+- **Vendored modules** (in-tree since Dec 2026; formerly git submodules):
+  - `Bubble-Breathing/`: Rhythmic breathing, retention open stopwatch, and recovery breath holds. Vendored from [`marodriguezd/Bubble-Breathing`](https://github.com/marodriguezd/Bubble-Breathing) at commit `76c909e` (Apache-2.0).
+  - `Hydrocicle/`: Contrast shower protocols, 20-day cold challenge, and water temperature tracking. Vendored from [`marodriguezd/Hydrocicle`](https://github.com/marodriguezd/Hydrocicle) at commit `c5f41f1` (Apache-2.0).
+  - The standalone Bubble-Breathing and Hydrocicle repositories are **legacy**: no new development happens there. Zen is the single living repository; edit the modules here, in-tree, like any other Zen code.
 - **Local Agent Context**: Stored in [`.agents/`](file:///.agents/) (gitignored; includes original prompts, test infra notes, and scratchpads).
 
 ---
@@ -40,7 +41,7 @@ All changes must be verified against the test suites before completing a turn:
 # Functional 6-Tier Test Suite (95 tests: Features, Boundaries, Combinations, Scenarios, Store, Sessions)
 rtk pnpm run test
 
-# Platform Suite (26 tests: Electron security, Capacitor config, Native APIs)
+# Platform Suite (26 tests: Tauri security, Capacitor config, Native APIs)
 rtk node tests/runner-platform.js
 
 # Release & Hardening Suite (45 tests: Metadata, Checksums, Tag guards, Manifests)
@@ -60,11 +61,11 @@ rtk pnpm run android:sync
 Zen/
 ├── .agents/               # 🔒 Local agent memory, prompt history, scratchpads (GITIGNORED)
 ├── .github/workflows/     # CI/CD pipelines (android.yml, desktop.yml, pages.yml)
-├── Bubble-Breathing/      # Git submodule: Breathwork engine
-├── Hydrocicle/            # Git submodule: Cold exposure & contrast shower engine
-├── android/               # Capacitor 8 native Android wrapper
+├── Bubble-Breathing/      # Vendored module (in-tree): Breathwork engine
+├── Hydrocicle/            # Vendored module (in-tree): Cold exposure & contrast shower engine
+├── android/               # Capacitor 9 native Android wrapper
 ├── docs/assets/           # Documentation screenshots & GIFs (kept out of dist/)
-├── electron/              # Electron desktop wrapper (main.cjs, preload.cjs)
+├── src-tauri/             # Tauri v2 desktop shell (Rust: window, CSP, keep-awake command)
 ├── public/                # Static assets, soundscapes, web manifest
 ├── scripts/               # Build, icon generation, manifest, and checksum tools
 ├── src/                   # Core application source code

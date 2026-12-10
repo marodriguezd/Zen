@@ -3,18 +3,20 @@
 Only factual, directly verifiable information. No legal conclusions are made
 here; the project owner is responsible for license compliance review.
 
-Note on pins: the submodule SHAs below are the current upstream mains
-(Bubble-Breathing `76c909e`, Hydrocicle `c5f41f1`, both 10 Dec 2026),
-which is the code the hub's integrated verification ran against. The
-gitlinks in this repository are re-pinned to exactly those commits by
-the owner's submodule update commit; until it lands, a fresh clone
-still checks out the previous pins.
+Note on origin: Bubble-Breathing and Hydrocicle were separate
+repositories consumed as git submodules. Since Dec 2026 their code is
+**vendored in-tree** in this repository (Zen is the single living
+repo; the standalone repos remain as legacy). The vendored trees
+correspond exactly to the last upstream mains at vendoring time —
+Bubble-Breathing `76c909e` and Hydrocicle `c5f41f1`, both 10 Dec 2026 —
+which is the code the hub's integrated verification ran against.
 
 ## Bubble-Breathing (breathing module source)
 
-- Location: `Bubble-Breathing/` git submodule, pinned at
-  `76c909e` (upstream main, Block 4 safety/a11y merge).
-- License file present in the submodule: `Bubble-Breathing/LICENSE`,
+- Location: `Bubble-Breathing/`, vendored in-tree since Dec 2026
+  (formerly the `marodriguezd/Bubble-Breathing` repository, at
+  commit `76c909e`, upstream main, Block 4 safety/a11y merge).
+- License file present in the vendored tree: `Bubble-Breathing/LICENSE`,
   containing the full text of the **Apache License, Version 2.0
   (January 2004)** (verified in this checkout).
 - Its README (`Bubble-Breathing/README.md`) states the project is licensed
@@ -25,9 +27,10 @@ still checks out the previous pins.
 
 ## Hydrocicle (cold-exposure module source)
 
-- Location: `Hydrocicle/` git submodule, pinned at
-  `c5f41f1` (upstream main, Block 4 safety/license merge).
-- License file present in the submodule: `Hydrocicle/LICENSE`,
+- Location: `Hydrocicle/`, vendored in-tree since Dec 2026
+  (formerly the `marodriguezd/Hydrocicle` repository, at
+  commit `c5f41f1`, upstream main, Block 4 safety/license merge).
+- License file present in the vendored tree: `Hydrocicle/LICENSE`,
   containing the full text of the **Apache License, Version 2.0
   (January 2004)**. It was added upstream in Block 4 of the Zen audit
   (10 Dec 2026), closing the gap recorded in earlier revisions of this

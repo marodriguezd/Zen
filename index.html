@@ -8,8 +8,8 @@
          style attributes (style="...") throughout the UI, and those are
          governed by style-src. Scripts get no such exception: there are no
          inline scripts in this document and the bundle is external files
-         only. electron/main.cjs sends the same policy as a header for the
-         packaged app. -->
+         only. The Tauri shell enforces the same policy via the `csp`
+         field in src-tauri/tauri.conf.json for the packaged app. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes, viewport-fit=cover" />
     <title>Zen - Hub de Bienestar</title>

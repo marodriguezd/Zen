@@ -3,12 +3,14 @@ import assert from 'node:assert';
 import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 
 describe('Platform abstraction layer (src/platform)', () => {
-  it('P1. Runtime detection exposes electron/capacitor/web without duplicating logic', () => {
+  it('P1. Runtime detection exposes tauri/capacitor/web without duplicating logic', () => {
     const runtime = readProjectFile('src/platform/runtime.ts') || '';
     assert.match(runtime, /getRuntimeKind/, 'runtime.ts must export getRuntimeKind');
-    assert.match(runtime, /isElectron/, 'runtime.ts must export isElectron');
+    assert.match(runtime, /isTauri/, 'runtime.ts must export isTauri');
     assert.match(runtime, /isCapacitorNative|capacitor/i, 'runtime.ts must detect Capacitor native');
-    assert.match(runtime, /electronAPI/, 'runtime detection must honor the Electron preload bridge');
+    assert.match(runtime, /getTauriBridge|tauriAPI/, 'runtime detection must honor the Tauri bridge');
+    const bridge = readProjectFile('src/platform/tauri.ts') || '';
+    assert.match(bridge, /__TAURI_INTERNALS__/, 'Tauri detection must key on the injected __TAURI_INTERNALS__ global');
   });
 
   it('P2. Storage abstraction wraps localStorage with memory fallback and JSON safety', () => {
@@ -19,20 +21,20 @@ describe('Platform abstraction layer (src/platform)', () => {
     assert.match(storage, /MemoryBackend|memory/i, 'storage.ts must fall back when localStorage is unavailable');
   });
 
-  it('P3. KeepAwake cascades Electron IPC -> Capacitor -> Web wakeLock', () => {
+  it('P3. KeepAwake cascades Tauri command -> Capacitor -> Web wakeLock', () => {
     const keepAwake = readProjectFile('src/platform/keepAwake.ts') || '';
-    assert.match(keepAwake, /electronAPI\.setKeepAwake/, 'keepAwake must try Electron IPC first');
+    assert.match(keepAwake, /tauriBridge\.setKeepAwake/, 'keepAwake must try the Tauri command bridge first');
     assert.match(keepAwake, /KeepAwake\.keepAwake|@capacitor-community\/keep-awake/, 'keepAwake must use Capacitor plugin');
     assert.match(keepAwake, /wakeLock/, 'keepAwake must fall back to Web wakeLock');
     assert.match(keepAwake, /disableKeepAwake/, 'keepAwake must export disableKeepAwake');
   });
 
-  it('P4. Haptics routes Capacitor native -> vibrate -> Electron no-op', () => {
+  it('P4. Haptics routes Capacitor native -> vibrate -> Tauri no-op', () => {
     const haptics = readProjectFile('src/platform/haptics.ts') || '';
     assert.match(haptics, /triggerHaptic/, 'haptics.ts must export triggerHaptic');
     assert.match(haptics, /Haptics|@capacitor\/haptics/, 'haptics must use Capacitor Haptics plugin');
     assert.match(haptics, /navigator\.vibrate/, 'haptics must fall back to navigator.vibrate');
-    assert.match(haptics, /isElectron|electronAPI/, 'haptics must no-op on Electron desktop');
+    assert.match(haptics, /isTauri|tauriAPI/, 'haptics must no-op on Tauri desktop');
   });
 
   it('P5. Lifecycle exposes back-button handler with cleanup', () => {

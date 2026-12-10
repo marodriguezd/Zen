@@ -5,31 +5,38 @@ import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 describe('Release hardening — metadata, naming and version truth', () => {
   const pkg = JSON.parse(readProjectFile('package.json') || '{}');
 
-  it('R1. package.json carries full release identity (appId, names, license, repo)', () => {
-    assert.strictEqual(pkg?.build?.appId, 'com.marodriguezd.zen');
-    assert.strictEqual(pkg?.build?.productName, 'Zen');
+  it('R1. release identity is complete (Tauri identifier, names, license, repo)', () => {
+    const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
+    assert.strictEqual(conf?.identifier, 'com.marodriguezd.zen');
+    assert.strictEqual(conf?.productName, 'Zen');
     assert.strictEqual(pkg?.license, 'MIT');
     assert.strictEqual(pkg?.repository?.url, 'https://github.com/marodriguezd/Zen.git');
     assert.strictEqual(pkg?.homepage, 'https://github.com/marodriguezd/Zen');
-    assert.strictEqual(pkg?.main, 'electron/main.cjs');
+    // Electron is gone: no builder block, no Electron entry point.
+    assert.strictEqual(pkg?.build, undefined, 'electron-builder config must be gone');
+    assert.strictEqual(pkg?.main, undefined, 'Electron main entry must be gone');
   });
 
   it('R2. version is semver and the single source of truth', () => {
     assert.match(pkg?.version ?? '', /^\d+\.\d+\.\d+(-[\w.]+)?$/, 'version must be semver');
     const cap = readProjectFile('capacitor.config.ts') || '';
-    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.zen['"]/, 'capacitor appId must match builder appId');
+    assert.match(cap, /appId:\s*['"]com\.marodriguezd\.zen['"]/, 'capacitor appId must match the Tauri identifier');
     assert.match(cap, /appName:\s*['"]Zen['"]/, 'capacitor appName must match productName');
   });
 
-  it('R3. every target derives artifact names from ${version}', () => {
-    for (const section of ['mac', 'win', 'linux', 'dmg', 'msi']) {
-      const name = pkg?.build?.[section]?.artifactName ?? '';
-      assert.match(name, /Zen-\$\{version\}/, `build.${section}.artifactName must embed version`);
+  it('R3. desktop targets and artifact names derive from the single version', () => {
+    const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
+    assert.strictEqual(conf?.version, pkg?.version, 'tauri.conf.json version must equal package.json version');
+    for (const t of ['dmg', 'msi', 'appimage']) {
+      assert.ok((conf?.bundle?.targets ?? []).includes(t), `Tauri bundle targets must include ${t}`);
     }
-    assert.strictEqual(pkg?.build?.win?.executableName, 'Zen');
-    assert.strictEqual(pkg?.build?.linux?.executableName, 'Zen');
     assert.strictEqual(pkg?.desktopName, 'Zen', 'root desktopName must be Zen for WM_CLASS association');
-    assert.strictEqual(pkg?.build?.linux?.syncDesktopName, true, 'linux must sync .desktop name with app_id');
+    // Canonical names come from release-meta's artifact map (R4) and the
+    // desktop workflow renames the Tauri bundles to them before publish.
+    const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
+    assert.match(desktop, /Zen-\$VERSION\.dmg/, 'desktop workflow must rename the DMG to the canonical name');
+    assert.match(desktop, /Zen-\$VERSION\.msi/, 'desktop workflow must rename the MSI to the canonical name');
+    assert.match(desktop, /Zen-\$VERSION\.AppImage/, 'desktop workflow must rename the AppImage to the canonical name');
   });
 
   it('R4. release-meta derives deterministic names and gates tag matches', async () => {
@@ -53,7 +60,7 @@ describe('Release hardening — metadata, naming and version truth', () => {
     );
   });
 
-  it('R35. third-party license status is documented without inventing the Hydrocicle license', () => {
+  it('R35. third-party license status is documented for both vendored modules', () => {
     const notices = readProjectFile('THIRD-PARTY-NOTICES.md') || '';
     assert.ok(notices.length > 0, 'THIRD-PARTY-NOTICES.md must exist for the public release');
     assert.match(
@@ -62,23 +69,22 @@ describe('Release hardening — metadata, naming and version truth', () => {
       'Bubble-Breathing Apache-2.0 evidence must be cited',
     );
     assert.match(notices, /Hydrocicle/, 'Hydrocicle status must be documented, not silent');
-    assert.match(
+    // Since Block 4 of the audit (10 Dec 2026) Hydrocicle ships a LICENSE
+    // file with the full Apache-2.0 text and declares the license in its
+    // package.json, so the old unverified-license flag must be gone and
+    // the notices must record the verified state instead.
+    assert.doesNotMatch(
       notices,
       /OWNER CONFIRMATION REQUIRED/,
-      'the unverified Hydrocicle license must stay flagged for the owner',
+      'the Hydrocicle license gap was closed in Block 4; the flag must not return',
     );
-    // No license may be asserted for Hydrocicle: its pinned commit ships no
-    // LICENSE file and upstream metadata reports no license.
     const start = notices.indexOf('## Hydrocicle');
     assert.ok(start !== -1, 'Hydrocicle section must exist');
     const next = notices.indexOf('\n## ', start + 3);
     const hydro = next === -1 ? notices.slice(start) : notices.slice(start, next);
-    // The section may quote the README's claim, but must explicitly record
-    // the evidence gap and assert no license of its own: the pinned commit
-    // ships no LICENSE file and upstream metadata reports no license.
-    assert.match(hydro, /no `LICENSE` file/i, 'must record the missing LICENSE file');
-    assert.match(hydro, /"license": null/, 'must record the upstream metadata result');
-    assert.match(hydro, /No license is asserted here/, 'must not assert a license without evidence');
+    assert.match(hydro, /Hydrocicle\/LICENSE/, 'must cite the Hydrocicle LICENSE file');
+    assert.match(hydro, /Apache License, Version 2\.0/, 'must record the Apache-2.0 license text');
+    assert.match(hydro, /"license": "Apache-2\.0"/, 'must record the declared package.json license');
   });
 
   it('R31. public download links resolve to the versioned v1.0.0 release asset', () => {

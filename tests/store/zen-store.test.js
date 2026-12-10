@@ -25,14 +25,24 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 
 // --- Transpile the real sources to CJS in a temp dir -----------------------
-const ts = require('typescript');
+// TypeScript 7 no longer ships the JS compiler API (no ts.transpileModule),
+// so transpilation goes through the project's own tsc CLI instead: same
+// options as before (CommonJS, ES2020, esModuleInterop), emit-only.
+const { execFileSync } = require('node:child_process');
+const tscBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsc');
+function transpileToCjs(source, fileName) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-tsc-'));
+  const inFile = path.join(dir, fileName);
+  fs.writeFileSync(inFile, source);
+  execFileSync(tscBin, [inFile, '--module', 'commonjs', '--target', 'es2020',
+    '--esModuleInterop', '--skipLibCheck', '--noCheck', '--ignoreConfig', '--outDir', dir],
+    { stdio: 'pipe' });
+  return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
+}
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-store-test-'));
 for (const rel of ['src/platform/storage.ts', 'src/services/zenStore.ts']) {
   const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-    fileName: path.basename(rel)
-  });
+  const outputText = transpileToCjs(source, path.basename(rel));
   const outPath = path.join(tmpDir, rel.replace(/^src\//, '').replace(/\.ts$/, '.js'));
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, outputText);

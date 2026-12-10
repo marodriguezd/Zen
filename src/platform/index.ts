@@ -1,13 +1,14 @@
 // Platform abstraction entry point.
-export type { RuntimeKind, PlatformInfo, ElectronBridgeAPI, HapticType, DesktopPlatform } from './types';
+export type { RuntimeKind, PlatformInfo, TauriBridgeAPI, HapticType, DesktopPlatform } from './types';
 export {
   getRuntimeKind,
-  isElectron,
+  isTauri,
   isCapacitorNative,
   isWeb,
-  getElectronPlatform,
+  getTauriPlatform,
   getPlatformInfo,
 } from './runtime';
+export { getTauriBridge, isTauriRuntime } from './tauri';
 export {
   platformStorage,
   storageGetItem,

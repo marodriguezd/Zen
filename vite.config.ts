@@ -13,7 +13,7 @@ export default defineConfig({
     // silently skipped) and auto-update on new releases. The web manifest
     // stays the hand-written public/manifest.json (manifest: false), and
     // the service worker is registered manually in src/main.tsx, only on
-    // http(s) — Capacitor and Electron load local files and never register.
+    // http(s) — Capacitor and Tauri load local files and never register.
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
@@ -44,11 +44,24 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    rollupOptions: {
+    // Vite 8 (Rolldown): the object form of `manualChunks` was removed —
+    // Rolldown only accepts the function form, and its native replacement
+    // is `advancedChunks` groups. Same split as before: react/react-dom
+    // (plus their scheduler dep) in vendor-react, lucide-react in
+    // vendor-icons.
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-icons': ['lucide-react'],
+        advancedChunks: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+            {
+              name: 'vendor-icons',
+              test: /node_modules[\\/]lucide-react[\\/]/,
+            },
+          ],
         },
       },
     },

@@ -1,6 +1,6 @@
 # 🌌 About Zen (Acerca de Zen) — v1.0.1
 
-**Zen** is a comprehensive, production-grade vitality and breathwork hub inspired by the **Wim Hof Method**, sacred geometry, and modern design principles. Built with React 19, Capacitor 8, and Electron, Zen operates 100% offline with zero external network dependencies or telemetry, available across Android, Windows, macOS, and Linux.
+**Zen** is a comprehensive, production-grade vitality and breathwork hub inspired by the **Wim Hof Method**, sacred geometry, and modern design principles. Built with React 19, Capacitor 9, and Tauri, Zen operates 100% offline with zero external network dependencies or telemetry, available across Android, Windows, macOS, and Linux.
 
 ---
 
@@ -39,8 +39,8 @@
 
 ## 📱 Multiplatform Support
 
-- **Android**: Pre-compiled APK via Capacitor 8 with high-refresh rate displays (90Hz/120Hz), safe-area insets, and screen wake lock.
-- **macOS**: Native DMG installer for Apple Silicon and Intel architecture packaged with Electron.
+- **Android**: Pre-compiled APK via Capacitor 9 with high-refresh rate displays (90Hz/120Hz), safe-area insets, and screen wake lock.
+- **macOS**: Native DMG installer for Apple Silicon and Intel architecture packaged with Tauri.
 - **Windows**: Modern MSI installer optimized for touch screens, high-DPI displays, and desktop precision.
 - **Linux**: Universal AppImage standalone portable binary with zero external runtime dependencies.
 - **Web**: Progressive Web App (PWA) — installable, with a service worker that precaches the full built bundle (including fonts and soundscapes) for offline use, plus a responsive desktop layout.
@@ -50,7 +50,7 @@
 ## 📜 Licensing & Open Source Credits
 
 - **Main License**: [MIT License](LICENSE) — Copyright (c) 2026 marodriguezd.
-- **Integrated Submodules**:
-  - [`Bubble-Breathing`](https://github.com/marodriguezd/Bubble-Breathing) — Apache-2.0 License.
-  - [`Hydrocicle`](https://github.com/marodriguezd/Hydrocicle) — Contrast shower & cold adaptation submodule.
+- **Integrated Modules** (vendored in-tree since Dec 2026; formerly separate repositories, now legacy — Zen is the single living repo):
+  - `Bubble-Breathing` — Breathing & retention module. Apache-2.0 License.
+  - `Hydrocicle` — Contrast shower & cold adaptation module. Apache-2.0 License.
 - **Third-Party Notices**: See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for complete dependency licenses.

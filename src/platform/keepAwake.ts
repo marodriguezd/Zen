@@ -1,6 +1,7 @@
-// Platform keep-awake cascade: Electron IPC -> Capacitor plugin -> Web WakeLock.
+// Platform keep-awake cascade: Tauri command -> Capacitor plugin -> Web WakeLock.
 import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
+import { getTauriBridge } from './tauri';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let wakeLockSentinel: any = null;
@@ -13,14 +14,15 @@ export function isKeepAwakeActive(): boolean {
 export async function enableKeepAwake(): Promise<void> {
   if (keepAwakeActive) return;
 
-  // Electron IPC bridge
-  if (typeof window !== 'undefined' && window.electronAPI?.setKeepAwake) {
+  // Tauri desktop command bridge (set_keep_awake in src-tauri)
+  const tauriBridge = getTauriBridge();
+  if (tauriBridge?.setKeepAwake) {
     try {
-      await window.electronAPI.setKeepAwake(true);
+      await tauriBridge.setKeepAwake(true);
       keepAwakeActive = true;
       return;
     } catch (err) {
-      console.warn('Electron setKeepAwake failed:', err);
+      console.warn('Tauri setKeepAwake failed:', err);
     }
   }
 
@@ -55,9 +57,10 @@ export async function enableKeepAwake(): Promise<void> {
 export async function disableKeepAwake(): Promise<void> {
   if (!keepAwakeActive) return;
 
-  if (typeof window !== 'undefined' && window.electronAPI?.setKeepAwake) {
+  const tauriBridge = getTauriBridge();
+  if (tauriBridge?.setKeepAwake) {
     try {
-      await window.electronAPI.setKeepAwake(false);
+      await tauriBridge.setKeepAwake(false);
     } catch {
       // Safe no-op if release fails or unsupported.
     }

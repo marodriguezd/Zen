@@ -2,13 +2,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { readProjectFile } from '../helpers/test-utils.js';
 
-// Audit finding 22: no Content-Security-Policy existed on web or Electron,
+// Audit finding 22: no Content-Security-Policy existed on web or desktop,
 // and Electron's navigation allowlist accepted ANY file:// URL. The app is
 // fully self-contained (no remote assets, no inline scripts, no innerHTML),
-// so a strict 'self' policy is defence in depth that costs nothing.
+// so a strict 'self' policy is defence in depth that costs nothing. The
+// desktop shell is Tauri since the migration: the policy lives in
+// src-tauri/tauri.conf.json (app.security.csp) and the navigation lockdown
+// in src-tauri/src/lib.rs.
 describe('Content-Security-Policy (audit finding 22)', () => {
   const indexHtml = readProjectFile('index.html') || '';
-  const main = readProjectFile('electron/main.cjs') || '';
+  const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
+  const lib = readProjectFile('src-tauri/src/lib.rs') || '';
 
   it('P22. index.html declares a CSP meta with default-src self and strict script-src', () => {
     const meta = indexHtml.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
@@ -24,24 +28,22 @@ describe('Content-Security-Policy (audit finding 22)', () => {
     assert.match(policy, /style-src 'self' 'unsafe-inline'/, 'style-src exception must stay explicit');
   });
 
-  it('P23. Electron main sends the same CSP as a header for its own content', () => {
-    assert.match(main, /onHeadersReceived/, 'main must register an onHeadersReceived handler');
-    assert.match(main, /'Content-Security-Policy':\s*\[CSP_POLICY\]/, 'handler must set the CSP header');
-    assert.match(main, /urls:\s*\['file:\/\/\/\*'\]/, 'header applies to the bundled file content only');
-    assert.match(main, /const CSP_POLICY = \[/, 'policy must be a single named constant');
-    assert.match(main, /"default-src 'self'"/, 'header policy must keep default-src self');
-    assert.match(main, /"script-src 'self'"/, 'header policy must keep script-src self-only');
-    assert.match(main, /frame-ancestors 'none'/, 'header policy adds frame-ancestors (meta cannot)');
-    assert.match(main, /installContentSecurityPolicy\(\)/, 'handler must be installed at startup');
+  it('P23. Tauri shell enforces the same CSP for the packaged app', () => {
+    const policy = conf?.app?.security?.csp ?? '';
+    assert.ok(policy.length > 0, 'tauri.conf.json must declare app.security.csp');
+    assert.match(policy, /default-src 'self'/, 'shell policy must keep default-src self');
+    assert.match(policy, /script-src 'self'(;|$)/, 'shell policy must keep script-src self-only');
+    assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/, 'shell scripts must never regain unsafe-inline');
+    assert.doesNotMatch(policy, /script-src[^;]*'unsafe-eval'/, 'shell scripts must never regain unsafe-eval');
+    assert.match(policy, /frame-ancestors 'none'/, 'shell policy adds frame-ancestors (meta cannot)');
+    assert.match(policy, /style-src 'self' 'unsafe-inline'/, 'style-src exception must stay explicit');
   });
 
-  it('P24. Electron navigation allows only the bundled index, not any file://', () => {
-    assert.doesNotMatch(
-      main,
-      /url\.startsWith\('file:\/\/'\) return true/,
-      'the blanket file:// allow from the audit must be gone',
-    );
-    assert.match(main, /pathToFileURL\(path\.join\(__dirname, '\.\.\/dist\/index\.html'\)\)/, 'allowlist must be built from the packaged index path');
-    assert.match(main, /url === BUNDLED_INDEX_URL/, 'only the exact bundled index URL may pass');
+  it('P24. Tauri navigation allows only the bundled app, not arbitrary URLs', () => {
+    assert.match(lib, /on_navigation/, 'the shell must intercept navigation');
+    assert.match(lib, /fn is_allowed_navigation/, 'the shell must centralise the navigation allowlist');
+    assert.match(lib, /tauri:\/\/localhost/, 'only the bundled app origin (and the dev server) may pass');
+    assert.doesNotMatch(lib, /starts_with\("file:/, 'no blanket file:// allow may exist in the shell');
+    assert.match(lib, /url\.scheme\(\) == "https"/, 'external https links must be handed to the OS browser, not navigated to');
   });
 });
