@@ -88,7 +88,10 @@ Zen ${tag} — desktop artifacts (DMG / MSI / AppImage) with per-platform manife
 - Windows: **[${artifacts.msi}](${download(artifacts.msi)})**
 - Linux: **[${artifacts.appimage}](${download(artifacts.appimage)})**
 
-Verify downloads against \`SHA256SUMS-desktop.txt\`, attached to this release.`;
+Verify downloads against \`SHA256SUMS-desktop.txt\`, attached to this release.
+
+### ⚠️ Upgrading from a 1.0.x desktop build?
+The 1.0.x desktop app was built on Electron; this version is built on Tauri and **cannot read the old app's locally stored data**. Before upgrading, open your current app and export a JSON backup (Settings → Backup), then import that file in this version. Android and web versions are not affected.`;
   }
   return `## 🌌 Zen ${tag} — Wim Hof Method Suite & Sacred Geometry
 
@@ -105,13 +108,11 @@ Download the attached pre-compiled APK directly:
 3. Open Zen and experience the full Wim Hof breathwork, cold exposure, and progress tracking!
 
 ### ✨ What's New in ${tag}
-- 🧊 **20-Day Cold Shower Challenge**: 4 progressive weeks (15s to 60s) with 432Hz audio feedback and calendar completion tracking.
-- 💪 **Apnea Push-Up Test**: Wim Hof retention push-up counter, elapsed stopwatch, and auto-logging.
-- 📊 **Vitality & Progress Screen**: 28-day activity heatmap, 10 unlockable hexagonal badges, and full JSON backup/restore.
-- 🔷 **Wim Hof Sacred Geometry**: Rounded hexagon SVG (\`R=86, cr=14\`) with glassmorphism sheen, pulsating halos, and continuous perimeter progress ring.
-- 🎵 **432Hz Zen Audio Engine**: Web Audio synthesizer with Tibetan singing bowls, smooth bells, and native tactile haptics.
-- 📱 **5-Tab Navigation**: Fluid switching between Hub, Breathing, Cold Exposure, Challenges, and Progress.
-- 🛡️ **Zero-Drift Architecture**: Monotonic performance.now() timers immune to background throttling.`;
+- 🖥️ **New desktop shell (Tauri)**: the desktop app is rebuilt on Tauri — a ~19 MB binary instead of the old Electron runtime, same features, lighter footprint. Desktop downloads are attached to this same release; upgraders should read the migration note in the desktop section.
+- 📱 **Android modernized**: Capacitor 9, Android 16 (SDK 37) support and an optimized (R8) release build.
+- 🎨 **Refreshed interface**: the same glass aesthetic, with a new type and spacing scale, an ambient background and one unified palette across Hub, Breathing and Cold.
+- 🧩 **One repository**: the Breathing and Cold modules now live inside Zen itself — one codebase, one release.
+- 🧊 **Still here**: the 20-Day Cold Shower Challenge, the Apnea Push-Up Test, the 28-day Vitality heatmap with 10 badges, the 432Hz audio engine and full JSON backup/restore — 100% offline and free, as always.`;
 }
 
 if (notesArg) {
