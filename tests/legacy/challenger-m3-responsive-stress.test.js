@@ -78,7 +78,6 @@ function parseDeclarations(declarationsText) {
 }
 
 describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, NavigationRail Session Protection & 1440px Bounding Harness', () => {
-
   const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
   const hubCss = readProjectFile('src/styles/hub.css') || '';
   const navRailCode = readProjectFile('src/components/NavigationRail.tsx') || '';
@@ -90,24 +89,15 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   // SUITE 1: Breakpoint Toggling (<768px vs >=768px) & CSS Display Rules Engine
   // =========================================================================
   describe('Suite 1: Breakpoint Toggling (<768px vs >=768px), DOM Presence & CSS Display Cascade', () => {
-
     it('C3.S1.1: src/styles/responsive.css exists, is syntactically valid, and properly imported', () => {
       assert.ok(fileExists('src/styles/responsive.css'), 'responsive.css must exist');
       assert.ok(responsiveCss.length > 500, 'responsive.css must have substantial content');
 
       // Verify hub.css imports responsive.css
-      assert.match(
-        hubCss,
-        /@import\s+['"]\.\/responsive\.css['"]/i,
-        'hub.css must import ./responsive.css'
-      );
+      assert.match(hubCss, /@import\s+['"]\.\/responsive\.css['"]/i, 'hub.css must import ./responsive.css');
 
       // Verify App.tsx imports responsive.css
-      assert.match(
-        appCode,
-        /import\s+['"].*?responsive\.css['"]/i,
-        'App.tsx must import responsive.css'
-      );
+      assert.match(appCode, /import\s+['"].*?responsive\.css['"]/i, 'App.tsx must import responsive.css');
 
       // Check balanced braces in responsive.css
       let braceCount = 0;
@@ -128,12 +118,12 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.doesNotMatch(
         appCode,
         /(?:innerWidth|< 768|>= 768|useMediaQuery)\s*\?\s*<NavigationRail/i,
-        'NavigationRail must not be conditionally unmounted by JS viewport checks'
+        'NavigationRail must not be conditionally unmounted by JS viewport checks',
       );
       assert.doesNotMatch(
         appCode,
         /(?:innerWidth|< 768|>= 768|useMediaQuery)\s*\?\s*<BottomNav/i,
-        'BottomNav must not be conditionally unmounted by JS viewport checks'
+        'BottomNav must not be conditionally unmounted by JS viewport checks',
       );
 
       // Verify order and container hierarchy in App.tsx
@@ -150,7 +140,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
 
     it('C3.S1.3: CSS Display Rules - Mobile mode (<768px) enforces BottomNav visible and NavigationRail hidden', () => {
       const topRules = parseCssRules(responsiveCss);
-      
+
       // Look for base rules outside @media
       let railDisplayBase = null;
       let bottomNavDisplayBase = null;
@@ -171,14 +161,14 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         railDisplayBase,
         /none\s*!important/i,
-        'Mobile mode (<768px) must set .navigation-rail display to none !important'
+        'Mobile mode (<768px) must set .navigation-rail display to none !important',
       );
 
       assert.ok(bottomNavDisplayBase, 'responsive.css must define base display for .bottom-nav');
       assert.match(
         bottomNavDisplayBase,
         /flex\s*!important/i,
-        'Mobile mode (<768px) must set .bottom-nav display to flex !important'
+        'Mobile mode (<768px) must set .bottom-nav display to flex !important',
       );
     });
 
@@ -220,26 +210,26 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         railDisplayDesktop,
         /flex\s*!important/i,
-        'Desktop media query (>=768px) must set .navigation-rail display to flex !important'
+        'Desktop media query (>=768px) must set .navigation-rail display to flex !important',
       );
 
       assert.ok(bottomNavDisplayDesktop, 'Desktop media query must define display for .bottom-nav');
       assert.match(
         bottomNavDisplayDesktop,
         /none\s*!important/i,
-        'Desktop media query (>=768px) must set .bottom-nav display to none !important'
+        'Desktop media query (>=768px) must set .bottom-nav display to none !important',
       );
 
       assert.match(
         omegaAppFlexDir || '',
         /row\s*!important/i,
-        'Desktop media query must set .omega-app flex-direction to row !important'
+        'Desktop media query must set .omega-app flex-direction to row !important',
       );
 
       assert.match(
         viewsContainerWidth || '',
         /calc\(100%\s*-\s*var\(--rail-nav-width/i,
-        'Desktop views container width must account for rail width'
+        'Desktop views container width must account for rail width',
       );
     });
 
@@ -271,7 +261,11 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         assert.strictEqual(res.navigationRailDisplay, 'flex', `At width ${w}px, NavigationRail must be display: flex`);
         assert.strictEqual(res.bottomNavDisplay, 'none', `At width ${w}px, BottomNav must be display: none`);
         assert.strictEqual(res.appFlexDirection, 'row', `At width ${w}px, App layout must be flex row`);
-        assert.strictEqual(res.activeNavigationMode, 'navigation-rail', `At width ${w}px, mode must be navigation-rail`);
+        assert.strictEqual(
+          res.activeNavigationMode,
+          'navigation-rail',
+          `At width ${w}px, mode must be navigation-rail`,
+        );
       }
     });
 
@@ -286,17 +280,17 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         responsiveCss,
         /\.navigation-rail[\s\S]*?padding:[^;]*env\(safe-area-inset-top/i,
-        'NavigationRail padding must include env(safe-area-inset-top)'
+        'NavigationRail padding must include env(safe-area-inset-top)',
       );
       assert.match(
         responsiveCss,
         /\.navigation-rail[\s\S]*?padding:[^;]*env\(safe-area-inset-bottom/i,
-        'NavigationRail padding must include env(safe-area-inset-bottom)'
+        'NavigationRail padding must include env(safe-area-inset-bottom)',
       );
       assert.match(
         responsiveCss,
         /\.navigation-rail[\s\S]*?padding:[^;]*env\(safe-area-inset-left/i,
-        'NavigationRail padding must include env(safe-area-inset-left)'
+        'NavigationRail padding must include env(safe-area-inset-left)',
       );
     });
   });
@@ -305,7 +299,6 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   // SUITE 2: NavigationRail Component Architecture & Active Session Protection
   // =========================================================================
   describe('Suite 2: NavigationRail Component Architecture & Active Session Interception Stress', () => {
-
     it('C3.S2.1: NavigationRail renders standard ARIA landmarks, roles, indicators, and brand logo badge', () => {
       // Must render <aside className="navigation-rail desktop-nav-rail" role="navigation" data-testid="navigation-rail">
       assert.match(navRailCode, /<aside[^>]*className=["'][^"']*navigation-rail/i);
@@ -328,7 +321,10 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
 
       // ARIA current page attribute
       assert.match(navRailCode, /aria-current=\{activeTab\s*===\s*['"]hub['"]\s*\?\s*['"]page['"]\s*:\s*undefined\}/);
-      assert.match(navRailCode, /aria-current=\{activeTab\s*===\s*['"]breathing['"]\s*\?\s*['"]page['"]\s*:\s*undefined\}/);
+      assert.match(
+        navRailCode,
+        /aria-current=\{activeTab\s*===\s*['"]breathing['"]\s*\?\s*['"]page['"]\s*:\s*undefined\}/,
+      );
       assert.match(navRailCode, /aria-current=\{activeTab\s*===\s*['"]hydro['"]\s*\?\s*['"]page['"]\s*:\s*undefined\}/);
     });
 
@@ -336,7 +332,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         appCode,
         /<NavigationRail[\s\S]*?activeTab=\{activeTab\}[\s\S]*?onSelectTab=\{handleSelectTab\}/i,
-        'App.tsx must pass handleSelectTab to NavigationRail'
+        'App.tsx must pass handleSelectTab to NavigationRail',
       );
     });
 
@@ -353,14 +349,14 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
           if (activeTab === 'breathing') {
             if (sessionState.bubble) return true;
             const activeScreen = env.document.querySelector(
-              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'
+              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen',
             );
             return !!activeScreen;
           }
           if (activeTab === 'hydro') {
             if (sessionState.hydro) return true;
             const showerScreen = env.document.querySelector(
-              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
+              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen',
             );
             return !!showerScreen;
           }
@@ -478,9 +474,11 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         };
 
         // Dispatch active event for HydroCycle
-        env.window.dispatchEvent(new env.window.CustomEvent('omega-session-state', {
-          detail: { app: 'hydro', active: true }
-        }));
+        env.window.dispatchEvent(
+          new env.window.CustomEvent('omega-session-state', {
+            detail: { app: 'hydro', active: true },
+          }),
+        );
 
         assert.strictEqual(sessionState.hydro, true, 'Event updated session state');
         assert.strictEqual(isSessionActive(), true, 'isSessionActive reports true');
@@ -492,9 +490,11 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         assert.strictEqual(pendingTab, 'hub');
 
         // Dispatch session end event
-        env.window.dispatchEvent(new env.window.CustomEvent('omega-session-state', {
-          detail: { app: 'hydro', active: false }
-        }));
+        env.window.dispatchEvent(
+          new env.window.CustomEvent('omega-session-state', {
+            detail: { app: 'hydro', active: false },
+          }),
+        );
         assert.strictEqual(sessionState.hydro, false);
 
         // Close previous modal and retry
@@ -528,13 +528,13 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         const isSessionActive = () => {
           if (activeTab === 'breathing') {
             const el = env.document.querySelector(
-              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'
+              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen',
             );
             return !!el;
           }
           if (activeTab === 'hydro') {
             const el = env.document.querySelector(
-              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
+              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen',
             );
             return !!el;
           }
@@ -570,7 +570,6 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   // SUITE 3: Container Width Bounding at 1440px & Ultra-Wide Scaling Stress
   // =========================================================================
   describe('Suite 3: Container Width Bounding at 1440px on Ultra-Wide Displays', () => {
-
     it('C3.S3.1: CSS definitions enforce max-width: 1440px on .hub-dashboard and .omega-view .container', () => {
       const topRules = parseCssRules(responsiveCss);
 
@@ -581,7 +580,10 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         if (r.type === 'at-rule' && /@media[^{]*min-width\s*:\s*768px/i.test(r.header)) {
           const innerRules = parseCssRules(r.body);
           for (const ir of innerRules) {
-            if (ir.type === 'rule' && (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))) {
+            if (
+              ir.type === 'rule' &&
+              (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))
+            ) {
               const decs = parseDeclarations(ir.declarations);
               if (decs.get('max-width') && decs.get('max-width').includes('1440px')) {
                 found1440pxRule = true;
@@ -593,12 +595,15 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
           foundUltraWideMedia = true;
           const innerRules = parseCssRules(r.body);
           for (const ir of innerRules) {
-            if (ir.type === 'rule' && (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))) {
+            if (
+              ir.type === 'rule' &&
+              (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))
+            ) {
               const decs = parseDeclarations(ir.declarations);
               assert.match(
                 decs.get('max-width') || '',
                 /1440px\s*!important/i,
-                'Ultra-wide @media (min-width: 1440px) must enforce max-width: 1440px !important'
+                'Ultra-wide @media (min-width: 1440px) must enforce max-width: 1440px !important',
               );
             }
           }
@@ -617,7 +622,10 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         if (r.type === 'at-rule' && /@media[^{]*min-width\s*:\s*768px/i.test(r.header)) {
           const innerRules = parseCssRules(r.body);
           for (const ir of innerRules) {
-            if (ir.type === 'rule' && (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))) {
+            if (
+              ir.type === 'rule' &&
+              (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))
+            ) {
               const decs = parseDeclarations(ir.declarations);
               if (decs.get('margin') && /0\s+auto/i.test(decs.get('margin'))) {
                 foundCenteredMargin = true;
@@ -662,7 +670,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         { name: 'UWQHD (3440px)', width: 3440 },
         { name: '4K UHD (3840px)', width: 3840 },
         { name: '5K Studio (5120px)', width: 5120 },
-        { name: '8K Ultra (7680px)', width: 7680 }
+        { name: '8K Ultra (7680px)', width: 7680 },
       ];
 
       for (const res of ultraWideResolutions) {
@@ -670,7 +678,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
         assert.strictEqual(
           computed,
           1440,
-          `At ${res.name}, container width must be capped at 1440px (actual: ${computed}px)`
+          `At ${res.name}, container width must be capped at 1440px (actual: ${computed}px)`,
         );
       }
     });
@@ -681,26 +689,26 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         responsiveCss,
         /\.dashboard-grid[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/i,
-        'Mobile dashboard grid must render as vertical flex column'
+        'Mobile dashboard grid must render as vertical flex column',
       );
 
       // Desktop: .dashboard-grid is grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))
       assert.match(
         responsiveCss,
         /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(320px,\s*1fr\)\)\s*!important/i,
-        'Desktop dashboard grid must use repeat(auto-fit, minmax(320px, 1fr))'
+        'Desktop dashboard grid must use repeat(auto-fit, minmax(320px, 1fr))',
       );
 
       // Dashboard.tsx contains the matching class names
       assert.match(
         dashboardCode,
         /className=["'][^"']*dashboard-grid\s+hub-cards-grid["']/i,
-        'Dashboard.tsx must contain <div className="dashboard-grid hub-cards-grid">'
+        'Dashboard.tsx must contain <div className="dashboard-grid hub-cards-grid">',
       );
       assert.match(
         dashboardCode,
         /className=["'][^"']*dashboard-col[\s"']/i,
-        'Dashboard.tsx must contain .dashboard-col wrappers'
+        'Dashboard.tsx must contain .dashboard-col wrappers',
       );
     });
 
@@ -722,32 +730,31 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   // SUITE 4: Touch Ergonomics, Accessibility & Design Token Conformance
   // =========================================================================
   describe('Suite 4: Touch Ergonomics, Accessibility & Design Token Conformance', () => {
-
     it('C3.S4.1: Navigation touch targets comply with WCAG 2.5.5 standards (>=44px)', () => {
       // BottomNav tabs min-height
       assert.match(
         hubCss,
         /\.nav-tab\s*\{[\s\S]*?min-height:\s*(?:4[8-9]|[5-9][0-9])px/i,
-        'BottomNav .nav-tab must have min-height >= 48px'
+        'BottomNav .nav-tab must have min-height >= 48px',
       );
 
       // NavigationRail tabs min-height and width
       assert.match(
         responsiveCss,
         /\.rail-tab[\s\S]*?min-height:\s*(?:4[8-9]|[5-9][0-9])px/i,
-        'NavigationRail .rail-tab must have min-height >= 48px'
+        'NavigationRail .rail-tab must have min-height >= 48px',
       );
       assert.match(
         responsiveCss,
         /\.rail-tab[\s\S]*?width:\s*(?:6[0-9]|[7-9][0-9])px/i,
-        'NavigationRail .rail-tab must have width >= 60px'
+        'NavigationRail .rail-tab must have width >= 60px',
       );
 
       // Logo badge 44px
       assert.match(
         responsiveCss,
         /\.rail-logo-badge\s*\{[\s\S]*?width:\s*44px;[\s\S]*?height:\s*44px;/i,
-        'Rail logo badge must be at least 44px x 44px'
+        'Rail logo badge must be at least 44px x 44px',
       );
     });
 
@@ -762,7 +769,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.strictEqual(
         bfMatches.length,
         wbfMatches.length,
-        `Every backdrop-filter (${bfMatches.length}) must be paired with -webkit-backdrop-filter (${wbfMatches.length})`
+        `Every backdrop-filter (${bfMatches.length}) must be paired with -webkit-backdrop-filter (${wbfMatches.length})`,
       );
     });
 
@@ -770,7 +777,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.doesNotMatch(
         responsiveCss,
         /rem\s*\*\s*var\(--ui-scale\)/i,
-        'responsive.css must NOT multiply rem units by var(--ui-scale)'
+        'responsive.css must NOT multiply rem units by var(--ui-scale)',
       );
     });
 
@@ -778,7 +785,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         navRailCode,
         /e\.key\s*===\s*['"]Enter['"]\s*\|\|\s*e\.key\s*===\s*['"]\s['"]/i,
-        'Rail logo badge must handle Enter and Space keys for keyboard navigation'
+        'Rail logo badge must handle Enter and Space keys for keyboard navigation',
       );
     });
   });
@@ -787,7 +794,6 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   // SUITE 5: Adversarial Edge Cases, Keyboard Session Interception & Theme Switching
   // =========================================================================
   describe('Suite 5: Adversarial Edge Cases & Keyboard Session Interception', () => {
-
     it('C3.S5.1: Logo badge keyboard activation triggers session protection when exercise active', () => {
       let selectedTab = null;
       let exitModalShown = false;
@@ -846,12 +852,12 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
       assert.match(
         responsiveCss,
         /html\[data-theme=["']light["']\]\s+\.navigation-rail[\s\S]*?background:\s*rgba\(237,\s*242,\s*247,\s*0\.85\)/i,
-        'Light theme must define subtle translucent background for rail'
+        'Light theme must define subtle translucent background for rail',
       );
       assert.match(
         responsiveCss,
         /html\[data-theme=["']light["']\]\s+\.navigation-rail[\s\S]*?border-right:\s*1px\s+solid/i,
-        'Light theme must define subtle border-right'
+        'Light theme must define subtle border-right',
       );
     });
 

@@ -9,7 +9,11 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
   it('P11. Tauri bundles DMG, MSI and AppImage with the stable identifier', () => {
     assert.strictEqual(conf?.identifier, 'com.marodriguezd.zen');
     assert.strictEqual(conf?.productName, 'Zen');
-    assert.strictEqual(conf?.version, pkg?.version, 'tauri.conf.json version must match package.json (single source of truth)');
+    assert.strictEqual(
+      conf?.version,
+      pkg?.version,
+      'tauri.conf.json version must match package.json (single source of truth)',
+    );
     const targets = conf?.bundle?.targets ?? [];
     for (const t of ['dmg', 'msi', 'appimage']) {
       assert.ok(targets.includes(t), `bundle targets must include ${t}`);
@@ -46,7 +50,11 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
     // Desktop signing continuity: the workflow maps the EXISTING signing
     // secrets onto Tauri's environment instead of the removed CSC_* env.
     const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
-    assert.match(desktop, /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/, 'mac signing must reuse the existing MAC_CSC_LINK secret as APPLE_CERTIFICATE');
+    assert.match(
+      desktop,
+      /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/,
+      'mac signing must reuse the existing MAC_CSC_LINK secret as APPLE_CERTIFICATE',
+    );
     assert.match(desktop, /secrets\.WIN_CSC_LINK/, 'win signing must reuse the existing WIN_CSC_LINK secret');
     assert.doesNotMatch(desktop, /electron-builder/, 'desktop workflow must not reference electron-builder');
   });
@@ -66,7 +74,10 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
   it('P14. Icons, Vite base and validator script are present', () => {
     assert.ok(fileExists('src-tauri/icons/icon.icns'), 'src-tauri/icons/icon.icns must exist for the macOS bundle');
     assert.ok(fileExists('src-tauri/icons/icon.ico'), 'src-tauri/icons/icon.ico must exist for the Windows bundle');
-    assert.ok(fileExists('src-tauri/icons/128x128.png'), 'src-tauri/icons/128x128.png must exist for the Linux bundles');
+    assert.ok(
+      fileExists('src-tauri/icons/128x128.png'),
+      'src-tauri/icons/128x128.png must exist for the Linux bundles',
+    );
     const vite = readProjectFile('vite.config.ts') || '';
     assert.match(vite, /base:\s*['"]\.\/['"]/, 'vite base must be "./" for locally-served bundles');
     assert.ok(fileExists('scripts/validate-build.mjs'), 'scripts/validate-build.mjs must exist');

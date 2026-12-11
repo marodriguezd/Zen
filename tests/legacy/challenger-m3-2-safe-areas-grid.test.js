@@ -13,7 +13,6 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
   // SUITE 1: 4-Edge Safe-Area Inset Verification across Landscape & Portrait
   // =========================================================================
   describe('Suite 1: 4-Edge Safe-Area Insets across Landscape and Portrait Orientations', () => {
-
     it('C2.S1.1: 100% of env(safe-area-inset-*) declarations across all stylesheets must declare fallback ", 0px"', () => {
       // Find all env(safe-area-inset-...) occurrences
       const envRegex = /env\(\s*safe-area-inset-(top|bottom|left|right)([^)]*)\)/gi;
@@ -24,13 +23,13 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
         occurrences.push({
           edge: match[1],
           fallbackPart: match[2].trim(),
-          fullMatch: match[0]
+          fullMatch: match[0],
         });
       }
 
       assert.ok(occurrences.length >= 10, `Expected at least 10 safe-area declarations, found ${occurrences.length}`);
 
-      const invalidFallbacks = occurrences.filter(occ => {
+      const invalidFallbacks = occurrences.filter((occ) => {
         // Fallback must begin with comma and specify 0px (or 0)
         return !occ.fallbackPart.startsWith(',') || !occ.fallbackPart.includes('0');
       });
@@ -38,7 +37,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         invalidFallbacks.length,
         0,
-        `Found ${invalidFallbacks.length} safe-area declarations without valid fallback: ${JSON.stringify(invalidFallbacks)}`
+        `Found ${invalidFallbacks.length} safe-area declarations without valid fallback: ${JSON.stringify(invalidFallbacks)}`,
       );
     });
 
@@ -62,16 +61,16 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       ];
 
       for (const profile of notchProfiles) {
-        const computedHeaderTopPadding = (baseHeaderPaddingRem * rootFontSize) + profile.topInset;
+        const computedHeaderTopPadding = baseHeaderPaddingRem * rootFontSize + profile.topInset;
         const computedBottomNavHeight = baseNavHeight + profile.bottomInset;
 
         assert.ok(
           computedHeaderTopPadding >= profile.topInset,
-          `Header top padding (${computedHeaderTopPadding}px) must clear notch (${profile.topInset}px)`
+          `Header top padding (${computedHeaderTopPadding}px) must clear notch (${profile.topInset}px)`,
         );
         assert.ok(
           computedBottomNavHeight >= baseNavHeight,
-          `Bottom nav height (${computedBottomNavHeight}px) must exceed base height (${baseNavHeight}px)`
+          `Bottom nav height (${computedBottomNavHeight}px) must exceed base height (${baseNavHeight}px)`,
         );
       }
     });
@@ -86,7 +85,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       const navTabMinHeight = 48;
       assert.ok(
         totalNavHeight >= navTabMinHeight,
-        'BottomNav total height comfortably accommodates >=48px touch targets in landscape'
+        'BottomNav total height comfortably accommodates >=48px touch targets in landscape',
       );
     });
 
@@ -114,13 +113,13 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         misalignmentDelta,
         44,
-        `Observed ${misalignmentDelta}px horizontal offset between .hub-header and .dashboard-grid due to nested safe-area-inset-left`
+        `Observed ${misalignmentDelta}px horizontal offset between .hub-header and .dashboard-grid due to nested safe-area-inset-left`,
       );
 
       // Verify that cards grid is already safely clear of the physical notch (>= 44px)
       assert.ok(
         cardsGridContentX >= safeAreaLeft,
-        'Dashboard cards are protected from the notch by .omega-app padding'
+        'Dashboard cards are protected from the notch by .omega-app padding',
       );
     });
 
@@ -143,7 +142,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         innerWidthStandard,
         64,
-        'Standard desktop (0px safe-area) provides exactly 64px inner width matching the 64px tab width'
+        'Standard desktop (0px safe-area) provides exactly 64px inner width matching the 64px tab width',
       );
 
       // Case 2: Tablet in landscape with 44px left notch:
@@ -153,14 +152,14 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         innerWidthNotched,
         20,
-        'With 44px safe-area-left, fixed 80px rail inner width reduces to 20px'
+        'With 44px safe-area-left, fixed 80px rail inner width reduces to 20px',
       );
 
       const overflowAmount = tabWidth - innerWidthNotched; // 64 - 20 = 44px
       assert.strictEqual(
         overflowAmount,
         44,
-        '64px tab button would overflow 20px content box by 44px if safe-area-left is non-zero on a fixed 80px rail'
+        '64px tab button would overflow 20px content box by 44px if safe-area-left is non-zero on a fixed 80px rail',
       );
     });
   });
@@ -169,7 +168,6 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
   // SUITE 2: Dashboard Card Grid Wrapping Across Desktop Resolutions
   // =========================================================================
   describe('Suite 2: Multi-Column Dashboard Card Grid Wrapping and Responsiveness', () => {
-
     // Helper: Compute the exact layout model according to responsive.css
     function computeGridLayout(viewportWidth, viewportHeight = 900) {
       const isDesktop = viewportWidth >= 768;
@@ -182,7 +180,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
           gridDisplay: 'flex',
           columnCount: 1,
           containerMaxWidth: 480,
-          containerWidth: Math.min(viewportWidth, 480)
+          containerWidth: Math.min(viewportWidth, 480),
         };
       }
 
@@ -225,7 +223,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
         containerMaxWidth,
         containerWidth,
         gridContentWidth,
-        columnWidth
+        columnWidth,
       };
     }
 
@@ -253,11 +251,11 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         layout768.columnCount,
         1,
-        'At 768px, grid wraps to 1 column to defend against horizontal overflow'
+        'At 768px, grid wraps to 1 column to defend against horizontal overflow',
       );
       assert.ok(
         layout768.columnWidth <= layout768.gridContentWidth,
-        'Column fits completely within container width without overflow'
+        'Column fits completely within container width without overflow',
       );
     });
 
@@ -272,14 +270,10 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
 
       for (const res of testResolutions) {
         const layout = computeGridLayout(res.width);
-        assert.strictEqual(
-          layout.columnCount,
-          2,
-          `${res.name} must display exactly 2 columns`
-        );
+        assert.strictEqual(layout.columnCount, 2, `${res.name} must display exactly 2 columns`);
         assert.ok(
           layout.columnWidth >= 320,
-          `${res.name} column width (${layout.columnWidth.toFixed(1)}px) must be >= minmax minimum 320px`
+          `${res.name} column width (${layout.columnWidth.toFixed(1)}px) must be >= minmax minimum 320px`,
         );
       }
     });
@@ -292,17 +286,17 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
         assert.strictEqual(
           layout.containerWidth,
           1440,
-          `Resolution ${width}px must constrain container width to 1440px max-width`
+          `Resolution ${width}px must constrain container width to 1440px max-width`,
         );
         assert.strictEqual(
           layout.columnCount,
           2,
-          `Resolution ${width}px maintains 2 balanced columns without empty orphan tracks`
+          `Resolution ${width}px maintains 2 balanced columns without empty orphan tracks`,
         );
         // Column width capped around ~620-660px preventing distorted stretching
         assert.ok(
           layout.columnWidth <= 700,
-          `Resolution ${width}px column width (${layout.columnWidth.toFixed(1)}px) remains balanced and readable`
+          `Resolution ${width}px column width (${layout.columnWidth.toFixed(1)}px) remains balanced and readable`,
         );
       }
     });
@@ -336,7 +330,11 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       // At 320px column width: 2x2 grid
       assert.strictEqual(computeMetricsGridTracks(320), 2, 'Metrics grid renders 2 columns at 320px column');
       // At 600px column width: 4x1 row
-      assert.strictEqual(computeMetricsGridTracks(600), 4, 'Metrics grid renders 4 columns in single row at 600px column');
+      assert.strictEqual(
+        computeMetricsGridTracks(600),
+        4,
+        'Metrics grid renders 4 columns in single row at 600px column',
+      );
     });
   });
 
@@ -344,7 +342,6 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
   // SUITE 3: Accessibility, WebKit Glassmorphism & Active Session Protection
   // =========================================================================
   describe('Suite 3: Accessibility, Styling Parity & Active Session Protection', () => {
-
     it('C2.S3.1: WCAG 2.5.5 Touch target dimensions: NavigationRail items maintain >=48px height and >=64px width', () => {
       const railTabMatch = responsiveCss.match(/\.rail-tab[^{]*\{([^}]+)\}/i);
       assert.ok(railTabMatch, 'rail-tab style rule must exist');
@@ -361,7 +358,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.strictEqual(
         backdropMatches.length,
         webkitMatches.length,
-        `Every backdrop-filter (${backdropMatches.length}) must have matching -webkit-backdrop-filter (${webkitMatches.length})`
+        `Every backdrop-filter (${backdropMatches.length}) must have matching -webkit-backdrop-filter (${webkitMatches.length})`,
       );
     });
 
@@ -369,7 +366,11 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       const railCode = readProjectFile('src/components/NavigationRail.tsx') || '';
       assert.match(railCode, /role="navigation"/, 'NavigationRail must have role="navigation"');
       assert.match(railCode, /aria-label="Desktop Navigation Rail"/, 'NavigationRail must have aria-label');
-      assert.match(railCode, /aria-current=\{activeTab === 'hub' \? 'page' : undefined\}/, 'Tabs must expose aria-current="page"');
+      assert.match(
+        railCode,
+        /aria-current=\{activeTab === 'hub' \? 'page' : undefined\}/,
+        'Tabs must expose aria-current="page"',
+      );
       assert.match(railCode, /rail-indicator active/, 'Active tab must render visual indicator');
     });
 
@@ -378,7 +379,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       assert.match(
         appCode,
         /<NavigationRail[\s\S]*?onSelectTab=\{handleSelectTab\}/,
-        'NavigationRail must pass handleSelectTab to onSelectTab prop for session protection'
+        'NavigationRail must pass handleSelectTab to onSelectTab prop for session protection',
       );
     });
   });
@@ -387,7 +388,6 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
   // SUITE 4: Interactive Session Interception, Notch Asymmetry & Zoom Scaling
   // =========================================================================
   describe('Suite 4: Rail Session Interception, Asymmetric Landscape & Zoom Scaling', () => {
-
     it('C2.S4.1: NavigationRail tab click during active session triggers ExitConfirmModal in DOM environment', () => {
       const env = setupDOMEnvironment();
       try {
@@ -427,17 +427,17 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
         assert.strictEqual(
           showExitModal,
           true,
-          'Clicking NavigationRail tab while breathing session is active MUST trigger exit modal'
+          'Clicking NavigationRail tab while breathing session is active MUST trigger exit modal',
         );
         assert.strictEqual(
           activeTab,
           'breathing',
-          'activeTab must remain "breathing" until exit is explicitly confirmed'
+          'activeTab must remain "breathing" until exit is explicitly confirmed',
         );
         assert.strictEqual(
           pendingTab,
           'hydro',
-          'pendingTab must record the target tab for post-confirmation transition'
+          'pendingTab must record the target tab for post-confirmation transition',
         );
       } finally {
         env.cleanup();
@@ -456,7 +456,11 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
 
       // Hub header right padding:
       const hubHeaderPaddingRight = safeRight;
-      assert.strictEqual(hubHeaderPaddingRight, 47, 'Hub header right padding protects theme toggle and zoom buttons from right notch');
+      assert.strictEqual(
+        hubHeaderPaddingRight,
+        47,
+        'Hub header right padding protects theme toggle and zoom buttons from right notch',
+      );
 
       // Navigation rail is on the left:
       const railPaddingLeft = 8 + safeLeft;
@@ -482,7 +486,10 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
         const availableGridWidth = Math.min(viewportWidth - 80, 1440) - totalHorizontalPadding;
 
         assert.ok(Number.isFinite(availableGridWidth), `availableGridWidth at ${zoom}% must be finite`);
-        assert.ok(availableGridWidth > 400, `availableGridWidth at ${zoom}% (${availableGridWidth}px) must comfortably fit cards`);
+        assert.ok(
+          availableGridWidth > 400,
+          `availableGridWidth at ${zoom}% (${availableGridWidth}px) must comfortably fit cards`,
+        );
 
         // Compute 320px column tracks
         const tracks = Math.min(2, Math.max(1, Math.floor((availableGridWidth + 24) / (320 + 24))));

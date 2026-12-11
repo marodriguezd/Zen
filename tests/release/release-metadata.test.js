@@ -63,11 +63,7 @@ describe('Release hardening — metadata, naming and version truth', () => {
   it('R35. third-party license status is documented for both vendored modules', () => {
     const notices = readProjectFile('THIRD-PARTY-NOTICES.md') || '';
     assert.ok(notices.length > 0, 'THIRD-PARTY-NOTICES.md must exist for the public release');
-    assert.match(
-      notices,
-      /Bubble-Breathing\/LICENSE/,
-      'Bubble-Breathing Apache-2.0 evidence must be cited',
-    );
+    assert.match(notices, /Bubble-Breathing\/LICENSE/, 'Bubble-Breathing Apache-2.0 evidence must be cited');
     assert.match(notices, /Hydrocicle/, 'Hydrocicle status must be documented, not silent');
     // Since Block 4 of the audit (10 Dec 2026) Hydrocicle ships a LICENSE
     // file with the full Apache-2.0 text and declares the license in its
@@ -112,10 +108,7 @@ describe('Release hardening — metadata, naming and version truth', () => {
     const about = readProjectFile('ABOUT.md') || '';
     assert.ok(about.length > 0, 'ABOUT.md must exist');
     const header = about.split('\n').find((line) => line.startsWith('#')) || '';
-    assert.ok(
-      header.includes(`v${pkg.version}`),
-      `ABOUT.md header must state v${pkg.version} (found: "${header}")`,
-    );
+    assert.ok(header.includes(`v${pkg.version}`), `ABOUT.md header must state v${pkg.version} (found: "${header}")`);
   });
 
   it('R47. Cargo.toml package version matches the package.json version', () => {

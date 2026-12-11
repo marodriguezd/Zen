@@ -63,7 +63,10 @@ for (const e of extra) {
 }
 
 const lines = files.map((f) => {
-  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex');
+  const hash = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(dir, f)))
+    .digest('hex');
   return `${hash}  ${f}`;
 });
 

@@ -30,7 +30,6 @@ function parseKeyframesAccurate(cssContent) {
 }
 
 describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thrashing Stress Harness', () => {
-
   // =========================================================================
   // SUITE 1: Progress Bar Zero-Reflow & scaleX Architecture Stress
   // =========================================================================
@@ -43,29 +42,25 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.doesNotMatch(
         headerCode,
         /style=\{\{\s*width:\s*[`'"][^}]*progressWidth/i,
-        'Header.tsx must NOT mutate CSS width directly on #progressFill'
+        'Header.tsx must NOT mutate CSS width directly on #progressFill',
       );
 
       // Verify transform: scaleX(...) translateZ(0)
       assert.match(
         headerCode,
         /transform:\s*`scaleX\(.*?progressWidth.*?\)\s+translateZ\(0\)`/is,
-        'Header.tsx must animate transform: scaleX(...) translateZ(0)'
+        'Header.tsx must animate transform: scaleX(...) translateZ(0)',
       );
 
       // Verify transformOrigin is left center
       assert.match(
         headerCode,
         /transformOrigin:\s*['"]left\s+center['"]/i,
-        'Header.tsx must set transformOrigin to left center'
+        'Header.tsx must set transformOrigin to left center',
       );
 
       // Verify willChange transform
-      assert.match(
-        headerCode,
-        /willChange:\s*['"]transform['"]/i,
-        'Header.tsx must set willChange: transform'
-      );
+      assert.match(headerCode, /willChange:\s*['"]transform['"]/i, 'Header.tsx must set willChange: transform');
     });
 
     it('M2.C1.2: Hydrocicle Header.tsx uses GPU scaleX and translateZ(0) with will-change', () => {
@@ -76,28 +71,28 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.doesNotMatch(
         headerCode,
         /style=\{\{\s*width:\s*[`'"][^}]*progressWidth/i,
-        'Hydrocicle Header.tsx must NOT mutate CSS width directly on #progressFill'
+        'Hydrocicle Header.tsx must NOT mutate CSS width directly on #progressFill',
       );
 
       // Verify transform: scaleX(...) translateZ(0)
       assert.match(
         headerCode,
         /transform:\s*`scaleX\(.*?progressWidth.*?\)\s+translateZ\(0\)`/is,
-        'Hydrocicle Header.tsx must animate transform: scaleX(...) translateZ(0)'
+        'Hydrocicle Header.tsx must animate transform: scaleX(...) translateZ(0)',
       );
 
       // Verify transformOrigin is left center
       assert.match(
         headerCode,
         /transformOrigin:\s*['"]left\s+center['"]/i,
-        'Hydrocicle Header.tsx must set transformOrigin to left center'
+        'Hydrocicle Header.tsx must set transformOrigin to left center',
       );
 
       // Verify willChange transform
       assert.match(
         headerCode,
         /willChange:\s*['"]transform['"]/i,
-        'Hydrocicle Header.tsx must set willChange: transform'
+        'Hydrocicle Header.tsx must set willChange: transform',
       );
     });
 
@@ -132,7 +127,7 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
         'src/styles/animations.css',
         'Bubble-Breathing/src/style.css',
         'Bubble-Breathing/css/style.css',
-        'Hydrocicle/src/index.css'
+        'Hydrocicle/src/index.css',
       ];
 
       for (const file of files) {
@@ -144,7 +139,7 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
         assert.strictEqual(
           matches.length,
           0,
-          `File ${file} contains illegal transition on width: ${JSON.stringify(matches)}`
+          `File ${file} contains illegal transition on width: ${JSON.stringify(matches)}`,
         );
       }
     });
@@ -159,39 +154,39 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         hubCss,
         /\.omega-view\s+\.header\s+#progressFill\s*\{[^}]*transform-origin:\s*left\s+center/i,
-        'hub.css must enforce transform-origin: left center on #progressFill'
+        'hub.css must enforce transform-origin: left center on #progressFill',
       );
       assert.match(
         hubCss,
         /\.omega-view\s+\.header\s+#progressFill\s*\{[^}]*will-change:\s*transform/i,
-        'hub.css must enforce will-change: transform on #progressFill'
+        'hub.css must enforce will-change: transform on #progressFill',
       );
       assert.match(
         hubCss,
         /\.omega-view\s+\.header\s+#progressFill\s*\{[^}]*transition:\s*transform/i,
-        'hub.css must enforce transition: transform on #progressFill'
+        'hub.css must enforce transition: transform on #progressFill',
       );
 
       // Check sub-app stylesheets
       for (const [name, css] of [
         ['Bubble-Breathing/src/style.css', bubbleCss],
         ['Bubble-Breathing/css/style.css', bubbleCssLegacy],
-        ['Hydrocicle/src/index.css', hydroCss]
+        ['Hydrocicle/src/index.css', hydroCss],
       ]) {
         assert.match(
           css,
           /#progressFill\s*\{[^}]*transform-origin:\s*left\s+center/i,
-          `${name} must declare transform-origin: left center on #progressFill`
+          `${name} must declare transform-origin: left center on #progressFill`,
         );
         assert.match(
           css,
           /#progressFill\s*\{[^}]*will-change:\s*transform/i,
-          `${name} must declare will-change: transform on #progressFill`
+          `${name} must declare will-change: transform on #progressFill`,
         );
         assert.match(
           css,
           /#progressFill\s*\{[^}]*transition:\s*transform/i,
-          `${name} must declare transition: transform on #progressFill`
+          `${name} must declare transition: transform on #progressFill`,
         );
       }
     });
@@ -210,18 +205,10 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.doesNotMatch(
         glow,
         /box-shadow/i,
-        'lastBreathGlow in src/style.css must NOT animate box-shadow (causes CPU raster repaints)'
+        'lastBreathGlow in src/style.css must NOT animate box-shadow (causes CPU raster repaints)',
       );
-      assert.match(
-        glow,
-        /opacity\s*:/i,
-        'lastBreathGlow in src/style.css must animate composited opacity'
-      );
-      assert.match(
-        glow,
-        /transform\s*:/i,
-        'lastBreathGlow in src/style.css must animate composited transform'
-      );
+      assert.match(glow, /opacity\s*:/i, 'lastBreathGlow in src/style.css must animate composited opacity');
+      assert.match(glow, /transform\s*:/i, 'lastBreathGlow in src/style.css must animate composited transform');
     });
 
     it('M2.C2.2: lastBreathGlow in Bubble-Breathing/css/style.css contains zero box-shadow repaints', () => {
@@ -233,29 +220,24 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.doesNotMatch(
         glow,
         /box-shadow/i,
-        'lastBreathGlow in css/style.css must NOT animate box-shadow (causes CPU raster repaints)'
+        'lastBreathGlow in css/style.css must NOT animate box-shadow (causes CPU raster repaints)',
       );
-      assert.match(
-        glow,
-        /opacity\s*:/i,
-        'lastBreathGlow in css/style.css must animate composited opacity'
-      );
-      assert.match(
-        glow,
-        /transform\s*:/i,
-        'lastBreathGlow in css/style.css must animate composited transform'
-      );
+      assert.match(glow, /opacity\s*:/i, 'lastBreathGlow in css/style.css must animate composited opacity');
+      assert.match(glow, /transform\s*:/i, 'lastBreathGlow in css/style.css must animate composited transform');
     });
 
     it('M2.C2.3: Pseudo-element ::before architecture isolates lastBreathGlow GPU layer', () => {
       const srcCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
       const legacyCss = readProjectFile('Bubble-Breathing/css/style.css') || '';
 
-      for (const [name, css] of [['src/style.css', srcCss], ['css/style.css', legacyCss]]) {
+      for (const [name, css] of [
+        ['src/style.css', srcCss],
+        ['css/style.css', legacyCss],
+      ]) {
         assert.match(
           css,
           /\.(?:breathing-sphere|hexagon)\.last-breath::before\s*\{[^}]*animation:\s*lastBreathGlow/i,
-          `${name} must attach lastBreathGlow animation to ::before pseudo-element`
+          `${name} must attach lastBreathGlow animation to ::before pseudo-element`,
         );
       }
     });
@@ -274,7 +256,7 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
         'omegaFadeIn',
         'omegaFadeOut',
         'flameBounce',
-        'viewScreenEnter'
+        'viewScreenEnter',
       ];
 
       for (const name of expectedGpuKeyframes) {
@@ -282,7 +264,11 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
         assert.ok(body, `@keyframes ${name} must be declared in animations.css`);
 
         // Assert no layout or expensive repaint properties
-        assert.doesNotMatch(body, /\b(width|height|top|left|margin|padding)\s*:/i, `${name} must not animate layout properties`);
+        assert.doesNotMatch(
+          body,
+          /\b(width|height|top|left|margin|padding)\s*:/i,
+          `${name} must not animate layout properties`,
+        );
         assert.doesNotMatch(body, /\bbox-shadow\s*:/i, `${name} must not animate box-shadow`);
         assert.doesNotMatch(body, /\bfilter\s*:\s*blur/i, `${name} must not animate filter blur`);
 
@@ -320,12 +306,12 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         animCss,
         /\.omega-views-container\s*\{[^}]*position:\s*relative/i,
-        '.omega-views-container must establish relative positioning'
+        '.omega-views-container must establish relative positioning',
       );
       assert.match(
         animCss,
         /\.omega-views-container\s*\{[^}]*overflow:\s*hidden/i,
-        '.omega-views-container must enforce overflow: hidden to prevent cross-view layout shifts'
+        '.omega-views-container must enforce overflow: hidden to prevent cross-view layout shifts',
       );
     });
 
@@ -336,12 +322,12 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         animCss,
         /\.omega-view\s*\{[^}]*will-change:\s*opacity,\s*transform/i,
-        '.omega-view must declare will-change: opacity, transform'
+        '.omega-view must declare will-change: opacity, transform',
       );
       assert.match(
         animCss,
         /\.omega-view\s*\{[^}]*transform:\s*scale\([^)]+\)\s+translate3d/i,
-        '.omega-view must use scale and translate3d hardware composition'
+        '.omega-view must use scale and translate3d hardware composition',
       );
 
       // Verify no layout property transitions in .omega-view
@@ -353,7 +339,11 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       const transitions = transitionMatch[1];
 
       // Disallow any layout property in transition
-      assert.doesNotMatch(transitions, /\b(width|height|top|left|margin|padding|display)\b/i, 'Transition must not include layout properties');
+      assert.doesNotMatch(
+        transitions,
+        /\b(width|height|top|left|margin|padding|display)\b/i,
+        'Transition must not include layout properties',
+      );
     });
 
     it('M2.C3.3: Inactive and hidden views enforce pointer-events: none and visibility: hidden', () => {
@@ -362,42 +352,38 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         animCss,
         /\.omega-view\.hidden\s*\{[^}]*opacity:\s*0\s*!important/i,
-        '.omega-view.hidden must have opacity: 0 !important'
+        '.omega-view.hidden must have opacity: 0 !important',
       );
       assert.match(
         animCss,
         /\.omega-view\.hidden\s*\{[^}]*visibility:\s*hidden\s*!important/i,
-        '.omega-view.hidden must have visibility: hidden !important'
+        '.omega-view.hidden must have visibility: hidden !important',
       );
       assert.match(
         animCss,
         /\.omega-view\.hidden\s*\{[^}]*pointer-events:\s*none\s*!important/i,
-        '.omega-view.hidden must have pointer-events: none !important to prevent phantom click events'
+        '.omega-view.hidden must have pointer-events: none !important to prevent phantom click events',
       );
     });
 
     it('M2.C3.4: Active view enforces pointer-events: auto and scale(1) translate3d(0, 0, 0)', () => {
       const animCss = readProjectFile('src/styles/animations.css') || '';
 
-      assert.match(
-        animCss,
-        /\.omega-view\.active[^{]*\{[^}]*opacity:\s*1/i,
-        '.omega-view.active must have opacity: 1'
-      );
+      assert.match(animCss, /\.omega-view\.active[^{]*\{[^}]*opacity:\s*1/i, '.omega-view.active must have opacity: 1');
       assert.match(
         animCss,
         /\.omega-view\.active[^{]*\{[^}]*visibility:\s*visible/i,
-        '.omega-view.active must have visibility: visible'
+        '.omega-view.active must have visibility: visible',
       );
       assert.match(
         animCss,
         /\.omega-view\.active[^{]*\{[^}]*pointer-events:\s*auto/i,
-        '.omega-view.active must have pointer-events: auto'
+        '.omega-view.active must have pointer-events: auto',
       );
       assert.match(
         animCss,
         /\.omega-view\.active[^{]*\{[^}]*transform:\s*scale\(1\)\s+translate3d\(0,\s*0,\s*0\)/i,
-        '.omega-view.active must reset transform to scale(1) translate3d(0, 0, 0)'
+        '.omega-view.active must reset transform to scale(1) translate3d(0, 0, 0)',
       );
     });
   });
@@ -453,11 +439,11 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.strictEqual(modal.mounted, true, 'Modal must remain mounted during exit transition');
 
       // Wait 100ms (halfway through transition)
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 100));
       assert.strictEqual(modal.mounted, true, 'Modal must still be mounted at 100ms');
 
       // Wait remaining 150ms (> 200ms)
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise((r) => setTimeout(r, 150));
       assert.strictEqual(modal.mounted, false, 'Modal should unmount after durationMs expires');
     });
 
@@ -490,7 +476,7 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
         setOpen(i % 2 === 0);
         // Small synthetic delays
         if (i % 10 === 0) {
-          await new Promise(r => setTimeout(r, 5));
+          await new Promise((r) => setTimeout(r, 5));
         }
       }
 
@@ -504,7 +490,7 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       setOpen(false);
       assert.strictEqual(active, false);
       assert.strictEqual(mounted, true);
-      await new Promise(r => setTimeout(r, 220));
+      await new Promise((r) => setTimeout(r, 220));
       assert.strictEqual(mounted, false);
       assert.strictEqual(unmountTimer, null);
     });
@@ -517,21 +503,21 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         exitModalCode,
         /useModalAnimation\(\s*isOpen,\s*200\s*\)/i,
-        'ExitConfirmModal must use useModalAnimation with 200ms duration'
+        'ExitConfirmModal must use useModalAnimation with 200ms duration',
       );
 
       // Dismiss on backdrop click
       assert.match(
         exitModalCode,
         /<div[^>]*className=\{`modal-overlay[^`]*`\}[^>]*onClick=\{onCancel\}/i,
-        'ExitConfirmModal backdrop must trigger onCancel'
+        'ExitConfirmModal backdrop must trigger onCancel',
       );
 
       // Stop propagation on content click
       assert.match(
         exitModalCode,
         /onClick=\{\s*\(?e\)?\s*=>\s*e\.stopPropagation\(\)\s*\}/i,
-        'ExitConfirmModal content click must stopPropagation'
+        'ExitConfirmModal content click must stopPropagation',
       );
     });
 
@@ -543,19 +529,19 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         zoomModalCode,
         /useModalAnimation\(\s*isOpen,\s*200\s*\)/i,
-        'ZoomModal must use useModalAnimation with 200ms duration'
+        'ZoomModal must use useModalAnimation with 200ms duration',
       );
 
       // Stepper bounds [80, 220]
       assert.match(
         zoomModalCode,
         /Math\.max\(\s*80,\s*currentZoom\s*-\s*10\s*\)/i,
-        'ZoomModal decrement must clamp at 80'
+        'ZoomModal decrement must clamp at 80',
       );
       assert.match(
         zoomModalCode,
         /Math\.min\(\s*220,\s*currentZoom\s*\+\s*10\s*\)/i,
-        'ZoomModal increment must clamp at 220'
+        'ZoomModal increment must clamp at 220',
       );
     });
   });
@@ -598,14 +584,14 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         timerContextCode,
         /accumulatedPhaseMsRef/i,
-        'TimerContext must maintain accumulatedPhaseMsRef to preserve timing across pause/resume'
+        'TimerContext must maintain accumulatedPhaseMsRef to preserve timing across pause/resume',
       );
 
       // Verify secondsInPhaseRef does NOT reset on every isPlaying transition
       assert.doesNotMatch(
         timerContextCode,
         /if\s*\(\s*isPlaying\s*\)\s*\{[^}]*secondsInPhaseRef\.current\s*=\s*0;/i,
-        'TimerContext must not reset secondsInPhaseRef.current to 0 whenever isPlaying becomes true'
+        'TimerContext must not reset secondsInPhaseRef.current to 0 whenever isPlaying becomes true',
       );
     });
 
@@ -617,20 +603,16 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       assert.match(
         appCode,
         /\.view-bubble\s+#exerciseScreen\.active/i,
-        'App.tsx must scope bubble exercise screen selector to .view-bubble'
+        'App.tsx must scope bubble exercise screen selector to .view-bubble',
       );
       assert.match(
         appCode,
         /\.view-hydro\s+#exerciseScreen\.active/i,
-        'App.tsx must scope hydro exercise screen selector to .view-hydro'
+        'App.tsx must scope hydro exercise screen selector to .view-hydro',
       );
 
       // App.tsx must listen to omega-session-state
-      assert.match(
-        appCode,
-        /omega-session-state/i,
-        'App.tsx must listen to custom event omega-session-state'
-      );
+      assert.match(appCode, /omega-session-state/i, 'App.tsx must listen to custom event omega-session-state');
     });
 
     it('M2.C5.4: Soundscape assets verified in Hydrocicle public/assets', () => {

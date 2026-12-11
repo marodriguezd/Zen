@@ -29,7 +29,6 @@ function parseKeyframesAccurate(cssContent) {
 }
 
 describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Protection Stress Suite', () => {
-
   // =========================================================================
   // TASK 1: Breathing Bubble Animation & GPU Properties (transform, opacity, will-change)
   // =========================================================================
@@ -42,27 +41,23 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       assert.match(
         sphereCode,
         /transform:\s*`scale\(\$\{scale\}\)\s+translateZ\(0\)`/i,
-        'BreathingSphere must use transform: scale(...) translateZ(0) for GPU layer promotion'
+        'BreathingSphere must use transform: scale(...) translateZ(0) for GPU layer promotion',
       );
 
       // Verify willChange transform and opacity
       assert.match(
         sphereCode,
         /willChange:\s*['"]transform,\s*opacity['"]/i,
-        'BreathingSphere must declare willChange: transform, opacity'
+        'BreathingSphere must declare willChange: transform, opacity',
       );
 
       // Verify organic circular geometry
       assert.match(
         sphereCode,
         /borderRadius:\s*['"]var\(--omega-radius-bubble,\s*50%\)['"]/i,
-        'BreathingSphere must define 50% border radius for organic circular geometry'
+        'BreathingSphere must define 50% border radius for organic circular geometry',
       );
-      assert.match(
-        sphereCode,
-        /aspectRatio:\s*['"]1\s*\/\s*1['"]/i,
-        'BreathingSphere must declare aspectRatio: 1 / 1'
-      );
+      assert.match(sphereCode, /aspectRatio:\s*['"]1\s*\/\s*1['"]/i, 'BreathingSphere must declare aspectRatio: 1 / 1');
     });
 
     it('C2.T1.2: Bubble-Breathing ExerciseScreen uses GPU scale and transition timing without layout reflows', () => {
@@ -73,21 +68,21 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       assert.match(
         exerciseCode,
         /transform:\s*`scale\(\$\{scale\}\)\s+translateZ\(0\)`/i,
-        'ExerciseScreen must apply scale transform with translateZ(0)'
+        'ExerciseScreen must apply scale transform with translateZ(0)',
       );
 
       // Verify transition transform
       assert.match(
         exerciseCode,
         /transition:\s*`transform\s+\$\{duration\}ms\s+\$\{easing\}`/i,
-        'ExerciseScreen must transition transform'
+        'ExerciseScreen must transition transform',
       );
 
       // Verify willChange
       assert.match(
         exerciseCode,
         /willChange:\s*['"]transform['"]/i,
-        'ExerciseScreen must declare willChange: transform'
+        'ExerciseScreen must declare willChange: transform',
       );
     });
 
@@ -96,16 +91,36 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       const hydroCss = readProjectFile('Hydrocicle/src/index.css') || '';
 
       // Check clip-path is none
-      assert.doesNotMatch(bubbleCss, /clip-path:\s*polygon\(/i, 'Bubble style.css must not contain clip-path: polygon()');
+      assert.doesNotMatch(
+        bubbleCss,
+        /clip-path:\s*polygon\(/i,
+        'Bubble style.css must not contain clip-path: polygon()',
+      );
       assert.doesNotMatch(hydroCss, /clip-path:\s*polygon\(/i, 'Hydro index.css must not contain clip-path: polygon()');
 
       // Check border-radius 50%
-      assert.match(bubbleCss, /border-radius:\s*50%\s*!important/i, 'Bubble sphere must have border-radius: 50% !important');
-      assert.match(hydroCss, /border-radius:\s*50%\s*!important/i, 'Hydro sphere must have border-radius: 50% !important');
+      assert.match(
+        bubbleCss,
+        /border-radius:\s*50%\s*!important/i,
+        'Bubble sphere must have border-radius: 50% !important',
+      );
+      assert.match(
+        hydroCss,
+        /border-radius:\s*50%\s*!important/i,
+        'Hydro sphere must have border-radius: 50% !important',
+      );
 
       // Check will-change on .breathing-sphere and .hexagon
-      assert.match(bubbleCss, /\.breathing-sphere[\s\S]*?will-change:\s*transform,\s*opacity/i, 'Bubble sphere must have will-change: transform, opacity');
-      assert.match(hydroCss, /\.breathing-sphere[\s\S]*?will-change:\s*transform,\s*opacity/i, 'Hydro sphere must have will-change: transform, opacity');
+      assert.match(
+        bubbleCss,
+        /\.breathing-sphere[\s\S]*?will-change:\s*transform,\s*opacity/i,
+        'Bubble sphere must have will-change: transform, opacity',
+      );
+      assert.match(
+        hydroCss,
+        /\.breathing-sphere[\s\S]*?will-change:\s*transform,\s*opacity/i,
+        'Hydro sphere must have will-change: transform, opacity',
+      );
     });
   });
 
@@ -119,7 +134,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
         'Hydrocicle/src/index.css',
         'src/styles/hub.css',
         'src/styles/tokens.css',
-        'src/styles/glassmorphism.css'
+        'src/styles/glassmorphism.css',
       ];
 
       for (const file of filesToCheck) {
@@ -131,7 +146,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
           assert.strictEqual(
             hasBoxShadow,
             false,
-            `Keyframe @keyframes ${name} in ${file} must not animate box-shadow (causes CPU repaints)`
+            `Keyframe @keyframes ${name} in ${file} must not animate box-shadow (causes CPU repaints)`,
           );
         }
       }
@@ -143,7 +158,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
         'Hydrocicle/src/index.css',
         'src/styles/hub.css',
         'src/styles/tokens.css',
-        'src/styles/glassmorphism.css'
+        'src/styles/glassmorphism.css',
       ];
 
       for (const file of filesToCheck) {
@@ -155,7 +170,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
           assert.strictEqual(
             hasWidth,
             false,
-            `Keyframe @keyframes ${name} in ${file} must not animate width (causes layout thrashing)`
+            `Keyframe @keyframes ${name} in ${file} must not animate width (causes layout thrashing)`,
           );
         }
       }
@@ -176,7 +191,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       assert.match(
         bubbleCss,
         /\.breathing-sphere\.last-breath::before[\s\S]*?animation:\s*lastBreathGlow/i,
-        'lastBreathGlow animation must be bound to the ::before pseudo-element'
+        'lastBreathGlow animation must be bound to the ::before pseudo-element',
       );
     });
   });
@@ -194,14 +209,14 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       assert.strictEqual(
         hasInvalidTransition,
         false,
-        'ShowerScreen.tsx must NOT contain transition with "infinite alternate"'
+        'ShowerScreen.tsx must NOT contain transition with "infinite alternate"',
       );
 
       // Verify that pulsing class is applied conditionally when isPlaying is true
       assert.match(
         showerCode,
         /\$\{isPlaying\s*\?\s*['"]pulsing['"]\s*:\s*['"]['"]\}/,
-        'ShowerScreen must dynamically apply "pulsing" class when isPlaying is active'
+        'ShowerScreen must dynamically apply "pulsing" class when isPlaying is active',
       );
     });
 
@@ -211,15 +226,27 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       const pulseKeyframe = keyframes.get('hydroSpherePulse');
 
       assert.ok(pulseKeyframe, '@keyframes hydroSpherePulse must exist in Hydro index.css');
-      assert.match(pulseKeyframe, /0%[\s\S]*?transform:\s*scale\(1(?:\.0)?\)\s+translateZ\(0\)/i, '0% must scale(1.0) translateZ(0)');
-      assert.match(pulseKeyframe, /50%[\s\S]*?transform:\s*scale\(1\.08\)\s+translateZ\(0\)/i, '50% must scale(1.08) translateZ(0)');
-      assert.match(pulseKeyframe, /100%[\s\S]*?transform:\s*scale\(1(?:\.0)?\)\s+translateZ\(0\)/i, '100% must scale(1.0) translateZ(0)');
+      assert.match(
+        pulseKeyframe,
+        /0%[\s\S]*?transform:\s*scale\(1(?:\.0)?\)\s+translateZ\(0\)/i,
+        '0% must scale(1.0) translateZ(0)',
+      );
+      assert.match(
+        pulseKeyframe,
+        /50%[\s\S]*?transform:\s*scale\(1\.08\)\s+translateZ\(0\)/i,
+        '50% must scale(1.08) translateZ(0)',
+      );
+      assert.match(
+        pulseKeyframe,
+        /100%[\s\S]*?transform:\s*scale\(1(?:\.0)?\)\s+translateZ\(0\)/i,
+        '100% must scale(1.0) translateZ(0)',
+      );
 
       // Check animation binding
       assert.match(
         hydroCss,
         /\.breathing-sphere\.pulsing[\s\S]*?animation:\s*hydroSpherePulse\s+2s\s+cubic-bezier\(0\.4,\s*0,\s*0\.2,\s*1\)\s+infinite\s*!important/i,
-        '.breathing-sphere.pulsing must bind hydroSpherePulse with 2s cubic-bezier infinite !important'
+        '.breathing-sphere.pulsing must bind hydroSpherePulse with 2s cubic-bezier infinite !important',
       );
     });
   });
@@ -241,7 +268,9 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
             return !!activeScreen;
           }
           if (tab === 'hydro') {
-            const showerScreen = env.document.querySelector('.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen');
+            const showerScreen = env.document.querySelector(
+              '.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen',
+            );
             return !!showerScreen;
           }
           return false;
@@ -336,7 +365,9 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
             return !!activeScreen;
           }
           if (tab === 'hydro') {
-            const showerScreen = env.document.querySelector('.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen');
+            const showerScreen = env.document.querySelector(
+              '.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen',
+            );
             return !!showerScreen;
           }
           return false;
@@ -404,11 +435,13 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
         // In App.tsx line 115:
         // const showerScreen = document.querySelector('.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen');
         // If #exerciseScreen is un-scoped, it matches viewBubble's element:
-        const matched = env.document.querySelector('.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen');
+        const matched = env.document.querySelector(
+          '.view-hydro #exerciseScreen, #exerciseScreen, .screen.active:not(#configScreen), .shower-screen',
+        );
 
         assert.ok(
           matched !== null,
-          'Un-scoped #exerciseScreen selector matches across submodules if left unreset in background'
+          'Un-scoped #exerciseScreen selector matches across submodules if left unreset in background',
         );
       } finally {
         env.cleanup();

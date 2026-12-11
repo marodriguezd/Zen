@@ -106,7 +106,7 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
         return {
           scaleFactor,
           clampedScale,
-          mode
+          mode,
         };
       };
 
@@ -168,9 +168,11 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
         if (e.detail?.language) currentLang = e.detail.language;
       });
 
-      env.window.dispatchEvent(new env.window.CustomEvent('subapp-sync', {
-        detail: { theme: 'light', language: 'fr' }
-      }));
+      env.window.dispatchEvent(
+        new env.window.CustomEvent('subapp-sync', {
+          detail: { theme: 'light', language: 'fr' },
+        }),
+      );
 
       assert.strictEqual(currentTheme, 'light');
       assert.strictEqual(currentLang, 'fr');
@@ -239,7 +241,7 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
       // External write
       env.localStorage.setItem('bubbleBreathingHistory', JSON.stringify([{ date: Date.now() }]));
       const storageEvent = new env.window.CustomEvent('storage', {
-        detail: { key: 'bubbleBreathingHistory' }
+        detail: { key: 'bubbleBreathingHistory' },
       });
       storageEvent.key = 'bubbleBreathingHistory';
       env.window.dispatchEvent(storageEvent);

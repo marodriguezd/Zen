@@ -2,39 +2,32 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { 
-  PROJECT_ROOT, 
-  readProjectFile, 
-  calculateContrastRatio, 
-  getRelativeLuminance 
-} from './helpers/test-utils.js';
+import { PROJECT_ROOT, readProjectFile, calculateContrastRatio, getRelativeLuminance } from './helpers/test-utils.js';
 import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Responsive Scaling Suite', () => {
-
   // =========================================================================
   // TASK 1: LocalStorage Zoom Boundary & Adversarial Fuzzing Stress
   // =========================================================================
   describe('Task 1: LocalStorage Zoom Boundary & Adversarial Fuzzing Stress', () => {
-
     it('C2.T1.1: App.tsx localStorage initialization algorithm strictly bounds outputs to [80, 220] or falls back to 100', () => {
       const appTsx = readProjectFile('src/App.tsx') || '';
-      
+
       // Verify the code in App.tsx implements Number.isFinite and Math.min(220, Math.max(80, parsed))
       assert.match(
         appTsx,
         /const\s+saved\s*=\s*localStorage\.getItem\(['"]omega_zoom['"]\);/i,
-        'App.tsx must retrieve omega_zoom from localStorage'
+        'App.tsx must retrieve omega_zoom from localStorage',
       );
       assert.match(
         appTsx,
         /if\s*\(!saved\)\s*return\s*100;/i,
-        'App.tsx must return default 100 when saved is null or empty string'
+        'App.tsx must return default 100 when saved is null or empty string',
       );
       assert.match(
         appTsx,
         /Number\.isFinite\(parsed\)\s*\?\s*Math\.min\(220,\s*Math\.max\(80,\s*parsed\)\)\s*:\s*100/i,
-        'App.tsx must validate with Number.isFinite and clamp between 80 and 220'
+        'App.tsx must validate with Number.isFinite and clamp between 80 and 220',
       );
 
       // Extract the actual parse/clamp function logic
@@ -73,7 +66,11 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.strictEqual(parseZoomFromStorage('true'), 100, 'String "true" must fall back to 100');
       assert.strictEqual(parseZoomFromStorage('false'), 100, 'String "false" must fall back to 100');
       assert.strictEqual(parseZoomFromStorage('{}'), 100, 'String "{}" must fall back to 100');
-      assert.strictEqual(parseZoomFromStorage('[object Object]'), 100, 'String "[object Object]" must fall back to 100');
+      assert.strictEqual(
+        parseZoomFromStorage('[object Object]'),
+        100,
+        'String "[object Object]" must fall back to 100',
+      );
       assert.strictEqual(parseZoomFromStorage('200px'), 100, 'String "200px" must fall back to 100');
       assert.strictEqual(parseZoomFromStorage('1.5rem'), 100, 'String "1.5rem" must fall back to 100');
     });
@@ -107,18 +104,9 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         }
 
         const result = parseZoomFromStorage(input);
-        assert.ok(
-          Number.isFinite(result), 
-          `Fuzz failed on "${input}": returned non-finite value ${result}`
-        );
-        assert.ok(
-          result >= 80, 
-          `Fuzz failed on "${input}": returned ${result} < 80`
-        );
-        assert.ok(
-          result <= 220, 
-          `Fuzz failed on "${input}": returned ${result} > 220`
-        );
+        assert.ok(Number.isFinite(result), `Fuzz failed on "${input}": returned non-finite value ${result}`);
+        assert.ok(result >= 80, `Fuzz failed on "${input}": returned ${result} < 80`);
+        assert.ok(result <= 220, `Fuzz failed on "${input}": returned ${result} > 220`);
       }
     });
 
@@ -128,7 +116,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.match(
         appTsx,
         /const\s+handleZoomChange\s*=\s*\(\s*newZoom:\s*number\s*\)\s*=>\s*\{\s*const\s+clamped\s*=\s*Math\.min\(220,\s*Math\.max\(80,\s*newZoom\)\);\s*setCurrentZoom\(clamped\);\s*\};/i,
-        'handleZoomChange must clamp newZoom between 80 and 220 before calling setCurrentZoom'
+        'handleZoomChange must clamp newZoom between 80 and 220 before calling setCurrentZoom',
       );
     });
 
@@ -139,40 +127,40 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.match(
         appTsx,
         /\(document\.documentElement\.style\s+as\s+any\)\.zoom\s*=\s*['"]['"];/i,
-        'App.tsx must clear buggy CSS zoom property'
+        'App.tsx must clear buggy CSS zoom property',
       );
 
       // Must compute scaleFactor
       assert.match(
         appTsx,
         /const\s+scaleFactor\s*=\s*currentZoom\s*\/\s*100;/i,
-        'App.tsx must compute scaleFactor = currentZoom / 100'
+        'App.tsx must compute scaleFactor = currentZoom / 100',
       );
 
       // Must set --ui-scale
       assert.match(
         appTsx,
         /document\.documentElement\.style\.setProperty\(['"]--ui-scale['"],\s*scaleFactor\.toString\(\)\);/i,
-        'App.tsx must set --ui-scale custom property'
+        'App.tsx must set --ui-scale custom property',
       );
 
       // Must set --ui-scale-clamped bounded to [0.8, 2.2]
       assert.match(
         appTsx,
         /const\s+clampedScale\s*=\s*Math\.min\(2\.2,\s*Math\.max\(0\.8,\s*scaleFactor\)\);/i,
-        'App.tsx must clamp clampedScale between 0.8 and 2.2'
+        'App.tsx must clamp clampedScale between 0.8 and 2.2',
       );
       assert.match(
         appTsx,
         /document\.documentElement\.style\.setProperty\(['"]--ui-scale-clamped['"],\s*clampedScale\.toString\(\)\);/i,
-        'App.tsx must set --ui-scale-clamped custom property'
+        'App.tsx must set --ui-scale-clamped custom property',
       );
 
       // Must synchronize back to localStorage
       assert.match(
         appTsx,
         /localStorage\.setItem\(['"]omega_zoom['"],\s*currentZoom\.toString\(\)\);/i,
-        'App.tsx must persist clamped currentZoom to localStorage'
+        'App.tsx must persist clamped currentZoom to localStorage',
       );
     });
 
@@ -206,7 +194,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
             currentZoom,
             uiScale: env.documentElement.style.getPropertyValue('--ui-scale'),
             uiScaleClamped: env.documentElement.style.getPropertyValue('--ui-scale-clamped'),
-            storedZoom: env.localStorage.getItem('omega_zoom')
+            storedZoom: env.localStorage.getItem('omega_zoom'),
           };
         };
 
@@ -261,7 +249,6 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
   // TASK 2: Root Font-Size Scaling Across Viewports (320px, 360px, 768px, 1280px)
   // =========================================================================
   describe('Task 2: Root Font-Size Scaling Across Viewports (320px, 360px, 768px, 1280px)', () => {
-
     // CSS rule in hub.css:
     // html { font-size: calc(clamp(13px, 3.2vmin, 16px) * var(--ui-scale-clamped, 1)) !important; }
     const computeRootFontSize = (viewportWidth, viewportHeight, zoomPercent) => {
@@ -273,7 +260,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       return {
         baseFontSize,
         clampedScale,
-        rootFontSize: baseFontSize * clampedScale
+        rootFontSize: baseFontSize * clampedScale,
       };
     };
 
@@ -289,13 +276,17 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         150: 19.5,
         175: 22.75,
         200: 26.0,
-        220: 28.6
+        220: 28.6,
       };
 
       for (const zoom of testZooms) {
         const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 13.0, `Base font at 320px must clamp to 13.0px (3.2vmin = 10.24px)`);
-        assert.strictEqual(rootFontSize, expectedRemSizes[zoom], `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`);
+        assert.strictEqual(
+          rootFontSize,
+          expectedRemSizes[zoom],
+          `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`,
+        );
         console.log(`      [320px @ ${zoom}%] Root font-size: ${rootFontSize.toFixed(2)}px`);
       }
     });
@@ -312,13 +303,17 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         150: 19.5,
         175: 22.75,
         200: 26.0,
-        220: 28.6
+        220: 28.6,
       };
 
       for (const zoom of testZooms) {
         const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 13.0, `Base font at 360px must clamp to 13.0px (3.2vmin = 11.52px)`);
-        assert.strictEqual(rootFontSize, expectedRemSizes[zoom], `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`);
+        assert.strictEqual(
+          rootFontSize,
+          expectedRemSizes[zoom],
+          `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`,
+        );
         console.log(`      [360px @ ${zoom}%] Root font-size: ${rootFontSize.toFixed(2)}px`);
       }
     });
@@ -335,13 +330,17 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         150: 24.0,
         175: 28.0,
         200: 32.0,
-        220: 35.2
+        220: 35.2,
       };
 
       for (const zoom of testZooms) {
         const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 16.0, `Base font at 768px must clamp to 16.0px (3.2vmin = 24.576px)`);
-        assert.strictEqual(rootFontSize, expectedRemSizes[zoom], `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`);
+        assert.strictEqual(
+          rootFontSize,
+          expectedRemSizes[zoom],
+          `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`,
+        );
         console.log(`      [768px @ ${zoom}%] Root font-size: ${rootFontSize.toFixed(2)}px`);
       }
     });
@@ -358,13 +357,17 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         150: 24.0,
         175: 28.0,
         200: 32.0,
-        220: 35.2
+        220: 35.2,
       };
 
       for (const zoom of testZooms) {
         const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 16.0, `Base font at 1280x800 must clamp to 16.0px (3.2vmin = 25.6px)`);
-        assert.strictEqual(rootFontSize, expectedRemSizes[zoom], `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`);
+        assert.strictEqual(
+          rootFontSize,
+          expectedRemSizes[zoom],
+          `Root font size at ${zoom}% zoom must be ${expectedRemSizes[zoom]}px`,
+        );
         console.log(`      [1280px @ ${zoom}%] Root font-size: ${rootFontSize.toFixed(2)}px`);
       }
     });
@@ -389,7 +392,9 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         }
       }
 
-      console.log(`      [Global Invariant Verified] Min observed root font: ${minObserved.toFixed(2)}px, Max observed root font: ${maxObserved.toFixed(2)}px`);
+      console.log(
+        `      [Global Invariant Verified] Min observed root font: ${minObserved.toFixed(2)}px, Max observed root font: ${maxObserved.toFixed(2)}px`,
+      );
       assert.strictEqual(minObserved, 10.4, 'Theoretical minimum root font size must be exactly 10.4px');
       assert.strictEqual(maxObserved, 35.2, 'Theoretical maximum root font size must be exactly 35.2px');
     });
@@ -399,7 +404,6 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
   // TASK 3: Layout Responsiveness & Extreme Zoom Clamping
   // =========================================================================
   describe('Task 3: Layout Responsiveness & Extreme Zoom Clamping', () => {
-
     it('C2.T3.1: Header minimum required width never causes horizontal overflow on 320px viewport at 220% zoom', () => {
       const vp = 320;
       const zoom = 220;
@@ -420,7 +424,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       const gap = Math.min(0.5 * oneRem, Math.max(0.25 * oneRem, 1 * vw));
 
       // Actions: 3 buttons + 2 gaps
-      const actionsWidth = (3 * btnWidth) + (2 * gap);
+      const actionsWidth = 3 * btnWidth + 2 * gap;
 
       // Brand logo badge
       const logoWidth = btnWidth;
@@ -428,28 +432,41 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       // Minimum non-collapsible width (brand logo + actions + gaps + container padding)
       const nonCollapsibleWidth = logoWidth + gap + actionsWidth + totalPadding;
 
-      console.log(`      [320px @ 220% Zoom] oneRem: ${oneRem.toFixed(1)}px, btnWidth: ${btnWidth.toFixed(1)}px, nonCollapsible: ${nonCollapsibleWidth.toFixed(1)}px`);
+      console.log(
+        `      [320px @ 220% Zoom] oneRem: ${oneRem.toFixed(1)}px, btnWidth: ${btnWidth.toFixed(1)}px, nonCollapsible: ${nonCollapsibleWidth.toFixed(1)}px`,
+      );
 
       assert.ok(
-        nonCollapsibleWidth < vp, 
-        `Non-collapsible header elements must fit inside 320px viewport. Got ${nonCollapsibleWidth.toFixed(1)}px vs ${vp}px`
+        nonCollapsibleWidth < vp,
+        `Non-collapsible header elements must fit inside 320px viewport. Got ${nonCollapsibleWidth.toFixed(1)}px vs ${vp}px`,
       );
 
       // Remaining space for flex-shrinkable brand title (with text-overflow: ellipsis)
       const spaceForTitle = vp - nonCollapsibleWidth;
-      assert.ok(spaceForTitle > 30, `Must leave at least 30px for brand title ellipsis, got ${spaceForTitle.toFixed(1)}px`);
+      assert.ok(
+        spaceForTitle > 30,
+        `Must leave at least 30px for brand title ellipsis, got ${spaceForTitle.toFixed(1)}px`,
+      );
     });
 
     it('C2.T3.2: .hub-brand-titles has min-width: 0 and text-overflow: ellipsis to prevent layout blow-up', () => {
       const hubCss = readProjectFile('src/styles/hub.css') || '';
-      
+
       const titlesMatch = hubCss.match(/\.hub-brand-titles\s*\{([^}]+)\}/);
       assert.ok(titlesMatch, '.hub-brand-titles rule must exist in hub.css');
-      assert.match(titlesMatch[1], /min-width:\s*0;/i, '.hub-brand-titles must declare min-width: 0 to enable flexbox shrink');
+      assert.match(
+        titlesMatch[1],
+        /min-width:\s*0;/i,
+        '.hub-brand-titles must declare min-width: 0 to enable flexbox shrink',
+      );
 
       const h1Match = hubCss.match(/\.hub-brand-titles\s+h1\s*\{([^}]+)\}/);
       assert.ok(h1Match, '.hub-brand-titles h1 rule must exist in hub.css');
-      assert.match(h1Match[1], /text-overflow:\s*ellipsis;/i, '.hub-brand-titles h1 must declare text-overflow: ellipsis');
+      assert.match(
+        h1Match[1],
+        /text-overflow:\s*ellipsis;/i,
+        '.hub-brand-titles h1 must declare text-overflow: ellipsis',
+      );
       assert.match(h1Match[1], /overflow:\s*hidden;/i, '.hub-brand-titles h1 must declare overflow: hidden');
       assert.match(h1Match[1], /white-space:\s*nowrap;/i, '.hub-brand-titles h1 must declare white-space: nowrap');
     });
@@ -466,7 +483,11 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.ok(labelMatch, '.nav-tab-label rule must exist in hub.css');
       assert.match(labelMatch[1], /text-overflow:\s*ellipsis;/i, '.nav-tab-label must have text-overflow: ellipsis');
       assert.match(labelMatch[1], /white-space:\s*nowrap;/i, '.nav-tab-label must have white-space: nowrap');
-      assert.match(labelMatch[1], /font-size:\s*clamp\(0\.65rem,\s*0\.72rem,\s*0\.85rem\);/i, '.nav-tab-label must use linear clamp');
+      assert.match(
+        labelMatch[1],
+        /font-size:\s*clamp\(0\.65rem,\s*0\.72rem,\s*0\.85rem\);/i,
+        '.nav-tab-label must use linear clamp',
+      );
     });
 
     it('C2.T3.4: BreathingSphere container is bounded by viewport units (max-width: 90vw, max-height: 40vh)', () => {
@@ -475,7 +496,11 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       const containerMatch = hubCss.match(/\.omega-view\s+\.breathing-sphere-container[^{]*\{([^}]+)\}/);
       assert.ok(containerMatch, '.breathing-sphere-container rule must exist in hub.css');
       assert.match(containerMatch[1], /max-width:\s*90vw/i, 'Breathing sphere container must enforce max-width: 90vw');
-      assert.match(containerMatch[1], /max-height:\s*40vh/i, 'Breathing sphere container must enforce max-height: 40vh');
+      assert.match(
+        containerMatch[1],
+        /max-height:\s*40vh/i,
+        'Breathing sphere container must enforce max-height: 40vh',
+      );
 
       const sphereMatch = hubCss.match(/\.omega-view\s+\.breathing-sphere\s*,\s*[^\{]+\{([^}]+)\}/);
       assert.ok(sphereMatch, '.breathing-sphere rule must exist in hub.css');
@@ -490,7 +515,11 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.ok(modalContentMatch, '.modal-content rule must exist in hub.css');
       assert.match(modalContentMatch[1], /max-width:\s*360px;/i, '.modal-content must have max-width: 360px');
       assert.match(modalContentMatch[1], /width:\s*100%;/i, '.modal-content must have width: 100%');
-      assert.match(modalContentMatch[1], /box-sizing:\s*border-box;/i, '.modal-content must have box-sizing: border-box');
+      assert.match(
+        modalContentMatch[1],
+        /box-sizing:\s*border-box;/i,
+        '.modal-content must have box-sizing: border-box',
+      );
 
       const zoomModalMatch = hubCss.match(/\.zoom-modal-content\s*\{([^}]+)\}/);
       assert.ok(zoomModalMatch, '.zoom-modal-content rule must exist in hub.css');
@@ -502,14 +531,13 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
   // TASK 4: Regression Invariants & Codebase Sanitization
   // =========================================================================
   describe('Task 4: Regression Invariants & Codebase Sanitization', () => {
-
     it('C2.T4.1: No residual quadratic zoom multipliers exist in any CSS stylesheet', () => {
       const files = [
         'src/styles/tokens.css',
         'src/styles/glassmorphism.css',
         'src/styles/hub.css',
         'Bubble-Breathing/src/style.css',
-        'Hydrocicle/src/index.css'
+        'Hydrocicle/src/index.css',
       ];
 
       const quadraticViolations = [];
@@ -525,9 +553,9 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       }
 
       assert.strictEqual(
-        quadraticViolations.length, 
-        0, 
-        `Residual quadratic scale found: ${quadraticViolations.join(', ')}`
+        quadraticViolations.length,
+        0,
+        `Residual quadratic scale found: ${quadraticViolations.join(', ')}`,
       );
     });
 
@@ -538,7 +566,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       assert.match(
         htmlMatch[1],
         /font-size:\s*calc\([^}]*var\(--ui-scale-clamped,\s*1\)\)\s*!important;/i,
-        'html font-size must reference var(--ui-scale-clamped, 1)'
+        'html font-size must reference var(--ui-scale-clamped, 1)',
       );
     });
 
@@ -548,7 +576,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         'src/styles/glassmorphism.css',
         'src/styles/hub.css',
         'Bubble-Breathing/src/style.css',
-        'Hydrocicle/src/index.css'
+        'Hydrocicle/src/index.css',
       ];
 
       const missingPairs = [];
@@ -568,33 +596,22 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         }
       }
 
-      assert.strictEqual(
-        missingPairs.length, 
-        0, 
-        `Unpaired backdrop-filter rules found: ${missingPairs.join(', ')}`
-      );
+      assert.strictEqual(missingPairs.length, 0, `Unpaired backdrop-filter rules found: ${missingPairs.join(', ')}`);
     });
 
     it('C2.T4.4: Primary and amber interactive controls meet WCAG AAA contrast requirements', () => {
       // .omega-btn-primary: #0a0e13 on #00f0ff (glacier cyan)
       const primaryRatio = calculateContrastRatio('#00f0ff', '#0a0e13');
       assert.ok(
-        primaryRatio >= 7.0, 
-        `Primary button contrast must be >= 7.0:1 (AAA), got ${primaryRatio.toFixed(2)}:1`
+        primaryRatio >= 7.0,
+        `Primary button contrast must be >= 7.0:1 (AAA), got ${primaryRatio.toFixed(2)}:1`,
       );
 
       // .omega-btn-amber: #0a0e13 on #ff7a00 (ember amber) and #ff9d00 (gold)
       const amberRatio = calculateContrastRatio('#ff7a00', '#0a0e13');
       const goldRatio = calculateContrastRatio('#ff9d00', '#0a0e13');
-      assert.ok(
-        amberRatio >= 7.0, 
-        `Amber button on #ff7a00 must be >= 7.0:1 (AAA), got ${amberRatio.toFixed(2)}:1`
-      );
-      assert.ok(
-        goldRatio >= 7.0, 
-        `Amber button on #ff9d00 must be >= 7.0:1 (AAA), got ${goldRatio.toFixed(2)}:1`
-      );
+      assert.ok(amberRatio >= 7.0, `Amber button on #ff7a00 must be >= 7.0:1 (AAA), got ${amberRatio.toFixed(2)}:1`);
+      assert.ok(goldRatio >= 7.0, `Amber button on #ff9d00 must be >= 7.0:1 (AAA), got ${goldRatio.toFixed(2)}:1`);
     });
   });
-
 });

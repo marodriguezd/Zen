@@ -26,22 +26,42 @@ describe('Tauri security (shell config + Rust commands)', () => {
   });
 
   it('P9. The keep-awake command validates its payload and drives the keepawake crate', () => {
-    assert.match(lib, /fn set_keep_awake\(enable: bool/, 'command payload must be a typed boolean (non-booleans are rejected by Tauri before dispatch)');
+    assert.match(
+      lib,
+      /fn set_keep_awake\(enable: bool/,
+      'command payload must be a typed boolean (non-booleans are rejected by Tauri before dispatch)',
+    );
     assert.match(lib, /keepawake::Builder/, 'keep-awake must be driven via the keepawake crate');
-    assert.match(lib, /\.display\(true\)/, 'must inhibit display sleep (powerSaveBlocker prevent-display-sleep equivalent)');
-    assert.match(lib, /Mutex<Option<keepawake::KeepAwake>>/, 'the assertion handle must be held in state so enable is idempotent and disable drops it');
+    assert.match(
+      lib,
+      /\.display\(true\)/,
+      'must inhibit display sleep (powerSaveBlocker prevent-display-sleep equivalent)',
+    );
+    assert.match(
+      lib,
+      /Mutex<Option<keepawake::KeepAwake>>/,
+      'the assertion handle must be held in state so enable is idempotent and disable drops it',
+    );
     assert.match(lib, /generate_handler!\[set_keep_awake\]/, 'exactly one application command may be registered');
   });
 
   it('P10. The frontend bridge is minimal: one command, validated, no raw IPC surface', () => {
     const bridge = readProjectFile('src/platform/tauri.ts') || '';
     assert.match(bridge, /invoke<boolean>\('set_keep_awake'/, 'bridge must invoke only the set_keep_awake command');
-    assert.match(bridge, /typeof enable !== 'boolean'/, 'bridge must validate the boolean payload like the preload did');
+    assert.match(
+      bridge,
+      /typeof enable !== 'boolean'/,
+      'bridge must validate the boolean payload like the preload did',
+    );
     const invokes = [...bridge.matchAll(/invoke(?:<[^>]*>)?\('([^']+)'/g)].map((m) => m[1]);
     assert.deepStrictEqual(invokes, ['set_keep_awake'], 'no other command may be invoked from the frontend');
     const caps = readProjectFile('src-tauri/capabilities/default.json') || '';
     assert.match(caps, /"core:default"/, 'capability must include core defaults');
     assert.match(caps, /"os:default"/, 'capability must include only the os plugin defaults beyond core');
-    assert.doesNotMatch(caps, /"(fs|shell|http|dialog|opener):/, 'no filesystem/shell/http/dialog/opener permission may be granted to the webview');
+    assert.doesNotMatch(
+      caps,
+      /"(fs|shell|http|dialog|opener):/,
+      'no filesystem/shell/http/dialog/opener permission may be granted to the webview',
+    );
   });
 });

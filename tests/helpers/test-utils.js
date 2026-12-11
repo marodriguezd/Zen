@@ -66,7 +66,7 @@ export function parseMediaQueries(cssContent) {
   while ((match = regex.exec(cssContent)) !== null) {
     queries.push({
       query: match[1].trim(),
-      body: match[2].trim()
+      body: match[2].trim(),
     });
   }
   return queries;
@@ -78,7 +78,10 @@ export function parseMediaQueries(cssContent) {
 export function getRelativeLuminance(hexColor) {
   let hex = hexColor.replace('#', '').trim();
   if (hex.length === 3) {
-    hex = hex.split('').map(c => c + c).join('');
+    hex = hex
+      .split('')
+      .map((c) => c + c)
+      .join('');
   }
   const r = parseInt(hex.substring(0, 2), 16) / 255;
   const g = parseInt(hex.substring(2, 4), 16) / 255;
@@ -109,5 +112,5 @@ export const testAssert = {
   match: assert.match,
   doesNotMatch: assert.doesNotMatch,
   rejects: assert.rejects,
-  doesNotReject: assert.doesNotReject
+  doesNotReject: assert.doesNotReject,
 };

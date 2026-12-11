@@ -154,7 +154,8 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
       // and no fallback command after the tag branch ever runs.
       fs.writeFileSync(path.join(tmp, 'gradlew'), '#!/bin/sh\nexit 1\n');
       fs.chmodSync(path.join(tmp, 'gradlew'), 0o755);
-      const tagBranch = 'set -eo pipefail; if [ "${GITHUB_REF_TYPE}" = "tag" ]; then ./gradlew assembleRelease --stacktrace 2>&1 | tee gradle_build.log; else echo FALLBACK_RAN; fi';
+      const tagBranch =
+        'set -eo pipefail; if [ "${GITHUB_REF_TYPE}" = "tag" ]; then ./gradlew assembleRelease --stacktrace 2>&1 | tee gradle_build.log; else echo FALLBACK_RAN; fi';
       expectFails(() =>
         execFileSync('bash', ['-c', tagBranch], {
           cwd: tmp,
@@ -218,7 +219,11 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
   it('R33. Android versionName is the product version; versionCode stays monotonic', () => {
     const pkg = JSON.parse(readProjectFile('package.json') || '{}');
     const gradle = readProjectFile('android/app/build.gradle') || '';
-    assert.match(gradle, new RegExp(`versionName\\s+"${pkg.version}"`), 'versionName must be the literal product version');
+    assert.match(
+      gradle,
+      new RegExp(`versionName\\s+"${pkg.version}"`),
+      'versionName must be the literal product version',
+    );
     assert.doesNotMatch(gradle, /versionName.*BUILD_NUMBER/, 'the CI run number must never be the visible version');
     assert.match(
       gradle,
@@ -241,11 +246,7 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
     assert.ok(start !== -1, 'release step must exist');
     const releaseStep = yml.slice(start);
     assert.match(releaseStep, /v\[0-9\]\*/, 'release step must validate the tag shape');
-    assert.match(
-      releaseStep,
-      /refusing to publish non-version tag/,
-      'unexpected tags must fail instead of publishing',
-    );
+    assert.match(releaseStep, /refusing to publish non-version tag/, 'unexpected tags must fail instead of publishing');
   });
 
   it('R30. release publish step is fail-closed (no silent publish failure)', () => {
@@ -255,10 +256,6 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
     // Next step anchor: telemetry report follows the release step.
     const end = yml.indexOf('Report pipeline telemetry', start);
     const releaseStep = end === -1 ? yml.slice(start) : yml.slice(start, end);
-    assert.doesNotMatch(
-      releaseStep,
-      /continue-on-error/,
-      'a failed tag publish must fail the job, never stay green',
-    );
+    assert.doesNotMatch(releaseStep, /continue-on-error/, 'a failed tag publish must fail the job, never stay green');
   });
 });

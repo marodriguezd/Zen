@@ -78,7 +78,11 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       const bubbleCfg = safeParseConfig('bubbleBreathingConfig');
       const hydroCfg = safeParseConfig('hydrocicleConfig');
 
-      assert.deepStrictEqual(bubbleCfg, {}, 'Malformed JSON in bubbleBreathingConfig should safely return empty object');
+      assert.deepStrictEqual(
+        bubbleCfg,
+        {},
+        'Malformed JSON in bubbleBreathingConfig should safely return empty object',
+      );
       assert.deepStrictEqual(hydroCfg, {}, 'Malformed JSON in hydrocicleConfig should safely return empty object');
     } finally {
       env.cleanup();
@@ -124,7 +128,9 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       for (const entry of history) {
         if (!entry || !entry.date) continue;
         const d = new Date(entry.date);
-        dateSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        dateSet.add(
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+        );
       }
 
       const checkDate = new Date(today);
@@ -160,6 +166,10 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       hugeHistory.push({ date: walkDate.getTime() });
       walkDate.setDate(walkDate.getDate() - 1);
     }
-    assert.strictEqual(calculateStreak(hugeHistory), 10000, 'Calculates 10,000 days streak accurately without overflow');
+    assert.strictEqual(
+      calculateStreak(hugeHistory),
+      10000,
+      'Calculates 10,000 days streak accurately without overflow',
+    );
   });
 });

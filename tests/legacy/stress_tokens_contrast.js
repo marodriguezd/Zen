@@ -26,7 +26,14 @@ for (const [surfName, surfHex] of Object.entries(darkSurfaces)) {
   console.log(`\nSurface: ${surfName} (${surfHex})`);
   for (const [textName, textHex] of Object.entries(darkTexts)) {
     const ratio = calculateContrastRatio(surfHex, textHex);
-    const passAAA = ratio >= 7.0 ? 'PASS (AAA normal)' : (ratio >= 4.5 ? 'PASS (AAA large / AA normal)' : (ratio >= 3.0 ? 'PASS (AA large / UI)' : 'FAIL'));
+    const passAAA =
+      ratio >= 7.0
+        ? 'PASS (AAA normal)'
+        : ratio >= 4.5
+          ? 'PASS (AAA large / AA normal)'
+          : ratio >= 3.0
+            ? 'PASS (AA large / UI)'
+            : 'FAIL';
     console.log(`  ${textName.padEnd(16)} (${textHex}): ${ratio.toFixed(2)}:1 -> ${passAAA}`);
   }
 }
@@ -56,7 +63,14 @@ for (const [surfName, surfHex] of Object.entries(lightSurfaces)) {
   console.log(`\nSurface: ${surfName} (${surfHex})`);
   for (const [textName, textHex] of Object.entries(lightTexts)) {
     const ratio = calculateContrastRatio(surfHex, textHex);
-    const passAAA = ratio >= 7.0 ? 'PASS (AAA normal)' : (ratio >= 4.5 ? 'PASS (AAA large / AA normal)' : (ratio >= 3.0 ? 'PASS (AA large / UI)' : 'FAIL'));
+    const passAAA =
+      ratio >= 7.0
+        ? 'PASS (AAA normal)'
+        : ratio >= 4.5
+          ? 'PASS (AAA large / AA normal)'
+          : ratio >= 3.0
+            ? 'PASS (AA large / UI)'
+            : 'FAIL';
     console.log(`  ${textName.padEnd(16)} (${textHex}): ${ratio.toFixed(2)}:1 -> ${passAAA}`);
   }
 }
@@ -78,6 +92,13 @@ const buttons = [
 
 for (const btn of buttons) {
   const ratio = calculateContrastRatio(btn.bg, btn.text);
-  const passAAA = ratio >= 7.0 ? 'PASS (AAA normal)' : (ratio >= 4.5 ? 'PASS (AAA large / AA normal)' : (ratio >= 3.0 ? 'PASS (AA large / UI)' : 'FAIL'));
+  const passAAA =
+    ratio >= 7.0
+      ? 'PASS (AAA normal)'
+      : ratio >= 4.5
+        ? 'PASS (AAA large / AA normal)'
+        : ratio >= 3.0
+          ? 'PASS (AA large / UI)'
+          : 'FAIL';
   console.log(`  ${btn.name.padEnd(32)} (${btn.text} on ${btn.bg}): ${ratio.toFixed(2)}:1 -> ${passAAA}`);
 }

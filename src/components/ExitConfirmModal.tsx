@@ -8,18 +8,13 @@ interface ExitConfirmModalProps {
   langDict: Record<string, string>;
 }
 
-export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
-  isOpen,
-  onConfirm,
-  onCancel,
-  langDict,
-}) => {
+export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({ isOpen, onConfirm, onCancel, langDict }) => {
   const { mounted, active } = useModalAnimation(isOpen, 200);
 
   if (!mounted) return null;
 
   return (
-    <div 
+    <div
       className={`modal-overlay ${active ? 'open active' : 'closing'}`}
       onClick={onCancel}
       role="dialog"

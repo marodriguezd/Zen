@@ -15,7 +15,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
         breathsPerRound: 30,
         totalRounds: 3,
         volume: 80,
-        soundscape: 'ocean'
+        soundscape: 'ocean',
       };
       env.localStorage.setItem('bubbleBreathingConfig', JSON.stringify(sessionConfig));
 
@@ -34,7 +34,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
       sessionState = 'retention';
       const retentionStart = Date.now();
       const retentionDurationSeconds = 92; // 1 min 32 sec hold
-      const simulatedRetentionEnd = retentionStart + (retentionDurationSeconds * 1000);
+      const simulatedRetentionEnd = retentionStart + retentionDurationSeconds * 1000;
 
       const computedRetention = Math.floor((simulatedRetentionEnd - retentionStart) / 1000);
       assert.strictEqual(computedRetention, 92);
@@ -52,7 +52,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
         roundsCompleted: 1,
         retentionTimes: [retentionDurationSeconds],
         totalRetentionTime: retentionDurationSeconds,
-        soundscapeUsed: sessionConfig.soundscape
+        soundscapeUsed: sessionConfig.soundscape,
       };
 
       const existingHistory = JSON.parse(env.localStorage.getItem('bubbleBreathingHistory') || '[]');
@@ -73,7 +73,10 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
     const env = setupDOMEnvironment();
     try {
       // 1. Initial State: 1 breathing completed, 0 hydro completed (Routine 1/2)
-      env.localStorage.setItem('bubbleBreathingHistory', JSON.stringify([{ date: Date.now(), totalRetentionTime: 90 }]));
+      env.localStorage.setItem(
+        'bubbleBreathingHistory',
+        JSON.stringify([{ date: Date.now(), totalRetentionTime: 90 }]),
+      );
 
       // 2. Select Classic Contrast preset (Warm 180s, Cold 60s, 3 rounds)
       const hydroConfig = {
@@ -81,7 +84,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
         warmDuration: 180,
         coldDuration: 60,
         rounds: 3,
-        soundscape: 'rain'
+        soundscape: 'rain',
       };
       env.localStorage.setItem('hydrocicleConfig', JSON.stringify(hydroConfig));
 
@@ -104,7 +107,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
         preset: hydroConfig.preset,
         rounds: hydroConfig.rounds,
         totalColdTime,
-        totalWarmTime
+        totalWarmTime,
       };
 
       const hydroHistory = [hydroRecord];
@@ -112,10 +115,12 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
 
       // 5. Check Daily Routine Status in Hub
       const todayStart = new Date().setHours(0, 0, 0, 0);
-      const hasBreathingToday = JSON.parse(env.localStorage.getItem('bubbleBreathingHistory') || '[]')
-        .some(e => new Date(e.date).setHours(0, 0, 0, 0) === todayStart);
-      const hasHydroToday = JSON.parse(env.localStorage.getItem('hydrocicleHistory') || '[]')
-        .some(e => new Date(e.date).setHours(0, 0, 0, 0) === todayStart);
+      const hasBreathingToday = JSON.parse(env.localStorage.getItem('bubbleBreathingHistory') || '[]').some(
+        (e) => new Date(e.date).setHours(0, 0, 0, 0) === todayStart,
+      );
+      const hasHydroToday = JSON.parse(env.localStorage.getItem('hydrocicleHistory') || '[]').some(
+        (e) => new Date(e.date).setHours(0, 0, 0, 0) === todayStart,
+      );
 
       const completedCount = (hasBreathingToday ? 1 : 0) + (hasHydroToday ? 1 : 0);
       const is100Percent = completedCount === 2;
@@ -143,7 +148,9 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
 
       // Seamless navigation between Hub -> Breathing -> Hydro -> Hub
       let currentTab = 'hub';
-      const navigate = (tab) => { currentTab = tab; };
+      const navigate = (tab) => {
+        currentTab = tab;
+      };
 
       navigate('breathing');
       assert.strictEqual(currentTab, 'breathing');

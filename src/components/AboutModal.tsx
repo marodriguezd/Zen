@@ -8,26 +8,22 @@ interface AboutModalProps {
   langDict: Record<string, string>;
 }
 
-export const AboutModal: React.FC<AboutModalProps> = ({
-  isOpen,
-  onClose,
-  langDict,
-}) => {
+export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDict }) => {
   const { mounted, active } = useModalAnimation(isOpen, 200);
 
   if (!mounted) return null;
 
   return (
-    <div 
-      className={`modal-overlay ${active ? 'open active' : 'closing'}`} 
+    <div
+      className={`modal-overlay ${active ? 'open active' : 'closing'}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="about-modal-title"
     >
-      <div 
-        className="modal-content about-modal-content" 
-        onClick={e => e.stopPropagation()}
+      <div
+        className="modal-content about-modal-content"
+        onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '440px',
           width: '90%',
@@ -42,7 +38,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           overflow: 'hidden',
-          color: 'var(--color-text, #ffffff)'
+          color: 'var(--color-text, #ffffff)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.25rem' }}>
@@ -54,7 +50,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
               <h3 id="about-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>
                 {langDict.zenTitle || 'Zen'}
               </h3>
-              <span 
+              <span
                 style={{
                   fontSize: '0.72rem',
                   padding: '2px 8px',
@@ -62,7 +58,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                   background: 'rgba(76, 161, 175, 0.2)',
                   color: '#4ca1af',
                   fontWeight: 600,
-                  border: '1px solid rgba(76, 161, 175, 0.35)'
+                  border: '1px solid rgba(76, 161, 175, 0.35)',
                 }}
               >
                 v1.0.0
@@ -74,90 +70,103 @@ export const AboutModal: React.FC<AboutModalProps> = ({
           </div>
         </div>
 
-        <div 
-          style={{ 
-            overflowY: 'auto', 
+        <div
+          style={{
+            overflowY: 'auto',
             paddingRight: '4px',
             fontSize: '0.86rem',
             lineHeight: 1.5,
             color: 'var(--color-text, #e2e8f0)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '1rem'
+            gap: '1rem',
           }}
         >
-          <div 
-            style={{ 
-              background: 'rgba(255, 255, 255, 0.04)', 
-              padding: '0.85rem', 
-              borderRadius: '0.75rem', 
-              border: '1px solid rgba(255, 255, 255, 0.06)' 
+          <div
+            style={{
+              background: 'rgba(255, 255, 255, 0.04)',
+              padding: '0.85rem',
+              borderRadius: '0.75rem',
+              border: '1px solid rgba(255, 255, 255, 0.06)',
             }}
           >
             <p style={{ margin: 0 }}>
-              {langDict.aboutDesc || 
+              {langDict.aboutDesc ||
                 'Zen es una plataforma libre y open source diseñada para la maestría de la respiración consciente y la exposición progresiva al agua fría inspirada en el Método Wim Hof. Todo funciona 100% offline en tu dispositivo con privacidad total.'}
             </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#4ca1af', marginTop: '2px' }}><Wind size={18} /></div>
+              <div style={{ color: '#4ca1af', marginTop: '2px' }}>
+                <Wind size={18} />
+              </div>
               <div>
                 <strong>{langDict.aboutPillar1Title || 'Bubble Breathing'}:</strong>{' '}
                 <span style={{ color: 'var(--color-muted, #94a3b8)' }}>
-                  {langDict.aboutPillar1Desc || 'Respiración profunda rítmica, apnea de retención y recuperación con geometría sagrada hexagonal.'}
+                  {langDict.aboutPillar1Desc ||
+                    'Respiración profunda rítmica, apnea de retención y recuperación con geometría sagrada hexagonal.'}
                 </span>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#3498db', marginTop: '2px' }}><Snowflake size={18} /></div>
+              <div style={{ color: '#3498db', marginTop: '2px' }}>
+                <Snowflake size={18} />
+              </div>
               <div>
                 <strong>{langDict.aboutPillar2Title || 'HydroCycle'}:</strong>{' '}
                 <span style={{ color: 'var(--color-muted, #94a3b8)' }}>
-                  {langDict.aboutPillar2Desc || 'Terapia de contraste y adaptación al frío con avisos de audio 432Hz y respuesta háptica táctil.'}
+                  {langDict.aboutPillar2Desc ||
+                    'Terapia de contraste y adaptación al frío con avisos de audio 432Hz y respuesta háptica táctil.'}
                 </span>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#ff7a00', marginTop: '2px' }}><Flame size={18} /></div>
+              <div style={{ color: '#ff7a00', marginTop: '2px' }}>
+                <Flame size={18} />
+              </div>
               <div>
                 <strong>{langDict.aboutPillar3Title || 'Reto de 20 Días'}:</strong>{' '}
                 <span style={{ color: 'var(--color-muted, #94a3b8)' }}>
-                  {langDict.aboutPillar3Desc || '4 semanas de adaptación progresiva a duchas frías de 15s a 60s con registro diario.'}
+                  {langDict.aboutPillar3Desc ||
+                    '4 semanas de adaptación progresiva a duchas frías de 15s a 60s con registro diario.'}
                 </span>
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#2ecc71', marginTop: '2px' }}><Trophy size={18} /></div>
+              <div style={{ color: '#2ecc71', marginTop: '2px' }}>
+                <Trophy size={18} />
+              </div>
               <div>
                 <strong>{langDict.aboutPillar4Title || 'Progreso & Flexiones'}:</strong>{' '}
                 <span style={{ color: 'var(--color-muted, #94a3b8)' }}>
-                  {langDict.aboutPillar4Desc || 'Test de flexiones en apnea, mapa de calor de 28 días y 10 insignias hexagonales coleccionables.'}
+                  {langDict.aboutPillar4Desc ||
+                    'Test de flexiones en apnea, mapa de calor de 28 días y 10 insignias hexagonales coleccionables.'}
                 </span>
               </div>
             </div>
           </div>
 
-          <div 
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '0.6rem', 
-              padding: '0.75rem', 
-              borderRadius: '0.75rem', 
-              background: 'rgba(46, 204, 113, 0.1)', 
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.6rem',
+              padding: '0.75rem',
+              borderRadius: '0.75rem',
+              background: 'rgba(46, 204, 113, 0.1)',
               border: '1px solid rgba(46, 204, 113, 0.25)',
               fontSize: '0.8rem',
-              color: '#2ecc71'
+              color: '#2ecc71',
             }}
           >
             <ShieldCheck size={20} style={{ flexShrink: 0 }} />
             <span>
-              {langDict.aboutOfflineLabel || '100% Offline-first. Sin telemetría, sin cuentas requeridas y sin anuncios.'}
+              {langDict.aboutOfflineLabel ||
+                '100% Offline-first. Sin telemetría, sin cuentas requeridas y sin anuncios.'}
             </span>
           </div>
 
@@ -166,33 +175,59 @@ export const AboutModal: React.FC<AboutModalProps> = ({
               padding: '0.85rem',
               borderRadius: '0.75rem',
               background: 'rgba(231, 76, 60, 0.08)',
-              border: '1px solid rgba(231, 76, 60, 0.3)'
+              border: '1px solid rgba(231, 76, 60, 0.3)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.45rem', color: '#e74c3c' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                marginBottom: '0.45rem',
+                color: '#e74c3c',
+              }}
+            >
               <ShieldAlert size={17} style={{ flexShrink: 0 }} />
-              <strong style={{ fontSize: '0.84rem' }}>{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
+              <strong style={{ fontSize: '0.84rem' }}>
+                {langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}
+              </strong>
             </div>
             <p style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--color-text, #e2e8f0)' }}>
-              {langDict.safetyWarningFull || 'Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua, conduciendo, de pie o manejando maquinaria. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.'}
+              {langDict.safetyWarningFull ||
+                'Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua, conduciendo, de pie o manejando maquinaria. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.'}
             </p>
           </div>
 
-          <div style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--color-muted, #94a3b8)', marginTop: '0.25rem' }}>
-            <p style={{ margin: '0 0 0.35rem' }}>
-              {langDict.aboutLicenseLabel || 'Licencia MIT • Código Abierto'}
-            </p>
-            <p style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-              {langDict.aboutCreatedWith || 'Creado con'} <Heart size={13} color="#e74c3c" fill="#e74c3c" /> {langDict.aboutForCommunity || 'para la comunidad de biohacking y respiración consciente.'}
+          <div
+            style={{
+              textAlign: 'center',
+              fontSize: '0.74rem',
+              color: 'var(--color-muted, #94a3b8)',
+              marginTop: '0.25rem',
+            }}
+          >
+            <p style={{ margin: '0 0 0.35rem' }}>{langDict.aboutLicenseLabel || 'Licencia MIT • Código Abierto'}</p>
+            <p
+              style={{
+                margin: '0 0 0.35rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+              }}
+            >
+              {langDict.aboutCreatedWith || 'Creado con'} <Heart size={13} color="#e74c3c" fill="#e74c3c" />{' '}
+              {langDict.aboutForCommunity || 'para la comunidad de biohacking y respiración consciente.'}
             </p>
             <p style={{ margin: 0, fontSize: '0.68rem', opacity: 0.75, lineHeight: 1.35 }}>
-              {langDict.aboutIndependentLabel || 'Proyecto independiente sin afiliación con Innerfire B.V. ni Wim Hof. Práctica bajo tu propia responsabilidad.'}
+              {langDict.aboutIndependentLabel ||
+                'Proyecto independiente sin afiliación con Innerfire B.V. ni Wim Hof. Práctica bajo tu propia responsabilidad.'}
             </p>
           </div>
         </div>
 
         <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
-          <button 
+          <button
             className="hub-btn primary"
             onClick={onClose}
             style={{
@@ -204,7 +239,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
               background: 'linear-gradient(135deg, #4ca1af, #3498db)',
               color: '#0a0e13',
               border: 'none',
-              boxShadow: '0 4px 12px rgba(52, 152, 219, 0.3)'
+              boxShadow: '0 4px 12px rgba(52, 152, 219, 0.3)',
             }}
           >
             {langDict.zoomClose || 'Listo'}

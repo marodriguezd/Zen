@@ -27,7 +27,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         { day: 17, targetSec: 60, completed: false },
         { day: 18, targetSec: 60, completed: false },
         { day: 19, targetSec: 60, completed: false },
-        { day: 20, targetSec: 60, completed: false }
+        { day: 20, targetSec: 60, completed: false },
       ];
 
       assert.strictEqual(INITIAL_CHALLENGE.length, 20);
@@ -57,7 +57,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         id: 'pushup_' + Date.now(),
         date: Date.now(),
         pushUps: 24,
-        retentionSeconds: 58
+        retentionSeconds: 58,
       };
 
       const history = [pushUpRecord];
@@ -78,35 +78,39 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       { id: 'first_ice', unlocked: false },
       { id: 'retention_2m', unlocked: false },
       { id: 'pushup_apnea', unlocked: false },
-      { id: 'streak_7', unlocked: false }
+      { id: 'streak_7', unlocked: false },
     ];
 
     const evaluate = (store, streak) => {
-      if (store.breathing.length > 0) badges.find(b => b.id === 'first_breath').unlocked = true;
-      if (store.cold.length > 0) badges.find(b => b.id === 'first_ice').unlocked = true;
-      if (store.breathing.some(b => b.totalRetentionTime >= 120)) badges.find(b => b.id === 'retention_2m').unlocked = true;
-      if (store.pushups.length > 0) badges.find(b => b.id === 'pushup_apnea').unlocked = true;
-      if (streak >= 7) badges.find(b => b.id === 'streak_7').unlocked = true;
+      if (store.breathing.length > 0) badges.find((b) => b.id === 'first_breath').unlocked = true;
+      if (store.cold.length > 0) badges.find((b) => b.id === 'first_ice').unlocked = true;
+      if (store.breathing.some((b) => b.totalRetentionTime >= 120))
+        badges.find((b) => b.id === 'retention_2m').unlocked = true;
+      if (store.pushups.length > 0) badges.find((b) => b.id === 'pushup_apnea').unlocked = true;
+      if (streak >= 7) badges.find((b) => b.id === 'streak_7').unlocked = true;
     };
 
-    evaluate({
-      breathing: [{ totalRetentionTime: 135 }],
-      cold: [{ totalColdTime: 60 }],
-      pushups: [{ pushUps: 15 }]
-    }, 7);
+    evaluate(
+      {
+        breathing: [{ totalRetentionTime: 135 }],
+        cold: [{ totalColdTime: 60 }],
+        pushups: [{ pushUps: 15 }],
+      },
+      7,
+    );
 
-    assert.strictEqual(badges.find(b => b.id === 'first_breath').unlocked, true);
-    assert.strictEqual(badges.find(b => b.id === 'first_ice').unlocked, true);
-    assert.strictEqual(badges.find(b => b.id === 'retention_2m').unlocked, true);
-    assert.strictEqual(badges.find(b => b.id === 'pushup_apnea').unlocked, true);
-    assert.strictEqual(badges.find(b => b.id === 'streak_7').unlocked, true);
+    assert.strictEqual(badges.find((b) => b.id === 'first_breath').unlocked, true);
+    assert.strictEqual(badges.find((b) => b.id === 'first_ice').unlocked, true);
+    assert.strictEqual(badges.find((b) => b.id === 'retention_2m').unlocked, true);
+    assert.strictEqual(badges.find((b) => b.id === 'pushup_apnea').unlocked, true);
+    assert.strictEqual(badges.find((b) => b.id === 'streak_7').unlocked, true);
 
     // Verify persistence mechanism
     const env = setupDOMEnvironment();
     try {
       env.localStorage.setItem('zen_badges', JSON.stringify(badges));
       const persisted = JSON.parse(env.localStorage.getItem('zen_badges'));
-      assert.strictEqual(persisted.find(b => b.id === 'first_breath').unlocked, true);
+      assert.strictEqual(persisted.find((b) => b.id === 'first_breath').unlocked, true);
     } finally {
       env.cleanup();
     }
@@ -120,7 +124,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         breathingHistory: [{ id: 'b1', date: 1000, rounds: 3, totalRetentionTime: 95 }],
         coldHistory: [{ id: 'c1', date: 2000, totalColdTime: 60 }],
         pushUpHistory: [{ id: 'p1', date: 3000, pushUps: 20, retentionSeconds: 45 }],
-        challengeDays: [{ day: 1, targetSec: 15, completed: true }]
+        challengeDays: [{ day: 1, targetSec: 15, completed: true }],
       };
 
       // Export JSON
@@ -144,12 +148,12 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       // Verify merge capability with non-duplicate IDs
       const incomingStore = {
         breathingHistory: [{ id: 'b2', date: 4000, rounds: 4, totalRetentionTime: 125 }],
-        coldHistory: [{ id: 'c1', date: 2000, totalColdTime: 60 }] // duplicate c1
+        coldHistory: [{ id: 'c1', date: 2000, totalColdTime: 60 }], // duplicate c1
       };
 
       const breathingMap = new Map();
-      restored.breathingHistory.forEach(b => breathingMap.set(b.id, b));
-      incomingStore.breathingHistory.forEach(b => breathingMap.set(b.id, b));
+      restored.breathingHistory.forEach((b) => breathingMap.set(b.id, b));
+      incomingStore.breathingHistory.forEach((b) => breathingMap.set(b.id, b));
       assert.strictEqual(breathingMap.size, 2);
     } finally {
       env.cleanup();
@@ -231,7 +235,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         date: Date.now(),
         rounds: 3,
         retentionTimes: [60, 95, 130],
-        totalRetentionTime: 285
+        totalRetentionTime: 285,
       };
 
       const store = {
@@ -239,7 +243,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         breathingHistory: [sessionWithRounds],
         coldHistory: [],
         pushUpHistory: [],
-        challengeDays: []
+        challengeDays: [],
       };
 
       env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
@@ -286,9 +290,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     try {
       // 1. Temperature formatting
       const formatActivitySummary = (rounds, waterTemp, tempUnit = 'C') => {
-        const tempBadge = (waterTemp !== undefined && waterTemp !== null)
-          ? ` • ${waterTemp}°${tempUnit}`
-          : '';
+        const tempBadge = waterTemp !== undefined && waterTemp !== null ? ` • ${waterTemp}°${tempUnit}` : '';
         return `${rounds} rondas${tempBadge}`;
       };
 
@@ -312,7 +314,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         totalColdTime: 60,
         totalTime: 60,
         waterTemp: 11,
-        tempUnit: 'C'
+        tempUnit: 'C',
       };
 
       env.localStorage.setItem('hydrocicleHistory', JSON.stringify([sessionWithTemp]));
@@ -421,8 +423,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       const store = {
         version: 1,
         breathingHistory: [
-          { id: '1', date: Date.now() - 86400000, retentionTimes: [45, 90, 110], totalRetentionTime: 245 }
-        ]
+          { id: '1', date: Date.now() - 86400000, retentionTimes: [45, 90, 110], totalRetentionTime: 245 },
+        ],
       };
       env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
 
@@ -464,11 +466,11 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     const speedSettings = {
       slow: { inhale: 2300, exhale: 1700 },
       standard: { inhale: 1850, exhale: 1350 },
-      fast: { inhale: 1350, exhale: 950 }
+      fast: { inhale: 1350, exhale: 950 },
     };
 
     const getBreathTiming = (totalMs) => {
-      const inhale = totalMs * 0.60;
+      const inhale = totalMs * 0.6;
       return { inhale: Math.round(inhale), exhale: Math.round(totalMs - inhale) };
     };
 
@@ -499,7 +501,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         rounds: 3,
         retentionTimes: [60, 90, 120],
         totalRetentionTime: 270,
-        sensations: ['tingling', 'calm', 'euphoria']
+        sensations: ['tingling', 'calm', 'euphoria'],
       };
 
       const store = {
@@ -507,7 +509,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         breathingHistory: [sessionWithSensations],
         coldHistory: [],
         pushUpHistory: [],
-        challengeDays: []
+        challengeDays: [],
       };
 
       env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
@@ -518,9 +520,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
       // Toggle sensation: remove euphoria, add heat
       const current = loaded.breathingHistory[0].sensations;
-      const updated = current.includes('euphoria')
-        ? current.filter(s => s !== 'euphoria')
-        : [...current, 'euphoria'];
+      const updated = current.includes('euphoria') ? current.filter((s) => s !== 'euphoria') : [...current, 'euphoria'];
       updated.push('heat');
 
       loaded.breathingHistory[0].sensations = updated;
@@ -543,7 +543,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         totalColdTime: 60,
         waterTemp: 12,
         tempUnit: 'C',
-        sensations: ['no_shivering', 'core_control', 'energized']
+        sensations: ['no_shivering', 'core_control', 'energized'],
       };
 
       const store = {
@@ -551,7 +551,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         breathingHistory: [],
         coldHistory: [coldSessionWithResponse],
         pushUpHistory: [],
-        challengeDays: []
+        challengeDays: [],
       };
 
       env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
@@ -628,23 +628,15 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     for (const file of [
       'src/translations.ts',
       'Bubble-Breathing/src/translations.js',
-      'Hydrocicle/src/translations.js'
+      'Hydrocicle/src/translations.js',
     ]) {
       const dict = parseDict(file);
       const baseKeys = dict.es;
       for (const lang of langs) {
         const missing = [...baseKeys].filter((k) => !dict[lang].has(k));
-        assert.deepStrictEqual(
-          missing,
-          [],
-          `${file} (${lang}) is missing keys: ${missing.join(', ')}`
-        );
+        assert.deepStrictEqual(missing, [], `${file} (${lang}) is missing keys: ${missing.join(', ')}`);
         const extra = [...dict[lang]].filter((k) => !baseKeys.has(k));
-        assert.deepStrictEqual(
-          extra,
-          [],
-          `${file} (${lang}) has extra keys not in es: ${extra.join(', ')}`
-        );
+        assert.deepStrictEqual(extra, [], `${file} (${lang}) has extra keys not in es: ${extra.join(', ')}`);
       }
     }
   });

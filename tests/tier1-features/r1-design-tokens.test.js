@@ -16,19 +16,16 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
       '--zen-primary-cyan': '#00f0ff',
       '--zen-warm-amber': '#ff7a00',
       '--zen-cold-blue': '#00d2ff',
-      '--zen-text-primary': '#f0f6fc'
+      '--zen-text-primary': '#f0f6fc',
     };
 
     for (const [tokenName, expectedValue] of Object.entries(requiredColors)) {
       const val = variables.get(tokenName);
-      assert.ok(
-        val !== undefined,
-        `Expected token "${tokenName}" to be declared in tokens.css or hub.css`
-      );
+      assert.ok(val !== undefined, `Expected token "${tokenName}" to be declared in tokens.css or hub.css`);
       assert.strictEqual(
         val.toLowerCase(),
         expectedValue.toLowerCase(),
-        `Token "${tokenName}" expected ${expectedValue}, got "${val}"`
+        `Token "${tokenName}" expected ${expectedValue}, got "${val}"`,
       );
     }
   });
@@ -39,43 +36,26 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
       '--zen-radius-squircle-sm': '12px',
       '--zen-radius-squircle-md': '20px',
       '--zen-radius-squircle-lg': '28px',
-      '--zen-radius-bubble': '50%'
+      '--zen-radius-bubble': '50%',
     };
 
     for (const [tokenName, expectedValue] of Object.entries(requiredRadii)) {
       const val = variables.get(tokenName);
-      assert.ok(
-        val !== undefined,
-        `Expected squircle token "${tokenName}" to be declared`
-      );
-      assert.strictEqual(
-        val,
-        expectedValue,
-        `Squircle token "${tokenName}" expected "${expectedValue}", got "${val}"`
-      );
+      assert.ok(val !== undefined, `Expected squircle token "${tokenName}" to be declared`);
+      assert.strictEqual(val, expectedValue, `Squircle token "${tokenName}" expected "${expectedValue}", got "${val}"`);
     }
   });
 
   it('T1.R1.3: Frosted glassmorphism tokens and luminous borders must be declared', () => {
     // Authoritative source: PROJECT.md lines 99-102
-    assert.ok(
-      variables.has('--zen-glass-blur'),
-      'Expected "--zen-glass-blur" token to be defined'
-    );
-    assert.strictEqual(
-      variables.get('--zen-glass-blur'),
-      'blur(16px)',
-      'Glass blur must specify blur(16px)'
-    );
+    assert.ok(variables.has('--zen-glass-blur'), 'Expected "--zen-glass-blur" token to be defined');
+    assert.strictEqual(variables.get('--zen-glass-blur'), 'blur(16px)', 'Glass blur must specify blur(16px)');
 
-    assert.ok(
-      variables.has('--zen-border-luminous'),
-      'Expected "--zen-border-luminous" token to be defined'
-    );
+    assert.ok(variables.has('--zen-border-luminous'), 'Expected "--zen-border-luminous" token to be defined');
     assert.match(
       variables.get('--zen-border-luminous'),
       /rgba\(\s*0\s*,\s*240\s*,\s*255/i,
-      'Luminous border must use glacier cyan tint rgba(0, 240, 255, ...)'
+      'Luminous border must use glacier cyan tint rgba(0, 240, 255, ...)',
     );
   });
 
@@ -85,15 +65,12 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
 
     // Check for backdrop-filter blur usage on cards or modals
     const hasBackdropBlur = /backdrop-filter:\s*var\(--zen-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle);
-    assert.ok(
-      hasBackdropBlur,
-      'Frosted glass elements must implement backdrop-filter blur'
-    );
+    assert.ok(hasBackdropBlur, 'Frosted glass elements must implement backdrop-filter blur');
 
     // Check for glass surface background definition
     assert.ok(
       variables.has('--zen-bg-glass') || /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(combinedCss),
-      'Unified controls must share translucent glass surface tokens'
+      'Unified controls must share translucent glass surface tokens',
     );
   });
 
@@ -107,15 +84,12 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
       assert.match(
         breathingSphereComponent,
         /border-radius:\s*(?:50%|var\(--zen-radius-bubble\))|rounded-full|radius-bubble/i,
-        'BreathingSphere must use circular border-radius (50%)'
+        'BreathingSphere must use circular border-radius (50%)',
       );
     }
 
     // In target unified state, ExerciseScreen must not rely on sharp 6-point clip-path polygon
     const usesSharpPolygon = /clip-path:\s*polygon\(50%\s*0%,\s*100%\s*25%/i.test(bubbleExerciseScreen);
-    assert.ok(
-      !usesSharpPolygon,
-      'Sharp 6-point polygon clip-path must be replaced with organic breathing sphere'
-    );
+    assert.ok(!usesSharpPolygon, 'Sharp 6-point polygon clip-path must be replaced with organic breathing sphere');
   });
 });

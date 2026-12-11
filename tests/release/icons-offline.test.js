@@ -17,7 +17,13 @@ describe('Release hardening — native icons and offline fonts', () => {
     assert.ok(fileExists('build/icon.ico'), 'build/icon.ico (generation source) required for Windows');
     // The Tauri bundler consumes the icon set under src-tauri/icons/,
     // generated from the same build/ sources.
-    for (const icon of ['icons/icon.icns', 'icons/icon.ico', 'icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png']) {
+    for (const icon of [
+      'icons/icon.icns',
+      'icons/icon.ico',
+      'icons/32x32.png',
+      'icons/128x128.png',
+      'icons/128x128@2x.png',
+    ]) {
       assert.ok(fileExists(`src-tauri/${icon}`), `src-tauri/${icon} missing`);
       assert.ok((conf?.bundle?.icon ?? []).includes(icon), `tauri.conf.json bundle.icon must reference ${icon}`);
     }

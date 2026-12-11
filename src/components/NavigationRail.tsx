@@ -20,15 +20,15 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
   onZoomClick,
 }) => {
   return (
-    <aside 
-      className="navigation-rail desktop-nav-rail" 
+    <aside
+      className="navigation-rail desktop-nav-rail"
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
       role="navigation"
     >
       <div className="rail-top">
-        <div 
-          className="rail-logo-badge zen-hex-badge" 
+        <div
+          className="rail-logo-badge zen-hex-badge"
           onClick={() => onSelectTab('hub')}
           title="Zen Hub"
           role="button"

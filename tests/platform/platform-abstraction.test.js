@@ -24,7 +24,11 @@ describe('Platform abstraction layer (src/platform)', () => {
   it('P3. KeepAwake cascades Tauri command -> Capacitor -> Web wakeLock', () => {
     const keepAwake = readProjectFile('src/platform/keepAwake.ts') || '';
     assert.match(keepAwake, /tauriBridge\.setKeepAwake/, 'keepAwake must try the Tauri command bridge first');
-    assert.match(keepAwake, /KeepAwake\.keepAwake|@capacitor-community\/keep-awake/, 'keepAwake must use Capacitor plugin');
+    assert.match(
+      keepAwake,
+      /KeepAwake\.keepAwake|@capacitor-community\/keep-awake/,
+      'keepAwake must use Capacitor plugin',
+    );
     assert.match(keepAwake, /wakeLock/, 'keepAwake must fall back to Web wakeLock');
     assert.match(keepAwake, /disableKeepAwake/, 'keepAwake must export disableKeepAwake');
   });

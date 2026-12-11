@@ -42,8 +42,16 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
     // without them by default. The pre-migration secrets are reused:
     // MAC_CSC_LINK feeds Tauri's APPLE_CERTIFICATE, WIN_CSC_LINK is
     // imported into the Windows certificate store for the MSI signing.
-    assert.match(desktop, /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/, 'mac signing input must be wired (MAC_CSC_LINK -> APPLE_CERTIFICATE)');
-    assert.match(desktop, /APPLE_CERTIFICATE_PASSWORD:\s*\$\{\{ secrets\.MAC_CSC_KEY_PASSWORD \}\}/, 'mac signing password must be wired');
+    assert.match(
+      desktop,
+      /APPLE_CERTIFICATE:\s*\$\{\{ secrets\.MAC_CSC_LINK \}\}/,
+      'mac signing input must be wired (MAC_CSC_LINK -> APPLE_CERTIFICATE)',
+    );
+    assert.match(
+      desktop,
+      /APPLE_CERTIFICATE_PASSWORD:\s*\$\{\{ secrets\.MAC_CSC_KEY_PASSWORD \}\}/,
+      'mac signing password must be wired',
+    );
     assert.match(desktop, /secrets\.WIN_CSC_LINK/, 'windows signing input must be wired');
     assert.match(desktop, /UNSIGNED/, 'CI must explicitly report unsigned artifacts');
     // Android: committed dev keystore fallback preserved; custom keystore opt-in.
@@ -67,7 +75,11 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
     assert.match(desktop, /make-checksums\.mjs/, 'desktop must publish checksums');
     assert.match(android, /make-checksums\.mjs/, 'android must publish checksums');
     assert.match(desktop, /Assemble clean release payload/, 'desktop must assemble a clean payload dir');
-    assert.match(desktop, /Publish exactly and only these files/, 'desktop release must publish an allowlisted payload');
+    assert.match(
+      desktop,
+      /Publish exactly and only these files/,
+      'desktop release must publish an allowlisted payload',
+    );
     assert.match(desktop, /runner-release\.js/, 'desktop CI must run the release suite');
     assert.match(android, /runner-release\.js/, 'android CI must run the release suite');
   });

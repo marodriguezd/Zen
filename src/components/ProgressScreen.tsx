@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { 
-  Award, 
-  Calendar, 
-  Download, 
-  Upload, 
-  Timer, 
-  Snowflake, 
-  Wind, 
-  Flame, 
-  CheckCircle2, 
+import {
+  Award,
+  Calendar,
+  Download,
+  Upload,
+  Timer,
+  Snowflake,
+  Wind,
+  Flame,
+  CheckCircle2,
   ShieldCheck,
   TrendingUp,
   FileCheck,
@@ -18,17 +18,17 @@ import {
   Lock,
   Copy,
   Check,
-  Share2
+  Share2,
 } from 'lucide-react';
-import { 
-  loadWimHofStore, 
-  WimHofStoreData, 
+import {
+  loadWimHofStore,
+  WimHofStoreData,
   evaluateBadges,
-  evaluateAndPersistBadges, 
-  triggerBackupDownload, 
+  evaluateAndPersistBadges,
+  triggerBackupDownload,
   copyBackupJsonToClipboard,
   shareBackupJson,
-  importBackupJson 
+  importBackupJson,
 } from '../services/zenStore';
 import { formatTimeSeconds } from '../hooks/useZenStats';
 import { RoundRetentionBarChart } from './RoundRetentionBarChart';
@@ -54,9 +54,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
   const importTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const toggleSessionExpand = (id: string) => {
-    setExpandedSessionIds(prev => ({
+    setExpandedSessionIds((prev) => ({
       ...prev,
-      [id]: !prev[id]
+      [id]: !prev[id],
     }));
   };
 
@@ -115,27 +115,28 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     };
   }, [combinedStreak]);
 
-  const { totalBreathing, totalRetentionSec, maxRetentionSec, totalColdSessions, totalColdSec, maxColdSec } = useMemo(() => {
-    const totalB = storeData.breathingHistory.length;
-    const totalRetSec = storeData.breathingHistory.reduce((sum, s) => sum + (s.totalRetentionTime || 0), 0);
-    const maxRetSec = storeData.breathingHistory.reduce((max, s) => {
-      const top = Math.max(...(s.retentionTimes || [0]));
-      return Math.max(max, top);
-    }, 0);
+  const { totalBreathing, totalRetentionSec, maxRetentionSec, totalColdSessions, totalColdSec, maxColdSec } =
+    useMemo(() => {
+      const totalB = storeData.breathingHistory.length;
+      const totalRetSec = storeData.breathingHistory.reduce((sum, s) => sum + (s.totalRetentionTime || 0), 0);
+      const maxRetSec = storeData.breathingHistory.reduce((max, s) => {
+        const top = Math.max(...(s.retentionTimes || [0]));
+        return Math.max(max, top);
+      }, 0);
 
-    const totalCold = storeData.coldHistory.length;
-    const totalC = storeData.coldHistory.reduce((sum, s) => sum + (s.totalColdTime || 0), 0);
-    const maxC = storeData.coldHistory.reduce((max, s) => Math.max(max, s.totalColdTime || 0), 0);
+      const totalCold = storeData.coldHistory.length;
+      const totalC = storeData.coldHistory.reduce((sum, s) => sum + (s.totalColdTime || 0), 0);
+      const maxC = storeData.coldHistory.reduce((max, s) => Math.max(max, s.totalColdTime || 0), 0);
 
-    return {
-      totalBreathing: totalB,
-      totalRetentionSec: totalRetSec,
-      maxRetentionSec: maxRetSec,
-      totalColdSessions: totalCold,
-      totalColdSec: totalC,
-      maxColdSec: maxC
-    };
-  }, [storeData.breathingHistory, storeData.coldHistory]);
+      return {
+        totalBreathing: totalB,
+        totalRetentionSec: totalRetSec,
+        maxRetentionSec: maxRetSec,
+        totalColdSessions: totalCold,
+        totalColdSec: totalC,
+        maxColdSec: maxC,
+      };
+    }, [storeData.breathingHistory, storeData.coldHistory]);
 
   // 28-day activity heatmap indexed by date aligned to calendar weeks.
   const { heatmapDays, weekDayHeaders } = useMemo(() => {
@@ -161,8 +162,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       const isToday = d.getTime() === today.getTime();
       const isFuture = d.getTime() > today.getTime();
 
-      const hasBreath = storeData.breathingHistory.some(b => b.date >= dayStart && b.date < dayEnd);
-      const hasCold = storeData.coldHistory.some(c => c.date >= dayStart && c.date < dayEnd);
+      const hasBreath = storeData.breathingHistory.some((b) => b.date >= dayStart && b.date < dayEnd);
+      const hasCold = storeData.coldHistory.some((c) => c.date >= dayStart && c.date < dayEnd);
 
       days.push({
         date: d,
@@ -171,7 +172,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         isFuture,
         hasBreath,
         hasCold,
-        level: (hasBreath && hasCold) ? 2 : (hasBreath || hasCold) ? 1 : 0
+        level: hasBreath && hasCold ? 2 : hasBreath || hasCold ? 1 : 0,
       });
     }
 
@@ -200,8 +201,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
   }, [heatmapDays, activeLocale]);
 
   const monthlyAdherence = useMemo(() => {
-    const eligibleDays = heatmapDays.filter(d => !d.isFuture);
-    const activeCount = eligibleDays.filter(d => d.level > 0).length;
+    const eligibleDays = heatmapDays.filter((d) => !d.isFuture);
+    const activeCount = eligibleDays.filter((d) => d.level > 0).length;
     const pct = eligibleDays.length > 0 ? Math.round((activeCount / eligibleDays.length) * 100) : 0;
     return { activeCount, totalCount: eligibleDays.length, pct };
   }, [heatmapDays]);
@@ -210,11 +211,21 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     switch (badgeId) {
       case 'first_breath': {
         const cur = Math.min(1, storeData.breathingHistory.length);
-        return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`, pct: (cur / 1) * 100 };
+        return {
+          current: cur,
+          target: 1,
+          label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`,
+          pct: (cur / 1) * 100,
+        };
       }
       case 'first_ice': {
         const cur = Math.min(1, storeData.coldHistory.length);
-        return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`, pct: (cur / 1) * 100 };
+        return {
+          current: cur,
+          target: 1,
+          label: `${cur}/1 ${langDict.badgeUnitSession || 'sesión'}`,
+          pct: (cur / 1) * 100,
+        };
       }
       case 'retention_2m': {
         const cur = Math.min(120, maxRetentionSec);
@@ -229,26 +240,51 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         return { current: cur, target: 1, label: `${cur}/1 ${langDict.badgeUnitTest || 'test'}`, pct: (cur / 1) * 100 };
       }
       case 'ice_plunge': {
-        const hasIce = storeData.coldHistory.some(c => c.type === 'ice_bath');
-        return { current: hasIce ? 1 : 0, target: 1, label: `${hasIce ? 1 : 0}/1 ${langDict.badgeUnitBath || 'baño'}`, pct: hasIce ? 100 : 0 };
+        const hasIce = storeData.coldHistory.some((c) => c.type === 'ice_bath');
+        return {
+          current: hasIce ? 1 : 0,
+          target: 1,
+          label: `${hasIce ? 1 : 0}/1 ${langDict.badgeUnitBath || 'baño'}`,
+          pct: hasIce ? 100 : 0,
+        };
       }
       case 'streak_7': {
         const cur = Math.min(7, combinedStreak);
-        return { current: cur, target: 7, label: `${cur}/7 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 7) * 100) };
+        return {
+          current: cur,
+          target: 7,
+          label: `${cur}/7 ${langDict.daysUnit || 'días'}`,
+          pct: Math.round((cur / 7) * 100),
+        };
       }
       case 'streak_21': {
         const cur = Math.min(21, combinedStreak);
-        return { current: cur, target: 21, label: `${cur}/21 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 21) * 100) };
+        return {
+          current: cur,
+          target: 21,
+          label: `${cur}/21 ${langDict.daysUnit || 'días'}`,
+          pct: Math.round((cur / 21) * 100),
+        };
       }
       case 'challenge_week1': {
-        const completedCount = storeData.challengeDays.filter(d => d.completed).length;
+        const completedCount = storeData.challengeDays.filter((d) => d.completed).length;
         const cur = Math.min(5, completedCount);
-        return { current: cur, target: 5, label: `${cur}/5 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 5) * 100) };
+        return {
+          current: cur,
+          target: 5,
+          label: `${cur}/5 ${langDict.daysUnit || 'días'}`,
+          pct: Math.round((cur / 5) * 100),
+        };
       }
       case 'challenge_completed': {
-        const completedCount = storeData.challengeDays.filter(d => d.completed).length;
+        const completedCount = storeData.challengeDays.filter((d) => d.completed).length;
         const cur = Math.min(20, completedCount);
-        return { current: cur, target: 20, label: `${cur}/20 ${langDict.daysUnit || 'días'}`, pct: Math.round((cur / 20) * 100) };
+        return {
+          current: cur,
+          target: 20,
+          label: `${cur}/20 ${langDict.daysUnit || 'días'}`,
+          pct: Math.round((cur / 20) * 100),
+        };
       }
       default:
         return { current: 0, target: 1, label: '0/1', pct: 0 };
@@ -289,17 +325,17 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
   };
 
   return (
-    <div 
-      className="screen" 
-      style={{ 
-        justifyContent: 'flex-start', 
-        overflowY: 'auto', 
+    <div
+      className="screen"
+      style={{
+        justifyContent: 'flex-start',
+        overflowY: 'auto',
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
-        paddingTop: 'calc(0.85rem + env(safe-area-inset-top, 0px))', 
-        paddingBottom: '3.5rem', 
-        paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))', 
-        paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))' 
+        paddingTop: 'calc(0.85rem + env(safe-area-inset-top, 0px))',
+        paddingBottom: '3.5rem',
+        paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))',
+        paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))',
       }}
     >
       <div className="glass-card streak-card" style={{ width: '100%', marginBottom: '1rem' }}>
@@ -314,20 +350,46 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             </p>
           </div>
         </div>
-        <div className="routine-badge" style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--zen-warm-amber, #ff7a00)' }}>
-          {storeData.badges.filter(b => b.unlocked).length}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias'}
+        <div
+          className="routine-badge"
+          style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--zen-warm-amber, #ff7a00)' }}
+        >
+          {storeData.badges.filter((b) => b.unlocked).length}/{storeData.badges.length}{' '}
+          {langDict.badgesTitle || 'Insignias'}
         </div>
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <h4 style={{ margin: '0 0 0.85rem', fontSize: '0.95rem', color: 'var(--zen-teal-primary, #00a896)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4
+          style={{
+            margin: '0 0 0.85rem',
+            fontSize: '0.95rem',
+            color: 'var(--zen-teal-primary, #00a896)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+          }}
+        >
           <Calendar size={18} />
           <span>{langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}</span>
         </h4>
 
         {/* Month range and adherence subheader */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 0.75rem', padding: '0.45rem 0.75rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '0.75rem', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-text)', textTransform: 'capitalize' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            margin: '0 0 0.75rem',
+            padding: '0.45rem 0.75rem',
+            background: 'rgba(255, 255, 255, 0.03)',
+            borderRadius: '0.75rem',
+            border: '1px solid rgba(255, 255, 255, 0.06)',
+          }}
+        >
+          <span
+            style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-text)', textTransform: 'capitalize' }}
+          >
             {monthRangeLabel}
           </span>
           <span style={{ fontSize: '0.74rem', color: 'var(--zen-teal-accent, #02c39a)', fontWeight: 600 }}>
@@ -336,17 +398,19 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         </div>
 
         {/* Week day headers L, M, X, J, V, S, D */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem', marginBottom: '0.35rem' }}>
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem', marginBottom: '0.35rem' }}
+        >
           {weekDayHeaders.map((h, i) => (
-            <div 
-              key={i} 
-              style={{ 
-                textAlign: 'center', 
-                fontSize: '0.72rem', 
-                fontWeight: 700, 
+            <div
+              key={i}
+              style={{
+                textAlign: 'center',
+                fontSize: '0.72rem',
+                fontWeight: 700,
                 color: 'var(--color-muted)',
                 opacity: 0.75,
-                padding: '0.1rem 0'
+                padding: '0.1rem 0',
               }}
             >
               {h}
@@ -370,13 +434,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             return (
               <div
                 key={idx}
-                title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? (langDict.heatmapBothLabel || 'Respiración + Frío') : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? (langDict.heatmapColdLabel || 'Frío') : (langDict.heatmapNoneLabel || 'Sin sesión')}`}
+                title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
                 style={{
                   aspectRatio: '1 / 1',
                   borderRadius: 'var(--zen-radius-squircle-sm, 8px)',
                   background: d.isFuture ? 'rgba(255, 255, 255, 0.015)' : bg,
-                  border: d.isToday 
-                    ? '2px solid var(--zen-teal-accent, #02c39a)' 
+                  border: d.isToday
+                    ? '2px solid var(--zen-teal-accent, #02c39a)'
                     : `1px solid ${d.isFuture ? 'rgba(255, 255, 255, 0.04)' : borderColor}`,
                   boxShadow: d.isToday ? '0 0 10px rgba(0, 168, 150, 0.45)' : 'none',
                   display: 'flex',
@@ -384,8 +448,14 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   justifyContent: 'center',
                   fontSize: '0.72rem',
                   fontWeight: d.isToday ? 800 : 600,
-                  color: d.isToday ? '#fff' : d.isFuture ? 'rgba(255, 255, 255, 0.2)' : d.level > 0 ? '#fff' : 'var(--color-muted)',
-                  position: 'relative'
+                  color: d.isToday
+                    ? '#fff'
+                    : d.isFuture
+                      ? 'rgba(255, 255, 255, 0.2)'
+                      : d.level > 0
+                        ? '#fff'
+                        : 'var(--color-muted)',
+                  position: 'relative',
                 }}
               >
                 {d.dayOfMonth}
@@ -394,7 +464,16 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           })}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1.2rem', marginTop: '0.85rem', fontSize: '0.72rem', color: 'var(--color-muted)' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '1.2rem',
+            marginTop: '0.85rem',
+            fontSize: '0.72rem',
+            color: 'var(--color-muted)',
+          }}
+        >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, background: 'rgba(255, 157, 0, 0.6)' }} />
             Respiración
@@ -453,7 +532,16 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4 style={{ margin: '0 0 0.4rem', fontSize: '1rem', color: 'var(--zen-primary-cyan, #00f0ff)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4
+          style={{
+            margin: '0 0 0.4rem',
+            fontSize: '1rem',
+            color: 'var(--zen-primary-cyan, #00f0ff)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+          }}
+        >
           <History size={19} />
           <span>{langDict.recentBreathingHistory || 'Historial de Respiración'}</span>
         </h4>
@@ -462,9 +550,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         </p>
 
         {storeData.breathingHistory.length === 0 ? (
-          <div 
+          <div
             className="empty-state-card"
-            style={{ 
+            style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -474,10 +562,10 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               background: 'rgba(255, 255, 255, 0.02)',
               border: '1px dashed rgba(255, 255, 255, 0.08)',
               gap: '0.6rem',
-              textAlign: 'center'
+              textAlign: 'center',
             }}
           >
-            <div 
+            <div
               style={{
                 width: '2.8rem',
                 height: '2.8rem',
@@ -487,7 +575,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: 'var(--zen-teal-primary, #00a896)',
-                opacity: 0.75
+                opacity: 0.75,
               }}
             >
               <Wind size={22} />
@@ -499,103 +587,124 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
             {recentBreathingSessions.map((session, sIdx) => {
-                const isExpanded = expandedSessionIds[session.id] ?? (sIdx === 0);
-                const sessionDate = new Date(session.date);
-                const dateStr = sessionDate.toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                });
-                const roundCount = session.rounds || (session.retentionTimes ? session.retentionTimes.length : 1);
-                const maxHold = session.retentionTimes && session.retentionTimes.length > 0 
-                  ? Math.max(...session.retentionTimes) 
-                  : (session.totalRetentionTime || 0);
+              const isExpanded = expandedSessionIds[session.id] ?? sIdx === 0;
+              const sessionDate = new Date(session.date);
+              const dateStr = sessionDate.toLocaleDateString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              });
+              const roundCount = session.rounds || (session.retentionTimes ? session.retentionTimes.length : 1);
+              const maxHold =
+                session.retentionTimes && session.retentionTimes.length > 0
+                  ? Math.max(...session.retentionTimes)
+                  : session.totalRetentionTime || 0;
 
-                return (
+              return (
+                <div
+                  key={session.id || sIdx}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    border: '1px solid var(--color-glass-border)',
+                    borderRadius: 'var(--zen-radius-squircle-sm, 10px)',
+                    padding: '0.7rem 0.85rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
                   <div
-                    key={session.id || sIdx}
+                    onClick={() => toggleSessionExpand(session.id || String(sIdx))}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid var(--color-glass-border)',
-                      borderRadius: 'var(--zen-radius-squircle-sm, 10px)',
-                      padding: '0.7rem 0.85rem',
                       display: 'flex',
-                      flexDirection: 'column'
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      cursor: 'pointer',
                     }}
                   >
-                    <div
-                      onClick={() => toggleSessionExpand(session.id || String(sIdx))}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#fff' }}>
-                          {dateStr}
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                          {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max: <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{formatTimeSeconds(maxHold)}</strong>
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--zen-primary-cyan, #00f0ff)' }}>
-                          {formatTimeSeconds(session.totalRetentionTime || 0)}
-                        </span>
-                        {isExpanded ? <ChevronUp size={16} color="var(--color-muted)" /> : <ChevronDown size={16} color="var(--color-muted)" />}
-                      </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#fff' }}>{dateStr}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
+                        {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max:{' '}
+                        <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>
+                          {formatTimeSeconds(maxHold)}
+                        </strong>
+                      </span>
                     </div>
 
-                    {session.sensations && session.sensations.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
-                        {session.sensations.map(s => (
-                          <span
-                            key={s}
-                            style={{
-                              fontSize: '0.68rem',
-                              padding: '2px 7px',
-                              borderRadius: '9999px',
-                              background: 'rgba(0, 240, 255, 0.12)',
-                              border: '1px solid rgba(0, 240, 255, 0.28)',
-                              color: 'var(--zen-primary-cyan, #00f0ff)',
-                              fontWeight: 600
-                            }}
-                          >
-                            {langDict[`sensation_${s}`] || s}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {isExpanded && session.retentionTimes && session.retentionTimes.length > 0 && (
-                      <div style={{ marginTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.4rem' }}>
-                        <RoundRetentionBarChart
-                          retentionTimes={session.retentionTimes}
-                          bestRetentionSec={maxRetentionSec}
-                          compact={false}
-                          langDict={langDict}
-                        />
-                      </div>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--zen-primary-cyan, #00f0ff)' }}>
+                        {formatTimeSeconds(session.totalRetentionTime || 0)}
+                      </span>
+                      {isExpanded ? (
+                        <ChevronUp size={16} color="var(--color-muted)" />
+                      ) : (
+                        <ChevronDown size={16} color="var(--color-muted)" />
+                      )}
+                    </div>
                   </div>
-                );
-              })}
+
+                  {session.sensations && session.sensations.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
+                      {session.sensations.map((s) => (
+                        <span
+                          key={s}
+                          style={{
+                            fontSize: '0.68rem',
+                            padding: '2px 7px',
+                            borderRadius: '9999px',
+                            background: 'rgba(0, 240, 255, 0.12)',
+                            border: '1px solid rgba(0, 240, 255, 0.28)',
+                            color: 'var(--zen-primary-cyan, #00f0ff)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {langDict[`sensation_${s}`] || s}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {isExpanded && session.retentionTimes && session.retentionTimes.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: '0.5rem',
+                        borderTop: '1px solid rgba(255,255,255,0.06)',
+                        paddingTop: '0.4rem',
+                      }}
+                    >
+                      <RoundRetentionBarChart
+                        retentionTimes={session.retentionTimes}
+                        bestRetentionSec={maxRetentionSec}
+                        compact={false}
+                        langDict={langDict}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--zen-warm-amber, #ff7a00)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4
+          style={{
+            margin: '0 0 1rem',
+            fontSize: '1rem',
+            color: 'var(--zen-warm-amber, #ff7a00)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+          }}
+        >
           <Award size={20} />
           <span>{langDict.badgesTitle || 'Insignias Hexagonales de Logro'}</span>
         </h4>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.85rem' }}>
-          {storeData.badges.map(b => {
+          {storeData.badges.map((b) => {
             const title = (langDict[b.titleKey] as string) || b.titleKey;
             const desc = (langDict[b.descKey] as string) || b.descKey;
             const prog = getBadgeProgress(b.id);
@@ -604,15 +713,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               <div
                 key={b.id}
                 style={{
-                  background: b.unlocked 
-                    ? 'linear-gradient(145deg, rgba(255, 122, 0, 0.16) 0%, rgba(255, 122, 0, 0.04) 100%)' 
+                  background: b.unlocked
+                    ? 'linear-gradient(145deg, rgba(255, 122, 0, 0.16) 0%, rgba(255, 122, 0, 0.04) 100%)'
                     : 'linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%)',
-                  border: b.unlocked 
-                    ? '1.5px solid var(--zen-warm-amber, #ff7a00)' 
+                  border: b.unlocked
+                    ? '1.5px solid var(--zen-warm-amber, #ff7a00)'
                     : '1px solid var(--color-glass-border)',
-                  borderTop: b.unlocked 
-                    ? '1.5px solid rgba(255, 180, 0, 0.8)' 
-                    : '1px solid rgba(255, 255, 255, 0.15)',
+                  borderTop: b.unlocked ? '1.5px solid rgba(255, 180, 0, 0.8)' : '1px solid rgba(255, 255, 255, 0.15)',
                   borderRadius: 'var(--zen-radius-squircle-md, 18px)',
                   padding: '0.85rem',
                   display: 'flex',
@@ -624,7 +731,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   opacity: b.unlocked ? 1 : 0.85,
                   minHeight: '12rem',
                   justifyContent: 'space-between',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
                 }}
               >
                 <div
@@ -636,12 +743,19 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     justifyContent: 'center',
                     fontSize: '1.6rem',
                     position: 'relative',
-                    filter: b.unlocked ? 'drop-shadow(0 0 8px rgba(255, 122, 0, 0.6))' : 'grayscale(0.85)'
+                    filter: b.unlocked ? 'drop-shadow(0 0 8px rgba(255, 122, 0, 0.6))' : 'grayscale(0.85)',
                   }}
                 >
                   <svg
                     viewBox="0 0 200 200"
-                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: '100%',
+                      pointerEvents: 'none',
+                    }}
                   >
                     <defs>
                       <linearGradient id={`metallicBevel-${b.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -660,21 +774,21 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   </svg>
                   <span>{b.icon}</span>
                   {!b.unlocked && (
-                    <div 
-                      style={{ 
-                        position: 'absolute', 
-                        bottom: -2, 
-                        right: -2, 
-                        background: 'rgba(15, 32, 39, 0.9)', 
-                        border: '1px solid rgba(255, 255, 255, 0.3)', 
-                        borderRadius: '50%', 
-                        width: '18px', 
-                        height: '18px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: -2,
+                        right: -2,
+                        background: 'rgba(15, 32, 39, 0.9)',
+                        border: '1px solid rgba(255, 255, 255, 0.3)',
+                        borderRadius: '50%',
+                        width: '18px',
+                        height: '18px',
+                        display: 'flex',
+                        alignItems: 'center',
                         justifyContent: 'center',
                         color: 'rgba(255, 255, 255, 0.85)',
-                        boxShadow: '0 2px 5px rgba(0,0,0,0.5)'
+                        boxShadow: '0 2px 5px rgba(0,0,0,0.5)',
                       }}
                     >
                       <Lock size={10} />
@@ -683,28 +797,54 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 </div>
 
                 <div>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 700, color: b.unlocked ? '#fff' : 'var(--color-muted)' }}>
+                  <div
+                    style={{ fontSize: '0.84rem', fontWeight: 700, color: b.unlocked ? '#fff' : 'var(--color-muted)' }}
+                  >
                     {title}
                   </div>
-                  <div style={{ fontSize: '0.69rem', color: 'var(--color-muted)', lineHeight: 1.3, marginTop: '0.2rem' }}>
+                  <div
+                    style={{ fontSize: '0.69rem', color: 'var(--color-muted)', lineHeight: 1.3, marginTop: '0.2rem' }}
+                  >
                     {desc}
                   </div>
                 </div>
 
                 <div style={{ width: '100%', marginTop: 'auto', paddingTop: '0.45rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: b.unlocked ? '#2ecc71' : 'var(--color-muted)', marginBottom: '0.25rem' }}>
-                    <span style={{ fontWeight: 600 }}>{b.unlocked ? (langDict.badgeUnlockedLabel || 'Desbloqueado') : (langDict.badgeProgressLabel || 'Progreso')}</span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '0.66rem',
+                      color: b.unlocked ? '#2ecc71' : 'var(--color-muted)',
+                      marginBottom: '0.25rem',
+                    }}
+                  >
+                    <span style={{ fontWeight: 600 }}>
+                      {b.unlocked
+                        ? langDict.badgeUnlockedLabel || 'Desbloqueado'
+                        : langDict.badgeProgressLabel || 'Progreso'}
+                    </span>
                     <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{prog.label}</span>
                   </div>
-                  <div style={{ width: '100%', height: '4px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '2px', overflow: 'hidden' }}>
-                    <div 
-                      style={{ 
-                        width: b.unlocked ? '100%' : `${prog.pct}%`, 
-                        height: '100%', 
-                        background: b.unlocked ? 'linear-gradient(90deg, #ff7a00, #ff9d00)' : 'linear-gradient(90deg, #00a896, #02c39a)', 
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '4px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      borderRadius: '2px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: b.unlocked ? '100%' : `${prog.pct}%`,
+                        height: '100%',
+                        background: b.unlocked
+                          ? 'linear-gradient(90deg, #ff7a00, #ff9d00)'
+                          : 'linear-gradient(90deg, #00a896, #02c39a)',
                         borderRadius: '2px',
-                        transition: 'width 0.3s ease' 
-                      }} 
+                        transition: 'width 0.3s ease',
+                      }}
                     />
                   </div>
                 </div>
@@ -715,33 +855,59 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       </div>
 
       <div className="glass-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: 'var(--zen-text-primary, #f0f6fc)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <h4
+          style={{
+            margin: '0 0 0.5rem',
+            fontSize: '0.95rem',
+            color: 'var(--zen-text-primary, #f0f6fc)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+          }}
+        >
           <ShieldCheck size={18} color="#2ecc71" />
           <span>{langDict.backupTitle || 'Privacidad y Copias de Seguridad'}</span>
         </h4>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-muted)', margin: '0 0 0.8rem' }}>
-          Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu historial cuando quieras.
+          Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu
+          historial cuando quieras.
         </p>
 
         {importStatus && (
-          <div style={{ padding: '0.6rem', marginBottom: '0.8rem', borderRadius: '8px', background: 'rgba(46, 204, 113, 0.2)', border: '1px solid #2ecc71', fontSize: '0.8rem', color: '#fff', textAlign: 'center' }}>
+          <div
+            style={{
+              padding: '0.6rem',
+              marginBottom: '0.8rem',
+              borderRadius: '8px',
+              background: 'rgba(46, 204, 113, 0.2)',
+              border: '1px solid #2ecc71',
+              fontSize: '0.8rem',
+              color: '#fff',
+              textAlign: 'center',
+            }}
+          >
             {importStatus}
           </div>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem', fontSize: '0.78rem' }}>
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem', fontSize: '0.78rem' }}
+        >
           <span style={{ color: 'var(--color-muted)' }}>{langDict.importModeLabel || 'Modo de importación:'}</span>
           <button
             type="button"
             onClick={() => setImportMode('merge')}
             style={{
               background: importMode === 'merge' ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: importMode === 'merge' ? '1px solid var(--zen-primary-cyan, #00f0ff)' : '1px solid rgba(255, 255, 255, 0.1)',
+              border:
+                importMode === 'merge'
+                  ? '1px solid var(--zen-primary-cyan, #00f0ff)'
+                  : '1px solid rgba(255, 255, 255, 0.1)',
               color: importMode === 'merge' ? '#00f0ff' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',
               fontSize: '0.75rem',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             {langDict.mergeOptionLabel || 'Combinar datos'}
@@ -751,12 +917,15 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             onClick={() => setImportMode('overwrite')}
             style={{
               background: importMode === 'overwrite' ? 'rgba(255, 122, 0, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: importMode === 'overwrite' ? '1px solid var(--zen-warm-amber, #ff7a00)' : '1px solid rgba(255, 255, 255, 0.1)',
+              border:
+                importMode === 'overwrite'
+                  ? '1px solid var(--zen-warm-amber, #ff7a00)'
+                  : '1px solid rgba(255, 255, 255, 0.1)',
               color: importMode === 'overwrite' ? '#ff7a00' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',
               fontSize: '0.75rem',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
           >
             {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
@@ -767,7 +936,14 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           <button
             className="modal-btn secondary"
             onClick={triggerBackupDownload}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.65rem 0.5rem', fontSize: '0.8rem' }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              padding: '0.65rem 0.5rem',
+              fontSize: '0.8rem',
+            }}
           >
             <Download size={15} />
             <span>{langDict.exportBackupBtn || 'Descargar (JSON)'}</span>
@@ -776,16 +952,30 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           <button
             className="modal-btn secondary"
             onClick={handleCopyJson}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.65rem 0.5rem', fontSize: '0.8rem' }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              padding: '0.65rem 0.5rem',
+              fontSize: '0.8rem',
+            }}
           >
             {copied ? <Check size={15} color="#2ecc71" /> : <Copy size={15} />}
-            <span>{copied ? (langDict.copiedLabel || 'Copiado') : (langDict.copyBackupBtn || 'Copiar JSON')}</span>
+            <span>{copied ? langDict.copiedLabel || 'Copiado' : langDict.copyBackupBtn || 'Copiar JSON'}</span>
           </button>
 
           <button
             className="modal-btn secondary"
             onClick={() => fileInputRef.current?.click()}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.65rem 0.5rem', fontSize: '0.8rem' }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              padding: '0.65rem 0.5rem',
+              fontSize: '0.8rem',
+            }}
           >
             <Upload size={15} />
             <span>{langDict.importBackupBtn || 'Restaurar'}</span>
@@ -793,8 +983,15 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
           <button
             className="modal-btn secondary"
-            onClick={() => setShowPasteModal(prev => !prev)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.65rem 0.5rem', fontSize: '0.8rem' }}
+            onClick={() => setShowPasteModal((prev) => !prev)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              padding: '0.65rem 0.5rem',
+              fontSize: '0.8rem',
+            }}
           >
             <FileCheck size={15} />
             <span>{langDict.pasteBackupBtn || 'Pegar JSON'}</span>
@@ -826,13 +1023,16 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 fontFamily: 'monospace',
                 padding: '0.5rem',
                 boxSizing: 'border-box',
-                resize: 'vertical'
+                resize: 'vertical',
               }}
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
               <button
                 className="modal-btn secondary"
-                onClick={() => { setShowPasteModal(false); setPastedJson(''); }}
+                onClick={() => {
+                  setShowPasteModal(false);
+                  setPastedJson('');
+                }}
                 style={{ padding: '0.4rem 0.8rem', fontSize: '0.78rem' }}
               >
                 Cancelar

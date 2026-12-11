@@ -19,10 +19,10 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
   retentionTimes,
   bestRetentionSec = 0,
   compact = false,
-  langDict = {}
+  langDict = {},
 }) => {
   const validTimes = Array.isArray(retentionTimes)
-    ? retentionTimes.map(t => (Number.isFinite(t) && t >= 0 ? Math.round(t) : 0))
+    ? retentionTimes.map((t) => (Number.isFinite(t) && t >= 0 ? Math.round(t) : 0))
     : [];
 
   if (validTimes.length === 0) {
@@ -45,7 +45,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
         padding: compact ? '0.4rem 0' : '0.85rem 1rem',
         marginTop: compact ? '0.35rem' : '0.85rem',
         marginBottom: compact ? '0.35rem' : '0.85rem',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
       }}
     >
       {!compact && (
@@ -56,7 +56,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             alignItems: 'center',
             marginBottom: '0.75rem',
             borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-            paddingBottom: '0.4rem'
+            paddingBottom: '0.4rem',
           }}
         >
           <span
@@ -66,7 +66,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
               color: 'var(--zen-primary-cyan, #00f0ff)',
               display: 'flex',
               alignItems: 'center',
-              gap: '0.35rem'
+              gap: '0.35rem',
             }}
           >
             <TrendingUp size={16} />
@@ -92,7 +92,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                   fontSize: compact ? '0.74rem' : '0.82rem',
                   fontWeight: 600,
                   color: isBestRound ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--color-muted)',
-                  textAlign: 'left'
+                  textAlign: 'left',
                 }}
               >
                 R{idx + 1}
@@ -107,7 +107,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                   position: 'relative',
                   overflow: 'hidden',
                   display: 'flex',
-                  alignItems: 'center'
+                  alignItems: 'center',
                 }}
               >
                 <div
@@ -121,7 +121,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                       ? 'linear-gradient(90deg, #00d2ff 0%, #ff7a00 100%)'
                       : 'linear-gradient(90deg, rgba(0, 210, 255, 0.45) 0%, rgba(0, 240, 255, 0.8) 100%)',
                     borderRadius: 'var(--zen-radius-squircle-sm, 6px)',
-                    transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
+                    transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
                 />
 
@@ -136,7 +136,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                     letterSpacing: '0.02em',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.25rem'
+                    gap: '0.25rem',
                   }}
                 >
                   {isAllTimeBest && <Trophy size={11} color="#ffd700" />}
@@ -157,7 +157,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             paddingTop: '0.45rem',
             borderTop: '1px solid rgba(255, 255, 255, 0.06)',
             fontSize: '0.75rem',
-            color: 'var(--color-muted)'
+            color: 'var(--color-muted)',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -165,7 +165,8 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             Total: <strong style={{ color: '#fff' }}>{formatTimeDigital(totalRetention)}</strong>
           </span>
           <span>
-            {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}: <strong style={{ color: '#fff' }}>{validTimes.length}</strong>
+            {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}:{' '}
+            <strong style={{ color: '#fff' }}>{validTimes.length}</strong>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />

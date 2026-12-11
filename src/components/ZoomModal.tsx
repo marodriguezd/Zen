@@ -12,13 +12,7 @@ interface ZoomModalProps {
 
 const PRESETS = [100, 125, 150, 175, 200];
 
-export const ZoomModal: React.FC<ZoomModalProps> = ({
-  isOpen,
-  currentZoom,
-  onZoomChange,
-  onClose,
-  langDict,
-}) => {
+export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoomChange, onClose, langDict }) => {
   const { mounted, active } = useModalAnimation(isOpen, 200);
 
   if (!mounted) return null;
@@ -34,14 +28,14 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({
   };
 
   return (
-    <div 
-      className={`modal-overlay ${active ? 'open active' : 'closing'}`} 
+    <div
+      className={`modal-overlay ${active ? 'open active' : 'closing'}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="zoom-modal-title"
     >
-      <div className="modal-content zoom-modal-content" onClick={e => e.stopPropagation()}>
+      <div className="modal-content zoom-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="zoom-modal-header">
           <div className="zoom-modal-icon-badge">
             <ZoomIn size={22} />
@@ -61,8 +55,8 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({
         </div>
 
         <div className="zoom-stepper">
-          <button 
-            className="zoom-step-btn" 
+          <button
+            className="zoom-step-btn"
             onClick={handleDecrement}
             disabled={currentZoom <= 80}
             aria-label="Disminuir zoom"
@@ -80,8 +74,8 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({
             className="zoom-slider"
           />
 
-          <button 
-            className="zoom-step-btn" 
+          <button
+            className="zoom-step-btn"
             onClick={handleIncrement}
             disabled={currentZoom >= 220}
             aria-label="Aumentar zoom"
@@ -97,15 +91,14 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({
               className={`zoom-preset-btn ${currentZoom === preset ? 'active' : ''} ${preset === 150 ? 'recommended' : ''}`}
               onClick={() => onZoomChange(preset)}
             >
-              {preset}%
-              {preset === 150 && <span className="zoom-preset-star">★</span>}
+              {preset}%{preset === 150 && <span className="zoom-preset-star">★</span>}
             </button>
           ))}
         </div>
 
         <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
-          <button 
-            className="modal-btn secondary" 
+          <button
+            className="modal-btn secondary"
             onClick={() => onZoomChange(100)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
           >

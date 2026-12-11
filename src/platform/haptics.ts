@@ -6,10 +6,7 @@ import { isTauri } from './runtime';
 
 export type { HapticType };
 
-export async function triggerHaptic(
-  type: HapticType = 'light',
-  pattern?: number | number[],
-): Promise<void> {
+export async function triggerHaptic(type: HapticType = 'light', pattern?: number | number[]): Promise<void> {
   // Desktop has no vibration actuators.
   if (isTauri()) return;
 

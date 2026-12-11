@@ -69,4 +69,3 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
     </nav>
   );
 };
-

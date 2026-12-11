@@ -9,14 +9,14 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
       { hz: 60, maxFrameMs: 16.67 },
       { hz: 90, maxFrameMs: 11.11 },
       { hz: 120, maxFrameMs: 8.33 },
-      { hz: 144, maxFrameMs: 6.94 }
+      { hz: 144, maxFrameMs: 6.94 },
     ];
 
     for (const { hz, maxFrameMs } of refreshRates) {
       const computedMs = 1000 / hz;
       assert.ok(
         Math.abs(computedMs - maxFrameMs) < 0.05,
-        `Frame budget for ${hz}Hz should be ${maxFrameMs}ms, got ${computedMs.toFixed(2)}ms`
+        `Frame budget for ${hz}Hz should be ${maxFrameMs}ms, got ${computedMs.toFixed(2)}ms`,
       );
     }
   });
@@ -46,7 +46,7 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     assert.strictEqual(deltaSeconds, 615, 'Delta calculation captures the true 615 elapsed seconds');
     assert.ok(
       Math.abs(deltaSeconds * 1000 - physicalElapsed) < 1000,
-      'Timestamp delta calculation remains bounded within 1 second regardless of execution lag'
+      'Timestamp delta calculation remains bounded within 1 second regardless of execution lag',
     );
   });
 

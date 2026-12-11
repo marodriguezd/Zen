@@ -82,7 +82,10 @@ const entries = files.map((f) => ({
   commit,
   platform,
   artifact: f,
-  sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex'),
+  sha256: crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(dir, f)))
+    .digest('hex'),
   signing,
   builtAt,
 }));

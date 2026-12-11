@@ -6,7 +6,7 @@ import App from './App';
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>
+  </React.StrictMode>,
 );
 
 // Service worker registration (Block 4, audit finding 14): web only. The
@@ -15,10 +15,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 // and registering one could fail noisily — so registration is gated on the
 // page being served over http/https, and the virtual module is imported
 // lazily only in that case.
-if (
-  typeof window !== 'undefined' &&
-  (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-) {
+if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
   import('virtual:pwa-register')
     .then(({ registerSW }) => {
       registerSW({ immediate: true });

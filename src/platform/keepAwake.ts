@@ -39,8 +39,7 @@ export async function enableKeepAwake(): Promise<void> {
   if (
     typeof navigator !== 'undefined' &&
     'wakeLock' in navigator &&
-    (navigator as unknown as { wakeLock?: { request?: (kind: string) => Promise<unknown> } })
-      .wakeLock?.request
+    (navigator as unknown as { wakeLock?: { request?: (kind: string) => Promise<unknown> } }).wakeLock?.request
   ) {
     try {
       wakeLockSentinel = await (

@@ -39,11 +39,7 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
     const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
     const pubStart = desktop.indexOf('Publish to GitHub Release');
     assert.ok(pubStart !== -1, 'desktop publish step must exist');
-    assert.doesNotMatch(
-      desktop.slice(pubStart),
-      /continue-on-error/,
-      'desktop publish must fail the job on error',
-    );
+    assert.doesNotMatch(desktop.slice(pubStart), /continue-on-error/, 'desktop publish must fail the job on error');
   });
 
   it('R37. concurrent android/desktop uploads compose (disjoint asset sets)', () => {
@@ -58,8 +54,7 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
       assert.ok(yml.includes(sum), `${file} must publish platform-scoped ${sum}`);
       assert.ok(yml.includes(manifest), `${file} must publish platform-scoped ${manifest} manifest(s)`);
     }
-    const releaseLines = (yml) =>
-      yml.split('\n').filter((l) => /gh release (upload|create)/.test(l));
+    const releaseLines = (yml) => yml.split('\n').filter((l) => /gh release (upload|create)/.test(l));
     for (const line of [...releaseLines(android), ...releaseLines(desktop)]) {
       assert.doesNotMatch(
         line,
@@ -74,12 +69,20 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
     );
     // Binaries stay disjoint too: APKs only from android, DMG/MSI/AppImage only from desktop.
     assert.doesNotMatch(releaseLines(desktop).join('\n'), /\.apk/, 'desktop must never upload APKs');
-    assert.doesNotMatch(releaseLines(android).join('\n'), /\.(dmg|msi|AppImage)/, 'android must never upload desktop artifacts');
+    assert.doesNotMatch(
+      releaseLines(android).join('\n'),
+      /\.(dmg|msi|AppImage)/,
+      'android must never upload desktop artifacts',
+    );
   });
 
   it('R38. CI runs least privilege: read by default, write only to publish', () => {
     // Strip `#` comments: prose may name the grants, only YAML counts.
-    const code = (yml) => yml.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    const code = (yml) =>
+      yml
+        .split('\n')
+        .filter((l) => !/^\s*#/.test(l))
+        .join('\n');
     for (const file of ['.github/workflows/android.yml', '.github/workflows/desktop.yml']) {
       const yml = code(readProjectFile(file) || '');
       assert.match(
@@ -91,11 +94,7 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
     const desktop = code(readProjectFile('.github/workflows/desktop.yml') || '');
     const pubStart = desktop.indexOf('release-desktop:');
     assert.ok(pubStart !== -1, 'release-desktop job must exist');
-    assert.match(
-      desktop.slice(0, pubStart),
-      /contents:\s*read/,
-      'desktop build jobs must stay read-only',
-    );
+    assert.match(desktop.slice(0, pubStart), /contents:\s*read/, 'desktop build jobs must stay read-only');
     assert.doesNotMatch(
       desktop.slice(0, pubStart),
       /contents:\s*write/,
@@ -115,7 +114,11 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
 
   it('R39. CI installs are reproducible from the committed lockfile', () => {
     // Strip `#` comments: prose may name the avoided flag, only YAML counts.
-    const code = (yml) => yml.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    const code = (yml) =>
+      yml
+        .split('\n')
+        .filter((l) => !/^\s*#/.test(l))
+        .join('\n');
     for (const file of ['.github/workflows/android.yml', '.github/workflows/desktop.yml']) {
       const yml = code(readProjectFile(file) || '');
       const installs = yml.split('\n').filter((l) => /run:\s*pnpm install/.test(l));
