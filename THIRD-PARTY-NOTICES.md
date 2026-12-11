@@ -1,4 +1,4 @@
-# Third-party notices — Zen v1.0.4
+# Third-party notices — Zen v1.1.1
 
 Only factual, directly verifiable information. No legal conclusions are made
 here; the project owner is responsible for license compliance review.
@@ -52,15 +52,31 @@ which is the code the hub's integrated verification ran against.
 
 ## lucide-react (icon glyphs compiled into the app bundle)
 
-- Delivered via npm (`lucide-react`, `^1.24.0`); icon SVG paths are compiled
-  into the production bundle.
+- Delivered via npm (`lucide-react`, `^1.89.0` as pinned by the hub;
+  Bubble-Breathing's own manifest pins `^1.24.0`); icon SVG paths are
+  compiled into the production bundle.
 - Its published `package.json` declares `"license": "ISC"`.
 
 ## Runtime frameworks (not redistributed as source)
 
-React, Vite, Capacitor, and Electron are build/runtime dependencies resolved
+React, Vite, and Capacitor are build/runtime dependencies resolved
 from npm. Their respective license terms apply as published upstream; no
-vendored copies are carried in this repository.
+vendored copies are carried in this repository. (The desktop shell is
+Tauri v2 since the Dec 2026 migration; Electron is no longer used.)
+
+## Bundled soundscapes (audio files)
+
+- Files: `public/assets/ocean.mp3`, `public/assets/rain.mp3`,
+  `public/assets/whitenoise.mp3` (identical copies are also carried in
+  `Bubble-Breathing/public/assets/` and `Hydrocicle/public/assets/`).
+- `ocean.mp3` carries embedded ID3 metadata: title "08Ocean", artist
+  "Andrew Skeoch & Sarah Koschak", album "Listening Earth website
+  samples", comment "© Listening Earth 2007. All rights reserved". Its
+  redistribution terms are therefore **not** a free license; this is
+  recorded here factually and flagged in `fdroid/AUDIT.md` as the
+  blocker for F-Droid distribution.
+- `rain.mp3` and `whitenoise.mp3` carry no attribution metadata (only an
+  encoder tag); their provenance is not documented in this repository.
 
 ## Appendix — SIL Open Font License 1.1 (Outfit typeface)
 
