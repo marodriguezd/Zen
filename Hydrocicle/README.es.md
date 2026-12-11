@@ -47,7 +47,7 @@
 - **Experiencia de Usuario Premium**
     - **PWA Listo:** Instálalo en tu pantalla de inicio para una experiencia offline y a pantalla completa.
     - **Temas Oscuro y Claro:** Cambia entre layouts oscuros y claros con persistencia automática.
-    - **Soporte Multi-idioma:** Disponible en 7 idiomas: inglés, español, francés, italiano, alemán, portugués y chino simplificado.
+    - **Soporte Multi-idioma:** Disponible en 6 idiomas: inglés, español, francés, italiano, alemán y chino simplificado.
 
 ---
 

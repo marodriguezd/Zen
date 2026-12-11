@@ -39,7 +39,7 @@
 - **Experiencia de Usuario Premium**
     - **Listo para PWA:** Instálalo en tu pantalla de inicio para una experiencia tipo aplicación sin conexión.
     - **Persistencia:** Tus ajustes se guardan automáticamente.
-    - **Soporte Multilingüe:** Disponible en inglés, español, francés, italiano, alemán, portugués y chino simplificado.
+    - **Soporte Multilingüe:** Disponible en inglés, español, francés, italiano, alemán y chino simplificado.
     - **Diseño de Borde a Borde:** Layout totalmente responsivo optimizado para móviles.
 
 ## 📱 Cómo Instalar

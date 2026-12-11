@@ -46,8 +46,8 @@ Zen is organized into five tabs (`src/components/BottomNav.tsx`):
 ## 🎵 Audio, language, and safety
 
 - **432 Hz audio engine** (`src/services/zenAudioService.ts`): a Web Audio synthesizer generating singing-bowl and chime harmonics tuned to 432 Hz — no audio files needed for tones.
-- **7 languages**, fully localized: English, Spanish, French, German, Italian, Portuguese, and Simplified Chinese (`src/translations.ts`).
-- **Localized safety warnings** in all 7 languages: never practise breath holds or hyperventilation in water, while driving, or standing; never immerse alone in open water; consult a physician first with cardiovascular conditions, epilepsy, or pregnancy.
+- **6 languages**, fully localized: English, Spanish, French, German, Italian, and Simplified Chinese (`src/translations.ts`).
+- **Localized safety warnings** in all 6 languages: never practise breath holds or hyperventilation in water, while driving, or standing; never immerse alone in open water; consult a physician first with cardiovascular conditions, epilepsy, or pregnancy.
 
 ## 📱 Platforms
 

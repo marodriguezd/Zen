@@ -217,3 +217,8 @@ las 7 locales de la app con el icono real, borrador de receta en
 `fdroid/marodriguezd.zen.yml`, y `THIRD-PARTY-NOTICES.md` puesto al día
 (encabezado v1.1.1, fuera la referencia obsoleta a Electron, versión de
 lucide-react del hub corregida y sección factual de paisajes sonoros).
+
+*(Actualización posterior a esta auditoría: en diciembre de 2026 el
+conjunto de idiomas de la app pasó a ser cerrado —ES, EN, DE, FR, IT y
+ZH simplificado— y el portugués se eliminó de la app y de los metadatos
+fastlane, incluida la carpeta `pt-PT` creada por esta rama.)*

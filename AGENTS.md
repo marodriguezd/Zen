@@ -12,7 +12,7 @@ pnpm run gauntlet
 
 Etapas, en orden y fail-fast (`scripts/gauntlet.mjs`): **1** formato (Biome en modo check) · **2** lint (Biome, avisos = errores) · **3** tipos (`tsc -b` + `pnpm run typecheck:strict`) · **4** las tres suites · **5** `pnpm run validate` · **6** Rust en `src-tauri/` (`cargo fmt --check` + `cargo clippy -- -D warnings`; sin cargo en el PATH, la etapa falla con mensaje claro).
 
-Suites vigentes: funcional **95** · plataforma **26** · release **49**.
+Suites vigentes: funcional **97** · plataforma **26** · release **49**.
 
 CI (`.github/workflows/ci.yml`) ejecuta exactamente `pnpm run gauntlet` en cada PR y cada push a `main`, con permisos `contents: read`, Node 24 e instalación `pnpm install --frozen-lockfile`. Nada está hecho hasta que el guantelete pasa entero. Al extender las suites: la funcional se registra a mano en `TEST_TIERS` (`tests/runner.js`, nombres `^T[1-6]\.`); plataforma y release se auto-descubren en sus carpetas (nombres `^P\d+\.` / `^R\d+\.`).
 
@@ -28,6 +28,6 @@ CI (`.github/workflows/ci.yml`) ejecuta exactamente `pnpm run gauntlet` en cada 
 
 ## «Solo disciplina» (sin mecanismo, y no pasa nada por decirlo)
 
-1. La redacción exacta de los avisos de salud localizados (`safetyWarningShort` / `safetyWarningFull` en `src/translations.ts`, 7 idiomas): se revisa como texto médico. La cobertura funcional de los flujos que los muestran sí es test (**T4.S6**, **T4.S11**).
+1. La redacción exacta de los avisos de salud localizados (`safetyWarningShort` / `safetyWarningFull` en `src/translations.ts`, 6 idiomas): se revisa como texto médico. La cobertura funcional de los flujos que los muestran sí es test (**T4.S6**, **T4.S11**).
 2. Preservar los comentarios y las justificaciones arquitectónicas al editar código.
 3. El estado local y de agente vive en `.agents/` / `.opencode/` (ambos en `.gitignore`; solo que `.opencode/` no se versiona lo fija **R40**).

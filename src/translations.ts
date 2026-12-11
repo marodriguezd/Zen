@@ -160,7 +160,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua (piscinas, bañeras), conduciendo, de pie o manejando maquinaria. Nunca practiques inmersión en frío en solitario en aguas abiertas; sal del frío y respira con normalidad si sientes mareo, entumecimiento o malestar. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.',
     safetyAckBtn: 'Entendido',
-    aboutLicenseLabel: 'Licencia MIT • Código Abierto',
+    aboutLicenseLabel: 'Licencia GPL-3.0 • Código Abierto',
     aboutCreatedWith: 'Creado con',
     aboutForCommunity: 'para la comunidad de biohacking y respiración consciente.',
     aboutIndependentLabel:
@@ -343,7 +343,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Deep breathing with retention and extreme cold exposure induce powerful physiological effects. Never practice breath retention or hyperventilation in water, while driving, standing up, or operating machinery. Never practice cold immersion alone in open water; exit the cold and breathe normally if you feel dizzy, numb, or unwell. Consult a physician prior to practicing if you have cardiovascular conditions, epilepsy, or are pregnant. These techniques are not medical treatment.',
     safetyAckBtn: 'I Understand',
-    aboutLicenseLabel: 'MIT License • Open Source',
+    aboutLicenseLabel: 'GPL-3.0 License • Open Source',
     aboutCreatedWith: 'Made with',
     aboutForCommunity: 'for the biohacking and conscious breathing community.',
     aboutIndependentLabel:
@@ -525,7 +525,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       "La respiration profonde avec rétention et l'exposition au froid extrême provoquent des effets physiologiques puissants. Ne pratiquez jamais la rétention de souffle ni l'hyperventilation dans l'eau, en conduisant, debout ou en utilisant des machines. Ne pratiquez jamais l'immersion froide seul en eau libre ; sortez du froid et respirez normalement si vous ressentez des vertiges, des engourdissements ou un malaise. Consultez un médecin avant de pratiquer si vous souffrez de troubles cardiovasculaires, d'épilepsie ou si vous êtes enceinte. Ces techniques ne constituent pas un traitement médical.",
     safetyAckBtn: "J'ai compris",
-    aboutLicenseLabel: 'Licence MIT • Open Source',
+    aboutLicenseLabel: 'Licence GPL-3.0 • Open Source',
     aboutCreatedWith: 'Créé avec',
     aboutForCommunity: 'pour la communauté du biohacking et de la respiration consciente.',
     aboutIndependentLabel:
@@ -601,7 +601,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     startDayChallengeBtn: 'Tag starten',
     resetChallengeBtn: 'Challenge zurücksetzen',
     resetChallengeConfirm: 'Möchtest du die 20-Tage-Challenge auf Tag 1 zurücksetzen?',
-    retentionGraphTitle: 'Retention pro Runde',
+    retentionGraphTitle: 'Atemanhalten pro Runde',
     avgRetentionLabel: 'Durchschnitt',
     recentBreathingHistory: 'Atem-Verlauf',
     recentBreathingHistoryDesc: 'Apnoe-Aufschlüsselung Runde für Runde',
@@ -609,7 +609,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     expandRounds: 'Runden anzeigen',
     collapseRounds: 'Ausblenden',
     pushUpTitle: 'Apnoe-Liegestütz-Test',
-    pushUpDesc: 'Mache so viele Liegestütze wie möglich, während du nach dem Ausatmen die Luft anhältst.',
+    pushUpDesc: 'Mach so viele Liegestütze wie möglich, während du nach dem Ausatmen die Luft anhältst.',
     pushUpCountLabel: 'Absolvierte Liegestütze',
     startPushUpBtn: 'Test starten',
     recordPushUpBtn: 'Rekord speichern',
@@ -661,7 +661,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     badgeRetention2m: '2 Minuten Apnoe',
     badgeRetention2mDesc: 'Über 120 Sekunden Atemanhalten mit leerer Lunge',
     badgeRetention3m: '3-Minuten-Meister',
-    badgeRetention3mDesc: 'Über 180 Sekunden tiefe Retention',
+    badgeRetention3mDesc: 'Über 180 Sekunden tiefes Atemanhalten',
     badgePushUp: 'Apnoe-Kraft',
     badgePushUpDesc: 'Ersten Liegestütz-Test ohne Luft aufgezeichnet',
     badgeIcePlunge: 'Polarkrieger',
@@ -679,7 +679,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
       'Zen ist eine freie Open-Source-Plattform für bewusste Atemarbeit und progressive Kälteexposition, inspiriert von der Wim-Hof-Methode. Alles läuft zu 100 % offline auf deinem Gerät mit voller Privatsphäre.',
     aboutPillar1Title: 'Bubble Breathing',
     aboutPillar1Desc:
-      'Rhythmische Tiefenatmung, Apnoe-Retention und Erholung mit heiliger abgerundeter Sechseck-Geometrie.',
+      'Rhythmische Tiefenatmung, Atemanhalten und Erholung mit heiliger abgerundeter Sechseck-Geometrie.',
     aboutPillar2Title: 'HydroCycle',
     aboutPillar2Desc: 'Kontrasttherapie und Kälteanpassung mit harmonischen 432-Hz-Klängen und haptischem Feedback.',
     aboutPillar3Title: '20-Tage-Challenge',
@@ -707,7 +707,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Tiefes Atmen mit Atemanhalten und extreme Kälteexposition lösen starke physiologische Wirkungen aus. Übe Atemanhalten oder Hyperventilation niemals im Wasser, beim Autofahren, im Stehen oder beim Bedienen von Maschinen. Übe Kalttauchen niemals allein in offenem Wasser; verlasse die Kälte und atme normal, wenn dir schwindelig oder taub wird oder du dich unwohl fühlst. Konsultiere vor dem Üben einen Arzt, wenn du Herz-Kreislauf-Erkrankungen oder Epilepsie hast oder schwanger bist. Diese Techniken sind keine medizinische Behandlung.',
     safetyAckBtn: 'Verstanden',
-    aboutLicenseLabel: 'MIT-Lizenz • Open Source',
+    aboutLicenseLabel: 'GPL-3.0-Lizenz • Open Source',
     aboutCreatedWith: 'Erstellt mit',
     aboutForCommunity: 'für die Community für Biohacking und bewusstes Atmen.',
     aboutIndependentLabel:
@@ -888,7 +888,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       "La respirazione profonda con ritenzione e l'esposizione al freddo estremo inducono potenti effetti fisiologici. Non praticare mai ritenzione del respiro o iperventilazione in acqua, alla guida, in piedi o mentre usi macchinari. Non praticare mai l'immersione in acqua fredda da solo in acque aperte; esci dal freddo e respira normalmente se avverti vertigini, intorpidimento o malessere. Consulta un medico prima di praticare se soffri di patologie cardiovascolari, epilessia o sei in gravidanza. Queste tecniche non costituiscono un trattamento medico.",
     safetyAckBtn: 'Ho capito',
-    aboutLicenseLabel: 'Licenza MIT • Open Source',
+    aboutLicenseLabel: 'Licenza GPL-3.0 • Open Source',
     aboutCreatedWith: 'Creato con',
     aboutForCommunity: 'per la comunità del biohacking e della respirazione consapevole.',
     aboutIndependentLabel:
@@ -910,187 +910,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     heatmapNoneLabel: 'Nessuna sessione',
     challengeDayName: 'Giorno {day}',
     startChallengeDayLabel: 'Inizia il giorno {day}',
-  },
-  pt: {
-    zenTitle: 'Zen',
-    zenSubtitle: 'Hub de Bem-Estar e Vitalidade',
-    tabHub: 'Início',
-    tabBreathing: 'Respiração',
-    tabHydro: 'Duchas',
-    todayGoal: 'Rotina de Hoje',
-    habitsCompleted: 'concluído',
-    allHabitsDone: 'Excelente! Você completou sua rotina de hoje.',
-    breathingDone: 'Respiração concluída hoje',
-    breathingPending: 'Sessão de respiração pendente',
-    hydroDone: 'Ducha fria concluída hoje',
-    hydroPending: 'Ducha fria pendente',
-    combinedStreak: 'Sequência Ativa',
-    daysUnit: 'dias',
-    totalBreathingSessions: 'Sessões de respiração',
-    totalHydroSessions: 'Sessões de hidroterapia',
-    totalRetentionTime: 'Tempo total em apneia',
-    totalColdTime: 'Tempo total no frio',
-    quickStartTitle: 'Início Rápido',
-    bubbleDesc: 'Ciclos guiados de respiração profunda e retenção de ar.',
-    hydroDesc: 'Temporizador guiado de banhos de contraste e exposição ao frio.',
-    startBreathingBtn: 'Ir para Respiração',
-    startHydroBtn: 'Ir para Ducha',
-    recentActivityTitle: 'Atividade Recente',
-    noRecentActivity: 'Nenhuma sessão gravada ainda. Comece hoje sua primeira sessão!',
-    breathingSession: 'Sessão de Respiração',
-    hydroSession: 'Ducha de Contraste',
-    confirmExitTitle: 'Sair da sessão ativa?',
-    confirmExitMsg: 'Você tem um exercício em andamento. Deseja cancelar e voltar ao Hub?',
-    confirmExitBtn: 'Sair',
-    cancelBtn: 'Continuar',
-    zoomLabel: 'Escala / Zoom',
-    zoomDesc: 'Ajuste o tamanho visual do aplicativo.',
-    zoomReset: 'Redefinir',
-    zoomClose: 'Pronto',
-    tabChallenges: 'Desafios',
-    tabProgress: 'Progresso',
-    challengeTitle: 'Desafio de Banho Frio de 20 Dias',
-    challengeSubtitle: '4 semanas de adaptação progressiva à água fria',
-    prepPhaseTitle: 'Prepare-se para entrar',
-    prepCountdownSubtitle: 'Deixe o celular em um local seco. A água fria começa em...',
-    skipPrepBtn: 'Entrar agora',
-    week1Title: 'Semana 1: Adaptação',
-    week2Title: 'Semana 2: Resiliência',
-    week3Title: 'Semana 3: Fortaleza',
-    week4Title: 'Semana 4: Maestria',
-    dayLabel: 'Dia',
-    completedBadge: 'Concluído',
-    pendingBadge: 'Pendente',
-    startDayChallengeBtn: 'Iniciar Dia',
-    resetChallengeBtn: 'Reiniciar Desafio',
-    resetChallengeConfirm: 'Deseja reiniciar o Desafio de 20 Dias para o Dia 1?',
-    retentionGraphTitle: 'Retenção por Rodada',
-    avgRetentionLabel: 'Média',
-    recentBreathingHistory: 'Histórico de Respiração',
-    recentBreathingHistoryDesc: 'Detalhamento de apneia por rodada',
-    noBreathingHistoryYet: 'Nenhuma sessão de respiração registrada ainda.',
-    expandRounds: 'Ver rodadas',
-    collapseRounds: 'Ocultar',
-    pushUpTitle: 'Teste de Flexões em Apneia',
-    pushUpDesc: 'Faça o máximo de flexões que puder segurando a respiração após expirar.',
-    pushUpCountLabel: 'Flexões realizadas',
-    startPushUpBtn: 'Começar Teste',
-    recordPushUpBtn: 'Salvar Recorde',
-    freeShowerTitle: 'Banho Frio Livre',
-    contrastTitle: 'Banho de Contraste',
-    icePlungeTitle: 'Banho de Gelo (Cold Plunge)',
-    waterTempLabel: 'Temperatura da água',
-    waterTempOptional: 'Temperatura da água (opcional)',
-    clearTemp: 'Limpar temperatura',
-    targetRetentionLabel: 'Meta de apneia por rodada:',
-    recoveryDurationLabel: 'Inspiração de recuperação:',
-    advancedSettingsLabel: 'Configurações avançadas',
-    targetRetentionFree: 'Livre',
-    targetReachedNotice: 'Meta alcançada! Continue no seu ritmo',
-    targetGoalLabel: 'Meta',
-    horseStanceGuide: 'Postura do cavalo: respire suavemente e aqueça o corpo sem tremer.',
-    pacingToggleLabel: 'Ritmo 4s/6s',
-    pacingInhale: 'Inspire suavemente (4s)',
-    pacingExhale: 'Expire devagar e relaxe (6s)',
-    pacingActiveDesc: 'Ritmo 4s/6s ativo para acalmar o reflexo de choque térmico',
-    sensationTitle: 'Sensações corporais (opcional)',
-    sensation_tingling: 'Formigamento',
-    sensation_lightheaded: 'Cabeça leve',
-    sensation_calm: 'Paz profunda',
-    sensation_heat: 'Calor interno',
-    sensation_euphoria: 'Euforia',
-    coldSensationTitle: 'Resposta ao frio (opcional)',
-    sensation_no_shivering: 'Sem tremores',
-    sensation_core_control: 'Controle do core',
-    sensation_energized: 'Vigor total',
-    sensation_quiet_mind: 'Mente silenciosa',
-    heatmapTitle: 'Calendário de Vitalidade',
-    badgesTitle: 'Insígnias Hexagonais',
-    backupTitle: 'Backup e Privacidade',
-    exportBackupBtn: 'Exportar Backup (JSON)',
-    importBackupBtn: 'Restaurar Backup (JSON)',
-    importSuccessMsg: 'Dados restaurados com sucesso.',
-    copyBackupBtn: 'Copiar JSON',
-    copySuccessMsg: 'Backup JSON copiado para a área de transferência!',
-    shareBackupBtn: 'Compartilhar (JSON)',
-    pasteBackupBtn: 'Colar JSON',
-    mergeOptionLabel: 'Mesclar dados',
-    overwriteOptionLabel: 'Sobrescrever tudo',
-    badgeUnlockedToast: 'Nova insígnia desbloqueada!',
-    badgeFirstBreath: 'Primeiro Sopro',
-    badgeFirstBreathDesc: 'Concluiu sua primeira sessão de respiração rítmica',
-    badgeFirstIce: 'Primeiro Gelo',
-    badgeFirstIceDesc: 'Concluiu seu primeiro banho frio',
-    badgeRetention2m: '2 Minutos de Apneia',
-    badgeRetention2mDesc: 'Superou 120 segundos de retenção sem ar',
-    badgeRetention3m: 'Mestre dos 3 Minutos',
-    badgeRetention3mDesc: 'Superou 180 segundos de retenção profunda',
-    badgePushUp: 'Força em Apneia',
-    badgePushUpDesc: 'Registrou seu primeiro teste de flexões sem ar',
-    badgeIcePlunge: 'Guerreiro Polar',
-    badgeIcePlungeDesc: 'Concluiu uma imersão em banho de gelo',
-    badgeStreak7: 'Semana de Fogo',
-    badgeStreak7Desc: '7 dias consecutivos de prática ativa',
-    badgeStreak21: 'Hábito de Ferro',
-    badgeStreak21Desc: '21 dias consecutivos de disciplina',
-    badgeChallengeW1: 'Semana 1 Superada',
-    badgeChallengeW1Desc: 'Concluiu os primeiros 5 dias do desafio de banho frio',
-    badgeChallengeDone: 'Mestre do Frio',
-    badgeChallengeDoneDesc: 'Concluiu todos os 20 dias do desafio de banho frio',
-    aboutBtnTitle: 'Sobre o Zen',
-    aboutDesc:
-      'Zen é uma plataforma livre e open source projetada para a maestria da respiração consciente e exposição progressiva à água fria inspirada no Método Wim Hof. Tudo funciona 100% offline no seu dispositivo com privacidade total.',
-    aboutPillar1Title: 'Bubble Breathing',
-    aboutPillar1Desc: 'Respiração profunda rítmica, apneia de retenção e recuperação com geometria sagrada hexagonal.',
-    aboutPillar2Title: 'HydroCycle',
-    aboutPillar2Desc: 'Terapia de contraste e adaptação ao frio com avisos de áudio 432Hz e resposta tátil háptica.',
-    aboutPillar3Title: 'Desafio de 20 Dias',
-    aboutPillar3Desc: '4 semanas de adaptação progressiva a banhos frios de 15s a 60s com registro diário.',
-    aboutPillar4Title: 'Progresso e Flexões',
-    aboutPillar4Desc: 'Teste de flexões em apneia, mapa de calor de 28 dias e 10 insígnias hexagonais colecionáveis.',
-    aboutOfflineLabel: '100% Offline-first. Sem telemetria, sem contas obrigatórias e sem anúncios.',
-    phaseBreathing: 'Respiração',
-    phaseRetention: 'Apneia',
-    phaseRecovery: 'Recuperação',
-    viewChallengeBtn: 'Ver Desafio',
-    takeTestBtn: 'Fazer Teste',
-    bestRetentionLabel: 'Recorde de apneia',
-    importModeLabel: 'Modo de importação:',
-    copiedLabel: 'Copiado',
-    pasteBackupPlaceholder: 'Cole aqui o conteúdo JSON do seu backup...',
-    toggleThemeLabel: 'Alternar tema',
-    challengeDayInstruction:
-      'Tome banho quente normalmente. Ao terminar, mude para água fria e mantenha a calma por {seconds} segundos.',
-    pauseLabel: 'Pausa',
-    resumeLabel: 'Retomar',
-    safetyWarningTitle: 'Aviso de Saúde e Segurança',
-    safetyWarningShort:
-      'Nunca pratiques apneia nem hiperventilação dentro de água, a conduzir ou de pé: podes perder a consciência. Não mergulhes sozinho em água fria em águas abertas e sai do frio se sentires tonturas, dormência ou mal-estar. Se tiveres problemas cardiovasculares, epilepsia ou estiveres grávida, consulta um médico antes de praticar.',
-    safetyWarningFull:
-      'A respiração profunda com retenção e a exposição ao frio extremo induzem efeitos fisiológicos intensos. Nunca pratiques retenção da respiração nem hiperventilação dentro de água, a conduzir, de pé ou a operar máquinas. Nunca pratiques imersão em frio sozinho em águas abertas; sai do frio e respira normalmente se sentires tonturas, dormência ou mal-estar. Consulta um médico antes de praticar se tiveres problemas cardiovasculares, epilepsia ou estiveres grávida. Estas técnicas não constituem tratamento médico.',
-    safetyAckBtn: 'Entendido',
-    aboutLicenseLabel: 'Licença MIT • Código Aberto',
-    aboutCreatedWith: 'Criado com',
-    aboutForCommunity: 'para a comunidade de biohacking e respiração consciente.',
-    aboutIndependentLabel:
-      'Projeto independente sem afiliação com a Innerfire B.V. nem com Wim Hof. Prática sob a tua própria responsabilidade.',
-    pushUpApneaActive: 'Apneia ativa: {time}',
-    pushUpTapPerRep: 'TOCA POR CADA FLEXÃO!',
-    pushUpFinishedTitle: 'Excelente trabalho!',
-    pushUpResultCount: '{count} flexões',
-    pushUpApneaTime: 'Tempo em apneia: {seconds} segundos',
-    pushUpCloseBtn: 'Fechar e Ver Progresso',
-    badgeUnlockedLabel: 'Desbloqueado',
-    badgeProgressLabel: 'Progresso',
-    badgeUnitSession: 'sessão',
-    badgeUnitTest: 'teste',
-    badgeUnitBath: 'banho',
-    heatmapBothLabel: 'Respiração + Frio',
-    heatmapBreathLabel: 'Respiração',
-    heatmapColdLabel: 'Frio',
-    heatmapNoneLabel: 'Sem sessão',
-    challengeDayName: 'Dia {day}',
-    startChallengeDayLabel: 'Iniciar Dia {day}',
   },
   zh: {
     zenTitle: 'Zen',
@@ -1249,7 +1068,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       '深呼吸屏息与极端寒冷暴露会产生强烈的生理效应。切勿在水中、驾驶时、站立时或操作机械时进行屏息或过度换气。切勿独自在开放水域进行冷水浸泡;如感到头晕、麻木或不适,应离开寒冷环境并恢复正常呼吸。如患有心血管疾病、癫痫或处于孕期,请在练习前咨询医生。这些技巧不构成医疗手段。',
     safetyAckBtn: '我明白了',
-    aboutLicenseLabel: 'MIT 许可证 • 开源',
+    aboutLicenseLabel: 'GPL-3.0 许可证 • 开源',
     aboutCreatedWith: '用心为',
     aboutForCommunity: '生物黑客与意识呼吸社区而作。',
     aboutIndependentLabel: '独立项目,与 Innerfire B.V. 及 Wim Hof 无隶属关系。练习风险自担。',
@@ -1281,14 +1100,22 @@ declare global {
   }
 }
 
+// Closed language set: exactly ES, EN, DE, FR, IT and Simplified ZH.
+export const SUPPORTED_LANGUAGES: readonly string[] = ['es', 'en', 'fr', 'de', 'it', 'zh'];
+
+// A persisted language outside the closed set (e.g. a removed locale)
+// falls back to English instead of breaking the UI.
+export function normalizeLanguage(lang: string | null | undefined): string {
+  return lang && SUPPORTED_LANGUAGES.includes(lang) ? lang : 'en';
+}
+
 export function initAllTranslations() {
   const current = window.translations || {};
   const bubble = window.bubbleTranslations || {};
   const hydro = window.hydroTranslations || {};
-  const langs = ['es', 'en', 'fr', 'de', 'it', 'pt', 'zh'];
   const merged: Record<string, Record<string, string>> = {};
 
-  langs.forEach((lang) => {
+  SUPPORTED_LANGUAGES.forEach((lang) => {
     merged[lang] = {
       ...(bubble[lang] || {}),
       ...(hydro[lang] || {}),
@@ -1308,7 +1135,7 @@ export function getActiveTranslation(key: string, defaultVal: string): string {
       lang = JSON.parse(localStorage.getItem('bubbleBreathingConfig') || '{}').language;
     } catch (_) {}
   }
-  const activeLang = lang || 'es';
+  const activeLang = lang ? normalizeLanguage(lang) : 'es';
   return (
     window.translations?.[activeLang]?.[key] ||
     HUB_TRANSLATIONS[activeLang]?.[key] ||

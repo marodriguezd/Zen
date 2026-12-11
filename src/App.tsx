@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { initAllTranslations, HUB_TRANSLATIONS } from './translations';
+import { initAllTranslations, HUB_TRANSLATIONS, normalizeLanguage } from './translations';
 import { BottomNav, type TabType } from './components/BottomNav';
 import { NavigationRail } from './components/NavigationRail';
 import { Dashboard } from './components/Dashboard';
@@ -37,7 +37,8 @@ export function App() {
   const { stats } = useZenStats();
   const [activeTab, setActiveTab] = useState<TabType>('hub');
   const [currentLang, setCurrentLang] = useState<string>(() => {
-    return platformStorage.getItem('zen_language') || 'es';
+    const saved = platformStorage.getItem('zen_language');
+    return saved ? normalizeLanguage(saved) : 'es';
   });
   const [currentTheme, setCurrentTheme] = useState<string>(() => {
     return platformStorage.getItem('zen_theme') || 'dark';
@@ -124,7 +125,7 @@ export function App() {
   useEffect(() => {
     const handleSubappSync = (e: CustomEvent<{ language?: string; theme?: string; type?: string }>) => {
       if (e.detail?.language) {
-        setCurrentLang(e.detail.language);
+        setCurrentLang(normalizeLanguage(e.detail.language));
       }
       if (e.detail?.theme) {
         setCurrentTheme(e.detail.theme);

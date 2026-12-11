@@ -16,6 +16,15 @@ interface SettingsState {
   updateConfig: (updates: Partial<AppConfig>) => void;
 }
 
+// Closed language set: exactly ES, EN, DE, FR, IT and Simplified ZH.
+// A persisted language outside the set (e.g. a removed locale) falls
+// back to English instead of breaking the UI.
+const SUPPORTED_LANGUAGES = ['es', 'en', 'fr', 'de', 'it', 'zh'];
+const normalizeLanguage = (lang: string | null | undefined): string =>
+  lang && SUPPORTED_LANGUAGES.includes(lang) ? lang : 'en';
+const resolveLanguage = (lang: string | null | undefined): string =>
+  lang ? normalizeLanguage(lang) : 'es';
+
 export const SettingsContext = createContext<SettingsState | null>(null);
 
 export const SettingsProvider = ({ children }: { children: React.ReactNode }) => {
@@ -32,7 +41,7 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
           rounds: parsed.rounds || 1,
           volume: parsed.volume !== undefined ? parsed.volume : 0.5,
           soundscape: parsed.soundscape || 'none',
-          language: parsed.language || zenLang || 'es',
+          language: resolveLanguage(parsed.language || zenLang),
           theme: parsed.theme || zenTheme || 'dark',
           preset: parsed.preset || 'standard'
         };
@@ -46,7 +55,7 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
       rounds: 1,
       volume: 0.5,
       soundscape: 'none',
-      language: zenLang || 'es',
+      language: resolveLanguage(zenLang),
       theme: zenTheme || 'dark',
       preset: 'standard'
     };
@@ -56,8 +65,9 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
     setConfig(prev => {
       const next = { ...prev, ...updates };
       if (updates.language) {
-        localStorage.setItem('zen_language', updates.language);
-        window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { language: updates.language } }));
+        next.language = normalizeLanguage(updates.language);
+        localStorage.setItem('zen_language', next.language);
+        window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { language: next.language } }));
       }
       if (updates.theme) {
         localStorage.setItem('zen_theme', updates.theme);
@@ -72,7 +82,7 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
       const zenLang = localStorage.getItem('zen_language');
       const zenTheme = localStorage.getItem('zen_theme');
       setConfig(prev => {
-        const nextLang = zenLang || prev.language;
+        const nextLang = zenLang ? normalizeLanguage(zenLang) : prev.language;
         const nextTheme = zenTheme || prev.theme;
         if (nextLang !== prev.language || nextTheme !== prev.theme) {
           return { ...prev, language: nextLang, theme: nextTheme };
