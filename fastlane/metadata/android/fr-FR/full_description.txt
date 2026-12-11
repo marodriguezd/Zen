@@ -1,0 +1,10 @@
+Zen est une plateforme libre et open source conçue pour la maîtrise de la respiration consciente et l'exposition progressive au froid, inspirée de la méthode Wim Hof. Tout fonctionne 100 % hors ligne sur votre appareil, en toute confidentialité.
+
+• Bubble Breathing — Respiration profonde rythmique, apnée de rétention et récupération avec géométrie sacrée hexagonale.
+• HydroCycle — Thérapie par contraste et adaptation au froid avec repères audio 432 Hz et retour haptique.
+• Défi 20 Jours — 4 semaines de douches froides progressives de 15 s à 60 s avec suivi quotidien.
+• Progrès & Pompes — Test de pompes en apnée, carte thermique sur 28 jours et 10 badges hexagonaux à collectionner.
+
+Sans compte, sans télémétrie, sans analyse, sans publicité : la version Android ne déclare même pas l'autorisation INTERNET, et vos données ne quittent jamais l'appareil. Sauvegarde JSON exportable et importable incluse.
+
+Avis de santé : la respiration intense et l'exposition au froid sont des pratiques exigeantes. Ne pratiquez jamais l'apnée dans l'eau, en conduisant ou debout ; ne vous immergez jamais seul en eau libre ; consultez un médecin au préalable en cas d'affection cardiovasculaire, d'épilepsie ou de grossesse. Zen est une aide à l'entraînement, pas un avis médical. Logiciel libre sous licence MIT.

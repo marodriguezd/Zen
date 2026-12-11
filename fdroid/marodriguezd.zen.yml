@@ -1,0 +1,84 @@
+# BORRADOR de receta para fdroiddata — NO enviado (la submisión es un paso
+# posterior, fuera de la rama que preparó este fichero).
+# Auditoría completa en fdroid/AUDIT.md. Antes de abrir el MR contra
+# fdroiddata hay que: (1) resolver el bloqueo de ocean.mp3 descrito en la
+# auditoría, (2) pasar `fdroid lint` y una build real del buildserver —
+# nada de lo marcado como NO VERIFICADO se ha probado en la
+# infraestructura de F-Droid.
+Categories:
+  - Sports & Health
+License: MIT
+AuthorName: Miguel Ángel Rodríguez Dalí
+SourceCode: https://github.com/marodriguezd/Zen
+IssueTracker: https://github.com/marodriguezd/Zen/issues
+
+AutoName: Zen
+Summary: Wim Hof breathing & cold exposure hub. Offline, no accounts, no tracking.
+Description: |
+  Zen is a free, open-source, offline-first hub for the Wim Hof Method:
+  guided breathing and retention (Bubble Breathing), cold exposure and
+  contrast showers (HydroCycle), a 20-day cold shower challenge, an apnea
+  push-up test, and a vitality dashboard with a 28-day heatmap, badges and
+  JSON backup.
+
+  Privacy by construction: no accounts, no telemetry, no analytics, no
+  ads. The Android build does not even declare the INTERNET permission —
+  everything runs on your device and your data never leaves it.
+
+  Health notice: never practise breath holds in water, while driving, or
+  standing up; never immerse alone in open water; consult a physician
+  first with cardiovascular conditions, epilepsy, or pregnancy.
+
+RepoType: git
+Repo: https://github.com/marodriguezd/Zen.git
+
+Builds:
+  - versionName: 1.1.1
+    # versionCode propio del canal F-Droid: build.gradle lo lee de la
+    # variable de entorno BUILD_NUMBER (en GitHub Actions es el número de
+    # corrida), así que la receta lo fija aquí vía export. Debe crecer de
+    # forma monótona en cada versión nueva.
+    versionCode: 11100
+    commit: v1.1.1
+    subdir: android/app
+    sudo:
+      # NO VERIFICADO: el buildserver de F-Droid no trae Node 24 ni pnpm.
+      # El CLI de Capacitor 9 no arranca con Node < 24 (documentado en el
+      # repo: la APK de la v1.1.0 salió vacía por fijar Node 22), así que
+      # la receta necesita instalar un Node >= 24 y pnpm antes de compilar.
+      - apt-get update
+      - apt-get install -y nodejs npm
+    build:
+      - export BUILD_NUMBER=11100
+      # La firma release de build.gradle lee el keystore de variables de
+      # entorno; se genera uno desechable para que assembleRelease no
+      # falle por el keystore de desarrollo ausente. F-Droid descarta
+      # esta firma y firma la APK con su propia clave (sin actualización
+      # cruzada con la APK de GitHub; ver fdroid/AUDIT.md §4).
+      - keytool -genkeypair -keystore /tmp/fdroid-throwaway.jks -alias zen-dev -keyalg RSA -keysize 2048 -validity 3650 -storepass zen-dev-local -keypass zen-dev-local -dname "CN=fdroid-build"
+      - export KEYSTORE_FILE=/tmp/fdroid-throwaway.jks
+      - export KEYSTORE_PASSWORD=zen-dev-local
+      - export KEY_ALIAS=zen-dev
+      - export KEY_PASSWORD=zen-dev-local
+      - cd ../..
+      # NO VERIFICADO: fijar aquí la versión de pnpm que se valide contra
+      # el buildserver (el repo no la fija vía "packageManager").
+      - corepack enable
+      - corepack prepare pnpm@latest --activate
+      - pnpm install --frozen-lockfile
+      - pnpm run build
+      - pnpm exec cap sync android
+      # Guardián del propio repo: un APK sin el bundle web dentro es un
+      # build fallido (así salió vacía la APK de la v1.1.0).
+      - test -f android/app/src/main/assets/public/index.html
+      - cd android/app
+    gradle:
+      - yes
+    # Con el keystore desechable anterior, Gradle produce app-release.apk
+    # (firmada); F-Droid la re-firma con su clave al publicarla.
+    output: build/outputs/apk/release/app-release.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.1.1
+CurrentVersionCode: 11100

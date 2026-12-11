@@ -1,0 +1,13 @@
+Zen es un hub libre, open source y offline-first para el Método Wim Hof: respiración guiada y retención, exposición al frío y duchas de contraste, un reto de ducha fría de 20 días, un test de flexiones en apnea y un panel de vitalidad que lo registra todo.
+
+• Bubble Breathing — rondas de respiración rítmica, cronómetro de retención abierto con detección de marca personal, recuperaciones con apnea y registro de sensaciones tras cada ronda.
+• HydroCycle — protocolos de ducha de contraste (intervalos calor/frío) con ritmo guiado, respiración calmada durante las fases frías, registro de temperatura del agua (°C/°F) y modo a ciegas guiado por avisos de audio.
+• Reto de ducha fría de 20 días — objetivos diarios de 15 s a 60 s, cada día precedido de una comprobación de seguridad.
+• Test de flexiones en apnea — flexiones con el pulmón vacío, registradas contra tu historial de retenciones.
+• Progreso — mapa de calor de actividad de 28 días, historial completo de sesiones, 10 insignias de logro y copia de seguridad JSON exportable/importable: tus datos son tuyos.
+
+Privacidad por construcción: sin cuentas, sin telemetría, sin analíticas, sin anuncios. La build de Android ni siquiera declara el permiso INTERNET: todo funciona en tu dispositivo y tus datos de práctica nunca salen de él. Los paisajes sonoros y un motor de tonos a 432 Hz van empaquetados para su uso 100% offline. Interfaz en español, inglés, francés, alemán, italiano, portugués y chino simplificado.
+
+Aviso de salud: la respiración intensa y la exposición al frío son prácticas exigentes. Nunca practiques apneas ni ejercicios de respiración en el agua, conduciendo o de pie; nunca te sumerjas en solitario en aguas abiertas; y consulta antes a un médico si tienes afecciones cardiovasculares, epilepsia o estás embarazada. Zen es una ayuda de entrenamiento, no un consejo médico.
+
+Zen es software libre bajo licencia MIT. Código fuente: https://github.com/marodriguezd/Zen
