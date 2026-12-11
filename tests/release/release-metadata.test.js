@@ -11,7 +11,12 @@ describe('Release hardening — metadata, naming and version truth', () => {
     const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
     assert.strictEqual(conf?.identifier, 'com.marodriguezd.zen');
     assert.strictEqual(conf?.productName, 'Zen');
-    assert.strictEqual(pkg?.license, 'MIT');
+    assert.strictEqual(pkg?.license, 'GPL-3.0-only');
+    // The declared license and the shipped LICENSE file must agree:
+    // since the Dec 2026 relicense the file carries the GPL v3 text.
+    const licenseText = readProjectFile('LICENSE') || '';
+    assert.match(licenseText, /GNU GENERAL PUBLIC LICENSE/, 'LICENSE must carry the GPL text');
+    assert.match(licenseText, /Version 3, 29 June 2007/, 'LICENSE must be GPL Version 3');
     assert.strictEqual(pkg?.repository?.url, 'https://github.com/marodriguezd/Zen.git');
     assert.strictEqual(pkg?.homepage, 'https://github.com/marodriguezd/Zen');
     // Electron is gone: no builder block, no Electron entry point.
