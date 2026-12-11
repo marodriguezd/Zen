@@ -60,7 +60,7 @@ rtk pnpm run android:sync
 ```text
 Zen/
 ├── .agents/               # 🔒 Local agent memory, prompt history, scratchpads (GITIGNORED)
-├── .github/workflows/     # CI/CD pipelines (android.yml, desktop.yml, pages.yml)
+├── .github/workflows/     # CI/CD pipelines (ci.yml, android.yml, desktop.yml, pages.yml)
 ├── Bubble-Breathing/      # Vendored module (in-tree): Breathwork engine
 ├── Hydrocicle/            # Vendored module (in-tree): Cold exposure & contrast shower engine
 ├── android/               # Capacitor 9 native Android wrapper
@@ -88,6 +88,6 @@ Zen/
 
 - **Single Source of Truth**: `package.json` `"version"` (semver).
 - **Android Version**: [`android/app/build.gradle`](file:///android/app/build.gradle) `versionName` **must** match `package.json`.
-- **Git Tags**: Production releases trigger on `v*` tags (e.g. `v1.0.4`).
+- **Git Tags**: Production releases trigger on `v*` tags (e.g. `v1.1.1`).
 - **Concurrent CI Publishes**: Both `android.yml` and `desktop.yml` upload platform-scoped assets (`manifest-android.json`, `SHA256SUMS-android.txt` vs `manifest-*.json`, `SHA256SUMS-desktop.txt`) with race-safe clobbering to GitHub Releases.
 - **Signing**: Secrets provide production keys (`ANDROID_KEYSTORE_BASE64`); dev/ephemeral keystores are used automatically when secrets are absent. Never commit private keys or `.jks` files.
