@@ -117,4 +117,30 @@ describe('Release hardening — metadata, naming and version truth', () => {
       `ABOUT.md header must state v${pkg.version} (found: "${header}")`,
     );
   });
+
+  it('R47. Cargo.toml package version matches the package.json version', () => {
+    // The [package] version is the only version in Cargo.toml that is
+    // ours; dependency versions live in later sections and must not be
+    // mistaken for it. Keeping the two in step used to be «solo
+    // disciplina» — a bumped package.json with a stale Cargo.toml would
+    // have shipped a desktop binary stamped with the old version.
+    const cargo = readProjectFile('src-tauri/Cargo.toml') || '';
+    const section = cargo.split(/^\[/m)[1] || '';
+    const match = section.match(/^version\s*=\s*"([^"]+)"/m);
+    assert.ok(match, 'src-tauri/Cargo.toml must declare a [package] version');
+    assert.strictEqual(
+      match[1],
+      pkg?.version,
+      `Cargo.toml version (${match[1]}) must equal package.json version (${pkg?.version})`,
+    );
+  });
+
+  it('R48. CI runs the strict typecheck (typecheck:strict is wired, not just a script)', () => {
+    // The strict config covers the data boundary (zenStore + platform);
+    // the script existed for months without any workflow invoking it, so
+    // strict could rot silently while CI stayed green. The step must
+    // live in ci.yml, which runs on every PR and every push to main.
+    const ci = readProjectFile('.github/workflows/ci.yml') || '';
+    assert.match(ci, /typecheck:strict/, 'ci.yml must invoke the strict typecheck');
+  });
 });

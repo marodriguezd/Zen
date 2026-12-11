@@ -46,6 +46,9 @@ jobs:
       - name: Run Release Suite
         run: node tests/runner-release.js
 
+      - name: Run Strict Typecheck
+        run: pnpm run typecheck:strict
+
       - name: Build Web Application
         run: pnpm run build
 
