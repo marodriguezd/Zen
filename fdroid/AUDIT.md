@@ -142,12 +142,12 @@ Matices que la receta debe resolver:
   (`fdroid lint` / `fdroid build`) no se ha ejecutado; la receta es un
   borrador razonado, no una receta probada en su infraestructura.
 
-## 5. El bloqueo: `ocean.mp3` no es libre
+## 5. El bloqueo de audio — **RESUELTO** (rama `fix/soundscapes-libres`)
 
 Los tres paisajes sonoros empaquetados (`public/assets/`, con copias
-idénticas —mismo MD5— en `Bubble-Breathing/public/assets/` y
-`Hydrocicle/public/assets/`; la que entra en la APK es la del hub) tienen
-este estado:
+idénticas en `Bubble-Breathing/public/assets/` y
+`Hydrocicle/public/assets/`; la que entra en la APK es la del hub) tenían
+este estado al auditar:
 
 | Fichero | Evidencia | Estado |
 |---|---|---|
@@ -158,26 +158,37 @@ este estado:
 `ocean.mp3` es seleccionable por el usuario (paisaje «ocean» en la
 pantalla de configuración de Bubble-Breathing). F-Droid exige que **todo**
 lo que va en la APK sea software/contenido libre: una grabación «all
-rights reserved» lo incumple, y de hecho también compromete la
-redistribución de la APK de GitHub tal como está hoy — Miguel debería
-saberlo independientemente de F-Droid.
+rights reserved» lo incumplía, y de hecho también comprometía la
+redistribución de la APK de GitHub.
 
-No se ha tocado en esta rama porque no es un arreglo barato: sustituir el
-paisaje toca código del módulo vendored, textos y tests, y elegir la
-grabación sustituta (CC0/CC-BY o generada) es decisión de producto.
+**Resolución** (decisión de Miguel: sustituir por CC0 verificable y
+documentar/sustituir el resto; procedencia completa en
+`THIRD-PARTY-NOTICES.md`):
+
+- `ocean.mp3` → «Ocean-waves-binaural» de L.Finck (Freesound #636552),
+  **CC0 1.0**, bucle continuo y normalización con FFmpeg.
+- `rain.mp3` → «Gentle Rain from Window» de YostPeter (Freesound
+  #523405), **CC0 1.0**, mismo procesado.
+- `whitenoise.mp3` → generado por el proyecto con FFmpeg (`anoisesrc`),
+  sin material de terceros.
+
+Los tres ficheros nuevos no llevan metadatos de terceros (solo la
+etiqueta del codificador) y conservan nombres y rutas, así que ni el
+código ni los tests que los referencian cambian.
 
 ## 6. Veredicto: **VIABLE CON CAMBIOS**
 
 La parte técnica y de licencias de código está limpia (MIT/Apache-2.0/
 ISC/0BSD/OFL, cero rastreadores, sin permiso INTERNET, build desde fuente
-con herramientas libres). Bloquea el contenido de audio:
+con herramientas libres). El único bloqueante duro era el contenido de
+audio, ya resuelto (§5); quedan decisiones y fijados propios de la
+submisión:
 
 **Cambios requeridos antes de someter a fdroiddata:**
 
-1. **(Bloqueante)** Sustituir o eliminar `ocean.mp3` (y sus dos copias
-   vendored) por una grabación libre verificable (CC0/CC-BY con
-   atribución documentada) o generada por el proyecto; documentar la
-   procedencia de `rain.mp3` y `whitenoise.mp3` o sustituirlos igual.
+1. ~~**(Bloqueante)** Sustituir o eliminar `ocean.mp3`~~ — **HECHO** en
+   la rama `fix/soundscapes-libres`: los tres paisajes son ahora CC0
+   verificables o generados por el proyecto (ver §5).
 2. **(Receta)** Fijar `BUILD_NUMBER` = `versionCode` declarado y la
    versión de pnpm en la receta (borrador ya preparado en
    `fdroid/marodriguezd.zen.yml`).
