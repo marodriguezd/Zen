@@ -611,10 +611,10 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     assert.strictEqual(currentRound, 2);
   });
 
-  it('T4.S23: Full 7-language translation key parity across Hub, Bubble-Breathing, and HydroCycle (es, en, fr, de, it, pt, zh)', async () => {
+  it('T4.S23: Full 6-language translation key parity across Hub, Bubble-Breathing, and HydroCycle (es, en, fr, de, it, zh)', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const langs = ['es', 'en', 'fr', 'de', 'it', 'pt', 'zh'];
+    const langs = ['es', 'en', 'fr', 'de', 'it', 'zh'];
 
     const parseDict = (relPath) => {
       const txt = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
@@ -642,6 +642,127 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         const extra = [...dict[lang]].filter((k) => !baseKeys.has(k));
         assert.deepStrictEqual(extra, [], `${file} (${lang}) has extra keys not in es: ${extra.join(', ')}`);
       }
+    }
+  });
+
+  it('T4.S25: Placeholder parity across the 6 languages in Hub, Bubble-Breathing, and HydroCycle', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const langs = ['es', 'en', 'fr', 'de', 'it', 'zh'];
+
+    const parseValues = (relPath) => {
+      const txt = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+      const out = {};
+      for (const lang of langs) {
+        const re = new RegExp(`\\b${lang}:\\s*\\{([\\s\\S]*?)\\n\\s{2}\\}`, 'm');
+        const m = txt.match(re);
+        assert.ok(m, `${relPath} must define language block "${lang}"`);
+        const values = {};
+        const entryRe = /^\s{4}([a-zA-Z0-9_]+):\s*(?:'([^']*)'|"([^"]*)")/gm;
+        let e = entryRe.exec(m[1]);
+        while (e !== null) {
+          values[e[1]] = e[2] !== undefined ? e[2] : e[3];
+          e = entryRe.exec(m[1]);
+        }
+        out[lang] = values;
+      }
+      return out;
+    };
+
+    const placeholders = (s) => [...new Set([...s.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((x) => x[1]))].sort();
+
+    for (const file of [
+      'src/translations.ts',
+      'Bubble-Breathing/src/translations.js',
+      'Hydrocicle/src/translations.js',
+    ]) {
+      const dict = parseValues(file);
+      for (const key of Object.keys(dict.es)) {
+        assert.ok(key in dict.en, `${file}: key "${key}" must have a parseable value in es and en`);
+        const base = placeholders(dict.es[key]);
+        for (const lang of langs) {
+          assert.ok(key in dict[lang], `${file} (${lang}) is missing a parseable value for key "${key}"`);
+          assert.deepStrictEqual(
+            placeholders(dict[lang][key]),
+            base,
+            `${file} (${lang}) key "${key}" placeholders differ from es: ${JSON.stringify(placeholders(dict[lang][key]))} vs ${JSON.stringify(base)}`,
+          );
+        }
+      }
+    }
+  });
+
+  it('T4.S26: Closed language set — a persisted removed locale (pt) falls back to English', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { execFileSync } = await import('node:child_process');
+    const { createRequire } = await import('node:module');
+
+    // Transpile the real hub translations module with the project's own
+    // tsc CLI (same pattern as the Tier 5 store tests) and execute it
+    // against a stubbed localStorage/window.
+    const root = process.cwd();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-i18n-'));
+    const inFile = path.join(dir, 'translations.ts');
+    fs.writeFileSync(inFile, fs.readFileSync(path.join(root, 'src/translations.ts'), 'utf8'));
+    execFileSync(
+      path.join(root, 'node_modules', '.bin', 'tsc'),
+      [
+        inFile,
+        '--module',
+        'commonjs',
+        '--target',
+        'es2020',
+        '--esModuleInterop',
+        '--skipLibCheck',
+        '--noCheck',
+        '--ignoreConfig',
+        '--outDir',
+        dir,
+      ],
+      { stdio: 'pipe' },
+    );
+    const require2 = createRequire(path.join(dir, 'translations.js'));
+    const mod = require2(path.join(dir, 'translations.js'));
+
+    assert.deepStrictEqual([...mod.SUPPORTED_LANGUAGES], ['es', 'en', 'fr', 'de', 'it', 'zh']);
+    assert.strictEqual(mod.normalizeLanguage('pt'), 'en');
+    assert.strictEqual(mod.normalizeLanguage('xx'), 'en');
+    assert.strictEqual(mod.normalizeLanguage(null), 'en');
+    assert.strictEqual(mod.normalizeLanguage('de'), 'de');
+    assert.strictEqual(mod.normalizeLanguage('zh'), 'zh');
+
+    const store = new Map();
+    globalThis.window = {};
+    globalThis.localStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    };
+    try {
+      store.set('zen_language', 'pt');
+      assert.strictEqual(
+        mod.getActiveTranslation('tabChallenges', 'FALLBACK'),
+        mod.HUB_TRANSLATIONS.en.tabChallenges,
+        'persisted pt must resolve to English strings',
+      );
+      store.set('zen_language', 'de');
+      assert.strictEqual(
+        mod.getActiveTranslation('tabChallenges', 'FALLBACK'),
+        mod.HUB_TRANSLATIONS.de.tabChallenges,
+        'a supported persisted language must be honoured',
+      );
+      store.delete('zen_language');
+      assert.strictEqual(
+        mod.getActiveTranslation('tabChallenges', 'FALLBACK'),
+        mod.HUB_TRANSLATIONS.es.tabChallenges,
+        'no persisted language keeps the historical Spanish default',
+      );
+    } finally {
+      delete globalThis.window;
+      delete globalThis.localStorage;
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 
