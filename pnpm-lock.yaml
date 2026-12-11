@@ -46,8 +46,8 @@ importers:
         specifier: ^2
         version: 2.13.0
       '@types/node':
-        specifier: ^22.20.7
-        version: 22.20.7
+        specifier: ^24.19.4
+        version: 24.19.4
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -56,16 +56,16 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2))
+        version: 6.3.1(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2))
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
         specifier: ^8.4.2
-        version: 8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2)
+        version: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2)
       vite-plugin-pwa:
         specifier: ^2.0.0
-        version: 2.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1)
+        version: 2.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1)
       workbox-window:
         specifier: ^7.4.1
         version: 7.4.1
@@ -1662,11 +1662,11 @@ packages:
   '@types/node@22.20.1':
     resolution: {integrity: sha512-EANqOCF9QFyra+4pfxUcX9STKJpCLjMbObVzljIJomAWSnuSIEAvyzEU53GaajbXJEgdh0iEcPL+DGvpUd4k1Q==}
 
-  '@types/node@22.20.7':
-    resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
-
   '@types/node@24.19.1':
     resolution: {integrity: sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ==}
+
+  '@types/node@24.19.4':
+    resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
 
   '@types/react-dom@19.2.7':
     resolution: {integrity: sha512-I8bPpDLcHBv1qiIiXDCy71Rt8eQDKJP0sMSWJphDdAcdqiJ1sGpZamavoEIRZmYzjia9LuEb2HlYdDpmoENpvQ==}
@@ -4760,17 +4760,17 @@ snapshots:
 
   '@types/fs-extra@8.1.5':
     dependencies:
-      '@types/node': 22.20.7
+      '@types/node': 24.19.4
 
   '@types/node@22.20.1':
     dependencies:
       undici-types: 6.21.0
 
-  '@types/node@22.20.7':
-    dependencies:
-      undici-types: 6.21.0
-
   '@types/node@24.19.1':
+    dependencies:
+      undici-types: 7.24.6
+
+  '@types/node@24.19.4':
     dependencies:
       undici-types: 7.24.6
 
@@ -4880,10 +4880,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2)
+      vite: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2)
 
   '@xmldom/xmldom@0.9.12': {}
 
@@ -6316,12 +6316,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-pwa@2.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1):
+  vite-plugin-pwa@2.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1):
     dependencies:
       debug: 4.4.3(supports-color@11.0.0)
       pretty-bytes: 6.1.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2)
+      vite: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2)
       workbox-build: 7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0)
       workbox-window: 7.4.1
     transitivePeerDependencies:
@@ -6353,7 +6353,7 @@ snapshots:
       lightningcss: 1.33.0
       terser: 5.51.2
 
-  vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(terser@5.51.2):
+  vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(terser@5.51.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6361,7 +6361,7 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.7
+      '@types/node': 24.19.4
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0

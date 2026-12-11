@@ -38,7 +38,7 @@ describe('Release hardening — block 3: signing guard, generated notes, no tele
     assert.ok(logsAt !== -1, 'pipeline logs must be uploaded as a workflow artifact instead');
     const logsStep = android.slice(logsAt, logsAt + 700);
     assert.match(logsStep, /if:\s*always\(\)/, 'log upload must run even when the build fails');
-    assert.match(logsStep, /actions\/upload-artifact@v4/, 'logs must use upload-artifact');
+    assert.match(logsStep, /actions\/upload-artifact@v7/, 'logs must use upload-artifact');
     assert.match(logsStep, /retention-days:\s*7/, 'log retention must be bounded (7 days)');
   });
 

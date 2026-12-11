@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
@@ -86,7 +86,7 @@ jobs:
         run: node scripts/release-meta.mjs --tag=${{ github.ref_name }}
 
       - name: Setup Java JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
           java-version: '21'
@@ -229,7 +229,7 @@ jobs:
       - name: Upload APK as Workflow Artifact
         id: upload_apk
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Zen-Android-APK
           path: |
@@ -271,7 +271,7 @@ jobs:
 
       - name: Upload pipeline logs as workflow artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-pipeline-logs
           path: |
@@ -296,12 +296,12 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository (scripts only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
       - name: Download built APK artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Zen-Android-APK
           path: build-output
