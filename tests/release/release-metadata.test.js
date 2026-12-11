@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile } from '../helpers/test-utils.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PROJECT_ROOT, readProjectFile } from '../helpers/test-utils.js';
 
 describe('Release hardening — metadata, naming and version truth', () => {
   const pkg = JSON.parse(readProjectFile('package.json') || '{}');
@@ -128,12 +130,55 @@ describe('Release hardening — metadata, naming and version truth', () => {
     );
   });
 
-  it('R48. CI runs the strict typecheck (typecheck:strict is wired, not just a script)', () => {
+  it('R48. CI runs the gauntlet, and the gauntlet runs the strict typecheck', () => {
     // The strict config covers the data boundary (zenStore + platform);
     // the script existed for months without any workflow invoking it, so
-    // strict could rot silently while CI stayed green. The step must
-    // live in ci.yml, which runs on every PR and every push to main.
+    // strict could rot silently while CI stayed green. Since the gauntlet
+    // landed, ci.yml runs exactly `pnpm run gauntlet` — so the invariant
+    // moved one level down: ci.yml must invoke the gauntlet AND the
+    // gauntlet itself must invoke typecheck:strict as its types stage.
     const ci = readProjectFile('.github/workflows/ci.yml') || '';
-    assert.match(ci, /typecheck:strict/, 'ci.yml must invoke the strict typecheck');
+    assert.match(ci, /pnpm run gauntlet/, 'ci.yml must run the gauntlet (pnpm run gauntlet)');
+    const gauntlet = readProjectFile('scripts/gauntlet.mjs') || '';
+    assert.ok(gauntlet.length > 0, 'scripts/gauntlet.mjs must exist');
+    assert.match(gauntlet, /typecheck:strict/, 'scripts/gauntlet.mjs must invoke typecheck:strict');
+  });
+
+  it('R49. AGENTS.md cites the live suite counts (manual sync is mechanized)', () => {
+    // The counts are computed with each runner's own rule, over the same
+    // file set each runner executes:
+    //  - functional: the files hand-listed in TEST_TIERS of tests/runner.js,
+    //    counting declarations whose name matches ^T[1-6]\.
+    //  - platform / release: every *.test.js in the suite directory,
+    //    counting declarations matching ^P\d+\. / ^R\d+\.
+    // If a suite grows or shrinks, AGENTS.md must be updated in the same
+    // change — that is what turns "keep the manual in sync" from
+    // «solo disciplina» into a mechanism.
+    const countDecls = (files, namePattern) => {
+      const re = new RegExp(`(?:^|\\n)\\s*(?:it|test)\\(\\s*['"\`]${namePattern}`, 'g');
+      return files.reduce((n, f) => n + [...(readProjectFile(f) || '').matchAll(re)].length, 0);
+    };
+    const runnerSrc = readProjectFile('tests/runner.js') || '';
+    const functionalFiles = [...runnerSrc.matchAll(/path\.join\(__dirname, '([^']+)'\)/g)].map((m) => `tests/${m[1]}`);
+    assert.ok(functionalFiles.length > 0, 'TEST_TIERS file list must be parseable from tests/runner.js');
+    const suiteDir = (dir) =>
+      fs
+        .readdirSync(path.join(PROJECT_ROOT, dir))
+        .filter((f) => f.endsWith('.test.js'))
+        .map((f) => `${dir}/${f}`);
+    const live = {
+      functional: countDecls(functionalFiles, 'T[1-6]\\.'),
+      platform: countDecls(suiteDir('tests/platform'), 'P\\d+\\.'),
+      release: countDecls(suiteDir('tests/release'), 'R\\d+\\.'),
+    };
+    const manual = readProjectFile('AGENTS.md') || '';
+    const cited = manual.match(/funcional \*\*(\d+)\*\* · plataforma \*\*(\d+)\*\* · release \*\*(\d+)\*\*/);
+    assert.ok(cited, 'AGENTS.md must cite the suite counts as «funcional **N** · plataforma **N** · release **N**»');
+    const citedCounts = { functional: Number(cited[1]), platform: Number(cited[2]), release: Number(cited[3]) };
+    assert.deepStrictEqual(
+      citedCounts,
+      live,
+      `AGENTS.md counts ${JSON.stringify(citedCounts)} != live suite counts ${JSON.stringify(live)} — update the manual in the same change`,
+    );
   });
 });
