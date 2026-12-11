@@ -1,0 +1,10 @@
+Zen ist eine freie Open-Source-Plattform für bewusste Atemarbeit und progressive Kälteexposition, inspiriert von der Wim-Hof-Methode. Alles läuft zu 100 % offline auf deinem Gerät mit voller Privatsphäre.
+
+• Bubble Breathing — Rhythmische Tiefenatmung, Apnoe-Retention und Erholung mit heiliger abgerundeter Sechseck-Geometrie.
+• HydroCycle — Kontrasttherapie und Kälteanpassung mit harmonischen 432-Hz-Klängen und haptischem Feedback.
+• 20-Tage-Challenge — 4 Wochen progressive kalte Duschen von 15s bis 60s mit täglicher Kalenderverfolgung.
+• Fortschritt & Liegestütze — Apnoe-Liegestütz-Test, 28-Tage-Aktivitäts-Heatmap und 10 sammelbare sechseckige Abzeichen.
+
+Keine Konten, keine Telemetrie, keine Analysen, keine Werbung: Die Android-Version deklariert nicht einmal die INTERNET-Berechtigung, und deine Daten verlassen das Gerät nie. JSON-Backup zum Exportieren und Importieren inklusive.
+
+Gesundheitshinweis: Atemarbeit und Kälteexposition sind anspruchsvolle Praktiken. Übe Atemanhalten niemals im Wasser, beim Fahren oder im Stehen, tauche nie allein in offenen Gewässern und sprich vorher mit einem Arzt bei Herz-Kreislauf-Erkrankungen, Epilepsie oder Schwangerschaft. Zen ist eine Trainingshilfe, keine medizinische Beratung. Freie Software unter der MIT-Lizenz.

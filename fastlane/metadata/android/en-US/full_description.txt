@@ -1,0 +1,13 @@
+Zen is a free, open-source, offline-first hub for the Wim Hof Method: guided breathing and retention, cold exposure and contrast showers, a 20-day cold shower challenge, an apnea push-up test, and a vitality dashboard that tracks it all.
+
+• Bubble Breathing — rhythmic breathing rounds, an open retention stopwatch with personal-best detection, recovery breath holds, and post-round somatic check-ins.
+• HydroCycle — contrast shower protocols (hot/cold intervals) with guided pacing, calming breath during cold phases, water temperature logging (°C/°F), and an eyes-free blind mode guided by audio cues.
+• 20-day cold shower challenge — daily targets progress from 15 s to 60 s, each day gated by a safety check.
+• Apnea push-up test — push-ups performed on an empty-lung breath hold, recorded against your retention history.
+• Progress — a 28-day activity heatmap, full session history, 10 achievement badges, and JSON backup export/import so your data is yours.
+
+Privacy by construction: no accounts, no telemetry, no analytics, no ads. The Android build does not even declare the INTERNET permission — everything runs on your device and your practice data never leaves it. Soundscapes and a 432 Hz tone engine are bundled for fully offline use. Interface in English, Spanish, French, German, Italian, Portuguese, and Simplified Chinese.
+
+Health notice: breathwork and cold exposure are demanding practices. Never practise breath holds or breathing exercises in water, while driving, or standing up; never immerse yourself alone in open water; and consult a physician first if you have cardiovascular conditions, epilepsy, or are pregnant. Zen is a training aid, not medical advice.
+
+Zen is free software under the MIT license. Source code: https://github.com/marodriguezd/Zen
