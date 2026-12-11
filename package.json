@@ -45,22 +45,22 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.1",
     "@capacitor/haptics": "^9.0.0",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-os": "^2",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-os": "^2"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",
-    "@types/node": "^22.20.7",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",
-    "workbox-window": "^7.4.1",
-    "@tauri-apps/cli": "^2"
+    "workbox-window": "^7.4.1"
   }
 }

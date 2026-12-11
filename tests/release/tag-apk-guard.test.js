@@ -212,7 +212,7 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
       'manual-dispatch input must not select a publish target',
     );
     // Branch builds still ship the APK as a CI workflow artifact for testing.
-    assert.match(yml, /uses:\s*actions\/upload-artifact@v4/, 'dev APKs remain available as CI artifacts');
+    assert.match(yml, /uses:\s*actions\/upload-artifact@v7/, 'dev APKs remain available as CI artifacts');
   });
 
   it('R33. Android versionName is the product version; versionCode stays monotonic', () => {
