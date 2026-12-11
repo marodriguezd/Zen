@@ -85,7 +85,7 @@ check(bundleTargets.includes('dmg'), 'Tauri bundle targets must include dmg');
 check(bundleTargets.includes('msi'), 'Tauri bundle targets must include msi');
 check(bundleTargets.includes('appimage'), 'Tauri bundle targets must include appimage');
 // Release metadata: repository / homepage / license / version source of truth
-check(pkg?.license === 'MIT', 'package.json license must be MIT');
+check(pkg?.license === 'GPL-3.0-only', 'package.json license must be GPL-3.0-only');
 check(
   pkg?.repository?.url === 'https://github.com/marodriguezd/Zen.git',
   'package.json repository must point at marodriguezd/Zen',

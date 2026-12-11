@@ -10,7 +10,7 @@
   [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
   [![Tauri](https://img.shields.io/badge/Tauri-Desktop-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
   [![Made With](https://img.shields.io/badge/Made%20With-React%2019%20%2B%20Vite%20%2B%20TS-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+  [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
   [Overview](#-overview) • [Downloads](#-multiplatform-downloads-v100) • [Features](#-features) • [Architecture](#-architecture--tech-stack) • [Legal Notice](#%EF%B8%8F-legal-notice--trademark-disclaimer) • [License](#-license)
 
@@ -181,4 +181,4 @@ pnpm dev
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is free and open-source software, available under the [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). The vendored Bubble-Breathing and Hydrocicle modules keep their own Apache-2.0 license (see `THIRD-PARTY-NOTICES.md`).

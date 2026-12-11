@@ -8,7 +8,7 @@
   [![Última Versión](https://img.shields.io/github/v/release/marodriguezd/Zen?color=4ca1af&label=Android%20APK)](https://github.com/marodriguezd/Zen/releases/latest)
   [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
   [![Hecho con](https://img.shields.io/badge/Hecho%20con-React%2019%20%2B%20Vite%20%2B%20TS-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-  [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg)](LICENSE)
+  [![Licencia: GPL v3](https://img.shields.io/badge/Licencia-GPL_v3-blue.svg)](LICENSE)
 
   [Descripción](#-descripción) • [Descargar APK](#-descargar-e-instalar-en-android) • [Características](#-características) • [Arquitectura 5 Pestañas](#-arquitectura-de-5-pestañas) • [Aviso Legal](#%EF%B8%8F-aviso-legal-y-descargo-de-marcas) • [Licencia](#-licencia)
 
@@ -115,4 +115,4 @@ pnpm dev
 
 ## 📄 Licencia
 
-Este proyecto es de código abierto bajo la [Licencia MIT](LICENSE).
+Este proyecto es software libre y de código abierto bajo la [Licencia Pública General GNU v3.0](LICENSE) (GPL-3.0-only). Los módulos vendored Bubble-Breathing e Hydrocicle conservan su propia licencia Apache-2.0 (ver `THIRD-PARTY-NOTICES.md`).
