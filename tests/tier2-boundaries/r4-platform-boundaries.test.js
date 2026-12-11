@@ -15,7 +15,7 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
           // Simulate Capacitor plugin throwing error (e.g. running in browser)
           capacitorFailed = true;
           throw new Error('Capacitor KeepAwake plugin not implemented on web');
-        } catch (err) {
+        } catch (_err) {
           // Fallback to Web WakeLock API
           if (typeof navigator !== 'undefined' && 'wakeLock' in navigator) {
             await navigator.wakeLock.request('screen');
@@ -40,11 +40,11 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       const enableKeepAwakeResilient = async () => {
         try {
           throw new Error('Capacitor unavailable');
-        } catch (err) {
+        } catch (_err) {
           if (typeof navigator !== 'undefined' && 'wakeLock' in navigator) {
             try {
               await navigator.wakeLock.request('screen');
-            } catch (e) {
+            } catch (_e) {
               // Silently handle error so exercise session doesn't abort
               return false;
             }
@@ -70,7 +70,7 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       const safeParseConfig = (key) => {
         try {
           return JSON.parse(env.localStorage.getItem(key) || '{}');
-        } catch (e) {
+        } catch (_e) {
           return {};
         }
       };
@@ -78,7 +78,11 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       const bubbleCfg = safeParseConfig('bubbleBreathingConfig');
       const hydroCfg = safeParseConfig('hydrocicleConfig');
 
-      assert.deepStrictEqual(bubbleCfg, {}, 'Malformed JSON in bubbleBreathingConfig should safely return empty object');
+      assert.deepStrictEqual(
+        bubbleCfg,
+        {},
+        'Malformed JSON in bubbleBreathingConfig should safely return empty object',
+      );
       assert.deepStrictEqual(hydroCfg, {}, 'Malformed JSON in hydrocicleConfig should safely return empty object');
     } finally {
       env.cleanup();
@@ -122,9 +126,11 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
 
       const dateSet = new Set();
       for (const entry of history) {
-        if (!entry || !entry.date) continue;
+        if (!entry?.date) continue;
         const d = new Date(entry.date);
-        dateSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        dateSet.add(
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+        );
       }
 
       const checkDate = new Date(today);
@@ -160,6 +166,10 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
       hugeHistory.push({ date: walkDate.getTime() });
       walkDate.setDate(walkDate.getDate() - 1);
     }
-    assert.strictEqual(calculateStreak(hugeHistory), 10000, 'Calculates 10,000 days streak accurately without overflow');
+    assert.strictEqual(
+      calculateStreak(hugeHistory),
+      10000,
+      'Calculates 10,000 days streak accurately without overflow',
+    );
   });
 });

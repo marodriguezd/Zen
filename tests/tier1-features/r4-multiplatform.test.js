@@ -10,7 +10,7 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
     assert.match(
       viteConfig,
       /base:\s*['"]\.\/['"]/i,
-      'vite.config.ts must set base: "./" so asset paths resolve relatively in locally-served packaged bundles (Tauri/Capacitor)'
+      'vite.config.ts must set base: "./" so asset paths resolve relatively in locally-served packaged bundles (Tauri/Capacitor)',
     );
   });
 
@@ -20,13 +20,9 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
     assert.match(
       capConfig,
       /appId:\s*['"]com\.marodriguezd\.zen['"]/i,
-      'capacitor.config.ts must set appId to "com.marodriguezd.zen"'
+      'capacitor.config.ts must set appId to "com.marodriguezd.zen"',
     );
-    assert.match(
-      capConfig,
-      /webDir:\s*['"]dist['"]/i,
-      'capacitor.config.ts must set webDir to "dist"'
-    );
+    assert.match(capConfig, /webDir:\s*['"]dist['"]/i, 'capacitor.config.ts must set webDir to "dist"');
   });
 
   it('T1.R4.3: Tauri desktop environment must be scaffolded with packaging scripts and shell entries', () => {
@@ -35,30 +31,18 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
     const packageJsonRaw = readProjectFile('package.json') || '{}';
     const pkg = JSON.parse(packageJsonRaw);
 
-    const hasTauriDev = Boolean(pkg.scripts && pkg.scripts['tauri:dev']);
-    const hasTauriBuild = Boolean(pkg.scripts && pkg.scripts['tauri:build']);
+    const hasTauriDev = Boolean(pkg.scripts?.['tauri:dev']);
+    const hasTauriBuild = Boolean(pkg.scripts?.['tauri:build']);
     const hasShellConfig = fileExists('src-tauri/tauri.conf.json');
     const hasShellEntry = fileExists('src-tauri/src/lib.rs');
 
-    assert.ok(
-      hasTauriDev,
-      'package.json must contain "tauri:dev" script for PC desktop development'
-    );
-    assert.ok(
-      hasTauriBuild,
-      'package.json must contain "tauri:build" script for PC desktop packaging'
-    );
-    assert.ok(
-      hasShellConfig,
-      'src-tauri/tauri.conf.json must exist as the Tauri shell configuration'
-    );
-    assert.ok(
-      hasShellEntry,
-      'src-tauri/src/lib.rs must exist as the Tauri shell entry'
-    );
+    assert.ok(hasTauriDev, 'package.json must contain "tauri:dev" script for PC desktop development');
+    assert.ok(hasTauriBuild, 'package.json must contain "tauri:build" script for PC desktop packaging');
+    assert.ok(hasShellConfig, 'src-tauri/tauri.conf.json must exist as the Tauri shell configuration');
+    assert.ok(hasShellEntry, 'src-tauri/src/lib.rs must exist as the Tauri shell entry');
     assert.ok(
       !fileExists('electron/main.cjs') && !fileExists('electron/preload.cjs'),
-      'the Electron main/preload pair must be gone'
+      'the Electron main/preload pair must be gone',
     );
   });
 
@@ -72,23 +56,14 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
 
       // Verify the code handles the Tauri desktop command bridge
       const handlesTauri = /tauriBridge\.setKeepAwake|set_keep_awake/i.test(keepAwakeCode);
-      assert.ok(
-        handlesTauri,
-        'keepAwake.ts must support the Tauri set_keep_awake command bridge'
-      );
+      assert.ok(handlesTauri, 'keepAwake.ts must support the Tauri set_keep_awake command bridge');
 
       // Verify Web Screen Wake Lock fallback is present
       const handlesWeb = /wakeLock/i.test(keepAwakeCode);
-      assert.ok(
-        handlesWeb,
-        'keepAwake.ts must support Web Screen Wake Lock API fallback'
-      );
+      assert.ok(handlesWeb, 'keepAwake.ts must support Web Screen Wake Lock API fallback');
 
       // Verify the facade still exposes the cascade
-      assert.ok(
-        /enableKeepAwake/.test(nativeServiceCode),
-        'nativeService.ts must re-export enableKeepAwake'
-      );
+      assert.ok(/enableKeepAwake/.test(nativeServiceCode), 'nativeService.ts must re-export enableKeepAwake');
     } finally {
       env.cleanup();
     }
@@ -100,16 +75,10 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
 
     // Verify triggerHaptic implementation or abstraction
     const hasHapticFn = /triggerHaptic/i.test(nativeServiceCode);
-    assert.ok(
-      hasHapticFn,
-      'nativeService.ts must export triggerHaptic abstraction function'
-    );
+    assert.ok(hasHapticFn, 'nativeService.ts must export triggerHaptic abstraction function');
 
     // Verify it handles Capacitor Haptics
     const handlesCapacitor = /Haptics|@capacitor\/haptics/i.test(nativeServiceCode);
-    assert.ok(
-      handlesCapacitor,
-      'triggerHaptic must interface with Capacitor Haptics plugin'
-    );
+    assert.ok(handlesCapacitor, 'triggerHaptic must interface with Capacitor Haptics plugin');
   });
 });

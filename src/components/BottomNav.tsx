@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Home, Wind, Droplets, Award, TrendingUp } from 'lucide-react';
 
 export type TabType = 'hub' | 'breathing' | 'hydro' | 'challenges' | 'progress';
@@ -11,8 +11,9 @@ interface BottomNavProps {
 
 export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, langDict }) => {
   return (
-    <nav className="bottom-nav" role="navigation" aria-label="Navegación móvil principal">
+    <nav className="bottom-nav" aria-label="Navegación móvil principal">
       <button
+        type="button"
         className={`nav-tab tab-hub ${activeTab === 'hub' ? 'active' : ''}`}
         onClick={() => onSelectTab('hub')}
         aria-label={langDict.tabHub || 'Inicio'}
@@ -24,6 +25,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
       </button>
 
       <button
+        type="button"
         className={`nav-tab tab-breathing ${activeTab === 'breathing' ? 'active' : ''}`}
         onClick={() => onSelectTab('breathing')}
         aria-label={langDict.tabBreathing || 'Respiración'}
@@ -35,6 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
       </button>
 
       <button
+        type="button"
         className={`nav-tab tab-hydro ${activeTab === 'hydro' ? 'active' : ''}`}
         onClick={() => onSelectTab('hydro')}
         aria-label={langDict.tabHydro || 'Frío'}
@@ -46,6 +49,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
       </button>
 
       <button
+        type="button"
         className={`nav-tab tab-challenges ${activeTab === 'challenges' ? 'active' : ''}`}
         onClick={() => onSelectTab('challenges')}
         aria-label={langDict.tabChallenges || 'Desafíos'}
@@ -57,6 +61,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
       </button>
 
       <button
+        type="button"
         className={`nav-tab tab-progress ${activeTab === 'progress' ? 'active' : ''}`}
         onClick={() => onSelectTab('progress')}
         aria-label={langDict.tabProgress || 'Progreso'}
@@ -69,4 +74,3 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
     </nav>
   );
 };
-

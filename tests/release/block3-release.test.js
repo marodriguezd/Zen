@@ -9,7 +9,11 @@ import { readProjectFile } from '../helpers/test-utils.js';
 // with the earlier workflow-carrying blocks.
 const android = readProjectFile('.github/workflows/android.yml') || '';
 const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
-const code = (yml) => yml.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+const code = (yml) =>
+  yml
+    .split('\n')
+    .filter((l) => !/^\s*#/.test(l))
+    .join('\n');
 
 describe('Release hardening — block 3: signing guard, generated notes, no telemetry', () => {
   it('R41. tag builds fail fast when the production keystore secret is missing (finding 8)', () => {
@@ -79,7 +83,11 @@ describe('Release hardening — block 3: signing guard, generated notes, no tele
       /release-meta\.mjs --tag="\$RELEASE_TAG" --notes=desktop > \/tmp\/desktop_release_notes\.md/,
       'desktop must generate its notes with release-meta --notes=desktop',
     );
-    assert.match(desktop, /--notes-file \/tmp\/desktop_release_notes\.md/, 'desktop create must consume the generated notes');
+    assert.match(
+      desktop,
+      /--notes-file \/tmp\/desktop_release_notes\.md/,
+      'desktop create must consume the generated notes',
+    );
     assert.doesNotMatch(desktop, /--notes "Zen \$RELEASE_TAG/, 'the inline desktop notes string must be gone');
   });
 

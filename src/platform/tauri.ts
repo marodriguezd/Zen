@@ -15,10 +15,7 @@ import type { TauriBridgeAPI } from './types';
 // presence is the canonical runtime signal (the Electron preload used to
 // inject `window.electronAPI` the same way).
 export function isTauriRuntime(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)
-  );
+  return typeof window !== 'undefined' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
 }
 
 function getDesktopPlatform(): string {

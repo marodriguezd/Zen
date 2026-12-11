@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { setupDOMEnvironment } from '../helpers/dom-shim.js';
 import { readProjectFile } from '../helpers/test-utils.js';
 
-const require = createRequire(import.meta.url);
+const _require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -48,10 +48,15 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     assert.ok(events.includes('ZenSessionStateDetail'), 'events.d.ts must declare ZenSessionStateDetail');
 
     const app = readProjectFile('src/App.tsx') || '';
-    assert.ok(app.includes('CustomEvent<ZenPauseSessionDetail>'), 'App.tsx must dispatch zen-pause-session with the shared detail type');
+    assert.ok(
+      app.includes('CustomEvent<ZenPauseSessionDetail>'),
+      'App.tsx must dispatch zen-pause-session with the shared detail type',
+    );
     assert.ok(app.includes('exit: true'), 'Confirm-exit must dispatch the pause event with exit: true');
-    assert.ok(app.includes('CustomEvent<ZenSessionStateDetail>'),
-      'App.tsx session-state listener must use the shared detail type');
+    assert.ok(
+      app.includes('CustomEvent<ZenSessionStateDetail>'),
+      'App.tsx session-state listener must use the shared detail type',
+    );
   });
 
   it('T6.2: All three zen-pause-session consumers treat exit as a full session reset/stop', () => {
@@ -68,7 +73,10 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     const challenges = readProjectFile('src/components/ChallengesScreen.tsx') || '';
     const challengesHandler = sliceBetween(challenges, 'handlePause', "addEventListener('zen-pause-session'");
     assert.ok(challengesHandler.includes('exit'), 'Challenges handler must inspect the exit flag');
-    assert.ok(challengesHandler.includes('setIsSessionActive(false)'), 'Challenges handler must stop the session on exit');
+    assert.ok(
+      challengesHandler.includes('setIsSessionActive(false)'),
+      'Challenges handler must stop the session on exit',
+    );
   });
 
   it('T6.3: isSessionActive answers only from the event bus, never from the DOM', () => {
@@ -104,11 +112,15 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       assert.strictEqual(isActive('breathing'), false, 'DOM screens alone must not activate the guard');
       assert.strictEqual(isActive('hydro'), false, 'DOM screens alone must not activate the guard');
 
-      env.window.dispatchEvent(new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: true } }));
+      env.window.dispatchEvent(
+        new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: true } }),
+      );
       assert.strictEqual(isActive('breathing'), true, 'Bus event must activate the guard for bubble');
       assert.strictEqual(isActive('hydro'), false, 'Bubble bus event must not leak into the hydro guard');
 
-      env.window.dispatchEvent(new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: false } }));
+      env.window.dispatchEvent(
+        new env.window.CustomEvent('zen-session-state', { detail: { app: 'bubble', active: false } }),
+      );
       assert.strictEqual(isActive('breathing'), false, 'Bus deactivation must clear the guard');
     } finally {
       env.cleanup();
@@ -124,9 +136,23 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-tsc-'));
       const inFile = path.join(dir, fileName);
       fs.writeFileSync(inFile, source);
-      execFileSync(tscBin, [inFile, '--module', 'commonjs', '--target', 'es2020',
-        '--esModuleInterop', '--skipLibCheck', '--noCheck', '--ignoreConfig', '--outDir', dir],
-        { stdio: 'pipe' });
+      execFileSync(
+        tscBin,
+        [
+          inFile,
+          '--module',
+          'commonjs',
+          '--target',
+          'es2020',
+          '--esModuleInterop',
+          '--skipLibCheck',
+          '--noCheck',
+          '--ignoreConfig',
+          '--outDir',
+          dir,
+        ],
+        { stdio: 'pipe' },
+      );
       return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
     };
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-block2-test-'));
@@ -198,7 +224,7 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
 
     const out = execFileSync(process.execPath, [driverPath, tmpDir], {
       env: { ...process.env, TZ: 'Europe/Madrid' },
-      encoding: 'utf8'
+      encoding: 'utf8',
     });
     const r = JSON.parse(out.trim().split('\n').pop());
 
@@ -227,19 +253,30 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
   it('T6.5: Hub timers run on performance.now() accumulators; pacing goes through platformStorage', () => {
     const challenges = readProjectFile('src/components/ChallengesScreen.tsx') || '';
     assert.ok(challenges.includes('performance.now()'), 'ChallengesScreen must use performance.now()');
-    assert.ok(!/Date\.now\(\)\s*-/.test(challenges) && !/-\s*Date\.now\(\)/.test(challenges),
-      'ChallengesScreen must not compute elapsed time from Date.now()');
+    assert.ok(
+      !/Date\.now\(\)\s*-/.test(challenges) && !/-\s*Date\.now\(\)/.test(challenges),
+      'ChallengesScreen must not compute elapsed time from Date.now()',
+    );
     assert.ok(challenges.includes('platformStorage'), 'ChallengesScreen must use platformStorage (finding 24)');
-    assert.ok(!challenges.includes('localStorage.getItem') && !challenges.includes('localStorage.setItem'),
-      'ChallengesScreen must not bypass the storage abstraction');
-    assert.ok(challenges.includes("platformStorage.getItem('zen_cold_pacing')"), 'Pacing flag must be read via platformStorage');
+    assert.ok(
+      !challenges.includes('localStorage.getItem') && !challenges.includes('localStorage.setItem'),
+      'ChallengesScreen must not bypass the storage abstraction',
+    );
+    assert.ok(
+      challenges.includes("platformStorage.getItem('zen_cold_pacing')"),
+      'Pacing flag must be read via platformStorage',
+    );
 
     const pushUp = readProjectFile('src/components/PushUpModal.tsx') || '';
     assert.ok(pushUp.includes('performance.now()'), 'PushUpModal must use performance.now()');
-    assert.ok(!/Date\.now\(\)\s*-/.test(pushUp) && !/-\s*Date\.now\(\)/.test(pushUp),
-      'PushUpModal must not compute elapsed time from Date.now()');
-    assert.ok(pushUp.includes('retentionSeconds: finalSeconds'),
-      'PushUpModal must record the accumulator value read at finish time, not stale state');
+    assert.ok(
+      !/Date\.now\(\)\s*-/.test(pushUp) && !/-\s*Date\.now\(\)/.test(pushUp),
+      'PushUpModal must not compute elapsed time from Date.now()',
+    );
+    assert.ok(
+      pushUp.includes('retentionSeconds: finalSeconds'),
+      'PushUpModal must record the accumulator value read at finish time, not stale state',
+    );
   });
 
   it('T6.6: Exercise screens have unique ids across the integrated document', () => {
@@ -275,16 +312,29 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     const stats = readProjectFile('src/hooks/useZenStats.ts') || '';
     assert.ok(stats.includes('loadWimHofStore'), 'useZenStats must load the unified store via zenStore');
     assert.ok(stats.includes('computeStoreStreak'), 'useZenStats must use the single store streak algorithm');
-    assert.ok(!stats.includes("getItem('bubbleBreathingHistory')") && !stats.includes("getItem('hydrocicleHistory')"),
-      'useZenStats must not read only the legacy keys anymore');
+    assert.ok(
+      !stats.includes("getItem('bubbleBreathingHistory')") && !stats.includes("getItem('hydrocicleHistory')"),
+      'useZenStats must not read only the legacy keys anymore',
+    );
 
     const bubbleCtx = readProjectFile('Bubble-Breathing/src/contexts/SessionContext.tsx') || '';
-    assert.ok(bubbleCtx.includes('getSessionActiveSeconds'), 'Bubble session context must expose accumulated active time');
-    assert.ok(bubbleCtx.includes('performance.now()'), 'Bubble active time must accumulate from performance.now() deltas');
+    assert.ok(
+      bubbleCtx.includes('getSessionActiveSeconds'),
+      'Bubble session context must expose accumulated active time',
+    );
+    assert.ok(
+      bubbleCtx.includes('performance.now()'),
+      'Bubble active time must accumulate from performance.now() deltas',
+    );
 
     const bubbleResults = readProjectFile('Bubble-Breathing/src/components/ResultsScreen.tsx') || '';
-    assert.ok(bubbleResults.includes('getSessionActiveSeconds()'), 'Bubble results must use the accumulated active time');
-    assert.ok(!bubbleResults.includes('Date.now() - sessionStartTime'),
-      'Bubble results must not derive duration from a wall-clock delta that includes pauses');
+    assert.ok(
+      bubbleResults.includes('getSessionActiveSeconds()'),
+      'Bubble results must use the accumulated active time',
+    );
+    assert.ok(
+      !bubbleResults.includes('Date.now() - sessionStartTime'),
+      'Bubble results must not derive duration from a wall-clock delta that includes pauses',
+    );
   });
 });

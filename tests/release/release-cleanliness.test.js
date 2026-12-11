@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readProjectFile, fileExists, PROJECT_ROOT } from '../helpers/test-utils.js';
+import { readProjectFile, PROJECT_ROOT } from '../helpers/test-utils.js';
 
 function trackedFiles() {
   return execFileSync('git', ['ls-files'], { encoding: 'utf8', cwd: PROJECT_ROOT });
@@ -54,9 +54,13 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
       fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.apk'), 'bytes-one');
       fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.AppImage'), 'bytes-two');
       const run = (extra = []) =>
-        execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=android', '--signing=android-dev', ...extra], {
-          encoding: 'utf8',
-        });
+        execFileSync(
+          'node',
+          ['scripts/make-manifest.mjs', tmp, '--platform=android', '--signing=android-dev', ...extra],
+          {
+            encoding: 'utf8',
+          },
+        );
       run();
       const first = JSON.parse(fs.readFileSync(path.join(tmp, 'manifest.json'), 'utf8'));
       assert.strictEqual(first.length, 2, 'one entry per artifact');
@@ -68,11 +72,17 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
         assert.match(entry.sha256, /^[0-9a-f]{64}$/);
         assert.match(entry.commit, /^[0-9a-f]{40}$|^unknown$/);
         assert.ok(!Number.isNaN(Date.parse(entry.builtAt)), 'builtAt must be a valid timestamp');
-        const expected = crypto.createHash('sha256').update(fs.readFileSync(path.join(tmp, entry.artifact))).digest('hex');
+        const expected = crypto
+          .createHash('sha256')
+          .update(fs.readFileSync(path.join(tmp, entry.artifact)))
+          .digest('hex');
         assert.strictEqual(entry.sha256, expected, `sha256 must match file bytes for ${entry.artifact}`);
       }
       // Sorted by filename, stable across runs apart from builtAt.
-      assert.deepStrictEqual(first.map((e) => e.artifact), ['Zen-9.9.9.AppImage', 'Zen-9.9.9.apk']);
+      assert.deepStrictEqual(
+        first.map((e) => e.artifact),
+        ['Zen-9.9.9.AppImage', 'Zen-9.9.9.apk'],
+      );
       const strip = (list) => list.map(({ builtAt, ...rest }) => rest);
       run();
       const second = JSON.parse(fs.readFileSync(path.join(tmp, 'manifest.json'), 'utf8'));
@@ -86,13 +96,19 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-agree-'));
     try {
       fs.writeFileSync(path.join(tmp, 'Zen-9.9.9.dmg'), 'dmg-bytes');
-      execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=mac', '--signing=mac-unsigned'], { stdio: 'pipe' });
+      execFileSync('node', ['scripts/make-manifest.mjs', tmp, '--platform=mac', '--signing=mac-unsigned'], {
+        stdio: 'pipe',
+      });
       execFileSync('node', ['scripts/make-checksums.mjs', tmp, '--extra=manifest.json'], { stdio: 'pipe' });
       const sums = new Map(
-        fs.readFileSync(path.join(tmp, 'SHA256SUMS.txt'), 'utf8').trim().split('\n').map((line) => {
-          const [hash, file] = line.split(/\s+/);
-          return [file, hash];
-        }),
+        fs
+          .readFileSync(path.join(tmp, 'SHA256SUMS.txt'), 'utf8')
+          .trim()
+          .split('\n')
+          .map((line) => {
+            const [hash, file] = line.split(/\s+/);
+            return [file, hash];
+          }),
       );
       const manifest = JSON.parse(fs.readFileSync(path.join(tmp, 'manifest.json'), 'utf8'));
       for (const entry of manifest) {
@@ -123,9 +139,15 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
     // The publish step globs the assembled payload dir only. Checksum and
     // manifest names are platform-scoped (desktop vs android) so concurrent
     // clobber-uploads to the same tag compose instead of overwriting.
-    assert.match(desktop, /payload\/\*\.dmg payload\/\*\.msi payload\/\*\.AppImage payload\/manifest-\*\.json payload\/SHA256SUMS-desktop\.txt/);
+    assert.match(
+      desktop,
+      /payload\/\*\.dmg payload\/\*\.msi payload\/\*\.AppImage payload\/manifest-\*\.json payload\/SHA256SUMS-desktop\.txt/,
+    );
     assert.doesNotMatch(desktop, /merge-multiple:\s*true/, 'artifacts must not be merged (filename collisions)');
     const android = readProjectFile('.github/workflows/android.yml') || '';
-    assert.match(android, /build-output\/\*\.apk build-output\/SHA256SUMS-android\.txt build-output\/manifest-android\.json/);
+    assert.match(
+      android,
+      /build-output\/\*\.apk build-output\/SHA256SUMS-android\.txt build-output\/manifest-android\.json/,
+    );
   });
 });

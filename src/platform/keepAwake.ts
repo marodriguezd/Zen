@@ -3,8 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { getTauriBridge } from './tauri';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let wakeLockSentinel: any = null;
+let wakeLockSentinel: WakeLockSentinel | null = null;
 let keepAwakeActive = false;
 
 export function isKeepAwakeActive(): boolean {
@@ -39,12 +38,11 @@ export async function enableKeepAwake(): Promise<void> {
   if (
     typeof navigator !== 'undefined' &&
     'wakeLock' in navigator &&
-    (navigator as unknown as { wakeLock?: { request?: (kind: string) => Promise<unknown> } })
-      .wakeLock?.request
+    (navigator as unknown as { wakeLock?: { request?: (kind: string) => Promise<unknown> } }).wakeLock?.request
   ) {
     try {
       wakeLockSentinel = await (
-        navigator as unknown as { wakeLock: { request: (kind: string) => Promise<unknown> } }
+        navigator as unknown as { wakeLock: { request: (kind: string) => Promise<WakeLockSentinel> } }
       ).wakeLock.request('screen');
       keepAwakeActive = true;
       return;

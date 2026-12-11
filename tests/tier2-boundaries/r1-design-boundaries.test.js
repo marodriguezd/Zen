@@ -35,7 +35,7 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
     const contrastRatio = calculateContrastRatio(backgroundHex, textPrimaryHex);
     assert.ok(
       contrastRatio >= 7.0,
-      `Contrast ratio between ${textPrimaryHex} and ${backgroundHex} is ${contrastRatio.toFixed(2)}:1, expected >= 7.0:1 (AAA)`
+      `Contrast ratio between ${textPrimaryHex} and ${backgroundHex} is ${contrastRatio.toFixed(2)}:1, expected >= 7.0:1 (AAA)`,
     );
   });
 
@@ -68,23 +68,15 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
     const hubCss = readProjectFile('src/styles/hub.css') || '';
 
     // Check that root clamp definition provides graceful fallbacks: clamp(13px, 3.2vmin, 16px) * var(--ui-scale, 1)
-    assert.match(
-      hubCss,
-      /var\(--ui-scale,\s*1\)/i,
-      'Dynamic root font size must provide 1 as fallback for --ui-scale'
-    );
-    assert.match(
-      hubCss,
-      /env\(safe-area-inset-bottom,\s*0px\)/i,
-      'Safe area inset must provide 0px fallback'
-    );
+    assert.match(hubCss, /var\(--ui-scale,\s*1\)/i, 'Dynamic root font size must provide 1 as fallback for --ui-scale');
+    assert.match(hubCss, /env\(safe-area-inset-bottom,\s*0px\)/i, 'Safe area inset must provide 0px fallback');
   });
 
   it('T2.R1.5: Squircle tokens must maintain distinct hierarchy with non-zero dimensions across sm, md, lg', () => {
     // Authoritative source: PROJECT.md lines 94-98
     const tokensCss = readProjectFile('src/styles/tokens.css') || '';
     const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const vars = parseCssVariables(tokensCss + '\n' + hubCss);
+    const vars = parseCssVariables(`${tokensCss}\n${hubCss}`);
 
     const sm = parseInt(vars.get('--zen-radius-squircle-sm') || '0', 10);
     const md = parseInt(vars.get('--zen-radius-squircle-md') || '0', 10);

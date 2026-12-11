@@ -14,7 +14,7 @@ export function readProjectFile(relativePath) {
   const fullPath = path.resolve(PROJECT_ROOT, relativePath);
   try {
     return fs.readFileSync(fullPath, 'utf8');
-  } catch (err) {
+  } catch (_err) {
     return null;
   }
 }
@@ -34,8 +34,7 @@ export function parseCssVariables(cssContent) {
   if (!cssContent) return new Map();
   const vars = new Map();
   const regex = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g;
-  let match;
-  while ((match = regex.exec(cssContent)) !== null) {
+  for (let match = regex.exec(cssContent); match !== null; match = regex.exec(cssContent)) {
     vars.set(match[1].trim(), match[2].trim());
   }
   return vars;
@@ -48,8 +47,7 @@ export function parseKeyframes(cssContent) {
   if (!cssContent) return new Map();
   const keyframes = new Map();
   const regex = /@keyframes\s+([a-zA-Z0-9_-]+)\s*\{([^}]+(?:\}[^}]*)*)\}/g;
-  let match;
-  while ((match = regex.exec(cssContent)) !== null) {
+  for (let match = regex.exec(cssContent); match !== null; match = regex.exec(cssContent)) {
     keyframes.set(match[1].trim(), match[2].trim());
   }
   return keyframes;
@@ -61,12 +59,11 @@ export function parseKeyframes(cssContent) {
 export function parseMediaQueries(cssContent) {
   if (!cssContent) return [];
   const queries = [];
-  const regex = /@media\s*([^{]+)\{([\s\S]*?)(?=\n\s*@media|\n\s*$|\Z)/g;
-  let match;
-  while ((match = regex.exec(cssContent)) !== null) {
+  const regex = /@media\s*([^{]+)\{([\s\S]*?)(?=\n\s*@media|\n\s*$|Z)/g;
+  for (let match = regex.exec(cssContent); match !== null; match = regex.exec(cssContent)) {
     queries.push({
       query: match[1].trim(),
-      body: match[2].trim()
+      body: match[2].trim(),
     });
   }
   return queries;
@@ -78,13 +75,16 @@ export function parseMediaQueries(cssContent) {
 export function getRelativeLuminance(hexColor) {
   let hex = hexColor.replace('#', '').trim();
   if (hex.length === 3) {
-    hex = hex.split('').map(c => c + c).join('');
+    hex = hex
+      .split('')
+      .map((c) => c + c)
+      .join('');
   }
   const r = parseInt(hex.substring(0, 2), 16) / 255;
   const g = parseInt(hex.substring(2, 4), 16) / 255;
   const b = parseInt(hex.substring(4, 6), 16) / 255;
 
-  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
@@ -109,5 +109,5 @@ export const testAssert = {
   match: assert.match,
   doesNotMatch: assert.doesNotMatch,
   rejects: assert.rejects,
-  doesNotReject: assert.doesNotReject
+  doesNotReject: assert.doesNotReject,
 };

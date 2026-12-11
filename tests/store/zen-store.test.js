@@ -34,9 +34,23 @@ function transpileToCjs(source, fileName) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-tsc-'));
   const inFile = path.join(dir, fileName);
   fs.writeFileSync(inFile, source);
-  execFileSync(tscBin, [inFile, '--module', 'commonjs', '--target', 'es2020',
-    '--esModuleInterop', '--skipLibCheck', '--noCheck', '--ignoreConfig', '--outDir', dir],
-    { stdio: 'pipe' });
+  execFileSync(
+    tscBin,
+    [
+      inFile,
+      '--module',
+      'commonjs',
+      '--target',
+      'es2020',
+      '--esModuleInterop',
+      '--skipLibCheck',
+      '--noCheck',
+      '--ignoreConfig',
+      '--outDir',
+      dir,
+    ],
+    { stdio: 'pipe' },
+  );
   return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
 }
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-store-test-'));
@@ -107,8 +121,8 @@ function backupPayload(overrides = {}) {
       pushUpHistory: [],
       challengeDays: [],
       badges: [],
-      ...overrides
-    }
+      ...overrides,
+    },
   });
 }
 
@@ -119,7 +133,7 @@ const ISO_BREATHING = {
   retentionTimes: [60, 90, 95],
   totalRetentionTime: 245,
   breathsPerRound: 30,
-  pace: 'fast'
+  pace: 'fast',
 };
 const ISO_COLD = {
   id: 'c-2024-01-16',
@@ -127,7 +141,7 @@ const ISO_COLD = {
   type: 'contrast',
   totalColdTime: 120,
   totalWarmTime: 300,
-  rounds: 2
+  rounds: 2,
 };
 
 describe('Tier 5: zenStore safe persistence', () => {
@@ -136,11 +150,14 @@ describe('Tier 5: zenStore safe persistence', () => {
   });
 
   it('T5.S1: valid backup imports and syncs complete legacy formats', () => {
-    const result = store.importBackupJson(backupPayload({
-      breathingHistory: [ISO_BREATHING],
-      coldHistory: [ISO_COLD],
-      pushUpHistory: [{ id: 'p-1', date: '2024-01-17T09:00:00.000Z', pushUps: 12, retentionSeconds: 45 }]
-    }), 'overwrite');
+    const result = store.importBackupJson(
+      backupPayload({
+        breathingHistory: [ISO_BREATHING],
+        coldHistory: [ISO_COLD],
+        pushUpHistory: [{ id: 'p-1', date: '2024-01-17T09:00:00.000Z', pushUps: 12, retentionSeconds: 45 }],
+      }),
+      'overwrite',
+    );
     assert.strictEqual(result.success, true);
 
     const loaded = store.loadWimHofStore();
@@ -169,7 +186,7 @@ describe('Tier 5: zenStore safe persistence', () => {
     const foreign = JSON.stringify({
       appName: 'Some Other App',
       version: 1,
-      data: { breathingHistory: [], coldHistory: [] }
+      data: { breathingHistory: [], coldHistory: [] },
     });
     const result = store.importBackupJson(foreign, 'overwrite');
     assert.strictEqual(result.success, false);
@@ -182,12 +199,15 @@ describe('Tier 5: zenStore safe persistence', () => {
     const futurePayload = JSON.stringify({
       appName: 'Zen Wim Hof Method Suite',
       version: 999,
-      data: { version: 999, breathingHistory: [], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] }
+      data: { version: 999, breathingHistory: [], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] },
     });
     const future = store.importBackupJson(futurePayload, 'overwrite');
     assert.strictEqual(future.success, false);
 
-    const unrelated = store.importBackupJson(JSON.stringify({ breathingHistory: [], coldHistory: [], unrelated: true }), 'overwrite');
+    const unrelated = store.importBackupJson(
+      JSON.stringify({ breathingHistory: [], coldHistory: [], unrelated: true }),
+      'overwrite',
+    );
     assert.strictEqual(unrelated.success, false);
 
     const notJson = store.importBackupJson('{oops', 'overwrite');
@@ -195,15 +215,24 @@ describe('Tier 5: zenStore safe persistence', () => {
   });
 
   it('T5.S4: malformed records are dropped and counted, never persisted raw', () => {
-    const result = store.importBackupJson(backupPayload({
-      breathingHistory: [
-        { id: 'b-bad-nums', date: '2024-01-15T10:00:00.000Z', rounds: 2, retentionTimes: ['abc'], totalRetentionTime: 'zzz' },
-        { id: 'b-no-date', rounds: 2, retentionTimes: [30] },
-        null
-      ],
-      coldHistory: [{ id: 'c-bad', date: '2024-01-16T07:30:00.000Z', totalColdTime: 'zzz' }],
-      pushUpHistory: [null, { id: 'p-ok', date: '2024-01-17T09:00:00.000Z', pushUps: 5, retentionSeconds: 30 }]
-    }), 'overwrite');
+    const result = store.importBackupJson(
+      backupPayload({
+        breathingHistory: [
+          {
+            id: 'b-bad-nums',
+            date: '2024-01-15T10:00:00.000Z',
+            rounds: 2,
+            retentionTimes: ['abc'],
+            totalRetentionTime: 'zzz',
+          },
+          { id: 'b-no-date', rounds: 2, retentionTimes: [30] },
+          null,
+        ],
+        coldHistory: [{ id: 'c-bad', date: '2024-01-16T07:30:00.000Z', totalColdTime: 'zzz' }],
+        pushUpHistory: [null, { id: 'p-ok', date: '2024-01-17T09:00:00.000Z', pushUps: 5, retentionSeconds: 30 }],
+      }),
+      'overwrite',
+    );
     assert.strictEqual(result.success, true);
     assert.strictEqual(result.dropped.pushUpsDropped, 1);
     assert.strictEqual(result.dropped.breathingDropped, 2);
@@ -212,7 +241,7 @@ describe('Tier 5: zenStore safe persistence', () => {
     // every subsequent start) and contain only finite numbers.
     const loaded = store.loadWimHofStore();
     assert.strictEqual(loaded.breathingHistory.length, 1);
-    assert.ok(loaded.breathingHistory[0].retentionTimes.every(t => Number.isFinite(t)));
+    assert.ok(loaded.breathingHistory[0].retentionTimes.every((t) => Number.isFinite(t)));
     assert.ok(Number.isFinite(loaded.breathingHistory[0].totalRetentionTime));
     assert.strictEqual(loaded.coldHistory[0].totalColdTime, 0);
     assert.strictEqual(loaded.pushUpHistory.length, 1);
@@ -227,10 +256,13 @@ describe('Tier 5: zenStore safe persistence', () => {
     const bubbleBefore = mock.getItem(BUBBLE_KEY);
 
     mock.failKeys.add('zen_badges');
-    const result = store.importBackupJson(backupPayload({
-      breathingHistory: [ISO_BREATHING],
-      coldHistory: [ISO_COLD]
-    }), 'overwrite');
+    const result = store.importBackupJson(
+      backupPayload({
+        breathingHistory: [ISO_BREATHING],
+        coldHistory: [ISO_COLD],
+      }),
+      'overwrite',
+    );
     assert.strictEqual(result.success, false);
 
     const loaded = store.loadWimHofStore();
@@ -244,9 +276,12 @@ describe('Tier 5: zenStore safe persistence', () => {
     store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
     assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
 
-    store.importBackupJson(backupPayload({
-      breathingHistory: [{ ...ISO_BREATHING, id: 'b-other', date: '2024-05-05T10:00:00.000Z' }]
-    }), 'overwrite');
+    store.importBackupJson(
+      backupPayload({
+        breathingHistory: [{ ...ISO_BREATHING, id: 'b-other', date: '2024-05-05T10:00:00.000Z' }],
+      }),
+      'overwrite',
+    );
     assert.strictEqual(store.loadWimHofStore().breathingHistory[0].id, 'b-other');
 
     assert.strictEqual(store.restorePreviousStore(), true);
@@ -287,12 +322,26 @@ describe('Tier 5: zenStore safe persistence', () => {
   });
 
   it('T5.S9: legacy ISO dates survive migration exactly (never become "today")', () => {
-    mock.setItem(BUBBLE_KEY, JSON.stringify([
-      { id: 'legacy-b', date: '2024-01-15T10:00:00.000Z', retentionSeconds: 95, rounds: 3, speed: 'fast' }
-    ]));
-    mock.setItem(HYDRO_KEY, JSON.stringify([
-      { id: 'legacy-h', date: '2024-02-20T08:00:00.000Z', rounds: 2, hotDuration: 300, coldDuration: 60, totalColdTime: 60, totalTime: 360 }
-    ]));
+    mock.setItem(
+      BUBBLE_KEY,
+      JSON.stringify([
+        { id: 'legacy-b', date: '2024-01-15T10:00:00.000Z', retentionSeconds: 95, rounds: 3, speed: 'fast' },
+      ]),
+    );
+    mock.setItem(
+      HYDRO_KEY,
+      JSON.stringify([
+        {
+          id: 'legacy-h',
+          date: '2024-02-20T08:00:00.000Z',
+          rounds: 2,
+          hotDuration: 300,
+          coldDuration: 60,
+          totalColdTime: 60,
+          totalTime: 360,
+        },
+      ]),
+    );
     const loaded = store.loadWimHofStore();
     assert.strictEqual(loaded.breathingHistory.length, 1);
     assert.strictEqual(loaded.breathingHistory[0].date, Date.parse('2024-01-15T10:00:00.000Z'));
@@ -309,15 +358,28 @@ describe('Tier 5: zenStore safe persistence', () => {
     store.loadWimHofStore();
     mock.failAll = true;
     const failed = store.recordBreathingSession({
-      id: 'b-quota', date: Date.now(), rounds: 1, retentionTimes: [30], totalRetentionTime: 30
+      id: 'b-quota',
+      date: Date.now(),
+      rounds: 1,
+      retentionTimes: [30],
+      totalRetentionTime: 30,
     });
     assert.strictEqual(failed, false);
-    const failedPushUp = store.recordPushUpSession({ id: 'p-quota', date: Date.now(), pushUps: 3, retentionSeconds: 20 });
+    const failedPushUp = store.recordPushUpSession({
+      id: 'p-quota',
+      date: Date.now(),
+      pushUps: 3,
+      retentionSeconds: 20,
+    });
     assert.strictEqual(failedPushUp, false);
 
     mock.failAll = false;
     const ok = store.recordBreathingSession({
-      id: 'b-quota', date: Date.now(), rounds: 1, retentionTimes: [30], totalRetentionTime: 30
+      id: 'b-quota',
+      date: Date.now(),
+      rounds: 1,
+      retentionTimes: [30],
+      totalRetentionTime: 30,
     });
     assert.strictEqual(ok, true);
     assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
@@ -336,10 +398,13 @@ describe('Tier 5: zenStore safe persistence', () => {
 
   it('T5.S12: merge import deduplicates and keeps legacy metrics readable', () => {
     store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
-    const merged = store.importBackupJson(backupPayload({
-      breathingHistory: [ISO_BREATHING], // duplicate by id + date
-      coldHistory: [ISO_COLD]
-    }), 'merge');
+    const merged = store.importBackupJson(
+      backupPayload({
+        breathingHistory: [ISO_BREATHING], // duplicate by id + date
+        coldHistory: [ISO_COLD],
+      }),
+      'merge',
+    );
     assert.strictEqual(merged.success, true);
     const loaded = store.loadWimHofStore();
     assert.strictEqual(loaded.breathingHistory.length, 1, 'duplicate session must not be merged twice');
@@ -358,7 +423,14 @@ describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
   });
 
   const LEGACY_KEYS = {
-    omega_wimhof_store: JSON.stringify({ version: 1, breathingHistory: [ISO_BREATHING], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] }),
+    omega_wimhof_store: JSON.stringify({
+      version: 1,
+      breathingHistory: [ISO_BREATHING],
+      coldHistory: [],
+      pushUpHistory: [],
+      challengeDays: [],
+      badges: [],
+    }),
     omega_wimhof_store_prev: '{"version":1,"breathingHistory":[]}',
     omega_wimhof_store_quarantine: '{not json',
     omega_pushup_history: '[{"id":"p-1"}]',
@@ -367,7 +439,7 @@ describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
     omega_language: 'en',
     omega_theme: 'light',
     omega_zoom: '125',
-    omega_cold_pacing: 'true'
+    omega_cold_pacing: 'true',
   };
 
   it('T5.M1: seeded omega_* keys migrate to zen_* with values intact and legacy keys removed', () => {
@@ -414,13 +486,13 @@ describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
         coldHistory: [ISO_COLD],
         pushUpHistory: [],
         challengeDays: [],
-        badges: []
+        badges: [],
       },
       configs: {
         omega_language: 'en',
         omega_theme: 'light',
-        omega_zoom: '125'
-      }
+        omega_zoom: '125',
+      },
     });
     const result = store.importBackupJson(legacyBackup, 'overwrite');
     assert.strictEqual(result.success, true);

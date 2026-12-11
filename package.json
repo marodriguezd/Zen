@@ -21,6 +21,10 @@
     "test:platform": "node tests/runner-platform.js",
     "test:release": "node tests/runner-release.js",
     "validate": "node scripts/validate-build.mjs",
+    "gauntlet": "node scripts/gauntlet.mjs",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint --error-on-warnings .",
     "icons": "python3 scripts/generate-icons.py",
     "release:meta": "node scripts/release-meta.mjs",
     "checksums": "node scripts/make-checksums.mjs",
@@ -52,6 +56,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@capacitor/cli": "^9.1.1",
     "@tauri-apps/cli": "^2",
     "@types/node": "^24.19.4",

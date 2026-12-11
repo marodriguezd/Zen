@@ -63,10 +63,13 @@ for (const e of extra) {
 }
 
 const lines = files.map((f) => {
-  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex');
+  const hash = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(dir, f)))
+    .digest('hex');
   return `${hash}  ${f}`;
 });
 
-fs.writeFileSync(path.join(dir, outFile), lines.join('\n') + '\n');
+fs.writeFileSync(path.join(dir, outFile), `${lines.join('\n')}\n`);
 console.log(`SHA-256 checksums (${files.length} artifact(s)) → ${path.join(dir, outFile)}`);
 for (const line of lines) console.log(`  ${line}`);

@@ -44,6 +44,10 @@ describe('Content-Security-Policy (audit finding 22)', () => {
     assert.match(lib, /fn is_allowed_navigation/, 'the shell must centralise the navigation allowlist');
     assert.match(lib, /tauri:\/\/localhost/, 'only the bundled app origin (and the dev server) may pass');
     assert.doesNotMatch(lib, /starts_with\("file:/, 'no blanket file:// allow may exist in the shell');
-    assert.match(lib, /url\.scheme\(\) == "https"/, 'external https links must be handed to the OS browser, not navigated to');
+    assert.match(
+      lib,
+      /url\.scheme\(\) == "https"/,
+      'external https links must be handed to the OS browser, not navigated to',
+    );
   });
 });

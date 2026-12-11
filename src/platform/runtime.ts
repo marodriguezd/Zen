@@ -8,8 +8,7 @@ export function getRuntimeKind(): RuntimeKind {
   }
   try {
     // Detect Capacitor platform without eager plugin imports.
-    const cap = (typeof window !== 'undefined' &&
-      (window as unknown as Record<string, unknown>).Capacitor) as
+    const cap = (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).Capacitor) as
       | { getPlatform?: () => string; isNativePlatform?: () => boolean }
       | undefined;
     if (cap?.getPlatform) {
@@ -42,20 +41,12 @@ export function getTauriPlatform(): string {
 
 export function getPlatformInfo(): PlatformInfo {
   const runtime = getRuntimeKind();
-  const platform =
-    runtime === 'tauri'
-      ? getTauriPlatform()
-      : runtime === 'capacitor'
-        ? 'android'
-        : 'web';
-  const hasVibrate =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.vibrate === 'function';
+  const platform = runtime === 'tauri' ? getTauriPlatform() : runtime === 'capacitor' ? 'android' : 'web';
+  const hasVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
   const hasWakeLock =
     typeof navigator !== 'undefined' &&
     'wakeLock' in navigator &&
-    typeof (navigator as unknown as { wakeLock?: { request?: unknown } })
-      .wakeLock?.request === 'function';
+    typeof (navigator as unknown as { wakeLock?: { request?: unknown } }).wakeLock?.request === 'function';
   return {
     runtime,
     platform,
@@ -64,7 +55,6 @@ export function getPlatformInfo(): PlatformInfo {
     // Desktop has no vibration actuators; mobile/web may.
     supportsHaptics: runtime !== 'tauri' && (runtime === 'capacitor' || hasVibrate),
     // Tauri uses the keepawake command bridge; wakeLock flag reports web API only.
-    supportsWakeLock:
-      runtime === 'tauri' || runtime === 'capacitor' || hasWakeLock,
+    supportsWakeLock: runtime === 'tauri' || runtime === 'capacitor' || hasWakeLock,
   };
 }

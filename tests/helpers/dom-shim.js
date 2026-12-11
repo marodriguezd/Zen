@@ -71,14 +71,30 @@ class MockElement {
       removeProperty(key) {
         this._props.delete(key);
       },
-      get transform() { return this.getPropertyValue('transform'); },
-      set transform(v) { this.setProperty('transform', v); },
-      get opacity() { return this.getPropertyValue('opacity'); },
-      set opacity(v) { this.setProperty('opacity', v); },
-      get width() { return this.getPropertyValue('width'); },
-      set width(v) { this.setProperty('width', v); },
-      get zoom() { return this.getPropertyValue('zoom'); },
-      set zoom(v) { this.setProperty('zoom', v); }
+      get transform() {
+        return this.getPropertyValue('transform');
+      },
+      set transform(v) {
+        this.setProperty('transform', v);
+      },
+      get opacity() {
+        return this.getPropertyValue('opacity');
+      },
+      set opacity(v) {
+        this.setProperty('opacity', v);
+      },
+      get width() {
+        return this.getPropertyValue('width');
+      },
+      set width(v) {
+        this.setProperty('width', v);
+      },
+      get zoom() {
+        return this.getPropertyValue('zoom');
+      },
+      set zoom(v) {
+        this.setProperty('zoom', v);
+      },
     };
     this.attributes = new Map();
     this.children = [];
@@ -166,7 +182,7 @@ class MockElement {
 
   querySelectorAll(selector) {
     const results = [];
-    const parts = selector.split(',').map(s => s.trim());
+    const parts = selector.split(',').map((s) => s.trim());
 
     const matchesSingle = (el, sel) => {
       if (!sel) return false;
@@ -303,7 +319,7 @@ export function setupDOMEnvironment() {
           fn(event);
         }
         return true;
-      }
+      },
     },
     addEventListener(type, listener) {
       if (!listeners.has(type)) listeners.set(type, []);
@@ -333,27 +349,27 @@ export function setupDOMEnvironment() {
           released: false,
           async release() {
             this.released = true;
-          }
+          },
         },
-        async request(type) {
+        async request(_type) {
           if (windowObj._wakeLockShouldFail) {
             throw new Error('WakeLock request failed: Permission denied');
           }
           this._sentinel.released = false;
           return this._sentinel;
-        }
-      }
+        },
+      },
     },
     history: {
       _stack: ['/'],
       back() {
         if (this._stack.length > 1) this._stack.pop();
-      }
+      },
     },
     performance: {
       now() {
         return Date.now();
-      }
+      },
     },
     requestAnimationFrame(cb) {
       return setTimeout(() => cb(Date.now()), 16);
@@ -362,7 +378,7 @@ export function setupDOMEnvironment() {
       clearTimeout(id);
     },
     _lastVibration: null,
-    _wakeLockShouldFail: false
+    _wakeLockShouldFail: false,
   };
 
   class CustomEvent {
@@ -384,7 +400,7 @@ export function setupDOMEnvironment() {
     localStorage: Object.getOwnPropertyDescriptor(globalThis, 'localStorage'),
     navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'),
     CustomEvent: Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent'),
-    HTMLElement: Object.getOwnPropertyDescriptor(globalThis, 'HTMLElement')
+    HTMLElement: Object.getOwnPropertyDescriptor(globalThis, 'HTMLElement'),
   };
 
   const safeDefine = (prop, val) => {
@@ -392,9 +408,9 @@ export function setupDOMEnvironment() {
       Object.defineProperty(globalThis, prop, {
         value: val,
         configurable: true,
-        writable: true
+        writable: true,
       });
-    } catch (e) {
+    } catch (_e) {
       // fallback
     }
   };
@@ -420,10 +436,10 @@ export function setupDOMEnvironment() {
           } else {
             delete globalThis[prop];
           }
-        } catch (e) {
+        } catch (_e) {
           // ignore cleanup error
         }
       }
-    }
+    },
   };
 }

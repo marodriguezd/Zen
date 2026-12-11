@@ -4,12 +4,10 @@ import { readProjectFile } from './helpers/test-utils.js';
 import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Session Protection Stress Suite', () => {
-
   // =========================================================================
   // SUITE 1: Timer Drift Under Simulated CPU Pauses & Thread Stalls
   // =========================================================================
   describe('Suite 1: Empirical Timer Drift & Thread Delay Simulation', () => {
-
     it('C2.S1.1: Fixed interval accumulation drifts severely under simulated thread stalls whereas Date.now() delta math maintains exact synchronization', () => {
       // Simulation of 60 seconds with 5 synthetic CPU stalls (e.g. GC pauses, heavy layout recalculations, background tab suspension)
       // Stalls occur at virtual timestamps:
@@ -43,7 +41,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       let stallIndex = 0;
       const stepMs = 50; // Event loop advancement step
 
-      while ((virtualNow - startTime) < totalSimulationMs) {
+      while (virtualNow - startTime < totalSimulationMs) {
         // Check for next stall
         const elapsedSoFar = virtualNow - startTime;
         if (stallIndex < stalls.length && elapsedSoFar >= stalls[stallIndex].triggerAtMs) {
@@ -83,17 +81,17 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       // Verify empirical measurements
       assert.ok(
         fixedIntervalDriftSeconds >= 5,
-        `Fixed interval accumulation must show severe lag (observed drift: ${fixedIntervalDriftSeconds}s)`
+        `Fixed interval accumulation must show severe lag (observed drift: ${fixedIntervalDriftSeconds}s)`,
       );
       assert.strictEqual(
         deltaMathDriftSeconds,
         0,
-        `Date.now() delta math must eliminate cumulative drift (observed drift: ${deltaMathDriftSeconds}s)`
+        `Date.now() delta math must eliminate cumulative drift (observed drift: ${deltaMathDriftSeconds}s)`,
       );
       assert.strictEqual(
         deltaMathSeconds,
         truePhysicalElapsedSeconds,
-        `Date.now() delta seconds (${deltaMathSeconds}s) exactly equals physical elapsed seconds (${truePhysicalElapsedSeconds}s)`
+        `Date.now() delta seconds (${deltaMathSeconds}s) exactly equals physical elapsed seconds (${truePhysicalElapsedSeconds}s)`,
       );
     });
 
@@ -105,24 +103,24 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       assert.match(
         code,
         /startTimeRef\.current\s*=\s*Date\.now\(\)/,
-        'RetentionScreen must set startTimeRef.current = Date.now() on phase start'
+        'RetentionScreen must set startTimeRef.current = Date.now() on phase start',
       );
       assert.match(
         code,
         /Math\.floor\(\(Date\.now\(\)\s*-\s*startTimeRef\.current\)\s*\/\s*1000\)/,
-        'RetentionScreen must calculate elapsed seconds via (Date.now() - startTimeRef.current) / 1000'
+        'RetentionScreen must calculate elapsed seconds via (Date.now() - startTimeRef.current) / 1000',
       );
       assert.match(
         code,
         /interval\s*=\s*window\.setInterval\([\s\S]+?,\s*200\)/,
-        'RetentionScreen must poll at high-frequency 200ms interval for sub-second second-boundary reconciliation'
+        'RetentionScreen must poll at high-frequency 200ms interval for sub-second second-boundary reconciliation',
       );
 
       // Verify handleTransitionToRecovery calculates exact final retention time directly from Date.now()
       assert.match(
         code,
         /const\s+finalRetentionTime\s*=\s*startTimeRef\.current\s*!==\s*null\s*\?\s*Math\.max\(0,\s*Math\.floor\(\(Date\.now\(\)\s*-\s*startTimeRef\.current\)\s*\/\s*1000\)\)/,
-        'handleTransitionToRecovery must compute finalRetentionTime directly from timestamp delta on transition'
+        'handleTransitionToRecovery must compute finalRetentionTime directly from timestamp delta on transition',
       );
     });
 
@@ -133,17 +131,17 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       assert.match(
         code,
         /subPhaseStartRef\.current\s*=\s*Date\.now\(\)/,
-        'RecoveryScreen must track subPhaseStartRef with Date.now()'
+        'RecoveryScreen must track subPhaseStartRef with Date.now()',
       );
       assert.match(
         code,
         /const\s+elapsed\s*=\s*Math\.floor\(\(Date\.now\(\)\s*-\s*subPhaseStartRef\.current\)\s*\/\s*1000\)/,
-        'RecoveryScreen must compute elapsed time from subPhaseStartRef delta'
+        'RecoveryScreen must compute elapsed time from subPhaseStartRef delta',
       );
       assert.match(
         code,
         /const\s+remaining\s*=\s*Math\.max\(0,\s*targetDurationRef\.current\s*-\s*elapsed\)/,
-        'RecoveryScreen must compute remaining time bounded at 0'
+        'RecoveryScreen must compute remaining time bounded at 0',
       );
     });
   });
@@ -152,7 +150,6 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
   // SUITE 2: HydroCycle TimerContext Pause/Resume Cycles & Accumulation
   // =========================================================================
   describe('Suite 2: HydroCycle TimerContext Pause/Resume Cycle Stress Test', () => {
-
     it('C2.S2.1: 50 consecutive pause/resume cycles in TimerContext preserve elapsed time and NEVER reset secondsInPhase to 0', () => {
       // Emulate the exact TimerContext state machine from Hydrocicle/src/contexts/TimerContext.tsx
       class TimerContextHarness {
@@ -205,7 +202,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
           const durationLogged = this.secondsInPhaseRef;
           this.roundResults.push({
             round: this.currentRound,
-            coldDuration: durationLogged
+            coldDuration: durationLogged,
           });
           this.accumulatedPhaseMsRef = 0;
           this.phaseStartTimeRef = virtualTime;
@@ -249,7 +246,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
           resetZeroViolations.push({
             cycle,
             beforePause: secondsBeforePause,
-            afterResume: secondsImmediatelyAfterResume
+            afterResume: secondsImmediatelyAfterResume,
           });
         }
       }
@@ -261,17 +258,17 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       assert.strictEqual(
         resetZeroViolations.length,
         0,
-        `secondsInPhaseRef reset to 0 upon resume in ${resetZeroViolations.length} cycles! Violations: ${JSON.stringify(resetZeroViolations)}`
+        `secondsInPhaseRef reset to 0 upon resume in ${resetZeroViolations.length} cycles! Violations: ${JSON.stringify(resetZeroViolations)}`,
       );
       assert.strictEqual(
         harness.secondsInPhaseRef,
         expectedElapsedSec,
-        `Total active elapsed time (${harness.secondsInPhaseRef}s) must match expected active time (${expectedElapsedSec}s)`
+        `Total active elapsed time (${harness.secondsInPhaseRef}s) must match expected active time (${expectedElapsedSec}s)`,
       );
       assert.strictEqual(
         harness.accumulatedPhaseMsRef + (simClock - harness.phaseStartTimeRef),
         totalActiveDurationExpectedMs,
-        'Accumulated phase milliseconds accurately tracks active time without including paused time'
+        'Accumulated phase milliseconds accurately tracks active time without including paused time',
       );
     });
 
@@ -283,28 +280,28 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
       assert.match(
         code,
         /accumulatedPhaseMsRef\.current\s*\+=\s*Date\.now\(\)\s*-\s*phaseStartTimeRef\.current/,
-        'TimerContext must accumulate (Date.now() - phaseStartTimeRef.current) upon pause'
+        'TimerContext must accumulate (Date.now() - phaseStartTimeRef.current) upon pause',
       );
 
       // Verify phase duration calculation in tick
       assert.match(
         code,
         /const\s+currentPhaseMs\s*=\s*accumulatedPhaseMsRef\.current\s*\+\s*\(now\s*-\s*phaseStartTimeRef\.current\)/,
-        'TimerContext tick must sum accumulatedPhaseMsRef and current delta'
+        'TimerContext tick must sum accumulatedPhaseMsRef and current delta',
       );
 
       // Verify transitionToNext saves duration from secondsInPhaseRef
       assert.match(
         code,
         /const\s+durationLogged\s*=\s*secondsInPhaseRef\.current/,
-        'transitionToNext must capture secondsInPhaseRef.current as the phase duration'
+        'transitionToNext must capture secondsInPhaseRef.current as the phase duration',
       );
 
       // Verify accumulatedPhaseMsRef is reset to 0 ONLY upon phase transition or stopSession
       assert.match(
         code,
         /accumulatedPhaseMsRef\.current\s*=\s*0;/,
-        'TimerContext must reset accumulatedPhaseMsRef to 0 upon phase transition'
+        'TimerContext must reset accumulatedPhaseMsRef to 0 upon phase transition',
       );
     });
 
@@ -344,7 +341,6 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
   // SUITE 3: Session Lock in src/App.tsx, Mutual Exclusivity & Event Bus
   // =========================================================================
   describe('Suite 3: Session Protection in src/App.tsx & Cross-Submodule Isolation', () => {
-
     it('C2.S3.1: omega-session-state event bus correctly tracks independent sub-app active states', () => {
       const sessionStates = { bubble: false, hydro: false };
       const handleSessionState = (e) => {
@@ -416,14 +412,14 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
 
         // Hydro session state event says FALSE (hydro is idle)
         const sessionStatesRef = { bubble: true, hydro: false };
-        let activeTab = 'hydro';
+        const activeTab = 'hydro';
 
         // Actual implementation logic from src/App.tsx lines 145-152:
         const isSessionActiveAppImplementation = () => {
           if (activeTab === 'hydro') {
             if (sessionStatesRef.hydro) return true;
             const showerScreen = env.document.querySelector(
-              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
+              '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen',
             );
             return !!showerScreen;
           }
@@ -436,18 +432,18 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         assert.strictEqual(
           falsePositiveDetected,
           true,
-          'EMPIRICAL DEFECT CONFIRMED: App.tsx reports Hydro session as ACTIVE despite Hydro being on ConfigScreen, due to un-scoped #exerciseScreen.active matching Bubble-Breathing!'
+          'EMPIRICAL DEFECT CONFIRMED: App.tsx reports Hydro session as ACTIVE despite Hydro being on ConfigScreen, due to un-scoped #exerciseScreen.active matching Bubble-Breathing!',
         );
 
         // Verify the culprit matched element
         const matchedElement = env.document.querySelector(
-          '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
+          '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen',
         );
         assert.ok(matchedElement !== null, 'Matched element exists');
         assert.strictEqual(
           matchedElement.parentElement.className,
           'omega-view view-bubble hidden',
-          'Culprit: Un-scoped selector matched element inside view-bubble instead of view-hydro!'
+          'Culprit: Un-scoped selector matched element inside view-bubble instead of view-hydro!',
         );
       } finally {
         env.cleanup();
@@ -485,14 +481,14 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         viewsContainer.appendChild(viewBubble);
 
         const sessionStatesRef = { bubble: false, hydro: true };
-        let activeTab = 'breathing';
+        const activeTab = 'breathing';
 
         // Actual implementation logic from src/App.tsx lines 138-144:
         const isSessionActiveAppImplementation = () => {
           if (activeTab === 'breathing') {
             if (sessionStatesRef.bubble) return true;
             const activeScreen = env.document.querySelector(
-              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'
+              '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen',
             );
             return !!activeScreen;
           }
@@ -504,17 +500,17 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         assert.strictEqual(
           falsePositiveDetected,
           true,
-          'EMPIRICAL DEFECT CONFIRMED: App.tsx reports Bubble session as ACTIVE despite Bubble being on ConfigScreen, due to un-scoped #exerciseScreen.active matching HydroCycle!'
+          'EMPIRICAL DEFECT CONFIRMED: App.tsx reports Bubble session as ACTIVE despite Bubble being on ConfigScreen, due to un-scoped #exerciseScreen.active matching HydroCycle!',
         );
 
         const matchedElement = env.document.querySelector(
-          '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'
+          '.view-bubble #exerciseScreen.active, .view-bubble #exerciseScreen, .view-bubble #retentionScreen, .view-bubble #recoveryScreen, #exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen',
         );
         assert.ok(matchedElement !== null, 'Matched element exists');
         assert.strictEqual(
           matchedElement.parentElement.className,
           'omega-view view-hydro hidden',
-          'Culprit: Un-scoped selector matched element inside view-hydro instead of view-bubble!'
+          'Culprit: Un-scoped selector matched element inside view-hydro instead of view-bubble!',
         );
       } finally {
         env.cleanup();
@@ -550,7 +546,9 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         const isSessionActiveRemediated = (tab, sessionStates) => {
           if (tab === 'breathing') {
             if (sessionStates.bubble) return true;
-            return Boolean(viewBubble.querySelector('#exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'));
+            return Boolean(
+              viewBubble.querySelector('#exerciseScreen.active, #exerciseScreen, #retentionScreen, #recoveryScreen'),
+            );
           }
           if (tab === 'hydro') {
             if (sessionStates.hydro) return true;
@@ -596,7 +594,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         // Step 2: User navigates to Hydro (e.g. after confirming exit from Bubble, Bubble exercise DOM was not unmounted)
         let activeTab = 'hydro';
         let showExitModal = false;
-        let pendingTab = null;
+        let _pendingTab = null;
         const sessionStatesRef = { bubble: true, hydro: false };
 
         // App.tsx tab selection logic
@@ -610,14 +608,14 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
               active = true;
             } else {
               const showerScreen = env.document.querySelector(
-                '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen'
+                '.view-hydro #exerciseScreen.active, .view-hydro #exerciseScreen, .view-hydro .shower-screen, #exerciseScreen.active, .shower-screen',
               );
               active = !!showerScreen;
             }
           }
 
           if (active) {
-            pendingTab = targetTab;
+            _pendingTab = targetTab;
             showExitModal = true;
             return;
           }
@@ -637,13 +635,9 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         assert.strictEqual(
           showExitModal,
           true,
-          'FAIL: Spurious ExitConfirmModal was shown on Hydro tab even though Hydro was idle on config screen!'
+          'FAIL: Spurious ExitConfirmModal was shown on Hydro tab even though Hydro was idle on config screen!',
         );
-        assert.strictEqual(
-          activeTab,
-          'hydro',
-          'Navigation to Hub was blocked by false-positive session lock'
-        );
+        assert.strictEqual(activeTab, 'hydro', 'Navigation to Hub was blocked by false-positive session lock');
       } finally {
         env.cleanup();
       }

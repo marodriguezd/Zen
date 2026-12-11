@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import path from 'path';
+import path from 'node:path';
 
 export default defineConfig({
   base: './',
@@ -32,7 +32,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
       '@bubble': path.resolve(__dirname, './Bubble-Breathing/src'),
       '@hydro': path.resolve(__dirname, './Hydrocicle/src'),
-      'react': path.resolve(__dirname, './node_modules/react'),
+      react: path.resolve(__dirname, './node_modules/react'),
       'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
       'lucide-react': path.resolve(__dirname, './node_modules/lucide-react'),
     },

@@ -2,9 +2,11 @@
 #
 # Until block 3, Zen's workflows only ran on pushes to main and on v* tags,
 # so a PR could be merged with zero automated verification (audit block 3).
-# This workflow closes that gap with the project's own gates: the three
-# test suites, the web build and the packaging validator. It publishes
-# nothing and needs read-only permissions only.
+# This workflow closes that gap by running THE GAUNTLET: the exact same
+# `pnpm run gauntlet` a developer runs locally (scripts/gauntlet.mjs) —
+# format check, lint with warnings as errors, types, the three test
+# suites, packaging validation and the Rust gates (fmt + clippy).
+# It publishes nothing and needs read-only permissions only.
 name: CI
 
 on:
@@ -16,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  test-and-build:
-    name: Test suites + web build
+  gauntlet:
+    name: Gauntlet
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,20 +39,18 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Test Suite
-        run: node tests/runner.js
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - name: Run Platform Suite
-        run: node tests/runner-platform.js
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Run Release Suite
-        run: node tests/runner-release.js
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
-      - name: Run Strict Typecheck
-        run: pnpm run typecheck:strict
-
-      - name: Build Web Application
-        run: pnpm run build
-
-      - name: Validate Packaging
-        run: node scripts/validate-build.mjs
+      - name: Run the Gauntlet
+        run: pnpm run gauntlet

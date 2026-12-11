@@ -2,21 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { 
-  PROJECT_ROOT, 
-  readProjectFile, 
-  parseCssVariables, 
-  calculateContrastRatio, 
-  getRelativeLuminance 
-} from './helpers/test-utils.js';
+import { PROJECT_ROOT, readProjectFile, calculateContrastRatio } from './helpers/test-utils.js';
 
 describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite', () => {
-
   // =========================================================================
   // TASK 1: WCAG 2.1 AAA / AA Contrast Verification
   // =========================================================================
   describe('Task 1: WCAG 2.1 AAA / AA Button & Surface Contrast Verification', () => {
-    
     it('C1.T1.1: .omega-btn-amber achieves WCAG 2.1 AAA normal text contrast (>= 7.0:1) on both gold and amber gradients', () => {
       const glassCss = readProjectFile('src/styles/glassmorphism.css') || '';
       const amberMatch = glassCss.match(/\.omega-btn-amber\s*\{([^}]+)\}/);
@@ -35,8 +27,14 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       console.log(`      [Contrast] .omega-btn-amber on #ff9d00: ${goldRatio.toFixed(2)}:1`);
       console.log(`      [Contrast] .omega-btn-amber on #ff7a00: ${amberRatio.toFixed(2)}:1`);
 
-      assert.ok(goldRatio >= 7.0, `.omega-btn-amber on #ff9d00 must achieve AAA (>= 7.0:1), got ${goldRatio.toFixed(2)}:1`);
-      assert.ok(amberRatio >= 7.0, `.omega-btn-amber on #ff7a00 must achieve AAA (>= 7.0:1), got ${amberRatio.toFixed(2)}:1`);
+      assert.ok(
+        goldRatio >= 7.0,
+        `.omega-btn-amber on #ff9d00 must achieve AAA (>= 7.0:1), got ${goldRatio.toFixed(2)}:1`,
+      );
+      assert.ok(
+        amberRatio >= 7.0,
+        `.omega-btn-amber on #ff7a00 must achieve AAA (>= 7.0:1), got ${amberRatio.toFixed(2)}:1`,
+      );
     });
 
     it('C1.T1.2: .omega-btn-primary achieves WCAG 2.1 AAA normal text contrast (>= 7.0:1) on cyan', () => {
@@ -51,7 +49,10 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       assert.strictEqual(textColor.toLowerCase(), '#0a0e13', '.omega-btn-primary text color must be #0a0e13');
 
       const cyanRatio = calculateContrastRatio('#00f0ff', textColor);
-      assert.ok(cyanRatio >= 7.0, `.omega-btn-primary on #00f0ff must achieve AAA (>= 7.0:1), got ${cyanRatio.toFixed(2)}:1`);
+      assert.ok(
+        cyanRatio >= 7.0,
+        `.omega-btn-primary on #00f0ff must achieve AAA (>= 7.0:1), got ${cyanRatio.toFixed(2)}:1`,
+      );
     });
 
     it('C1.T1.3: .hub-logo-badge text achieves WCAG AA/AAA contrast on cyan/water gradient background', () => {
@@ -88,14 +89,13 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
   // TASK 2: Glassmorphism WebKit Vendor Prefix Coexistence
   // =========================================================================
   describe('Task 2: Glassmorphism WebKit Vendor Prefix Coexistence', () => {
-
     const cssFilesToScan = [
       'src/styles/tokens.css',
       'src/styles/glassmorphism.css',
       'src/styles/hub.css',
       'Bubble-Breathing/src/style.css',
       'Bubble-Breathing/css/style.css',
-      'Hydrocicle/src/index.css'
+      'Hydrocicle/src/index.css',
     ];
 
     it('C1.T2.1: Every backdrop-filter rule is paired with -webkit-backdrop-filter across all project stylesheets', () => {
@@ -108,8 +108,7 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
         const content = fs.readFileSync(fullPath, 'utf8');
         // Match CSS rule blocks
         const ruleRegex = /([^{]+)\{([^}]+)\}/g;
-        let match;
-        while ((match = ruleRegex.exec(content)) !== null) {
+        for (let match = ruleRegex.exec(content); match !== null; match = ruleRegex.exec(content)) {
           const selector = match[1].trim();
           const body = match[2];
 
@@ -128,15 +127,15 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       if (missingPrefixes.length > 0) {
         console.error('      Missing prefixes found:', missingPrefixes);
       }
-      assert.strictEqual(missingPrefixes.length, 0, `All backdrop-filter rules must have -webkit-backdrop-filter: ${missingPrefixes.join(', ')}`);
+      assert.strictEqual(
+        missingPrefixes.length,
+        0,
+        `All backdrop-filter rules must have -webkit-backdrop-filter: ${missingPrefixes.join(', ')}`,
+      );
     });
 
     it('C1.T2.2: Submodule language dropdowns specifically include -webkit-backdrop-filter: blur(10px)', () => {
-      const subFiles = [
-        'Bubble-Breathing/src/style.css',
-        'Bubble-Breathing/css/style.css',
-        'Hydrocicle/src/index.css'
-      ];
+      const subFiles = ['Bubble-Breathing/src/style.css', 'Bubble-Breathing/css/style.css', 'Hydrocicle/src/index.css'];
 
       for (const relPath of subFiles) {
         const content = readProjectFile(relPath);
@@ -148,12 +147,12 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
         assert.match(
           dropdownMatch[1],
           /-webkit-backdrop-filter:\s*blur\(10px\);/i,
-          `${relPath} .lang-dropdown must have -webkit-backdrop-filter: blur(10px);`
+          `${relPath} .lang-dropdown must have -webkit-backdrop-filter: blur(10px);`,
         );
         assert.match(
           dropdownMatch[1],
           /backdrop-filter:\s*blur\(10px\);/i,
-          `${relPath} .lang-dropdown must have backdrop-filter: blur(10px);`
+          `${relPath} .lang-dropdown must have backdrop-filter: blur(10px);`,
         );
       }
     });
@@ -163,14 +162,13 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
   // TASK 3: UI Zoom Linear Scaling & Quadratic Multiplier Elimination
   // =========================================================================
   describe('Task 3: UI Zoom Linear Scaling & Quadratic Multiplier Elimination', () => {
-
     it('C1.T3.1: No CSS rules multiply rem units by var(--ui-scale) or var(--ui-scale-clamped)', () => {
       const cssFiles = [
         'src/styles/hub.css',
         'src/styles/tokens.css',
         'src/styles/glassmorphism.css',
         'Bubble-Breathing/src/style.css',
-        'Hydrocicle/src/index.css'
+        'Hydrocicle/src/index.css',
       ];
 
       const quadraticViolations = [];
@@ -186,9 +184,9 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       }
 
       assert.strictEqual(
-        quadraticViolations.length, 
-        0, 
-        `Residual quadratic scaling found in: ${quadraticViolations.join('; ')}`
+        quadraticViolations.length,
+        0,
+        `Residual quadratic scaling found in: ${quadraticViolations.join('; ')}`,
       );
     });
 
@@ -197,15 +195,11 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       const labelMatch = hubCss.match(/\.nav-tab-label\s*\{([^}]+)\}/);
       assert.ok(labelMatch, '.nav-tab-label must exist in hub.css');
 
-      assert.doesNotMatch(
-        labelMatch[1],
-        /var\(--ui-scale/i,
-        '.nav-tab-label must not reference --ui-scale directly'
-      );
+      assert.doesNotMatch(labelMatch[1], /var\(--ui-scale/i, '.nav-tab-label must not reference --ui-scale directly');
       assert.match(
         labelMatch[1],
         /font-size:\s*clamp\(0\.65rem,\s*0\.72rem,\s*0\.85rem\);/i,
-        '.nav-tab-label must use clean clamp(0.65rem, 0.72rem, 0.85rem)'
+        '.nav-tab-label must use clean clamp(0.65rem, 0.72rem, 0.85rem)',
       );
     });
 
@@ -217,7 +211,7 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       assert.match(
         htmlMatch[1],
         /font-size:\s*calc\([^}]*var\(--ui-scale-clamped,\s*1\)\)\s*!important;/i,
-        'html font-size must use var(--ui-scale-clamped, 1) to prevent unbounded scaling'
+        'html font-size must use var(--ui-scale-clamped, 1) to prevent unbounded scaling',
       );
     });
 
@@ -227,7 +221,11 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       assert.ok(rootMatch, ':root block must exist in hub.css');
 
       assert.match(rootMatch[1], /--ui-scale:\s*1;/i, ':root must declare default --ui-scale: 1');
-      assert.match(rootMatch[1], /--ui-scale-clamped:\s*var\(--ui-scale,\s*1\);/i, ':root must declare --ui-scale-clamped with fallback');
+      assert.match(
+        rootMatch[1],
+        /--ui-scale-clamped:\s*var\(--ui-scale,\s*1\);/i,
+        ':root must declare --ui-scale-clamped with fallback',
+      );
     });
   });
 
@@ -235,28 +233,48 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
   // TASK 4: Adversarial LocalStorage Zoom Fuzzing & Clamping
   // =========================================================================
   describe('Task 4: Adversarial LocalStorage Zoom Fuzzing & Clamping', () => {
-
     it('C1.T4.1: App.tsx sanitizes and strictly clamps any arbitrary or corrupted LocalStorage value to [80, 220]', () => {
       const appTsx = readProjectFile('src/App.tsx') || '';
-      
+
       // Verify implementation has Number.isFinite check and Math.min(220, Math.max(80, parsed))
       assert.match(
         appTsx,
         /Number\.isFinite\(parsed\)\s*\?\s*Math\.min\(220,\s*Math\.max\(80,\s*parsed\)\)\s*:\s*100/i,
-        'App.tsx must use Number.isFinite and clamp parsed zoom value between 80 and 220'
+        'App.tsx must use Number.isFinite and clamp parsed zoom value between 80 and 220',
       );
 
       // Verify handleZoomChange clamps newZoom
       assert.match(
         appTsx,
         /const\s+clamped\s*=\s*Math\.min\(220,\s*Math\.max\(80,\s*newZoom\)\);/i,
-        'handleZoomChange must clamp newZoom between 80 and 220'
+        'handleZoomChange must clamp newZoom between 80 and 220',
       );
 
       // Fuzz the clamping algorithm directly against adversarial inputs
       const fuzzedInputs = [
-        '-999999', '-100', '0', '1', '79', '79.9', '80', '100', '150', '220', '220.1', '999999',
-        'NaN', 'undefined', 'null', 'Infinity', '-Infinity', '', 'abc', '100px', '250%', 'false', '{}'
+        '-999999',
+        '-100',
+        '0',
+        '1',
+        '79',
+        '79.9',
+        '80',
+        '100',
+        '150',
+        '220',
+        '220.1',
+        '999999',
+        'NaN',
+        'undefined',
+        'null',
+        'Infinity',
+        '-Infinity',
+        '',
+        'abc',
+        '100px',
+        '250%',
+        'false',
+        '{}',
       ];
 
       for (const input of fuzzedInputs) {
@@ -275,12 +293,12 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       assert.match(
         appTsx,
         /const\s+clampedScale\s*=\s*Math\.min\(2\.2,\s*Math\.max\(0\.8,\s*scaleFactor\)\);/i,
-        'App.tsx must clamp clampedScale between 0.8 and 2.2'
+        'App.tsx must clamp clampedScale between 0.8 and 2.2',
       );
       assert.match(
         appTsx,
         /setProperty\(['"]--ui-scale-clamped['"],\s*clampedScale\.toString\(\)\);/i,
-        'App.tsx must set --ui-scale-clamped property'
+        'App.tsx must set --ui-scale-clamped property',
       );
     });
   });
@@ -289,7 +307,6 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
   // TASK 5: Viewport Stress Matrix Simulation (320px to 480px x 80% to 220%)
   // =========================================================================
   describe('Task 5: Exhaustive Viewport Stress Matrix Simulation', () => {
-
     it('C1.T5.1: Header minimum required width never exceeds viewport width across 100 viewport/zoom combinations', () => {
       const viewports = [320, 340, 360, 375, 390, 412, 428, 480, 600, 767];
       const zoomLevels = [80, 90, 100, 110, 125, 140, 150, 175, 200, 220];
@@ -319,7 +336,7 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
           const gap = Math.min(0.5 * oneRem, Math.max(0.25 * oneRem, 1 * vw));
 
           // Actions: 3 buttons + 2 gaps
-          const actionsWidth = (3 * btnWidth) + (2 * gap);
+          const actionsWidth = 3 * btnWidth + 2 * gap;
 
           // Brand logo badge:
           const logoWidth = btnWidth;
@@ -332,7 +349,9 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
 
           if (totalRequiredWidth > vp) {
             overflowCount++;
-            overflowDetails.push(`Viewport ${vp}px at ${zoom}% zoom: required ${totalRequiredWidth.toFixed(1)}px > ${vp}px`);
+            overflowDetails.push(
+              `Viewport ${vp}px at ${zoom}% zoom: required ${totalRequiredWidth.toFixed(1)}px > ${vp}px`,
+            );
           }
         }
       }
@@ -342,15 +361,15 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       }
 
       assert.strictEqual(
-        overflowCount, 
-        0, 
-        `Header must never exceed viewport width. Failed in ${overflowCount} configurations: ${overflowDetails.slice(0, 3).join('; ')}`
+        overflowCount,
+        0,
+        `Header must never exceed viewport width. Failed in ${overflowCount} configurations: ${overflowDetails.slice(0, 3).join('; ')}`,
       );
     });
 
     it('C1.T5.2: At maximum zoom 220% on 360px viewport, required header width is <= 280px', () => {
       const vp = 360;
-      const zoom = 220;
+      const _zoom = 220;
       const scale = 2.2;
       const baseFont = 13; // clamp(13, 11.52, 16) = 13
       const oneRem = baseFont * scale; // 28.6px
@@ -360,20 +379,21 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
       const padPerSide = Math.min(1.0 * oneRem, Math.max(0.45 * oneRem, 2.5 * vw));
       const totalPadding = 2 * padPerSide;
       const gap = Math.min(0.5 * oneRem, Math.max(0.25 * oneRem, 1 * vw));
-      const actionsWidth = (3 * btnWidth) + (2 * gap);
+      const actionsWidth = 3 * btnWidth + 2 * gap;
       const logoWidth = btnWidth;
       const totalRequiredWidth = actionsWidth + logoWidth + gap + totalPadding;
 
-      console.log(`      [360px @ 220% Zoom] oneRem: ${oneRem.toFixed(1)}px, btnWidth: ${btnWidth.toFixed(1)}px, totalRequiredWidth: ${totalRequiredWidth.toFixed(1)}px`);
-      assert.ok(
-        totalRequiredWidth <= 280.0, 
-        `Required header width must be <= 280px, got ${totalRequiredWidth.toFixed(1)}px`
+      console.log(
+        `      [360px @ 220% Zoom] oneRem: ${oneRem.toFixed(1)}px, btnWidth: ${btnWidth.toFixed(1)}px, totalRequiredWidth: ${totalRequiredWidth.toFixed(1)}px`,
       );
       assert.ok(
-        totalRequiredWidth < vp, 
-        `Required header width must fit within 360px viewport, got ${totalRequiredWidth.toFixed(1)}px`
+        totalRequiredWidth <= 280.0,
+        `Required header width must be <= 280px, got ${totalRequiredWidth.toFixed(1)}px`,
+      );
+      assert.ok(
+        totalRequiredWidth < vp,
+        `Required header width must fit within 360px viewport, got ${totalRequiredWidth.toFixed(1)}px`,
       );
     });
   });
-
 });

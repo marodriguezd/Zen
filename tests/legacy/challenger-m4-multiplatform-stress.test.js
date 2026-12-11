@@ -11,12 +11,10 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IPC KeepAwake & Screen WakeLock Stress Suite', () => {
-
   // =========================================================================
   // SUITE 1: Electron IPC KeepAwake Rapid Toggling, Blocker Leak Protection & Concurrency
   // =========================================================================
   describe('Suite 1: Electron IPC KeepAwake Rapid Toggling & Blocker Leak Protection', () => {
-
     it('C4.S1.1: 10,000 rapid sequential enable/disable cycles on Electron IPC maintain zero orphaned powerSaveBlocker IDs', async () => {
       let blockerIdCounter = 1;
       const activeBlockers = new Set();
@@ -31,7 +29,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           if (!activeBlockers.has(id)) throw new Error(`Attempted to stop untracked blocker ID: ${id}`);
           activeBlockers.delete(id);
         },
-        isStarted: (id) => activeBlockers.has(id)
+        isStarted: (id) => activeBlockers.has(id),
       };
 
       let keepAwakeBlockerId = null;
@@ -51,7 +49,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -81,8 +79,10 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           activeBlockers.add(id);
           return id;
         },
-        stop: (id) => { activeBlockers.delete(id); },
-        isStarted: (id) => activeBlockers.has(id)
+        stop: (id) => {
+          activeBlockers.delete(id);
+        },
+        isStarted: (id) => activeBlockers.has(id),
       };
 
       let keepAwakeBlockerId = null;
@@ -104,20 +104,28 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       }
 
       // Fire 100 simultaneous concurrent enable calls
-      const enableResults = await Promise.all(
-        Array.from({ length: 100 }, () => handleSetKeepAwake(null, true))
-      );
+      const enableResults = await Promise.all(Array.from({ length: 100 }, () => handleSetKeepAwake(null, true)));
 
-      assert.strictEqual(enableResults.every(res => res === true), true, 'All concurrent enable calls returned true');
-      assert.strictEqual(blockerAllocations, 1, 'Strictly 1 powerSaveBlocker was allocated across 100 concurrent requests');
+      assert.strictEqual(
+        enableResults.every((res) => res === true),
+        true,
+        'All concurrent enable calls returned true',
+      );
+      assert.strictEqual(
+        blockerAllocations,
+        1,
+        'Strictly 1 powerSaveBlocker was allocated across 100 concurrent requests',
+      );
       assert.strictEqual(activeBlockers.size, 1, 'Only 1 active blocker ID is active in OS registry');
 
       // Fire 100 simultaneous concurrent disable calls
-      const disableResults = await Promise.all(
-        Array.from({ length: 100 }, () => handleSetKeepAwake(null, false))
-      );
+      const disableResults = await Promise.all(Array.from({ length: 100 }, () => handleSetKeepAwake(null, false)));
 
-      assert.strictEqual(disableResults.every(res => res === false), true, 'All concurrent disable calls returned false');
+      assert.strictEqual(
+        disableResults.every((res) => res === false),
+        true,
+        'All concurrent disable calls returned false',
+      );
       assert.strictEqual(activeBlockers.size, 0, 'All blockers stopped cleanly');
       assert.strictEqual(keepAwakeBlockerId, null, 'Internal state reset to null');
     });
@@ -126,9 +134,14 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       let startCount = 0;
       let stopCount = 0;
       const mockPowerSaveBlocker = {
-        start: () => { startCount++; return 42; },
-        stop: () => { stopCount++; },
-        isStarted: () => true
+        start: () => {
+          startCount++;
+          return 42;
+        },
+        stop: () => {
+          stopCount++;
+        },
+        isStarted: () => true,
       };
 
       let keepAwakeBlockerId = null;
@@ -169,12 +182,12 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       assert.match(
         mainContent,
         /ipcMain\.handle\(\s*['"]set-keep-awake['"]\s*,\s*handleSetKeepAwake\s*\)/,
-        'electron/main.cjs must register set-keep-awake IPC channel'
+        'electron/main.cjs must register set-keep-awake IPC channel',
       );
       assert.match(
         mainContent,
         /ipcMain\.handle\(\s*['"]power:keep-awake['"]\s*,\s*handleSetKeepAwake\s*\)/,
-        'electron/main.cjs must register power:keep-awake IPC channel'
+        'electron/main.cjs must register power:keep-awake IPC channel',
       );
     });
 
@@ -182,9 +195,15 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       const activeBlockers = new Set();
       let idCounter = 1;
       const mockPowerSaveBlocker = {
-        start: () => { const id = idCounter++; activeBlockers.add(id); return id; },
-        stop: (id) => { activeBlockers.delete(id); },
-        isStarted: (id) => activeBlockers.has(id)
+        start: () => {
+          const id = idCounter++;
+          activeBlockers.add(id);
+          return id;
+        },
+        stop: (id) => {
+          activeBlockers.delete(id);
+        },
+        isStarted: (id) => activeBlockers.has(id),
       };
 
       let keepAwakeBlockerId = null;
@@ -209,7 +228,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       let seed = 123456789;
       function nextBool() {
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        return (seed % 2) === 1;
+        return seed % 2 === 1;
       }
 
       let lastOp = false;
@@ -232,7 +251,6 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 2: Electron Process Lifecycle & OS Error Recovery Stress
   // =========================================================================
   describe('Suite 2: Electron Process Lifecycle & OS Error Recovery Stress', () => {
-
     it('C4.S2.1: powerSaveBlocker.start throwing OS power policy error is caught safely without crashing main process', async () => {
       let errorThrown = false;
       const mockPowerSaveBlocker = {
@@ -241,7 +259,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           throw new Error('OS Error: Power management policy denies prevent-display-sleep permission');
         },
         stop: () => {},
-        isStarted: () => false
+        isStarted: () => false,
       };
 
       let keepAwakeBlockerId = null;
@@ -261,7 +279,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -282,7 +300,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           return 99;
         },
         stop: () => {},
-        isStarted: (id) => id === 99
+        isStarted: (id) => id === 99,
       };
 
       let keepAwakeBlockerId = null;
@@ -302,7 +320,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -322,8 +340,10 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
     it('C4.S2.3: powerSaveBlocker.stop throwing error is caught safely and resets blocker ID to avoid lock-up', async () => {
       const mockPowerSaveBlocker = {
         start: () => 101,
-        stop: () => { throw new Error('OS Error: Blocker already invalidated by system suspend'); },
-        isStarted: () => true
+        stop: () => {
+          throw new Error('OS Error: Blocker already invalidated by system suspend');
+        },
+        isStarted: () => true,
       };
 
       let keepAwakeBlockerId = 101;
@@ -346,7 +366,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -361,7 +381,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       assert.match(
         mainContent,
         /mainWindow\.on\(\s*['"]closed['"]\s*,\s*\(\)\s*=>\s*\{[\s\S]*?keepAwakeBlockerId[\s\S]*?powerSaveBlocker\.stop/m,
-        'mainWindow closed listener must release keepAwakeBlockerId'
+        'mainWindow closed listener must release keepAwakeBlockerId',
       );
     });
 
@@ -370,7 +390,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       assert.match(
         mainContent,
         /app\.on\(\s*['"]before-quit['"]\s*,\s*\(\)\s*=>\s*\{[\s\S]*?keepAwakeBlockerId[\s\S]*?powerSaveBlocker\.stop/m,
-        'app before-quit listener must release keepAwakeBlockerId'
+        'app before-quit listener must release keepAwakeBlockerId',
       );
     });
 
@@ -379,7 +399,11 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       assert.match(mainContent, /contextIsolation:\s*true/, 'webPreferences must set contextIsolation: true');
       assert.match(mainContent, /nodeIntegration:\s*false/, 'webPreferences must set nodeIntegration: false');
       assert.match(mainContent, /sandbox:\s*true/, 'webPreferences must set sandbox: true');
-      assert.match(mainContent, /preload:\s*path\.join\(__dirname,\s*['"]preload\.cjs['"]\)/, 'preload path properly declared');
+      assert.match(
+        mainContent,
+        /preload:\s*path\.join\(__dirname,\s*['"]preload\.cjs['"]\)/,
+        'preload path properly declared',
+      );
     });
   });
 
@@ -387,20 +411,19 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 3: Preload ContextBridge & Secure IPC Translation
   // =========================================================================
   describe('Suite 3: Preload ContextBridge & Secure IPC Translation', () => {
-
     it('C4.S3.1: Preload script exposes electronAPI with isElectron: true, platform, and setKeepAwake', () => {
       const preloadContent = readProjectFile('electron/preload.cjs') || '';
       assert.match(
         preloadContent,
         /contextBridge\.exposeInMainWorld\(\s*['"]electronAPI['"]\s*,/m,
-        'preload.cjs must call contextBridge.exposeInMainWorld with electronAPI'
+        'preload.cjs must call contextBridge.exposeInMainWorld with electronAPI',
       );
       assert.match(preloadContent, /isElectron:\s*true/, 'electronAPI must declare isElectron: true');
       assert.match(preloadContent, /platform:\s*process\.platform/, 'electronAPI must declare platform');
       assert.match(
         preloadContent,
         /setKeepAwake:\s*\(enable\)\s*=>\s*ipcRenderer\.invoke\(\s*['"]set-keep-awake['"]\s*,\s*Boolean\(enable\)\)/,
-        'setKeepAwake must invoke set-keep-awake with Boolean cast'
+        'setKeepAwake must invoke set-keep-awake with Boolean cast',
       );
     });
 
@@ -414,14 +437,14 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         { input: '', expected: false },
         { input: {}, expected: true },
         { input: null, expected: false },
-        { input: undefined, expected: false }
+        { input: undefined, expected: false },
       ];
 
       for (const tc of testCases) {
         assert.strictEqual(
           Boolean(tc.input),
           tc.expected,
-          `Boolean(${JSON.stringify(tc.input)}) must evaluate to ${tc.expected}`
+          `Boolean(${JSON.stringify(tc.input)}) must evaluate to ${tc.expected}`,
         );
       }
     });
@@ -431,8 +454,16 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       // Ensure only electronAPI is exposed
       const exposeCalls = preloadContent.match(/contextBridge\.exposeInMainWorld/g) || [];
       assert.strictEqual(exposeCalls.length, 1, 'Only exactly 1 contextBridge.exposeInMainWorld call allowed');
-      assert.doesNotMatch(preloadContent, /exposeInMainWorld\(['"]ipcRenderer['"]/, 'ipcRenderer must never be exposed directly');
-      assert.doesNotMatch(preloadContent, /exposeInMainWorld\(['"]process['"]/, 'process object must never be exposed directly');
+      assert.doesNotMatch(
+        preloadContent,
+        /exposeInMainWorld\(['"]ipcRenderer['"]/,
+        'ipcRenderer must never be exposed directly',
+      );
+      assert.doesNotMatch(
+        preloadContent,
+        /exposeInMainWorld\(['"]process['"]/,
+        'process object must never be exposed directly',
+      );
     });
   });
 
@@ -440,12 +471,11 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 4: Cross-Platform KeepAwake Fallback Cascade & Error Handling
   // =========================================================================
   describe('Suite 4: Cross-Platform KeepAwake Fallback Cascade & Error Handling', () => {
-
     it('C4.S4.1: Priority 1 - Electron IPC bridge is used when available, bypassing Capacitor and Web WakeLock', async () => {
       const env = setupDOMEnvironment();
       try {
         let electronCalledWith = null;
-        let capacitorCalled = false;
+        const _capacitorCalled = false;
         let webWakeLockCalled = false;
 
         env.window.electronAPI = {
@@ -453,7 +483,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           setKeepAwake: async (enable) => {
             electronCalledWith = enable;
             return true;
-          }
+          },
         };
 
         env.window.navigator.wakeLock.request = async () => {
@@ -483,7 +513,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           isElectron: true,
           setKeepAwake: async () => {
             throw new Error('Simulated Electron IPC communication error: IPC disconnected');
-          }
+          },
         };
 
         env.window.navigator.wakeLock.request = async (type) => {
@@ -508,7 +538,9 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       try {
         env.window.electronAPI = {
           isElectron: true,
-          setKeepAwake: async () => { throw new Error('Electron IPC unreachable'); }
+          setKeepAwake: async () => {
+            throw new Error('Electron IPC unreachable');
+          },
         };
 
         env.window.navigator.wakeLock.request = async () => {
@@ -520,7 +552,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let threwError = false;
         try {
           await enableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           threwError = true;
         }
 
@@ -542,7 +574,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           setKeepAwake: async () => {
             ipcInvocationCount++;
             return true;
-          }
+          },
         };
 
         const { enableKeepAwake, disableKeepAwake } = await import('../src/services/nativeService.ts');
@@ -568,7 +600,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
           setKeepAwake: async () => {
             ipcInvocationCount++;
             return true;
-          }
+          },
         };
 
         const { disableKeepAwake } = await import('../src/services/nativeService.ts');
@@ -587,7 +619,6 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 5: Web Screen WakeLock Lifecycle & Involuntary Release Recovery
   // =========================================================================
   describe('Suite 5: Web Screen WakeLock Lifecycle & Involuntary Release Recovery', () => {
-
     it('C4.S5.1: Screen Wake Lock sentinel release is triggered upon disableKeepAwake()', async () => {
       const env = setupDOMEnvironment();
       try {
@@ -597,11 +628,11 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         env.window.navigator.wakeLock = {
           request: async () => ({
             released: false,
-            release: async function() {
+            release: async function () {
               this.released = true;
               released = true;
-            }
-          })
+            },
+          }),
         };
 
         const { enableKeepAwake, disableKeepAwake } = await import('../src/services/nativeService.ts');
@@ -622,15 +653,15 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         env.window.electronAPI = null;
         const mockSentinel = {
           released: false,
-          release: async function() {
+          release: async function () {
             // In accordance with W3C Screen Wake Lock specification Section 4.3:
             // "If this's [[Released]] is true, then return a promise resolved with undefined."
             this.released = true;
-          }
+          },
         };
 
         env.window.navigator.wakeLock = {
-          request: async () => mockSentinel
+          request: async () => mockSentinel,
         };
 
         const { enableKeepAwake, disableKeepAwake } = await import('../src/services/nativeService.ts');
@@ -643,11 +674,15 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let errorThrown = false;
         try {
           await disableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           errorThrown = true;
         }
 
-        assert.strictEqual(errorThrown, false, 'disableKeepAwake() swallowed already-released sentinel exception safely');
+        assert.strictEqual(
+          errorThrown,
+          false,
+          'disableKeepAwake() swallowed already-released sentinel exception safely',
+        );
       } finally {
         env.cleanup();
       }
@@ -665,7 +700,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         try {
           await enableKeepAwake();
           await disableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           error = true;
         }
 
@@ -687,9 +722,11 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             acquisitions++;
             return {
               released: false,
-              release: async () => { releases++; }
+              release: async () => {
+                releases++;
+              },
             };
-          }
+          },
         };
 
         const { enableKeepAwake, disableKeepAwake } = await import('../src/services/nativeService.ts');
@@ -711,7 +748,6 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 6: Cross-Platform Haptics Sensory Durations & Platform Routing
   // =========================================================================
   describe('Suite 6: Cross-Platform Haptics Sensory Durations & Platform Routing', () => {
-
     it('C4.S6.1: Electron / Desktop environment bypasses vibration completely (safe no-op)', async () => {
       const env = setupDOMEnvironment();
       try {
@@ -825,7 +861,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let threw = false;
         try {
           await triggerHaptic('medium');
-        } catch (e) {
+        } catch (_e) {
           threw = true;
         }
 
@@ -840,14 +876,9 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
   // SUITE 7: Multi-Platform Packaging, Configuration & Asset Sync Integrity
   // =========================================================================
   describe('Suite 7: Multi-Platform Packaging, Configuration & Asset Sync Integrity', () => {
-
     it('C4.S7.1: vite.config.ts declares base: "./" for Electron file:// relative asset loading', () => {
       const viteConfig = readProjectFile('vite.config.ts') || '';
-      assert.match(
-        viteConfig,
-        /base:\s*['"]\.\/['"]/i,
-        'vite.config.ts must set base: "./"'
-      );
+      assert.match(viteConfig, /base:\s*['"]\.\/['"]/i, 'vite.config.ts must set base: "./"');
     });
 
     it('C4.S7.2: package.json declares Electron main entry and complete lifecycle scripts', () => {
@@ -881,18 +912,18 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       const pluginsJsonPath = path.join(PROJECT_ROOT, 'android/app/src/main/assets/capacitor.plugins.json');
       assert.ok(fs.existsSync(pluginsJsonPath), 'capacitor.plugins.json must exist in android assets');
       const plugins = JSON.parse(fs.readFileSync(pluginsJsonPath, 'utf8'));
-      const pluginNames = plugins.map(p => p.name || p.pkg);
+      const _pluginNames = plugins.map((p) => p.name || p.pkg);
       assert.ok(
-        plugins.some(p => p.pkg === '@capacitor-community/keep-awake'),
-        'keep-awake plugin registered in android'
+        plugins.some((p) => p.pkg === '@capacitor-community/keep-awake'),
+        'keep-awake plugin registered in android',
       );
       assert.ok(
-        plugins.some(p => p.pkg === '@capacitor/app'),
-        'capacitor/app plugin registered in android'
+        plugins.some((p) => p.pkg === '@capacitor/app'),
+        'capacitor/app plugin registered in android',
       );
       assert.ok(
-        plugins.some(p => p.pkg === '@capacitor/haptics'),
-        'capacitor/haptics plugin registered in android'
+        plugins.some((p) => p.pkg === '@capacitor/haptics'),
+        'capacitor/haptics plugin registered in android',
       );
     });
   });

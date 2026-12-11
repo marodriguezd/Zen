@@ -27,8 +27,8 @@ const TEST_TIERS = [
       path.join(__dirname, 'tier1-features/r1-design-tokens.test.js'),
       path.join(__dirname, 'tier1-features/r2-gpu-performance.test.js'),
       path.join(__dirname, 'tier1-features/r3-adaptive-layout.test.js'),
-      path.join(__dirname, 'tier1-features/r4-multiplatform.test.js')
-    ]
+      path.join(__dirname, 'tier1-features/r4-multiplatform.test.js'),
+    ],
   },
   {
     tier: 'Tier 2: Boundary & Corner Cases (R1-R4)',
@@ -37,38 +37,32 @@ const TEST_TIERS = [
       path.join(__dirname, 'tier2-boundaries/r1-design-boundaries.test.js'),
       path.join(__dirname, 'tier2-boundaries/r2-perf-boundaries.test.js'),
       path.join(__dirname, 'tier2-boundaries/r3-layout-boundaries.test.js'),
-      path.join(__dirname, 'tier2-boundaries/r4-platform-boundaries.test.js')
-    ]
+      path.join(__dirname, 'tier2-boundaries/r4-platform-boundaries.test.js'),
+    ],
   },
   {
     tier: 'Tier 3: Cross-Feature Combinations',
     milestones: 'Integration',
-    files: [
-      path.join(__dirname, 'tier3-combinations/cross-feature.test.js')
-    ]
+    files: [path.join(__dirname, 'tier3-combinations/cross-feature.test.js')],
   },
   {
     tier: 'Tier 4: Real-World Application Scenarios',
     milestones: 'End-to-End User Journeys',
     files: [
       path.join(__dirname, 'tier4-scenarios/e2e-scenarios.test.js'),
-      path.join(__dirname, 'tier4-scenarios/wim-hof-suite.test.js')
-    ]
+      path.join(__dirname, 'tier4-scenarios/wim-hof-suite.test.js'),
+    ],
   },
   {
     tier: 'Tier 5: Store Safe Persistence',
     milestones: 'Block 1',
-    files: [
-      path.join(__dirname, 'store/zen-store.test.js')
-    ]
+    files: [path.join(__dirname, 'store/zen-store.test.js')],
   },
   {
     tier: 'Tier 6: Session Contract & Streaks',
     milestones: 'Block 2',
-    files: [
-      path.join(__dirname, 'sessions/block2-sessions.test.js')
-    ]
-  }
+    files: [path.join(__dirname, 'sessions/block2-sessions.test.js')],
+  },
 ];
 
 async function runTestSuite() {
@@ -116,7 +110,7 @@ async function runTestSuite() {
             tier: tierConfig.tier,
             file: relPath,
             name: testName,
-            error: errMsg
+            error: errMsg,
           });
         }
       }
@@ -127,7 +121,7 @@ async function runTestSuite() {
       milestones: tierConfig.milestones,
       total: tierTotal,
       passed: tierPassed,
-      failed: tierFailed
+      failed: tierFailed,
     });
 
     grandTotal += tierTotal;
@@ -173,7 +167,7 @@ async function runTestSuite() {
   }
 }
 
-runTestSuite().catch(err => {
+runTestSuite().catch((err) => {
   console.error('Fatal test runner error:', err);
   process.exit(2);
 });

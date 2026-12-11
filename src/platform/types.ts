@@ -19,16 +19,10 @@ export interface PlatformInfo {
 export interface TauriBridgeAPI {
   isTauri?: boolean;
   platform?: string;
-  setKeepAwake?: (enable: boolean) => Promise<boolean | void>;
+  setKeepAwake?: (enable: boolean) => Promise<boolean | undefined>;
 }
 
-export type HapticType =
-  | 'light'
-  | 'medium'
-  | 'heavy'
-  | 'selection'
-  | 'success'
-  | 'warning';
+export type HapticType = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning';
 
 declare global {
   interface Window {

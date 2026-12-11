@@ -93,16 +93,86 @@ export const INITIAL_CHALLENGE_DAYS: ChallengeDay[] = [
 ];
 
 export const INITIAL_BADGES: BadgeDefinition[] = [
-  { id: 'first_breath', titleKey: 'badgeFirstBreath', descKey: 'badgeFirstBreathDesc', icon: '🫁', category: 'breathing', unlocked: false },
-  { id: 'first_ice', titleKey: 'badgeFirstIce', descKey: 'badgeFirstIceDesc', icon: '❄️', category: 'cold', unlocked: false },
-  { id: 'retention_2m', titleKey: 'badgeRetention2m', descKey: 'badgeRetention2mDesc', icon: '⏱️', category: 'breathing', unlocked: false },
-  { id: 'retention_3m', titleKey: 'badgeRetention3m', descKey: 'badgeRetention3mDesc', icon: '🌟', category: 'breathing', unlocked: false },
-  { id: 'pushup_apnea', titleKey: 'badgePushUp', descKey: 'badgePushUpDesc', icon: '💪', category: 'breathing', unlocked: false },
-  { id: 'ice_plunge', titleKey: 'badgeIcePlunge', descKey: 'badgeIcePlungeDesc', icon: '🧊', category: 'cold', unlocked: false },
-  { id: 'streak_7', titleKey: 'badgeStreak7', descKey: 'badgeStreak7Desc', icon: '🔥', category: 'streak', unlocked: false },
-  { id: 'streak_21', titleKey: 'badgeStreak21', descKey: 'badgeStreak21Desc', icon: '🏆', category: 'streak', unlocked: false },
-  { id: 'challenge_week1', titleKey: 'badgeChallengeW1', descKey: 'badgeChallengeW1Desc', icon: '🛡️', category: 'challenge', unlocked: false },
-  { id: 'challenge_completed', titleKey: 'badgeChallengeDone', descKey: 'badgeChallengeDoneDesc', icon: '👑', category: 'challenge', unlocked: false }
+  {
+    id: 'first_breath',
+    titleKey: 'badgeFirstBreath',
+    descKey: 'badgeFirstBreathDesc',
+    icon: '🫁',
+    category: 'breathing',
+    unlocked: false,
+  },
+  {
+    id: 'first_ice',
+    titleKey: 'badgeFirstIce',
+    descKey: 'badgeFirstIceDesc',
+    icon: '❄️',
+    category: 'cold',
+    unlocked: false,
+  },
+  {
+    id: 'retention_2m',
+    titleKey: 'badgeRetention2m',
+    descKey: 'badgeRetention2mDesc',
+    icon: '⏱️',
+    category: 'breathing',
+    unlocked: false,
+  },
+  {
+    id: 'retention_3m',
+    titleKey: 'badgeRetention3m',
+    descKey: 'badgeRetention3mDesc',
+    icon: '🌟',
+    category: 'breathing',
+    unlocked: false,
+  },
+  {
+    id: 'pushup_apnea',
+    titleKey: 'badgePushUp',
+    descKey: 'badgePushUpDesc',
+    icon: '💪',
+    category: 'breathing',
+    unlocked: false,
+  },
+  {
+    id: 'ice_plunge',
+    titleKey: 'badgeIcePlunge',
+    descKey: 'badgeIcePlungeDesc',
+    icon: '🧊',
+    category: 'cold',
+    unlocked: false,
+  },
+  {
+    id: 'streak_7',
+    titleKey: 'badgeStreak7',
+    descKey: 'badgeStreak7Desc',
+    icon: '🔥',
+    category: 'streak',
+    unlocked: false,
+  },
+  {
+    id: 'streak_21',
+    titleKey: 'badgeStreak21',
+    descKey: 'badgeStreak21Desc',
+    icon: '🏆',
+    category: 'streak',
+    unlocked: false,
+  },
+  {
+    id: 'challenge_week1',
+    titleKey: 'badgeChallengeW1',
+    descKey: 'badgeChallengeW1Desc',
+    icon: '🛡️',
+    category: 'challenge',
+    unlocked: false,
+  },
+  {
+    id: 'challenge_completed',
+    titleKey: 'badgeChallengeDone',
+    descKey: 'badgeChallengeDoneDesc',
+    icon: '👑',
+    category: 'challenge',
+    unlocked: false,
+  },
 ];
 
 export interface WimHofStoreData {
@@ -130,14 +200,14 @@ const STORAGE_KEYS = {
   HYDRO_HISTORY: 'hydrocicleHistory',
   PUSHUP_HISTORY: 'zen_pushup_history',
   CHALLENGE: 'zen_challenge_days',
-  BADGES: 'zen_badges'
+  BADGES: 'zen_badges',
 };
 
 function safeGetJson<T>(key: string, fallback: T): T {
   return storageGetJson<T>(key, fallback);
 }
 
-function safeSetJson(key: string, value: any): boolean {
+function safeSetJson(key: string, value: unknown): boolean {
   return storageSetJson(key, value);
 }
 
@@ -242,7 +312,7 @@ function sanitizeBreathingRecord(raw: unknown, idx: number): BreathingSessionRec
     totalRetentionTime,
     breathsPerRound: Math.round(clampedNumber(raw.breathsPerRound ?? raw.breaths, 1, 500) ?? 30),
     pace: typeof raw.pace === 'string' ? raw.pace : typeof raw.speed === 'string' ? raw.speed : 'standard',
-    sensations: sanitizeStringArray(raw.sensations)
+    sensations: sanitizeStringArray(raw.sensations),
   };
 }
 
@@ -255,7 +325,9 @@ function sanitizeColdRecord(raw: unknown, idx: number): ColdSessionRecord | null
 
   const type = COLD_TYPES.includes(raw.type)
     ? (raw.type as ColdSessionRecord['type'])
-    : raw.preset === 'cold_shock' ? 'free_shower' : 'contrast';
+    : raw.preset === 'cold_shock'
+      ? 'free_shower'
+      : 'contrast';
   const waterTemp = clampedNumber(raw.waterTemp, -50, 100);
   const challengeDay = clampedNumber(raw.challengeDay, 1, 20);
 
@@ -270,7 +342,7 @@ function sanitizeColdRecord(raw: unknown, idx: number): ColdSessionRecord | null
     tempUnit: raw.tempUnit === 'F' ? 'F' : 'C',
     challengeDay: challengeDay !== undefined ? Math.round(challengeDay) : undefined,
     notes: typeof raw.notes === 'string' ? raw.notes : undefined,
-    sensations: sanitizeStringArray(raw.sensations)
+    sensations: sanitizeStringArray(raw.sensations),
   };
 }
 
@@ -285,13 +357,13 @@ function sanitizePushUpRecord(raw: unknown, idx: number): PushUpRecord | null {
     id: sanitizeId(raw.id, `pu-${date}-${idx}`),
     date,
     pushUps: Math.round(pushUps),
-    retentionSeconds
+    retentionSeconds,
   };
 }
 
 function sanitizeChallengeDays(raw: unknown): ChallengeDay[] {
   const rawList = Array.isArray(raw) ? raw : [];
-  return INITIAL_CHALLENGE_DAYS.map(template => {
+  return INITIAL_CHALLENGE_DAYS.map((template) => {
     const found = rawList.find((d: any) => isPlainObject(d) && Number(d.day) === template.day);
     if (!found) return { ...template };
     const completedAt = parseDateMs(found.completedAt);
@@ -301,21 +373,21 @@ function sanitizeChallengeDays(raw: unknown): ChallengeDay[] {
       targetSec: clampedNumber(found.targetSec, 1, 86400) ?? template.targetSec,
       completed: found.completed === true,
       completedAt: completedAt !== null ? completedAt : undefined,
-      actualSec
+      actualSec,
     };
   });
 }
 
 function sanitizeBadges(raw: unknown): BadgeDefinition[] {
   const rawList = Array.isArray(raw) ? raw : [];
-  return INITIAL_BADGES.map(template => {
+  return INITIAL_BADGES.map((template) => {
     const found = rawList.find((b: any) => isPlainObject(b) && b.id === template.id);
     if (!found) return { ...template };
     const unlockedAt = parseDateMs(found.unlockedAt);
     return {
       ...template,
       unlocked: found.unlocked === true,
-      unlockedAt: unlockedAt !== null ? unlockedAt : undefined
+      unlockedAt: unlockedAt !== null ? unlockedAt : undefined,
     };
   });
 }
@@ -341,7 +413,7 @@ export function normalizeStoreData(raw: unknown, report?: SanitizeReport): WimHo
       coldHistory: [],
       pushUpHistory: [],
       challengeDays: sanitizeChallengeDays(undefined),
-      badges: sanitizeBadges(undefined)
+      badges: sanitizeBadges(undefined),
     };
   }
   return {
@@ -350,7 +422,7 @@ export function normalizeStoreData(raw: unknown, report?: SanitizeReport): WimHo
     coldHistory: sanitizeHistory(raw.coldHistory, sanitizeColdRecord, () => rep.coldDropped++),
     pushUpHistory: sanitizeHistory(raw.pushUpHistory, sanitizePushUpRecord, () => rep.pushUpsDropped++),
     challengeDays: sanitizeChallengeDays(raw.challengeDays),
-    badges: sanitizeBadges(raw.badges)
+    badges: sanitizeBadges(raw.badges),
   };
 }
 
@@ -404,7 +476,7 @@ interface RawSnapshotEntry {
 }
 
 function captureRawValues(keys: string[]): RawSnapshotEntry[] {
-  return keys.map(key => ({ key, raw: storageGetItem(key) }));
+  return keys.map((key) => ({ key, raw: storageGetItem(key) }));
 }
 
 function restoreRawValues(snapshot: RawSnapshotEntry[]): void {
@@ -417,7 +489,7 @@ function restoreRawValues(snapshot: RawSnapshotEntry[]): void {
 // Write a set of JSON values as one logical operation: if any write fails,
 // every key is restored to its previous raw value and false is returned.
 function persistAtomically(entries: { key: string; value: unknown }[]): boolean {
-  const snapshot = captureRawValues(entries.map(e => e.key));
+  const snapshot = captureRawValues(entries.map((e) => e.key));
   for (const entry of entries) {
     if (!storageSetJson(entry.key, entry.value)) {
       restoreRawValues(snapshot);
@@ -446,7 +518,7 @@ function toLegacyBubbleRecord(session: BreathingSessionRecord): Record<string, u
     breathsPerRound: session.breathsPerRound || 30,
     speed: session.pace || 'standard',
     pace: session.pace || 'standard',
-    sensations: session.sensations
+    sensations: session.sensations,
   };
 }
 
@@ -467,7 +539,7 @@ function toLegacyHydroRecord(session: ColdSessionRecord): Record<string, unknown
     totalTime: warm + session.totalColdTime,
     waterTemp: session.waterTemp,
     tempUnit: session.tempUnit,
-    sensations: session.sensations
+    sensations: session.sensations,
   };
 }
 
@@ -478,7 +550,7 @@ function emptyStore(): WimHofStoreData {
     coldHistory: [],
     pushUpHistory: [],
     challengeDays: sanitizeChallengeDays(undefined),
-    badges: sanitizeBadges(undefined)
+    badges: sanitizeBadges(undefined),
   };
 }
 
@@ -514,8 +586,10 @@ function loadWimHofStoreInternal(): WimHofStoreData {
       breathingHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.BUBBLE_HISTORY), sanitizeBreathingRecord, () => {}),
       coldHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.HYDRO_HISTORY), sanitizeColdRecord, () => {}),
       pushUpHistory: sanitizeHistory(readRawArray(STORAGE_KEYS.PUSHUP_HISTORY), sanitizePushUpRecord, () => {}),
-      challengeDays: sanitizeChallengeDays(readRawArray(STORAGE_KEYS.CHALLENGE).length ? readRawArray(STORAGE_KEYS.CHALLENGE) : undefined),
-      badges: sanitizeBadges(readRawArray(STORAGE_KEYS.BADGES).length ? readRawArray(STORAGE_KEYS.BADGES) : undefined)
+      challengeDays: sanitizeChallengeDays(
+        readRawArray(STORAGE_KEYS.CHALLENGE).length ? readRawArray(STORAGE_KEYS.CHALLENGE) : undefined,
+      ),
+      badges: sanitizeBadges(readRawArray(STORAGE_KEYS.BADGES).length ? readRawArray(STORAGE_KEYS.BADGES) : undefined),
     };
     storeRepaired = true;
   }
@@ -528,7 +602,7 @@ function loadWimHofStoreInternal(): WimHofStoreData {
   let storeChanged = false;
   const legacyBubble = sanitizeHistory(readRawArray(STORAGE_KEYS.BUBBLE_HISTORY), sanitizeBreathingRecord, () => {});
   if (legacyBubble.length > 0) {
-    const existingIds = new Set(store.breathingHistory.map(b => String(b.id)));
+    const existingIds = new Set(store.breathingHistory.map((b) => String(b.id)));
     for (const record of legacyBubble) {
       if (!existingIds.has(String(record.id))) {
         store.breathingHistory.push(record);
@@ -539,7 +613,7 @@ function loadWimHofStoreInternal(): WimHofStoreData {
   }
   const legacyHydro = sanitizeHistory(readRawArray(STORAGE_KEYS.HYDRO_HISTORY), sanitizeColdRecord, () => {});
   if (legacyHydro.length > 0) {
-    const existingIds = new Set(store.coldHistory.map(c => String(c.id)));
+    const existingIds = new Set(store.coldHistory.map((c) => String(c.id)));
     for (const record of legacyHydro) {
       if (!existingIds.has(String(record.id))) {
         store.coldHistory.push(record);
@@ -562,15 +636,17 @@ function loadWimHofStoreInternal(): WimHofStoreData {
 // Compute active habit streak from all recorded sessions in store.
 export function computeStoreStreak(store: WimHofStoreData): number {
   const dates: Date[] = [
-    ...(Array.isArray(store.breathingHistory) ? store.breathingHistory : []).map(b => new Date(b.date)),
-    ...(Array.isArray(store.coldHistory) ? store.coldHistory : []).map(c => new Date(c.date)),
-    ...(Array.isArray(store.pushUpHistory) ? store.pushUpHistory : []).map(p => new Date(p.date))
-  ].filter(d => !isNaN(d.getTime()));
+    ...(Array.isArray(store.breathingHistory) ? store.breathingHistory : []).map((b) => new Date(b.date)),
+    ...(Array.isArray(store.coldHistory) ? store.coldHistory : []).map((c) => new Date(c.date)),
+    ...(Array.isArray(store.pushUpHistory) ? store.pushUpHistory : []).map((p) => new Date(p.date)),
+  ].filter((d) => !Number.isNaN(d.getTime()));
 
   if (dates.length === 0) return 0;
 
   const dateSet = new Set(
-    dates.map(d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+    dates.map(
+      (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    ),
   );
 
   const today = new Date();
@@ -585,7 +661,7 @@ export function computeStoreStreak(store: WimHofStoreData): number {
   }
 
   let streak = 0;
-  let checkDate = dateSet.has(todayStr) ? new Date(today) : new Date(yesterday);
+  const checkDate = dateSet.has(todayStr) ? new Date(today) : new Date(yesterday);
 
   while (true) {
     const curStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, '0')}-${String(checkDate.getDate()).padStart(2, '0')}`;
@@ -606,7 +682,7 @@ export function evaluateBadges(store: WimHofStoreData, currentStreak: number): b
   const now = Date.now();
 
   const unlock = (badgeId: string) => {
-    const b = store.badges.find(x => x.id === badgeId);
+    const b = store.badges.find((x) => x.id === badgeId);
     if (b && !b.unlocked) {
       b.unlocked = true;
       b.unlockedAt = now;
@@ -628,12 +704,12 @@ export function evaluateBadges(store: WimHofStoreData, currentStreak: number): b
 
   if (store.pushUpHistory.length > 0) unlock('pushup_apnea');
 
-  if (store.coldHistory.some(c => c.type === 'ice_bath')) unlock('ice_plunge');
+  if (store.coldHistory.some((c) => c.type === 'ice_bath')) unlock('ice_plunge');
 
   if (currentStreak >= 7) unlock('streak_7');
   if (currentStreak >= 21) unlock('streak_21');
 
-  const completedCount = store.challengeDays.filter(d => d.completed).length;
+  const completedCount = store.challengeDays.filter((d) => d.completed).length;
   if (completedCount >= 5) unlock('challenge_week1');
   if (completedCount >= 20) unlock('challenge_completed');
 
@@ -675,7 +751,7 @@ export function recordBreathingSession(session: BreathingSessionRecord): boolean
 // Update existing breathing session record.
 export function updateBreathingSession(id: string, updates: Partial<BreathingSessionRecord>): boolean {
   const store = loadWimHofStore();
-  const session = store.breathingHistory.find(s => s.id === id);
+  const session = store.breathingHistory.find((s) => s.id === id);
   if (!session) return false;
 
   Object.assign(session, updates);
@@ -701,7 +777,7 @@ export function recordColdSession(session: ColdSessionRecord): boolean {
 
   let ok = true;
   if (session.challengeDay && session.challengeDay >= 1 && session.challengeDay <= 20) {
-    const dayItem = store.challengeDays.find(d => d.day === session.challengeDay);
+    const dayItem = store.challengeDays.find((d) => d.day === session.challengeDay);
     if (dayItem) {
       dayItem.completed = true;
       dayItem.completedAt = session.date;
@@ -723,7 +799,7 @@ export function recordColdSession(session: ColdSessionRecord): boolean {
 // Update existing cold session record.
 export function updateColdSession(id: string, updates: Partial<ColdSessionRecord>): boolean {
   const store = loadWimHofStore();
-  const session = store.coldHistory.find(s => s.id === id);
+  const session = store.coldHistory.find((s) => s.id === id);
   if (!session) return false;
 
   Object.assign(session, updates);
@@ -755,7 +831,7 @@ export function recordPushUpSession(record: PushUpRecord): boolean {
 // Update challenge day progress.
 export function updateChallengeDay(dayNumber: number, completed: boolean, actualSec?: number): boolean {
   const store = loadWimHofStore();
-  const dayItem = store.challengeDays.find(d => d.day === dayNumber);
+  const dayItem = store.challengeDays.find((d) => d.day === dayNumber);
   if (!dayItem) return false;
 
   dayItem.completed = completed;
@@ -775,7 +851,7 @@ export function updateChallengeDay(dayNumber: number, completed: boolean, actual
 // Reset 20-day challenge back to day 1. Returns false if persistence fails.
 export function resetChallenge(): boolean {
   const store = loadWimHofStore();
-  store.challengeDays = INITIAL_CHALLENGE_DAYS.map(d => ({ ...d }));
+  store.challengeDays = INITIAL_CHALLENGE_DAYS.map((d) => ({ ...d }));
   let ok = true;
   ok = safeSetJson(STORAGE_KEYS.CHALLENGE, store.challengeDays) && ok;
   ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
@@ -803,8 +879,8 @@ export function exportBackupJson(): string {
       zen_theme: storageGetItem('zen_theme') || 'dark',
       zen_zoom: storageGetItem('zen_zoom') || '100',
       bubbleBreathingConfig: safeGetJson('bubbleBreathingConfig', {}),
-      hydrocicleConfig: safeGetJson('hydrocicleConfig', {})
-    }
+      hydrocicleConfig: safeGetJson('hydrocicleConfig', {}),
+    },
   };
   return JSON.stringify(exportPayload, null, 2);
 }
@@ -813,7 +889,11 @@ export function exportBackupJson(): string {
 export async function copyBackupJsonToClipboard(): Promise<boolean> {
   try {
     const jsonStr = exportBackupJson();
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
+    ) {
       await navigator.clipboard.writeText(jsonStr);
       return true;
     }
@@ -847,14 +927,14 @@ export async function shareBackupJson(): Promise<boolean> {
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: 'Zen Wim Hof Backup',
-            files: [file]
+            files: [file],
           });
           return true;
         }
       }
       await navigator.share({
         title: 'Zen Wim Hof Backup',
-        text: jsonStr
+        text: jsonStr,
       });
       return true;
     }
@@ -913,21 +993,27 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
   if (parsed.appName !== undefined && !ACCEPTED_BACKUP_APP_NAMES.includes(String(parsed.appName))) {
     return { success: false, message: 'El archivo no es una copia de seguridad de Zen (Wim Hof Method Suite).' };
   }
-  const versionRaw = parsed.version !== undefined ? parsed.version : isPlainObject(parsed.data) ? parsed.data.version : undefined;
+  const versionRaw =
+    parsed.version !== undefined ? parsed.version : isPlainObject(parsed.data) ? parsed.data.version : undefined;
   if (versionRaw !== undefined) {
     const version = finiteNumber(versionRaw);
     if (version === undefined || version < 1) {
       return { success: false, message: 'Formato de copia no reconocido (versión inválida).' };
     }
     if (version > STORE_VERSION) {
-      return { success: false, message: `La copia es de una versión más reciente (v${version}) que esta app (v${STORE_VERSION}); actualiza Zen antes de importarla.` };
+      return {
+        success: false,
+        message: `La copia es de una versión más reciente (v${version}) que esta app (v${STORE_VERSION}); actualiza Zen antes de importarla.`,
+      };
     }
   } else if (parsed.appName === undefined) {
     // No envelope at all: only accept a bare store that carries the full
     // shape, so an unrelated JSON with two arrays is not mistaken for a backup.
     const bare = parsed as Record<string, unknown>;
-    const looksLikeStore = Array.isArray(bare.breathingHistory) && Array.isArray(bare.coldHistory)
-      && (Array.isArray(bare.pushUpHistory) || Array.isArray(bare.challengeDays) || Array.isArray(bare.badges));
+    const looksLikeStore =
+      Array.isArray(bare.breathingHistory) &&
+      Array.isArray(bare.coldHistory) &&
+      (Array.isArray(bare.pushUpHistory) || Array.isArray(bare.challengeDays) || Array.isArray(bare.badges));
     if (!looksLikeStore) {
       return { success: false, message: 'El archivo no parece una copia de seguridad de Zen.' };
     }
@@ -940,7 +1026,11 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
 
   // Sanitize imported records, counting what had to be dropped.
   const report = emptySanitizeReport();
-  const sanitizedBreathing = sanitizeHistory(data.breathingHistory, sanitizeBreathingRecord, () => report.breathingDropped++);
+  const sanitizedBreathing = sanitizeHistory(
+    data.breathingHistory,
+    sanitizeBreathingRecord,
+    () => report.breathingDropped++,
+  );
   const sanitizedCold = sanitizeHistory(data.coldHistory, sanitizeColdRecord, () => report.coldDropped++);
   const sanitizedPushUps = sanitizeHistory(data.pushUpHistory, sanitizePushUpRecord, () => report.pushUpsDropped++);
   const sanitizedChallenge = sanitizeChallengeDays(data.challengeDays);
@@ -958,10 +1048,12 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
   if (mode === 'merge') {
     // Merge breathing sessions deduplicating by ID or timestamp
     const breathingMap = new Map<string, BreathingSessionRecord>();
-    existing.breathingHistory.forEach(b => breathingMap.set(String(b.id), b));
-    sanitizedBreathing.forEach(b => {
+    existing.breathingHistory.forEach((b) => {
+      breathingMap.set(String(b.id), b);
+    });
+    sanitizedBreathing.forEach((b) => {
       const id = String(b.id);
-      const dupByDate = existing.breathingHistory.some(eb => Math.abs(eb.date - b.date) < 1000);
+      const dupByDate = existing.breathingHistory.some((eb) => Math.abs(eb.date - b.date) < 1000);
       if (!breathingMap.has(id) && !dupByDate) {
         breathingMap.set(id, b);
       }
@@ -970,10 +1062,12 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
 
     // Merge cold sessions deduplicating by ID or timestamp
     const coldMap = new Map<string, ColdSessionRecord>();
-    existing.coldHistory.forEach(c => coldMap.set(String(c.id), c));
-    sanitizedCold.forEach(c => {
+    existing.coldHistory.forEach((c) => {
+      coldMap.set(String(c.id), c);
+    });
+    sanitizedCold.forEach((c) => {
       const id = String(c.id);
-      const dupByDate = existing.coldHistory.some(ec => Math.abs(ec.date - c.date) < 1000);
+      const dupByDate = existing.coldHistory.some((ec) => Math.abs(ec.date - c.date) < 1000);
       if (!coldMap.has(id) && !dupByDate) {
         coldMap.set(id, c);
       }
@@ -982,8 +1076,10 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
 
     // Merge push-ups
     const pushUpMap = new Map<string, PushUpRecord>();
-    existing.pushUpHistory.forEach(p => pushUpMap.set(String(p.id), p));
-    sanitizedPushUps.forEach(p => {
+    existing.pushUpHistory.forEach((p) => {
+      pushUpMap.set(String(p.id), p);
+    });
+    sanitizedPushUps.forEach((p) => {
       const id = String(p.id);
       if (!pushUpMap.has(id)) {
         pushUpMap.set(id, p);
@@ -992,8 +1088,8 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
     finalPushUps = Array.from(pushUpMap.values()).sort((a, b) => b.date - a.date);
 
     // Merge challenge days (keep completed days)
-    finalChallenge = existing.challengeDays.map(exDay => {
-      const impDay = sanitizedChallenge.find(d => d.day === exDay.day);
+    finalChallenge = existing.challengeDays.map((exDay) => {
+      const impDay = sanitizedChallenge.find((d) => d.day === exDay.day);
       if (!impDay) return exDay;
       const isCompleted = exDay.completed || impDay.completed;
       return {
@@ -1001,18 +1097,18 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
         targetSec: exDay.targetSec,
         completed: isCompleted,
         completedAt: exDay.completedAt || impDay.completedAt,
-        actualSec: Math.max(exDay.actualSec || 0, impDay.actualSec || 0) || undefined
+        actualSec: Math.max(exDay.actualSec || 0, impDay.actualSec || 0) || undefined,
       };
     });
 
     // Merge badges (keep unlocked badges)
-    finalBadges = existing.badges.map(exBadge => {
-      const impBadge = sanitizedBadges.find(b => b.id === exBadge.id);
+    finalBadges = existing.badges.map((exBadge) => {
+      const impBadge = sanitizedBadges.find((b) => b.id === exBadge.id);
       const unlocked = exBadge.unlocked || (impBadge ? impBadge.unlocked : false);
       return {
         ...exBadge,
         unlocked,
-        unlockedAt: exBadge.unlockedAt || (impBadge ? impBadge.unlockedAt : undefined)
+        unlockedAt: exBadge.unlockedAt || (impBadge ? impBadge.unlockedAt : undefined),
       };
     });
   }
@@ -1023,7 +1119,7 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
     coldHistory: finalCold,
     pushUpHistory: finalPushUps,
     challengeDays: finalChallenge,
-    badges: finalBadges
+    badges: finalBadges,
   };
 
   // Evaluate badges on the in-memory store BEFORE persisting anything: a
@@ -1039,7 +1135,7 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
     { key: STORAGE_KEYS.PUSHUP_HISTORY, value: store.pushUpHistory },
     { key: STORAGE_KEYS.BADGES, value: store.badges },
     { key: STORAGE_KEYS.BUBBLE_HISTORY, value: store.breathingHistory.map(toLegacyBubbleRecord) },
-    { key: STORAGE_KEYS.HYDRO_HISTORY, value: store.coldHistory.map(toLegacyHydroRecord) }
+    { key: STORAGE_KEYS.HYDRO_HISTORY, value: store.coldHistory.map(toLegacyHydroRecord) },
   ];
 
   // Restore configs if included and well-formed.
@@ -1054,35 +1150,49 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
     if (typeof language === 'string') entries.push({ key: 'zen_language', value: language });
     if (typeof theme === 'string') entries.push({ key: 'zen_theme', value: theme });
     if (typeof zoom === 'string' || typeof zoom === 'number') entries.push({ key: 'zen_zoom', value: String(zoom) });
-    if (isPlainObject(configs.bubbleBreathingConfig)) entries.push({ key: 'bubbleBreathingConfig', value: configs.bubbleBreathingConfig });
-    if (isPlainObject(configs.hydrocicleConfig)) entries.push({ key: 'hydrocicleConfig', value: configs.hydrocicleConfig });
+    if (isPlainObject(configs.bubbleBreathingConfig))
+      entries.push({ key: 'bubbleBreathingConfig', value: configs.bubbleBreathingConfig });
+    if (isPlainObject(configs.hydrocicleConfig))
+      entries.push({ key: 'hydrocicleConfig', value: configs.hydrocicleConfig });
   }
 
   // Config values are plain strings, not JSON: write them through setItem
   // within the same rollback protection.
-  const jsonEntries = entries.filter(e => typeof e.value !== 'string');
-  const stringEntries = entries.filter(e => typeof e.value === 'string');
-  const snapshot = captureRawValues([...jsonEntries.map(e => e.key), ...stringEntries.map(e => e.key)]);
+  const jsonEntries = entries.filter((e) => typeof e.value !== 'string');
+  const stringEntries = entries.filter((e) => typeof e.value === 'string');
+  const snapshot = captureRawValues([...jsonEntries.map((e) => e.key), ...stringEntries.map((e) => e.key)]);
   let persisted = true;
   for (const entry of jsonEntries) {
-    if (!storageSetJson(entry.key, entry.value)) { persisted = false; break; }
+    if (!storageSetJson(entry.key, entry.value)) {
+      persisted = false;
+      break;
+    }
   }
   if (persisted) {
     for (const entry of stringEntries) {
-      if (!storageSetItem(entry.key, entry.value as string)) { persisted = false; break; }
+      if (!storageSetItem(entry.key, entry.value as string)) {
+        persisted = false;
+        break;
+      }
     }
   }
   if (!persisted) {
     restoreRawValues(snapshot);
-    return { success: false, message: 'No se pudo guardar la copia importada (almacenamiento lleno o no disponible). Tus datos anteriores no se han modificado.', dropped: report };
+    return {
+      success: false,
+      message:
+        'No se pudo guardar la copia importada (almacenamiento lleno o no disponible). Tus datos anteriores no se han modificado.',
+      dropped: report,
+    };
   }
 
   broadcastStoreUpdate();
   const droppedTotal = report.breathingDropped + report.coldDropped + report.pushUpsDropped;
   return {
     success: true,
-    message: droppedTotal > 0 ? `Copia importada; se descartaron ${droppedTotal} registros con datos inválidos.` : undefined,
-    dropped: report
+    message:
+      droppedTotal > 0 ? `Copia importada; se descartaron ${droppedTotal} registros con datos inválidos.` : undefined,
+    dropped: report,
   };
 }
 
@@ -1105,7 +1215,7 @@ export function restorePreviousStore(): boolean {
     { key: STORAGE_KEYS.PUSHUP_HISTORY, value: previous.pushUpHistory },
     { key: STORAGE_KEYS.BADGES, value: previous.badges },
     { key: STORAGE_KEYS.BUBBLE_HISTORY, value: previous.breathingHistory.map(toLegacyBubbleRecord) },
-    { key: STORAGE_KEYS.HYDRO_HISTORY, value: previous.coldHistory.map(toLegacyHydroRecord) }
+    { key: STORAGE_KEYS.HYDRO_HISTORY, value: previous.coldHistory.map(toLegacyHydroRecord) },
   ]);
   if (ok) broadcastStoreUpdate();
   return ok;

@@ -25,11 +25,7 @@ export interface ZenStats {
 }
 
 function isSameDay(d1: Date, d2: Date) {
-  return (
-    d1.getFullYear() === d2.getFullYear() &&
-    d1.getMonth() === d2.getMonth() &&
-    d1.getDate() === d2.getDate()
-  );
+  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 }
 
 export function formatTimeSeconds(seconds: number): string {
@@ -73,7 +69,8 @@ export function useZenStats() {
 
     breathingHistory.forEach((item) => {
       const d = new Date(item.date);
-      const retention = Number(item.totalRetentionTime) ||
+      const retention =
+        Number(item.totalRetentionTime) ||
         (Array.isArray(item.retentionTimes) ? item.retentionTimes.reduce((acc, n) => acc + (Number(n) || 0), 0) : 0);
       totalRetention += retention;
       if (isSameDay(d, today)) isBreathingToday = true;
@@ -94,9 +91,8 @@ export function useZenStats() {
       totalCold += Number(item.totalColdTime) || 0;
       if (isSameDay(d, today)) isHydroToday = true;
 
-      const tempBadge = (item.waterTemp !== undefined && item.waterTemp !== null)
-        ? ` • ${item.waterTemp}°${item.tempUnit || 'C'}`
-        : '';
+      const tempBadge =
+        item.waterTemp !== undefined && item.waterTemp !== null ? ` • ${item.waterTemp}°${item.tempUnit || 'C'}` : '';
 
       activities.push({
         id: item.id || `h-${item.date}`,

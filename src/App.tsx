@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { initAllTranslations, HUB_TRANSLATIONS } from './translations';
-import { BottomNav, TabType } from './components/BottomNav';
+import { BottomNav, type TabType } from './components/BottomNav';
 import { NavigationRail } from './components/NavigationRail';
 import { Dashboard } from './components/Dashboard';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
@@ -140,7 +140,7 @@ export function App() {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setCurrentTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setCurrentTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
   // Session activity comes exclusively from the `zen-session-state` event
@@ -156,23 +156,28 @@ export function App() {
     return false;
   }, [activeTab]);
 
-  const handleSelectTab = useCallback((targetTab: TabType) => {
-    if (targetTab === activeTab) return;
+  const handleSelectTab = useCallback(
+    (targetTab: TabType) => {
+      if (targetTab === activeTab) return;
 
-    if (isSessionActive()) {
-      pendingTabRef.current = targetTab;
-      window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }));
-      setShowExitModal(true);
-      return;
-    }
+      if (isSessionActive()) {
+        pendingTabRef.current = targetTab;
+        window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }));
+        setShowExitModal(true);
+        return;
+      }
 
-    setActiveTab(targetTab);
-  }, [activeTab, isSessionActive]);
+      setActiveTab(targetTab);
+    },
+    [activeTab, isSessionActive],
+  );
 
   const handleConfirmExit = useCallback(() => {
     setShowExitModal(false);
     disableKeepAwake();
-    window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: false, exit: true } }));
+    window.dispatchEvent(
+      new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: false, exit: true } }),
+    );
     if (pendingTabRef.current) {
       setActiveTab(pendingTabRef.current);
       pendingTabRef.current = null;
@@ -206,7 +211,9 @@ export function App() {
       if (activeTab !== 'hub') {
         if (isSessionActive()) {
           pendingTabRef.current = 'hub';
-          window.dispatchEvent(new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }));
+          window.dispatchEvent(
+            new CustomEvent<ZenPauseSessionDetail>('zen-pause-session', { detail: { pause: true } }),
+          );
           setShowExitModal(true);
           return true;
         }
@@ -223,7 +230,7 @@ export function App() {
     };
   }, [activeTab, isSessionActive, showExitModal]);
 
-  const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS['es']) as Record<string, string>;
+  const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS.es) as Record<string, string>;
 
   return (
     <div className="zen-app">
@@ -236,7 +243,7 @@ export function App() {
       />
 
       <main className="zen-views-container">
-        <div 
+        <div
           className={`zen-view view-hub ${activeTab === 'hub' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'hub'}
         >
@@ -252,7 +259,7 @@ export function App() {
           />
         </div>
 
-        <div 
+        <div
           className={`zen-view view-bubble ${activeTab === 'breathing' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'breathing'}
         >
@@ -261,7 +268,7 @@ export function App() {
           </React.Suspense>
         </div>
 
-        <div 
+        <div
           className={`zen-view view-hydro ${activeTab === 'hydro' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'hydro'}
         >
@@ -270,14 +277,14 @@ export function App() {
           </React.Suspense>
         </div>
 
-        <div 
+        <div
           className={`zen-view view-challenges ${activeTab === 'challenges' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'challenges'}
         >
           <ChallengesScreen langDict={langDict} />
         </div>
 
-        <div 
+        <div
           className={`zen-view view-progress ${activeTab === 'progress' ? 'active' : 'hidden'}`}
           aria-hidden={activeTab !== 'progress'}
         >
@@ -285,11 +292,7 @@ export function App() {
         </div>
       </main>
 
-      <BottomNav
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        langDict={langDict}
-      />
+      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} langDict={langDict} />
 
       <ExitConfirmModal
         isOpen={showExitModal}

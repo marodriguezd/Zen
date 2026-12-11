@@ -2,12 +2,11 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PROJECT_ROOT, readProjectFile, fileExists } from './helpers/test-utils.js';
+import { PROJECT_ROOT, readProjectFile } from './helpers/test-utils.js';
 import { Capacitor } from '@capacitor/core';
 import { triggerHaptic, enableKeepAwake, disableKeepAwake } from '../src/services/nativeService.ts';
 
 describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics Engine', () => {
-
   // Save original globals for clean teardown
   let origNavigatorDescriptor;
   let origWindowDescriptor;
@@ -47,7 +46,6 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
   // SUITE 1: Vite Production Bundle Asset Path Verification & Deep file:// Protocol
   // =========================================================================
   describe('Suite 1: Production Bundle Asset Path Verification & Deep file:// Protocol Resolution Audit', () => {
-
     it('T5.M4.1.1: dist/index.html must have 100% relative local asset paths (./assets/...) with 0% absolute paths', () => {
       const distIndexPath = path.resolve(PROJECT_ROOT, 'dist/index.html');
       assert.ok(fs.existsSync(distIndexPath), 'dist/index.html must exist');
@@ -59,14 +57,14 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       let match;
       const allExtractedPaths = [];
 
-      while ((match = attributeRegex.exec(htmlContent)) !== null) {
+      for (match = attributeRegex.exec(htmlContent); match !== null; match = attributeRegex.exec(htmlContent)) {
         allExtractedPaths.push(match[1]);
       }
 
       assert.ok(allExtractedPaths.length > 0, 'Must extract at least one asset attribute from dist/index.html');
 
       // Filter local asset references (exclude external protocols like https://, data:, blob:, or meta tags)
-      const localAssets = allExtractedPaths.filter(p => {
+      const localAssets = allExtractedPaths.filter((p) => {
         if (p.startsWith('http://') || p.startsWith('https://')) return false;
         if (p.startsWith('data:') || p.startsWith('blob:')) return false;
         if (p.startsWith('#') || p.startsWith('mailto:')) return false;
@@ -76,19 +74,19 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       assert.ok(localAssets.length >= 4, `Expected at least 4 local asset references, found ${localAssets.length}`);
 
       // Verify every single local asset path starts with ./ (strictly relative)
-      const nonRelativePaths = localAssets.filter(p => !p.startsWith('./'));
+      const nonRelativePaths = localAssets.filter((p) => !p.startsWith('./'));
       assert.strictEqual(
         nonRelativePaths.length,
         0,
-        `Found local asset paths that are not relative: ${JSON.stringify(nonRelativePaths)}`
+        `Found local asset paths that are not relative: ${JSON.stringify(nonRelativePaths)}`,
       );
 
       // Explicitly assert zero absolute root paths starting with '/'
-      const absoluteRootPaths = allExtractedPaths.filter(p => p.startsWith('/') && !p.startsWith('//'));
+      const absoluteRootPaths = allExtractedPaths.filter((p) => p.startsWith('/') && !p.startsWith('//'));
       assert.strictEqual(
         absoluteRootPaths.length,
         0,
-        `Found forbidden absolute root paths in dist/index.html: ${JSON.stringify(absoluteRootPaths)}`
+        `Found forbidden absolute root paths in dist/index.html: ${JSON.stringify(absoluteRootPaths)}`,
       );
     });
 
@@ -100,14 +98,14 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       const simulatedBaseURIs = [
         'file:///opt/omega-wellbeing/resources/app/dist/index.html',
         'file:///Applications/Omega.app/Contents/Resources/app/dist/index.html',
-        'file:///C:/Program%20Files/Omega%20App/resources/app/dist/index.html'
+        'file:///C:/Program%20Files/Omega%20App/resources/app/dist/index.html',
       ];
 
       const relativeAssetRegex = /(?:src|href)=["'](\.\/assets\/[^"']+)["']/gi;
       let match;
       const assetUrls = [];
 
-      while ((match = relativeAssetRegex.exec(htmlContent)) !== null) {
+      for (match = relativeAssetRegex.exec(htmlContent); match !== null; match = relativeAssetRegex.exec(htmlContent)) {
         assetUrls.push(match[1]);
       }
 
@@ -120,11 +118,11 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           // Resolved URL must stay within the app/dist hierarchy, NOT root file:///assets/...
           assert.ok(
             resolved.pathname.includes('/dist/assets/'),
-            `Resolved path "${resolved.pathname}" does not preserve /dist/assets/ directory hierarchy for base "${baseUri}"`
+            `Resolved path "${resolved.pathname}" does not preserve /dist/assets/ directory hierarchy for base "${baseUri}"`,
           );
           assert.ok(
             !resolved.pathname.startsWith('/assets/'),
-            `Resolved path "${resolved.pathname}" dangerously resolved to root filesystem /assets/!`
+            `Resolved path "${resolved.pathname}" dangerously resolved to root filesystem /assets/!`,
           );
         }
       }
@@ -133,10 +131,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       for (const assetRef of assetUrls) {
         const relPath = assetRef.replace(/^\.\//, '');
         const fullDiskPath = path.resolve(PROJECT_ROOT, 'dist', relPath);
-        assert.ok(
-          fs.existsSync(fullDiskPath),
-          `Referenced asset does not exist on disk: ${fullDiskPath}`
-        );
+        assert.ok(fs.existsSync(fullDiskPath), `Referenced asset does not exist on disk: ${fullDiskPath}`);
         const stats = fs.statSync(fullDiskPath);
         assert.ok(stats.size > 0, `Referenced asset is empty (0 bytes): ${fullDiskPath}`);
       }
@@ -147,7 +142,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       assert.ok(fs.existsSync(assetsDir), 'dist/assets directory must exist');
 
       const files = fs.readdirSync(assetsDir);
-      const codeFiles = files.filter(f => f.endsWith('.js') || f.endsWith('.css'));
+      const codeFiles = files.filter((f) => f.endsWith('.js') || f.endsWith('.css'));
 
       assert.ok(codeFiles.length > 0, 'dist/assets must contain compiled js and css chunks');
 
@@ -160,28 +155,16 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
         assert.strictEqual(
           badAssetMatch,
           null,
-          `File ${file} contains root-relative asset paths: ${JSON.stringify(badAssetMatch)}`
+          `File ${file} contains root-relative asset paths: ${JSON.stringify(badAssetMatch)}`,
         );
       }
     });
 
     it('T5.M4.1.4: vite.config.ts base configuration guarantees relative packaging', () => {
       const viteConfig = readProjectFile('vite.config.ts') || '';
-      assert.match(
-        viteConfig,
-        /base:\s*['"]\.\/['"]/i,
-        'vite.config.ts must declare base: "./"'
-      );
-      assert.match(
-        viteConfig,
-        /outDir:\s*['"]dist['"]/i,
-        'vite.config.ts must declare outDir: "dist"'
-      );
-      assert.match(
-        viteConfig,
-        /emptyOutDir:\s*true/i,
-        'vite.config.ts must declare emptyOutDir: true'
-      );
+      assert.match(viteConfig, /base:\s*['"]\.\/['"]/i, 'vite.config.ts must declare base: "./"');
+      assert.match(viteConfig, /outDir:\s*['"]dist['"]/i, 'vite.config.ts must declare outDir: "dist"');
+      assert.match(viteConfig, /emptyOutDir:\s*true/i, 'vite.config.ts must declare emptyOutDir: true');
     });
   });
 
@@ -189,7 +172,6 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
   // SUITE 2: Haptics Abstraction Under Extreme Load & High-Frequency Triggers
   // =========================================================================
   describe('Suite 2: Haptics Abstraction Under Extreme Load & High-Frequency Burst Stress', () => {
-
     it('T5.M4.2.1: 2,500 concurrent asynchronous triggers across all haptic types resolve without unhandled rejections', async () => {
       let vibrationCalls = 0;
       Object.defineProperty(globalThis, 'navigator', {
@@ -197,15 +179,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: () => {
             vibrationCalls++;
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       const types = ['light', 'medium', 'heavy', 'selection', 'success', 'warning'];
@@ -233,15 +215,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: (pattern) => {
             vibrationLogs.push({ pattern, time: Date.now() });
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       // Simulate 60 rapid breathing pulses (inhale/exhale cycles)
@@ -264,15 +246,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: (pattern) => {
             patternsSeen.push(pattern);
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       const promises = [];
@@ -287,8 +269,8 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       await Promise.all(promises);
       assert.strictEqual(patternsSeen.length, 500);
 
-      const heavyCount = patternsSeen.filter(p => p === 50).length;
-      const customCount = patternsSeen.filter(p => Array.isArray(p) && p.length === 4).length;
+      const heavyCount = patternsSeen.filter((p) => p === 50).length;
+      const customCount = patternsSeen.filter((p) => Array.isArray(p) && p.length === 4).length;
 
       assert.strictEqual(heavyCount, 250);
       assert.strictEqual(customCount, 250);
@@ -297,15 +279,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
     it('T5.M4.2.4: Memory stability under 5,000 rapid invocations demonstrates zero leak accumulation', async () => {
       Object.defineProperty(globalThis, 'navigator', {
         value: {
-          vibrate: () => true
+          vibrate: () => true,
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       const initialMemory = process.memoryUsage().heapUsed;
@@ -330,7 +312,6 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
   // SUITE 3: Cross-Platform Environment Simulation & Behavioral Divergence
   // =========================================================================
   describe('Suite 3: Cross-Platform Environment Simulation & Behavioral Divergence', () => {
-
     it('T5.M4.3.1: Web Browser Environment maps standard styles to exact sensory duration standards', async () => {
       const vibrationPatterns = [];
       Object.defineProperty(globalThis, 'navigator', {
@@ -338,15 +319,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: (pattern) => {
             vibrationPatterns.push(pattern);
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Capacitor.isNativePlatform = () => false;
@@ -358,14 +339,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       await triggerHaptic('success');
       await triggerHaptic('warning');
 
-      assert.deepStrictEqual(vibrationPatterns, [
-        15,
-        30,
-        50,
-        10,
-        [15, 50, 15],
-        [30, 50, 30]
-      ]);
+      assert.deepStrictEqual(vibrationPatterns, [15, 30, 50, 10, [15, 50, 15], [30, 50, 30]]);
     });
 
     it('T5.M4.3.2: Capacitor Android Native Simulation engages native plugin bindings with exact styles', async () => {
@@ -375,15 +349,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: (pattern) => {
             vibrationPatterns.push(pattern);
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Capacitor.isNativePlatform = () => true;
@@ -397,13 +371,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       await triggerHaptic('success');
       await triggerHaptic('warning');
 
-      assert.deepStrictEqual(vibrationPatterns, [
-        [20],
-        [43],
-        [61],
-        [35, 65, 21],
-        [30, 40, 30, 50, 60]
-      ]);
+      assert.deepStrictEqual(vibrationPatterns, [[20], [43], [61], [35, 65, 21], [30, 40, 30, 50, 60]]);
     });
 
     it('T5.M4.3.3: Electron Desktop Simulation executes immediate zero-overhead no-op', async () => {
@@ -413,20 +381,20 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: () => {
             vibrationInvoked = true;
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {
           electronAPI: {
             isElectron: true,
-            platform: 'linux'
-          }
+            platform: 'linux',
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       const t0 = performance.now();
@@ -436,19 +404,19 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       const t1 = performance.now();
 
       assert.strictEqual(vibrationInvoked, false, 'Vibration API must NEVER be called in Electron environment');
-      assert.ok((t1 - t0) < 50, `1,000 Electron no-op calls should execute in <50ms, took ${(t1 - t0).toFixed(2)}ms`);
+      assert.ok(t1 - t0 < 50, `1,000 Electron no-op calls should execute in <50ms, took ${(t1 - t0).toFixed(2)}ms`);
     });
 
     it('T5.M4.3.4: Headless / Node.js / SSR environment executes safely without ReferenceError', async () => {
       Object.defineProperty(globalThis, 'navigator', {
         value: undefined,
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: undefined,
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       // Should complete cleanly without throwing ReferenceError for window or navigator
@@ -463,7 +431,6 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
   // SUITE 4: Adversarial Error Recovery, Permission Denial & JNI Resilience
   // =========================================================================
   describe('Suite 4: Adversarial Error Recovery, Permission Denial & JNI Failure Resilience', () => {
-
     it('T5.M4.4.1: Browser Permission Denial (NotAllowedError: user gesture required) is safely caught', async () => {
       Object.defineProperty(globalThis, 'navigator', {
         value: {
@@ -471,47 +438,41 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
             const err = new Error('NotAllowedError: vibration blocked prior to user activation');
             err.name = 'NotAllowedError';
             throw err;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
-      await assert.doesNotReject(
-        async () => {
-          await triggerHaptic('heavy');
-        },
-        'triggerHaptic must catch NotAllowedError silently without throwing to calling component'
-      );
+      await assert.doesNotReject(async () => {
+        await triggerHaptic('heavy');
+      }, 'triggerHaptic must catch NotAllowedError silently without throwing to calling component');
     });
 
     it('T5.M4.4.2: Unsupported Web Vibration API (iOS Safari / missing vibrate) degrades safely', async () => {
       Object.defineProperty(globalThis, 'navigator', {
         value: {
-          userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'
+          userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15',
           // vibrate is intentionally undefined
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
-      await assert.doesNotReject(
-        async () => {
-          await triggerHaptic('medium');
-          await triggerHaptic('light');
-        },
-        'Missing navigator.vibrate must silently no-op'
-      );
+      await assert.doesNotReject(async () => {
+        await triggerHaptic('medium');
+        await triggerHaptic('light');
+      }, 'Missing navigator.vibrate must silently no-op');
     });
 
     it('T5.M4.4.3: Capacitor native bridge exception seamlessly falls through to Web Vibration API', async () => {
@@ -521,15 +482,15 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           vibrate: () => {
             fallbackCalls++;
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Capacitor.isNativePlatform = () => true;
@@ -540,21 +501,21 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
     });
 
     it('T5.M4.4.4: Malformed, poisoned and out-of-spec arguments are handled gracefully without crash', async () => {
-      let vibrateCount = 0;
+      let _vibrateCount = 0;
       Object.defineProperty(globalThis, 'navigator', {
         value: {
           vibrate: () => {
-            vibrateCount++;
+            _vibrateCount++;
             return true;
-          }
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       const adversarialInputs = [
@@ -570,7 +531,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
         { invalid: true },
         Symbol('adversarial'),
         [NaN, Infinity, -50],
-        new Array(1000).fill(10)
+        new Array(1000).fill(10),
       ];
 
       for (const badInput of adversarialInputs) {
@@ -578,7 +539,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
           async () => {
             await triggerHaptic(badInput);
           },
-          `triggerHaptic failed with adversarial input: ${String(badInput)}`
+          `triggerHaptic failed with adversarial input: ${String(badInput)}`,
         );
       }
     });
@@ -588,7 +549,6 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
   // SUITE 5: Cross-Platform KeepAwake Multi-Tier Cascade & Concurrency Stress
   // =========================================================================
   describe('Suite 5: Cross-Platform KeepAwake Multi-Tier Cascade & Concurrency Stress', () => {
-
     it('T5.M4.5.1: KeepAwake cascades in strict priority: Electron IPC -> Capacitor Plugin -> Web WakeLock', async () => {
       let electronCalled = false;
       let webWakeLockCalled = false;
@@ -601,11 +561,11 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
             setKeepAwake: async (enable) => {
               electronCalled = enable;
               return true;
-            }
-          }
+            },
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Object.defineProperty(globalThis, 'navigator', {
@@ -614,11 +574,11 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
             request: async () => {
               webWakeLockCalled = true;
               return { release: async () => {} };
-            }
-          }
+            },
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       await enableKeepAwake();
@@ -636,16 +596,16 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Object.defineProperty(globalThis, 'document', {
         value: {
           addEventListener: () => {},
-          removeEventListener: () => {}
+          removeEventListener: () => {},
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Object.defineProperty(globalThis, 'navigator', {
@@ -656,17 +616,17 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
               wakeLockActive = true;
               return {
                 released: false,
-                release: async function() {
+                release: async function () {
                   releaseCount++;
                   this.released = true;
                   wakeLockActive = false;
-                }
+                },
               };
-            }
-          }
+            },
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       for (let i = 0; i < 100; i++) {
@@ -684,7 +644,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       Object.defineProperty(globalThis, 'window', {
         value: {},
         configurable: true,
-        writable: true
+        writable: true,
       });
 
       Object.defineProperty(globalThis, 'navigator', {
@@ -694,20 +654,17 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
               const err = new Error('NotAllowedError: Wake Lock permission denied');
               err.name = 'NotAllowedError';
               throw err;
-            }
-          }
+            },
+          },
         },
         configurable: true,
-        writable: true
+        writable: true,
       });
 
-      await assert.doesNotReject(
-        async () => {
-          await enableKeepAwake();
-          await disableKeepAwake();
-        },
-        'WakeLock permission denial must be handled non-destructively'
-      );
+      await assert.doesNotReject(async () => {
+        await enableKeepAwake();
+        await disableKeepAwake();
+      }, 'WakeLock permission denial must be handled non-destructively');
     });
   });
 });

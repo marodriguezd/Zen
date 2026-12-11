@@ -1,0 +1,81 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.mjs",
+      "**/*.json",
+      "**/*.jsonc",
+      "!Bubble-Breathing",
+      "!Hydrocicle",
+      "!android",
+      "!src-tauri",
+      "!dist",
+      "!**/node_modules"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "arrowParentheses": "always",
+      "bracketSpacing": true,
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    }
+  },
+  "json": {
+    "formatter": {
+      "trailingCommas": "none"
+    },
+    "parser": {
+      "allowComments": true,
+      "allowTrailingCommas": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      // useSemanticElements off: los elementos interactivos compuestos (tarjetas y filas con
+      // contenido de bloque) usan el patrón propio del proyecto — div con role="button",
+      // tabIndex y onKeyDown Enter/Espacio (BreathingSphere, NavigationRail) — porque <button>
+      // no admite contenido de bloque válido; la operabilidad por teclado la vigilan
+      // noStaticElementInteractions y useKeyWithClickEvents, que siguen activos.
+      "a11y": {
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  "vcs": {
+    "clientKind": "git",
+    "enabled": true,
+    "useIgnoreFile": true
+  },
+  // zenStore.ts es la frontera de validación sobre JSON persistido sin tipar: tras el
+  // estrechamiento con isPlainObject, los valores se manipulan deliberadamente como
+  // Record<string, any> y cada campo pasa por validadores primitivos antes de usarse.
+  // El resto de src/ mantiene noExplicitAny activo.
+  "overrides": [
+    {
+      "includes": ["src/services/zenStore.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -9,7 +9,8 @@ function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   try {
     if (!audioCtx) {
-      const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtxClass =
+        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (AudioCtxClass) {
         audioCtx = new AudioCtxClass();
       }
@@ -32,8 +33,8 @@ export function playSingingBowl(
   partials: { ratio: number; gain: number }[] = [
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.35 },
-    { ratio: 2.76, gain: 0.18 }
-  ]
+    { ratio: 2.76, gain: 0.18 },
+  ],
 ) {
   if (!Number.isFinite(volume) || volume <= 0) return;
   if (!Number.isFinite(durationSec) || durationSec <= 0) return;
@@ -72,20 +73,18 @@ export function playSingingBowl(
     };
   });
 
-  setTimeout(() => {
-    try {
-      masterGain.disconnect();
-    } catch (_) {}
-  }, (durationSec + 0.1) * 1000);
+  setTimeout(
+    () => {
+      try {
+        masterGain.disconnect();
+      } catch (_) {}
+    },
+    (durationSec + 0.1) * 1000,
+  );
 }
 
 // Frequency-ramped chime for continuous breath guidance.
-function playBreathChime(
-  startFreq: number,
-  endFreq: number,
-  durationMs: number,
-  volume: number
-) {
+function playBreathChime(startFreq: number, endFreq: number, durationMs: number, volume: number) {
   if (!Number.isFinite(volume) || volume <= 0) return;
   if (!Number.isFinite(durationMs) || durationMs <= 0) return;
   if (!Number.isFinite(startFreq) || startFreq <= 0) return;
@@ -140,7 +139,7 @@ export function playLastBreathCue(volume: number) {
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.5 },
     { ratio: 2.0, gain: 0.3 },
-    { ratio: 2.76, gain: 0.25 }
+    { ratio: 2.76, gain: 0.25 },
   ]);
   triggerHaptic('heavy', [100, 60, 180]);
 }
@@ -150,7 +149,7 @@ export function playRetentionMinuteCue(volume: number, _minuteCount: number = 1)
   playSingingBowl(432, 2.5, volume, [
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.4 },
-    { ratio: 2.76, gain: 0.3 }
+    { ratio: 2.76, gain: 0.3 },
   ]);
   triggerHaptic('medium', [80, 50, 80]);
 }
@@ -160,7 +159,7 @@ export function playRecoveryCue(volume: number) {
   playSingingBowl(180, 2.8, volume * 1.1, [
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.45 },
-    { ratio: 2.38, gain: 0.25 }
+    { ratio: 2.38, gain: 0.25 },
   ]);
   triggerHaptic('success', [120, 60, 120]);
 }
@@ -172,7 +171,7 @@ export function playTransitionCue(targetPhase: 'hot' | 'cold', volume: number) {
     playSingingBowl(576, 1.8, volume, [
       { ratio: 1.0, gain: 1.0 },
       { ratio: 1.5, gain: 0.4 },
-      { ratio: 2.76, gain: 0.2 }
+      { ratio: 2.76, gain: 0.2 },
     ]);
     triggerHaptic('medium', [100, 80, 150]);
   } else {
@@ -180,7 +179,7 @@ export function playTransitionCue(targetPhase: 'hot' | 'cold', volume: number) {
     playSingingBowl(324, 1.8, volume, [
       { ratio: 1.0, gain: 1.0 },
       { ratio: 1.5, gain: 0.45 },
-      { ratio: 2.0, gain: 0.25 }
+      { ratio: 2.0, gain: 0.25 },
     ]);
     triggerHaptic('light', [80, 60, 120]);
   }
@@ -193,7 +192,7 @@ export function playCompletionFanfare(volume: number) {
     setTimeout(() => {
       playSingingBowl(freq, 2.4, volume * 0.9, [
         { ratio: 1.0, gain: 1.0 },
-        { ratio: 1.5, gain: 0.35 }
+        { ratio: 1.5, gain: 0.35 },
       ]);
     }, idx * 180);
   });
@@ -203,9 +202,7 @@ export function playCompletionFanfare(volume: number) {
 // Countdown warning chime.
 export function playCountdownBeep(volume: number, secondsRemaining: number) {
   const pitch = secondsRemaining === 1 ? 576 : 432;
-  playSingingBowl(pitch, 0.4, volume * 0.7, [
-    { ratio: 1.0, gain: 1.0 }
-  ]);
+  playSingingBowl(pitch, 0.4, volume * 0.7, [{ ratio: 1.0, gain: 1.0 }]);
   triggerHaptic('light', 35);
 }
 
@@ -215,13 +212,13 @@ export function playWaterMilestoneCue(volume: number, _milestoneSec?: number) {
   playSingingBowl(576, 1.4, volume * 1.1, [
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.4 },
-    { ratio: 2.0, gain: 0.25 }
+    { ratio: 2.0, gain: 0.25 },
   ]);
   // Second strike delayed by 140ms (864Hz high bell)
   setTimeout(() => {
     playSingingBowl(864, 1.8, volume * 1.15, [
       { ratio: 1.0, gain: 1.0 },
-      { ratio: 1.5, gain: 0.3 }
+      { ratio: 1.5, gain: 0.3 },
     ]);
   }, 140);
   triggerHaptic('heavy', [120, 80, 200]);
@@ -233,14 +230,12 @@ export function playPrepCountdownCue(volume: number, secondsRemaining: number) {
     playSingingBowl(576, 1.6, volume * 1.2, [
       { ratio: 1.0, gain: 1.0 },
       { ratio: 1.5, gain: 0.45 },
-      { ratio: 2.0, gain: 0.3 }
+      { ratio: 2.0, gain: 0.3 },
     ]);
     triggerHaptic('success', [150, 100, 250]);
   } else {
     const freq = secondsRemaining === 1 ? 540 : 432;
-    playSingingBowl(freq, 0.35, volume * 0.8, [
-      { ratio: 1.0, gain: 1.0 }
-    ]);
+    playSingingBowl(freq, 0.35, volume * 0.8, [{ ratio: 1.0, gain: 1.0 }]);
     triggerHaptic('medium', 45);
   }
 }
@@ -251,7 +246,7 @@ export function playTargetReachedCue(volume: number) {
     { ratio: 1.0, gain: 1.0 },
     { ratio: 1.5, gain: 0.6 },
     { ratio: 2.0, gain: 0.35 },
-    { ratio: 2.76, gain: 0.2 }
+    { ratio: 2.76, gain: 0.2 },
   ]);
   triggerHaptic('success', [100, 60, 100, 60, 200]);
 }
@@ -264,7 +259,7 @@ export function playPersonalBestCue(volume: number) {
       playSingingBowl(freq, 2.2, volume * 1.15, [
         { ratio: 1.0, gain: 1.0 },
         { ratio: 1.5, gain: 0.4 },
-        { ratio: 2.0, gain: 0.25 }
+        { ratio: 2.0, gain: 0.25 },
       ]);
     }, idx * 150);
   });

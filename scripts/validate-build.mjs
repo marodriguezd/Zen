@@ -49,7 +49,22 @@ check(!('electron' in allDeps), 'electron must not be a dependency');
 check(!('electron-builder' in allDeps), 'electron-builder must not be a dependency');
 check(Boolean(allDeps['@tauri-apps/cli']), '@tauri-apps/cli must be a devDependency');
 check(Boolean(allDeps['@tauri-apps/api']), '@tauri-apps/api must be a dependency');
-for (const s of ['dist:mac', 'dist:win', 'dist:linux', 'tauri:dev', 'tauri:build', 'desktop:build', 'android:sync', 'android:build', 'validate', 'icons', 'release:meta', 'checksums', 'test:platform', 'test:release']) {
+for (const s of [
+  'dist:mac',
+  'dist:win',
+  'dist:linux',
+  'tauri:dev',
+  'tauri:build',
+  'desktop:build',
+  'android:sync',
+  'android:build',
+  'validate',
+  'icons',
+  'release:meta',
+  'checksums',
+  'test:platform',
+  'test:release',
+]) {
   check(pkg?.scripts?.[s], `package.json script "${s}" is missing`);
 }
 // Tauri shell config: identifier, product, targets, frontend dist.
@@ -71,16 +86,28 @@ check(bundleTargets.includes('msi'), 'Tauri bundle targets must include msi');
 check(bundleTargets.includes('appimage'), 'Tauri bundle targets must include appimage');
 // Release metadata: repository / homepage / license / version source of truth
 check(pkg?.license === 'MIT', 'package.json license must be MIT');
-check(pkg?.repository?.url === 'https://github.com/marodriguezd/Zen.git', 'package.json repository must point at marodriguezd/Zen');
+check(
+  pkg?.repository?.url === 'https://github.com/marodriguezd/Zen.git',
+  'package.json repository must point at marodriguezd/Zen',
+);
 check(pkg?.homepage === 'https://github.com/marodriguezd/Zen', 'package.json homepage must be set');
-check(/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(pkg?.version ?? ''), 'package.json version must be semver (single source of truth)');
+check(
+  /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(pkg?.version ?? ''),
+  'package.json version must be semver (single source of truth)',
+);
 // Native icons per target (build/ holds the generation sources;
 // src-tauri/icons/ holds the set the Tauri bundler consumes)
 check(exists('build/icon.png'), 'build/icon.png is missing (authoritative 512x512 copy)');
 check(exists('build/icon.icns'), 'build/icon.icns is missing for macOS (run pnpm run icons)');
 check(exists('build/icon.ico'), 'build/icon.ico is missing for Windows (run pnpm run icons)');
 check(exists('build/icons/512x512.png'), 'build/icons/512x512.png is missing for Linux (run pnpm run icons)');
-for (const icon of ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']) {
+for (const icon of [
+  'icons/32x32.png',
+  'icons/128x128.png',
+  'icons/128x128@2x.png',
+  'icons/icon.icns',
+  'icons/icon.ico',
+]) {
   check(exists(`src-tauri/${icon}`), `src-tauri/${icon} is missing for the Tauri bundler`);
   check((conf?.bundle?.icon ?? []).includes(icon), `Tauri bundle.icon must reference ${icon}`);
 }
@@ -145,7 +172,15 @@ for (const f of [
   check(exists(f), `${f} is missing`);
 }
 const index = read('src/platform/index.ts') ?? '';
-for (const sym of ['enableKeepAwake', 'disableKeepAwake', 'triggerHaptic', 'registerBackButtonHandler', 'platformStorage', 'getRuntimeKind', 'getPlatformInfo']) {
+for (const sym of [
+  'enableKeepAwake',
+  'disableKeepAwake',
+  'triggerHaptic',
+  'registerBackButtonHandler',
+  'platformStorage',
+  'getRuntimeKind',
+  'getPlatformInfo',
+]) {
   check(index.includes(sym), `src/platform/index.ts must export ${sym}`);
 }
 const native = read('src/services/nativeService.ts') ?? '';

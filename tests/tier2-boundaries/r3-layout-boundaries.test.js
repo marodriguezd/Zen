@@ -25,7 +25,11 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
 
     assert.strictEqual(computeContainerWidth(1024), 1024);
     assert.strictEqual(computeContainerWidth(1440), 1440);
-    assert.strictEqual(computeContainerWidth(2560), 1440, '2560px wide display must cap at 1440px to prevent card distortion');
+    assert.strictEqual(
+      computeContainerWidth(2560),
+      1440,
+      '2560px wide display must cap at 1440px to prevent card distortion',
+    );
     assert.strictEqual(computeContainerWidth(3840), 1440, '4K display must cap at 1440px');
     assert.strictEqual(computeContainerWidth(7680), 1440, '8K display must cap at 1440px');
   });
@@ -41,7 +45,7 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
     const computedTabWidth = availableWidth / tabCount;
     assert.ok(
       computedTabWidth >= minTabWidth,
-      `Each tab receives ${computedTabWidth.toFixed(1)}px, which must be >= ${minTabWidth}px`
+      `Each tab receives ${computedTabWidth.toFixed(1)}px, which must be >= ${minTabWidth}px`,
     );
   });
 

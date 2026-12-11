@@ -34,7 +34,10 @@ describe('Release hardening — Tauri production security', () => {
     const handlers = lib.match(/generate_handler!\[([^\]]*)\]/);
     assert.ok(handlers, 'invoke_handler must be registered');
     assert.deepStrictEqual(
-      handlers[1].split(',').map((s) => s.trim()).filter(Boolean),
+      handlers[1]
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       ['set_keep_awake'],
       'set_keep_awake must be the ONLY registered application command',
     );

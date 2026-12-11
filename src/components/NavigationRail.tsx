@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { Home, Wind, Droplets, Award, TrendingUp, Moon, Sun, ZoomIn } from 'lucide-react';
-import { TabType } from './BottomNav';
+import type { TabType } from './BottomNav';
 
 export interface NavigationRailProps {
   activeTab: TabType;
@@ -20,15 +20,15 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
   onZoomClick,
 }) => {
   return (
-    <aside 
-      className="navigation-rail desktop-nav-rail" 
+    <aside
+      className="navigation-rail desktop-nav-rail"
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
       role="navigation"
     >
       <div className="rail-top">
-        <div 
-          className="rail-logo-badge zen-hex-badge" 
+        <div
+          className="rail-logo-badge zen-hex-badge"
           onClick={() => onSelectTab('hub')}
           title="Zen Hub"
           role="button"
@@ -45,6 +45,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 
       <nav className="rail-nav nav-rail-items" aria-label="Navegación principal">
         <button
+          type="button"
           className={`rail-tab nav-rail-item tab-hub ${activeTab === 'hub' ? 'active' : ''}`}
           onClick={() => onSelectTab('hub')}
           aria-label={langDict.tabHub || 'Inicio'}
@@ -60,6 +61,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         </button>
 
         <button
+          type="button"
           className={`rail-tab nav-rail-item tab-breathing ${activeTab === 'breathing' ? 'active' : ''}`}
           onClick={() => onSelectTab('breathing')}
           aria-label={langDict.tabBreathing || 'Respiración'}
@@ -75,6 +77,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         </button>
 
         <button
+          type="button"
           className={`rail-tab nav-rail-item tab-hydro ${activeTab === 'hydro' ? 'active' : ''}`}
           onClick={() => onSelectTab('hydro')}
           aria-label={langDict.tabHydro || 'Frío'}
@@ -90,6 +93,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         </button>
 
         <button
+          type="button"
           className={`rail-tab nav-rail-item tab-challenges ${activeTab === 'challenges' ? 'active' : ''}`}
           onClick={() => onSelectTab('challenges')}
           aria-label={langDict.tabChallenges || 'Desafíos'}
@@ -105,6 +109,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         </button>
 
         <button
+          type="button"
           className={`rail-tab nav-rail-item tab-progress ${activeTab === 'progress' ? 'active' : ''}`}
           onClick={() => onSelectTab('progress')}
           aria-label={langDict.tabProgress || 'Progreso'}
@@ -123,6 +128,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
       <div className="rail-bottom">
         {onZoomClick && (
           <button
+            type="button"
             className="rail-action-btn zoom-btn"
             onClick={onZoomClick}
             aria-label={langDict.zoomLabel || 'Escala / Zoom'}
@@ -134,6 +140,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 
         {onThemeToggle && (
           <button
+            type="button"
             className="rail-action-btn theme-toggle-btn"
             onClick={onThemeToggle}
             aria-label="Cambiar tema"

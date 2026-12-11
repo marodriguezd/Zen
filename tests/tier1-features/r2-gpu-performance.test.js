@@ -9,13 +9,13 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     const animationsCss = readProjectFile('src/styles/animations.css') || '';
     const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
     const hydroCss = readProjectFile('Hydrocicle/src/index.css') || '';
-    const allCss = hubCss + '\n' + animationsCss + '\n' + bubbleCss + '\n' + hydroCss;
+    const allCss = `${hubCss}\n${animationsCss}\n${bubbleCss}\n${hydroCss}`;
 
     // Verify presence of will-change transform or opacity for high-frequency elements
     assert.match(
       allCss,
       /will-change:\s*(?:transform|opacity)/i,
-      'Animated visual elements must declare will-change: transform or opacity to promote to GPU compositor layers'
+      'Animated visual elements must declare will-change: transform or opacity to promote to GPU compositor layers',
     );
   });
 
@@ -23,7 +23,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     // Authoritative source: PROJECT.md lines 11, 52 & Survey 2 line 17
     const bubbleHeader = readProjectFile('Bubble-Breathing/src/components/Header.tsx') || '';
     const hydroHeader = readProjectFile('Hydrocicle/src/components/Header.tsx') || '';
-    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    const _hubCss = readProjectFile('src/styles/hub.css') || '';
 
     // If progress bar is animated with transition: width, that triggers continuous layout reflows.
     // The target specification requires transform: scaleX() with transform-origin: left.
@@ -33,12 +33,12 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     assert.strictEqual(
       bubbleUsesWidthTransition,
       false,
-      'Bubble-Breathing Header.tsx must not animate width; use transform: scaleX()'
+      'Bubble-Breathing Header.tsx must not animate width; use transform: scaleX()',
     );
     assert.strictEqual(
       hydroUsesWidthTransition,
       false,
-      'Hydrocicle Header.tsx must not animate width; use transform: scaleX()'
+      'Hydrocicle Header.tsx must not animate width; use transform: scaleX()',
     );
   });
 
@@ -54,7 +54,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
       assert.strictEqual(
         animatesBoxShadow,
         false,
-        'lastBreathGlow keyframe must not animate multi-layer box-shadow (causes CPU rasterization)'
+        'lastBreathGlow keyframe must not animate multi-layer box-shadow (causes CPU rasterization)',
       );
     }
   });
@@ -68,7 +68,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     assert.strictEqual(
       hasInvalidTransition,
       false,
-      'ShowerScreen.tsx must not declare infinite alternate inside CSS transition (invalid CSS syntax)'
+      'ShowerScreen.tsx must not declare infinite alternate inside CSS transition (invalid CSS syntax)',
     );
   });
 
@@ -84,10 +84,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     const deltaElapsed = Date.now() - startTime;
 
     assert.strictEqual(naiveElapsed, 4000);
-    assert.ok(
-      Math.abs(deltaElapsed - 5000) <= 20,
-      'Timestamp delta must reflect true physical elapsed time (~5000ms)'
-    );
+    assert.ok(Math.abs(deltaElapsed - 5000) <= 20, 'Timestamp delta must reflect true physical elapsed time (~5000ms)');
 
     // Verify sub-apps or hooks incorporate Date.now() or performance.now() delta tracking
     const retentionHook = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
@@ -95,9 +92,6 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     const hydroTimer = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
 
     const usesDelta = /Date\.now\(\)|performance\.now\(\)/.test(retentionHook + timerHook + hydroTimer);
-    assert.ok(
-      usesDelta,
-      'Apnea retention and shower timers must incorporate timestamp delta reconciliation'
-    );
+    assert.ok(usesDelta, 'Apnea retention and shower timers must incorporate timestamp delta reconciliation');
   });
 });

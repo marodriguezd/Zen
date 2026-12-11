@@ -9,14 +9,14 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
       { hz: 60, maxFrameMs: 16.67 },
       { hz: 90, maxFrameMs: 11.11 },
       { hz: 120, maxFrameMs: 8.33 },
-      { hz: 144, maxFrameMs: 6.94 }
+      { hz: 144, maxFrameMs: 6.94 },
     ];
 
     for (const { hz, maxFrameMs } of refreshRates) {
       const computedMs = 1000 / hz;
       assert.ok(
         Math.abs(computedMs - maxFrameMs) < 0.05,
-        `Frame budget for ${hz}Hz should be ${maxFrameMs}ms, got ${computedMs.toFixed(2)}ms`
+        `Frame budget for ${hz}Hz should be ${maxFrameMs}ms, got ${computedMs.toFixed(2)}ms`,
       );
     }
   });
@@ -35,8 +35,8 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     }
 
     // Naive interval calculation:
-    const naiveSeconds = tickCounter; // Says 600s
-    const naiveElapsedPhysical = totalPhysicalSeconds * 1000; // 600,000ms
+    const _naiveSeconds = tickCounter; // Says 600s
+    const _naiveElapsedPhysical = totalPhysicalSeconds * 1000; // 600,000ms
 
     // Real physical elapsed time:
     const physicalElapsed = simulatedClock - startTime; // 615,000ms (15s lag!)
@@ -46,7 +46,7 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     assert.strictEqual(deltaSeconds, 615, 'Delta calculation captures the true 615 elapsed seconds');
     assert.ok(
       Math.abs(deltaSeconds * 1000 - physicalElapsed) < 1000,
-      'Timestamp delta calculation remains bounded within 1 second regardless of execution lag'
+      'Timestamp delta calculation remains bounded within 1 second regardless of execution lag',
     );
   });
 
@@ -95,7 +95,7 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
   it('T2.R2.4: Zero and negative duration timer boundary inputs must be safely clamped', () => {
     const sanitizeTimerInput = (seconds) => {
       const num = Number(seconds);
-      if (isNaN(num) || num <= 0) return 1; // minimum 1 second
+      if (Number.isNaN(num) || num <= 0) return 1; // minimum 1 second
       return Math.min(3600, Math.floor(num)); // maximum 1 hour
     };
 
