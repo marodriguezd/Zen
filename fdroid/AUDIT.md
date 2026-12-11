@@ -12,6 +12,11 @@
 
 - Zen es **MIT** (`LICENSE` en la raíz, `"license": "MIT"` en
   `package.json`). Licencia libre aceptada por F-Droid sin problema.
+  *(Actualización posterior a esta auditoría: en diciembre de 2026 el
+  proyecto se relicenció a **GPL-3.0-only**; la receta
+  `fdroid/marodriguezd.zen.yml` ya declara `License: GPL-3.0`. Todas
+  las licencias auditadas abajo son compatibles con GPL-3.0, así que
+  el veredicto no cambia.)*
 - Módulos vendored in-tree: **Bubble-Breathing** y **Hydrocicle**, ambos
   **Apache-2.0** con su `LICENSE` completo en el árbol (verificado y fijado
   por el test R35 sobre `THIRD-PARTY-NOTICES.md`). Sus únicas dependencias
