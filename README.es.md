@@ -63,8 +63,8 @@ Descarga el archivo APK precompilado directamente desde GitHub Releases:
   - Barra inferior de 5 pestañas en móviles (`<768px`) y barra lateral (*Navigation Rail*) en tablets/escritorio (`>=768px`).
   - *Keep-Awake* que mantiene la pantalla encendida durante la práctica y bajo la ducha.
   - Gestión del botón atrás de Android con confirmación de salida.
-- **Multilingüe (7 idiomas)**:
-  - Español, inglés, francés, alemán, italiano, portugués y chino simplificado.
+- **Multilingüe (6 idiomas)**:
+  - Español, inglés, francés, alemán, italiano y chino simplificado.
 
 ---
 

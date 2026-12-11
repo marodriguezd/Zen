@@ -6,7 +6,7 @@ Zen es un hub libre, open source y offline-first para el Método Wim Hof: respir
 • Test de flexiones en apnea — flexiones con el pulmón vacío, registradas contra tu historial de retenciones.
 • Progreso — mapa de calor de actividad de 28 días, historial completo de sesiones, 10 insignias de logro y copia de seguridad JSON exportable/importable: tus datos son tuyos.
 
-Privacidad por construcción: sin cuentas, sin telemetría, sin analíticas, sin anuncios. La build de Android ni siquiera declara el permiso INTERNET: todo funciona en tu dispositivo y tus datos de práctica nunca salen de él. Los paisajes sonoros y un motor de tonos a 432 Hz van empaquetados para su uso 100% offline. Interfaz en español, inglés, francés, alemán, italiano, portugués y chino simplificado.
+Privacidad por construcción: sin cuentas, sin telemetría, sin analíticas, sin anuncios. La build de Android ni siquiera declara el permiso INTERNET: todo funciona en tu dispositivo y tus datos de práctica nunca salen de él. Los paisajes sonoros y un motor de tonos a 432 Hz van empaquetados para su uso 100% offline. Interfaz en español, inglés, francés, alemán, italiano y chino simplificado.
 
 Aviso de salud: la respiración intensa y la exposición al frío son prácticas exigentes. Nunca practiques apneas ni ejercicios de respiración en el agua, conduciendo o de pie; nunca te sumerjas en solitario en aguas abiertas; y consulta antes a un médico si tienes afecciones cardiovasculares, epilepsia o estás embarazada. Zen es una ayuda de entrenamiento, no un consejo médico.
 

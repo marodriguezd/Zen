@@ -53,8 +53,8 @@ Pre-compiled native binaries for all major platforms are built and published aut
 - **Sacred Geometry & 432Hz Soundscapes**:
   - Continuous curvature rounded hexagon visualizer with multi-ring ripple animations and live phase indicators (`Inhale • Hold • Exhale`).
   - Native Web Audio synthesizer generating 432Hz Tibetan singing bowls and meditation chimes without external network requests or audio assets.
-- **Multilingual Support (7 Languages)**:
-  - English 🇬🇧, Spanish 🇪🇸, French 🇫🇷, German 🇩🇪, Italian 🇮🇹, Portuguese 🇵🇹, and Simplified Chinese 🇨🇳.
+- **Multilingual Support (6 Languages)**:
+  - English 🇬🇧, Spanish 🇪🇸, French 🇫🇷, German 🇩🇪, Italian 🇮🇹, and Simplified Chinese 🇨🇳.
 - **Privacy & 100% Offline-First**:
   - No cloud accounts, zero telemetry, no third-party analytics, and bundled local typography (Outfit). Full JSON export/import for complete user data sovereignty.
 - **Native Hardware Integration**:

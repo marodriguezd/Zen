@@ -8,6 +8,6 @@ This milestone introduces full native multiplatform availability with dedicated 
 - **Conscious Breathwork Suite**: Rhythmic breathing with multi-layer concentric ripple visualizers, open retention apnea stopwatch, and automated personal best celebration.
 - **Cold Exposure & Contrast Protocols**: Progressive 20-day cold challenge, water temperature tracking in Celsius and Fahrenheit, and 432Hz acoustic guidance.
 - **Endurance Testing & Gamification**: Apnea push-up endurance counter, 28-day activity heatmap, and 10 collectible hexagonal achievement badges.
-- **Global Accessibility**: Complete multilingual support across English, Spanish, French, German, Italian, Portuguese, and Simplified Chinese.
+- **Global Accessibility**: Complete multilingual support across English, Spanish, French, German, Italian, and Simplified Chinese.
 
 Experience a distraction-free, zero-lag biohacking companion built for resilience and mindfulness across all your devices.

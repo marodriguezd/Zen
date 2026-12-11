@@ -47,7 +47,7 @@
     - **PWA Ready:** Install it on your home screen for an offline, app-like experience.
     - **Dark & Light Themes:** Toggle between themes with a single tap; preference is persisted.
     - **Persistence:** All settings (speed, rounds, breaths, volume, language, theme) are automatically saved.
-    - **Multilingual Support:** Available in 7 languages: English, Spanish, French, Italian, German, Portuguese, and Simplified Chinese.
+    - **Multilingual Support:** Available in 6 languages: English, Spanish, French, Italian, German, and Simplified Chinese.
     - **Edge-to-Edge Design:** Fully responsive layout optimized for mobile viewports with glassmorphism aesthetics.
 
 ## 📱 How to Install

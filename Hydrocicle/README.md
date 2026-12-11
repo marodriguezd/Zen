@@ -47,7 +47,7 @@
 - **Premium User Experience**
     - **PWA Ready:** Install it on your home screen for an offline, fullscreen app-like experience.
     - **Dark & Light Themes:** Toggle between dark/light layouts with automatic persistence.
-    - **Multilingual Support:** Available in 7 languages: English, Spanish, French, Italian, German, Portuguese, and Simplified Chinese.
+    - **Multilingual Support:** Available in 6 languages: English, Spanish, French, Italian, German, and Simplified Chinese.
 
 ---
 
