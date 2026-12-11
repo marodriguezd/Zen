@@ -21,7 +21,7 @@ Repository: `marodriguezd/Zen`. Current version: **1.1.1**.
 ```bash
 pnpm run test            # tests/runner.js           — 95 tests (tiers T1–T6)
 pnpm run test:platform   # tests/runner-platform.js  — 26 tests (P1–P24)
-pnpm run test:release    # tests/runner-release.js   — 46 tests (R1–R46)
+pnpm run test:release    # tests/runner-release.js   — 48 tests (R1–R48)
 pnpm run build           # tsc -b && vite build
 pnpm run validate        # node scripts/validate-build.mjs
 pnpm run typecheck:strict
@@ -30,7 +30,7 @@ pnpm run typecheck:strict
 - The three runners discover their suites differently; know which you are extending:
   - `tests/runner.js` lists its tier files **by hand** in `TEST_TIERS` — a new functional test file must be registered there or it never runs. It only counts test names matching `^T[1-6]\.`.
   - `tests/runner-platform.js` and `tests/runner-release.js` **auto-discover** every `*.test.js` in `tests/platform/` / `tests/release/`; they only count names matching `^P\d+\.` / `^R\d+\.`.
-- CI is the real gate: `.github/workflows/ci.yml` ("Test suites + web build") runs on **every pull request and every push to `main`**, with `contents: read` only, and executes the three suites, `pnpm run build`, and `scripts/validate-build.mjs`. A change that is green only on your machine is not done.
+- CI is the real gate: `.github/workflows/ci.yml` ("Test suites + web build") runs on **every pull request and every push to `main`**, with `contents: read` only, and executes the three suites, `pnpm run typecheck:strict`, `pnpm run build`, and `scripts/validate-build.mjs`. A change that is green only on your machine is not done.
   - Enforcement: the workflow itself; **R38** (`tests/release/release-race.test.js`) pins least-privilege permissions across workflows.
 - Installs are reproducible or they do not happen: every workflow installs with `pnpm install --frozen-lockfile` from the committed `pnpm-lock.yaml`.
   - Enforcement: **R39** (`tests/release/release-race.test.js`) plus the install steps in all four workflows (`ci.yml`, `pages.yml`, `android.yml`, `desktop.yml`).
@@ -41,7 +41,7 @@ pnpm run typecheck:strict
 
 - **Single source of truth**: `package.json` → `"version"` (semver). Everything else derives or must match:
   - `src-tauri/tauri.conf.json` → `"version"` equals it. Enforcement: **R3**.
-  - `src-tauri/Cargo.toml` → `version` must equal it too, but **no test pins this pair** — keeping them in step is **«solo disciplina»**; check it whenever the version moves.
+  - `src-tauri/Cargo.toml` → `version` must equal it too. Enforcement: **R47** (`tests/release/release-metadata.test.js`) — parses the `[package]` section only, so dependency versions cannot be mistaken for it.
   - Android `versionName` in `android/app/build.gradle` equals it; `versionCode` derives monotonically from the CI `BUILD_NUMBER`. Enforcement: **R33** (`tests/release/tag-apk-guard.test.js`).
   - `ABOUT.md` header states the same version (`v<version>`). Enforcement: **R46** (`tests/release/release-metadata.test.js`).
   - README download links point at the pinned tag asset `releases/download/v<version>/Zen-<version>.apk`, never at the floating `latest`. Enforcement: **R31**.
@@ -81,7 +81,7 @@ pnpm run typecheck:strict
 - **Design tokens are the only styling source**: `src/styles/tokens.css` (+ `glassmorphism.css`, `animations.css`, `hub.css`, `responsive.css`, `fonts.css`). Fonts are bundled locally; no remote font or asset dependency at runtime.
   - Enforcement: `tests/tier1-features/r1-design-tokens.test.js`, `tests/tier2-boundaries/r1-design-boundaries.test.js`, **R12** (fonts bundled, no remote dependency), **T2.R2.5** (typography clamp bounds).
 - **Strict TypeScript covers the data boundary**: `src/services/zenStore.ts` and `src/platform/` compile under `strict: true` via `tsconfig.strict.json`; the base config stays non-strict for the rest of the app. Widen the strict `include` list module by module as code is cleaned.
-  - Enforcement: `pnpm run typecheck:strict` (script exists and must stay green) — **but no workflow invokes it**; CI runs `tsc -b` (base config) via `pnpm run build`. Keeping strict green on changes to those modules is **«solo disciplina»** until it is wired into `ci.yml`.
+  - Enforcement: `pnpm run typecheck:strict`, invoked by the "Run Strict Typecheck" step in `.github/workflows/ci.yml` on every PR and push to `main`. Enforcement that the step stays wired: **R48** (`tests/release/release-metadata.test.js`).
 - **Health warnings are product content, not decoration.** The localized safety warnings (`safetyWarningShort` / `safetyWarningFull` in `src/translations.ts`, all 7 languages) ship with the breathing and cold features and are shown before practice; the challenge runner gates each day behind its safety check (`src/components/ChallengesScreen.tsx`).
   - Enforcement: functional suite coverage of the challenge and session flows (`tests/tier4-scenarios/wim-hof-suite.test.js` T4.S6, T4.S11); the exact wording of the warnings is **«solo disciplina»** — review it like medical copy, because it is.
 
@@ -106,9 +106,7 @@ docs/                 SIGNING.md and doc assets only
 
 Be honest about these; do not cite them as enforced:
 
-1. Running `pnpm run typecheck:strict` before merging changes to `src/services/zenStore.ts` or `src/platform/` — the script exists, CI does not call it (§5).
-2. The exact wording of the localized health warnings (§5).
-3. Preserving existing comments and architectural rationale when editing — no lint or test checks this.
-4. Keeping this manual in sync when a pinned mechanism changes — the tests will fail, but nothing fails *because the manual went stale*; R46 covers only the `ABOUT.md` version header.
-5. Local scratch and agent state live in `.agents/` / `.opencode/` (both gitignored; only `.opencode/` tracking is test-pinned by R40).
-6. `src-tauri/Cargo.toml` → `version` matching `package.json` (§3) — no test pins the pair.
+1. The exact wording of the localized health warnings (§5).
+2. Preserving existing comments and architectural rationale when editing — no lint or test checks this.
+3. Keeping this manual in sync when a pinned mechanism changes — the tests will fail, but nothing fails *because the manual went stale*; R46 covers only the `ABOUT.md` version header.
+4. Local scratch and agent state live in `.agents/` / `.opencode/` (both gitignored; only `.opencode/` tracking is test-pinned by R40).
