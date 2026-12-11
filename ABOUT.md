@@ -2,7 +2,7 @@
 
 **Zen** is a free, open-source, offline-first hub for the **Wim Hof Method**: guided breathing and retention, cold exposure and contrast showers, an apnea push-up test, and a vitality dashboard that tracks it all. It runs 100% on-device — no accounts, no telemetry, no network at runtime — on Android, Windows, macOS, Linux, and the web.
 
-Built with React 19, Vite 8, and TypeScript 7. Native shells: Capacitor 9 (Android) and Tauri v2 (desktop). License: MIT.
+Built with React 19, Vite 8, and TypeScript 7. Native shells: Capacitor 9 (Android) and Tauri v2 (desktop). License: GPL-3.0-only.
 
 ---
 
@@ -61,6 +61,6 @@ Downloads for the current version are linked from the README; every release ship
 
 ## 📜 Licensing
 
-- **Zen** — MIT License (see `LICENSE`).
+- **Zen** — GNU General Public License v3.0 only (GPL-3.0-only; see `LICENSE`).
 - **Bubble-Breathing** and **Hydrocicle** — vendored in-tree since December 2026 under Apache-2.0 (each keeps its own `LICENSE`). Their standalone repositories are legacy; Zen is the single living codebase.
 - Full third-party attribution: `THIRD-PARTY-NOTICES.md`.

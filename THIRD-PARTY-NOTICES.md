@@ -11,6 +11,23 @@ correspond exactly to the last upstream mains at vendoring time —
 Bubble-Breathing `76c909e` and Hydrocicle `c5f41f1`, both 10 Dec 2026 —
 which is the code the hub's integrated verification ran against.
 
+## Project license (Zen's own code)
+
+- Zen's own code (Copyright (c) 2026 Miguel Ángel Rodríguez Dalí) is
+  licensed under the **GNU General Public License v3.0 only**
+  (GPL-3.0-only; full text in the root `LICENSE`). It was relicensed
+  from MIT in December 2026.
+- The vendored Bubble-Breathing and Hydrocicle modules are **not**
+  relicensed: they remain Apache-2.0 works under their own `LICENSE`
+  files (sections below), combined into the GPL-3.0 work — Apache-2.0
+  is compatible with GPL-3.0.
+- Everything else redistributed with Zen is GPL-3.0 compatible: the
+  npm dependencies (MIT, ISC, 0BSD, Apache-2.0/MIT dual), the Android
+  native dependencies (Apache-2.0), the Tauri shell crates
+  (MIT OR Apache-2.0), the Outfit typeface (OFL 1.1, bundled content)
+  and the soundscapes (CC0 recordings and project-generated audio).
+  The per-layer dependency map is in `fdroid/AUDIT.md`.
+
 ## Bubble-Breathing (breathing module source)
 
 - Location: `Bubble-Breathing/`, vendored in-tree since Dec 2026
