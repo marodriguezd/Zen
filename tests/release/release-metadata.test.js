@@ -104,4 +104,17 @@ describe('Release hardening — metadata, naming and version truth', () => {
       );
     }
   });
+
+  it('R46. ABOUT.md header version matches the package.json version', () => {
+    // Real failure this guards: ABOUT.md stayed at v1.0.1 through the
+    // 1.1.x releases because nothing tied its header to the source of
+    // truth. The header must carry the literal current version.
+    const about = readProjectFile('ABOUT.md') || '';
+    assert.ok(about.length > 0, 'ABOUT.md must exist');
+    const header = about.split('\n').find((line) => line.startsWith('#')) || '';
+    assert.ok(
+      header.includes(`v${pkg.version}`),
+      `ABOUT.md header must state v${pkg.version} (found: "${header}")`,
+    );
+  });
 });
