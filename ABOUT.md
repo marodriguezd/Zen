@@ -1,56 +1,66 @@
-# 🌌 About Zen (Acerca de Zen) — v1.1.1
+# 🌌 About Zen — v1.1.1
 
-**Zen** is a comprehensive, production-grade vitality and breathwork hub inspired by the **Wim Hof Method**, sacred geometry, and modern design principles. Built with React 19, Capacitor 9, and Tauri, Zen operates 100% offline with zero external network dependencies or telemetry, available across Android, Windows, macOS, and Linux.
+**Zen** is a free, open-source, offline-first hub for the **Wim Hof Method**: guided breathing and retention, cold exposure and contrast showers, an apnea push-up test, and a vitality dashboard that tracks it all. It runs 100% on-device — no accounts, no telemetry, no network at runtime — on Android, Windows, macOS, Linux, and the web.
 
----
-
-## 💎 Core Pillars & Capabilities
-
-1. **🌬️ Conscious Breathing (Bubble-Breathing)**
-   - Rhythmic hyperventilation guided by multi-layer concentric rounded hexagon ripples.
-   - Open retention stopwatch with real-time Personal Best detection and celebratory haptics.
-   - Customizable recovery breath hold (10s to 30s) and multidimensional somatic sensation check-ins.
-   - Interactive round-by-round retention bar chart with detailed breakdown.
-
-2. **🧊 Cold Exposure & Contrast Therapy (HydroCycle)**
-   - Progressive 20-Day Cold Shower Challenge spanning 4 weeks (15s, 30s, 45s, 60s).
-   - Water temperature logging with seamless °C and °F conversions.
-   - Calming breath pacing (4s inhale / 6s exhale) to naturally modulate thermal shock.
-   - Blind shower acoustic mode guided by 432Hz harmonic chimes and preparation buffers.
-
-3. **💪 Apnea Push-Up Endurance Test**
-   - Push-up counter on empty-lung retention with zero-drift monotonic timestamp timers.
-   - Historical tracking integrated into the unified vitality store.
-
-4. **📊 Offline Vitality & Progress Tracking**
-   - 28-day calendar heatmap with month range display and monthly adherence metrics.
-   - 10 collectible hexagonal achievement badges with live progress bars and metallic bevels.
-   - 100% private, client-side encrypted JSON backup export and import.
-
-5. **🔷 Sacred Geometry & 432Hz Zen Audio Engine**
-   - Mathematical rounded hexagon geometry (`R=86, cr=14`) with continuous perimeter progress rings.
-   - Web Audio synthesizer generating authentic 432Hz Tibetan singing bowls and meditation chimes.
-   - Native tactile haptic feedback on supported mobile devices.
-
-6. **🌍 Multilingual Accessibility (7 Languages)**
-   - Full localization into English (en), Spanish (es), French (fr), German (de), Italian (it), Portuguese (pt), and Simplified Chinese (zh).
+Built with React 19, Vite 8, and TypeScript 7. Native shells: Capacitor 9 (Android) and Tauri v2 (desktop). License: MIT.
 
 ---
 
-## 📱 Multiplatform Support
+## 🧭 The five tabs
 
-- **Android**: Pre-compiled APK via Capacitor 9 with high-refresh rate displays (90Hz/120Hz), safe-area insets, and screen wake lock.
-- **macOS**: Native DMG installer for Apple Silicon and Intel architecture packaged with Tauri.
-- **Windows**: Modern MSI installer optimized for touch screens, high-DPI displays, and desktop precision.
-- **Linux**: Universal AppImage standalone portable binary with zero external runtime dependencies.
-- **Web**: Progressive Web App (PWA) — installable, with a service worker that precaches the full built bundle (including fonts and soundscapes) for offline use, plus a responsive desktop layout.
+Zen is organized into five tabs (`src/components/BottomNav.tsx`):
 
----
+1. **Hub** — the home dashboard: today's state, quick entry into each practice, and the hexagonal vitality summary.
+2. **Breathing** — the vendored Bubble-Breathing module (see below).
+3. **Cold** — the vendored Hydrocicle module (see below).
+4. **Challenges** — the 20-day cold shower challenge, with a safety check before each day's session.
+5. **Progress** — history, the 28-day activity heatmap, badges, and data backup.
 
-## 📜 Licensing & Open Source Credits
+## 🌬️ Breathing (Bubble-Breathing, vendored)
 
-- **Main License**: [MIT License](LICENSE) — Copyright (c) 2026 marodriguezd.
-- **Integrated Modules** (vendored in-tree since Dec 2026; formerly separate repositories, now legacy — Zen is the single living repo):
-  - `Bubble-Breathing` — Breathing & retention module. Apache-2.0 License.
-  - `Hydrocicle` — Contrast shower & cold adaptation module. Apache-2.0 License.
-- **Third-Party Notices**: See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for complete dependency licenses.
+- Guided rhythmic breathing rounds with concentric hexagonal ripple animation.
+- Open retention stopwatch with personal-best detection and a round-by-round retention bar chart.
+- Recovery breath hold, selectable at 10, 15, 20, or 30 seconds.
+- Post-round somatic sensation check-ins.
+- Soundscapes (ocean, rain, white noise) bundled with the app — they work offline.
+
+## 🧊 Cold exposure (Hydrocicle, vendored)
+
+- Contrast shower protocols (hot/cold intervals) with guided pacing.
+- Calming breath pacing during cold phases (4 s inhale / 6 s exhale).
+- Water temperature logging with °C/°F conversion.
+- Blind (eyes-free) shower mode: a 5-second preparation buffer and 432 Hz milestone chimes guide the session acoustically.
+
+## 🏆 Challenges and tests
+
+- **20-day cold shower challenge** (`INITIAL_CHALLENGE_DAYS` in `src/services/zenStore.ts`): daily targets progress from 15 s in week 1 to 60 s by day 20, each day gated by a safety reminder.
+- **Apnea push-up test** (`src/components/PushUpModal.tsx`): push-ups performed on an empty-lung breath hold, recorded against your retention history.
+
+## 📊 Progress, badges, and your data
+
+- **28-day activity heatmap** aligned to calendar weeks, plus full session history with per-round breakdowns (`src/components/ProgressScreen.tsx`).
+- **10 achievement badges** (`INITIAL_BADGES` in `src/services/zenStore.ts`) with live progress toward each unlock.
+- **JSON backup**: export your complete store from the Progress tab and import it back (merge or overwrite), on any platform. Imports are validated and legacy Omega-era backups are migrated automatically.
+- Everything persists locally through a single storage abstraction — the app never requires a network connection.
+
+## 🎵 Audio, language, and safety
+
+- **432 Hz audio engine** (`src/services/zenAudioService.ts`): a Web Audio synthesizer generating singing-bowl and chime harmonics tuned to 432 Hz — no audio files needed for tones.
+- **7 languages**, fully localized: English, Spanish, French, German, Italian, Portuguese, and Simplified Chinese (`src/translations.ts`).
+- **Localized safety warnings** in all 7 languages: never practise breath holds or hyperventilation in water, while driving, or standing; never immerse alone in open water; consult a physician first with cardiovascular conditions, epilepsy, or pregnancy.
+
+## 📱 Platforms
+
+- **Android** — signed APK via Capacitor 9 (Android 8.0+, API 26+). The Android build declares no INTERNET permission and disables cloud backup of app data: your practice data stays on the device.
+- **Windows** — MSI installer (Tauri v2).
+- **macOS** — DMG installer for Apple Silicon and Intel (Tauri v2).
+- **Linux** — AppImage portable binary (Tauri v2).
+- **Web** — installable PWA with a service worker that precaches the full bundle (code, fonts, and soundscapes) for offline use; the live demo runs on GitHub Pages.
+
+Downloads for the current version are linked from the README; every release ships SHA-256 checksums and per-platform manifests.
+
+## 📜 Licensing
+
+- **Zen** — MIT License (see `LICENSE`).
+- **Bubble-Breathing** and **Hydrocicle** — vendored in-tree since December 2026 under Apache-2.0 (each keeps its own `LICENSE`). Their standalone repositories are legacy; Zen is the single living codebase.
+- Full third-party attribution: `THIRD-PARTY-NOTICES.md`.
