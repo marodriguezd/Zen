@@ -160,7 +160,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Las técnicas de hiperventilación, apnea y exposición al agua fría generan efectos fisiológicos intensos. Nunca practiques retención de aire dentro del agua (piscinas, bañeras), conduciendo, de pie o manejando maquinaria. Nunca practiques inmersión en frío en solitario en aguas abiertas; sal del frío y respira con normalidad si sientes mareo, entumecimiento o malestar. Consulta a un médico antes de comenzar si padeces afecciones cardiovasculares, epilepsia o estás en período de embarazo. Estas técnicas no constituyen tratamiento médico.',
     safetyAckBtn: 'Entendido',
-    aboutLicenseLabel: 'Licencia MIT • Código Abierto',
+    aboutLicenseLabel: 'Licencia GPL-3.0 • Código Abierto',
     aboutCreatedWith: 'Creado con',
     aboutForCommunity: 'para la comunidad de biohacking y respiración consciente.',
     aboutIndependentLabel:
@@ -343,7 +343,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Deep breathing with retention and extreme cold exposure induce powerful physiological effects. Never practice breath retention or hyperventilation in water, while driving, standing up, or operating machinery. Never practice cold immersion alone in open water; exit the cold and breathe normally if you feel dizzy, numb, or unwell. Consult a physician prior to practicing if you have cardiovascular conditions, epilepsy, or are pregnant. These techniques are not medical treatment.',
     safetyAckBtn: 'I Understand',
-    aboutLicenseLabel: 'MIT License • Open Source',
+    aboutLicenseLabel: 'GPL-3.0 License • Open Source',
     aboutCreatedWith: 'Made with',
     aboutForCommunity: 'for the biohacking and conscious breathing community.',
     aboutIndependentLabel:
@@ -525,7 +525,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       "La respiration profonde avec rétention et l'exposition au froid extrême provoquent des effets physiologiques puissants. Ne pratiquez jamais la rétention de souffle ni l'hyperventilation dans l'eau, en conduisant, debout ou en utilisant des machines. Ne pratiquez jamais l'immersion froide seul en eau libre ; sortez du froid et respirez normalement si vous ressentez des vertiges, des engourdissements ou un malaise. Consultez un médecin avant de pratiquer si vous souffrez de troubles cardiovasculaires, d'épilepsie ou si vous êtes enceinte. Ces techniques ne constituent pas un traitement médical.",
     safetyAckBtn: "J'ai compris",
-    aboutLicenseLabel: 'Licence MIT • Open Source',
+    aboutLicenseLabel: 'Licence GPL-3.0 • Open Source',
     aboutCreatedWith: 'Créé avec',
     aboutForCommunity: 'pour la communauté du biohacking et de la respiration consciente.',
     aboutIndependentLabel:
@@ -601,7 +601,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     startDayChallengeBtn: 'Tag starten',
     resetChallengeBtn: 'Challenge zurücksetzen',
     resetChallengeConfirm: 'Möchtest du die 20-Tage-Challenge auf Tag 1 zurücksetzen?',
-    retentionGraphTitle: 'Retention pro Runde',
+    retentionGraphTitle: 'Atemanhalten pro Runde',
     avgRetentionLabel: 'Durchschnitt',
     recentBreathingHistory: 'Atem-Verlauf',
     recentBreathingHistoryDesc: 'Apnoe-Aufschlüsselung Runde für Runde',
@@ -609,7 +609,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     expandRounds: 'Runden anzeigen',
     collapseRounds: 'Ausblenden',
     pushUpTitle: 'Apnoe-Liegestütz-Test',
-    pushUpDesc: 'Mache so viele Liegestütze wie möglich, während du nach dem Ausatmen die Luft anhältst.',
+    pushUpDesc: 'Mach so viele Liegestütze wie möglich, während du nach dem Ausatmen die Luft anhältst.',
     pushUpCountLabel: 'Absolvierte Liegestütze',
     startPushUpBtn: 'Test starten',
     recordPushUpBtn: 'Rekord speichern',
@@ -661,7 +661,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     badgeRetention2m: '2 Minuten Apnoe',
     badgeRetention2mDesc: 'Über 120 Sekunden Atemanhalten mit leerer Lunge',
     badgeRetention3m: '3-Minuten-Meister',
-    badgeRetention3mDesc: 'Über 180 Sekunden tiefe Retention',
+    badgeRetention3mDesc: 'Über 180 Sekunden tiefes Atemanhalten',
     badgePushUp: 'Apnoe-Kraft',
     badgePushUpDesc: 'Ersten Liegestütz-Test ohne Luft aufgezeichnet',
     badgeIcePlunge: 'Polarkrieger',
@@ -679,7 +679,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
       'Zen ist eine freie Open-Source-Plattform für bewusste Atemarbeit und progressive Kälteexposition, inspiriert von der Wim-Hof-Methode. Alles läuft zu 100 % offline auf deinem Gerät mit voller Privatsphäre.',
     aboutPillar1Title: 'Bubble Breathing',
     aboutPillar1Desc:
-      'Rhythmische Tiefenatmung, Apnoe-Retention und Erholung mit heiliger abgerundeter Sechseck-Geometrie.',
+      'Rhythmische Tiefenatmung, Atemanhalten und Erholung mit heiliger abgerundeter Sechseck-Geometrie.',
     aboutPillar2Title: 'HydroCycle',
     aboutPillar2Desc: 'Kontrasttherapie und Kälteanpassung mit harmonischen 432-Hz-Klängen und haptischem Feedback.',
     aboutPillar3Title: '20-Tage-Challenge',
@@ -707,7 +707,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       'Tiefes Atmen mit Atemanhalten und extreme Kälteexposition lösen starke physiologische Wirkungen aus. Übe Atemanhalten oder Hyperventilation niemals im Wasser, beim Autofahren, im Stehen oder beim Bedienen von Maschinen. Übe Kalttauchen niemals allein in offenem Wasser; verlasse die Kälte und atme normal, wenn dir schwindelig oder taub wird oder du dich unwohl fühlst. Konsultiere vor dem Üben einen Arzt, wenn du Herz-Kreislauf-Erkrankungen oder Epilepsie hast oder schwanger bist. Diese Techniken sind keine medizinische Behandlung.',
     safetyAckBtn: 'Verstanden',
-    aboutLicenseLabel: 'MIT-Lizenz • Open Source',
+    aboutLicenseLabel: 'GPL-3.0-Lizenz • Open Source',
     aboutCreatedWith: 'Erstellt mit',
     aboutForCommunity: 'für die Community für Biohacking und bewusstes Atmen.',
     aboutIndependentLabel:
@@ -888,7 +888,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       "La respirazione profonda con ritenzione e l'esposizione al freddo estremo inducono potenti effetti fisiologici. Non praticare mai ritenzione del respiro o iperventilazione in acqua, alla guida, in piedi o mentre usi macchinari. Non praticare mai l'immersione in acqua fredda da solo in acque aperte; esci dal freddo e respira normalmente se avverti vertigini, intorpidimento o malessere. Consulta un medico prima di praticare se soffri di patologie cardiovascolari, epilessia o sei in gravidanza. Queste tecniche non costituiscono un trattamento medico.",
     safetyAckBtn: 'Ho capito',
-    aboutLicenseLabel: 'Licenza MIT • Open Source',
+    aboutLicenseLabel: 'Licenza GPL-3.0 • Open Source',
     aboutCreatedWith: 'Creato con',
     aboutForCommunity: 'per la comunità del biohacking e della respirazione consapevole.',
     aboutIndependentLabel:
@@ -1068,7 +1068,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     safetyWarningFull:
       '深呼吸屏息与极端寒冷暴露会产生强烈的生理效应。切勿在水中、驾驶时、站立时或操作机械时进行屏息或过度换气。切勿独自在开放水域进行冷水浸泡;如感到头晕、麻木或不适,应离开寒冷环境并恢复正常呼吸。如患有心血管疾病、癫痫或处于孕期,请在练习前咨询医生。这些技巧不构成医疗手段。',
     safetyAckBtn: '我明白了',
-    aboutLicenseLabel: 'MIT 许可证 • 开源',
+    aboutLicenseLabel: 'GPL-3.0 许可证 • 开源',
     aboutCreatedWith: '用心为',
     aboutForCommunity: '生物黑客与意识呼吸社区而作。',
     aboutIndependentLabel: '独立项目,与 Innerfire B.V. 及 Wim Hof 无隶属关系。练习风险自担。',
