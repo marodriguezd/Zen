@@ -9,7 +9,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     const animationsCss = readProjectFile('src/styles/animations.css') || '';
     const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
     const hydroCss = readProjectFile('Hydrocicle/src/index.css') || '';
-    const allCss = hubCss + '\n' + animationsCss + '\n' + bubbleCss + '\n' + hydroCss;
+    const allCss = `${hubCss}\n${animationsCss}\n${bubbleCss}\n${hydroCss}`;
 
     // Verify presence of will-change transform or opacity for high-frequency elements
     assert.match(
@@ -23,7 +23,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     // Authoritative source: PROJECT.md lines 11, 52 & Survey 2 line 17
     const bubbleHeader = readProjectFile('Bubble-Breathing/src/components/Header.tsx') || '';
     const hydroHeader = readProjectFile('Hydrocicle/src/components/Header.tsx') || '';
-    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    const _hubCss = readProjectFile('src/styles/hub.css') || '';
 
     // If progress bar is animated with transition: width, that triggers continuous layout reflows.
     // The target specification requires transform: scaleX() with transform-origin: left.

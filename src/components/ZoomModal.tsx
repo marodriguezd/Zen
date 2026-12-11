@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Minus, Plus, RotateCcw, ZoomIn } from 'lucide-react';
 import { useModalAnimation } from '../hooks/useModalAnimation';
 
@@ -28,6 +28,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
   };
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: fondo del modal — el cierre por teclado vive en el botón de cerrar del diálogo
     <div
       className={`modal-overlay ${active ? 'open active' : 'closing'}`}
       onClick={onClose}
@@ -35,6 +36,8 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
       aria-modal="true"
       aria-labelledby="zoom-modal-title"
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: el contenido solo detiene la propagación del clic del fondo; no es un control */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: el contenido no es un control; el teclado opera los botones reales del diálogo */}
       <div className="modal-content zoom-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="zoom-modal-header">
           <div className="zoom-modal-icon-badge">
@@ -56,6 +59,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
 
         <div className="zoom-stepper">
           <button
+            type="button"
             className="zoom-step-btn"
             onClick={handleDecrement}
             disabled={currentZoom <= 80}
@@ -75,6 +79,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
           />
 
           <button
+            type="button"
             className="zoom-step-btn"
             onClick={handleIncrement}
             disabled={currentZoom >= 220}
@@ -87,6 +92,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
         <div className="zoom-presets">
           {PRESETS.map((preset) => (
             <button
+              type="button"
               key={preset}
               className={`zoom-preset-btn ${currentZoom === preset ? 'active' : ''} ${preset === 150 ? 'recommended' : ''}`}
               onClick={() => onZoomChange(preset)}
@@ -98,6 +104,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
 
         <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
           <button
+            type="button"
             className="modal-btn secondary"
             onClick={() => onZoomChange(100)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
@@ -105,7 +112,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
             <RotateCcw size={16} />
             <span>{langDict.zoomReset || '100%'}</span>
           </button>
-          <button className="modal-btn primary" onClick={onClose}>
+          <button type="button" className="modal-btn primary" onClick={onClose}>
             {langDict.zoomClose || 'Listo'}
           </button>
         </div>

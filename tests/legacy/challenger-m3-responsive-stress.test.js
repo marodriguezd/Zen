@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import fs from 'node:fs';
-import path from 'node:path';
-import { readProjectFile, parseMediaQueries, fileExists } from './helpers/test-utils.js';
+import { readProjectFile, fileExists } from './helpers/test-utils.js';
 import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 /**
@@ -81,7 +79,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
   const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
   const hubCss = readProjectFile('src/styles/hub.css') || '';
   const navRailCode = readProjectFile('src/components/NavigationRail.tsx') || '';
-  const bottomNavCode = readProjectFile('src/components/BottomNav.tsx') || '';
+  const _bottomNavCode = readProjectFile('src/components/BottomNav.tsx') || '';
   const appCode = readProjectFile('src/App.tsx') || '';
   const dashboardCode = readProjectFile('src/components/Dashboard.tsx') || '';
 
@@ -585,7 +583,7 @@ describe('Milestone 3 Challenger: Responsive Layout, Breakpoint Toggling, Naviga
               (ir.selector.includes('.hub-dashboard') || ir.selector.includes('.omega-view .container'))
             ) {
               const decs = parseDeclarations(ir.declarations);
-              if (decs.get('max-width') && decs.get('max-width').includes('1440px')) {
+              if (decs.get('max-width')?.includes('1440px')) {
                 found1440pxRule = true;
               }
             }

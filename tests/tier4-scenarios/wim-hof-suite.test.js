@@ -54,7 +54,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     const env = setupDOMEnvironment();
     try {
       const pushUpRecord = {
-        id: 'pushup_' + Date.now(),
+        id: `pushup_${Date.now()}`,
         date: Date.now(),
         pushUps: 24,
         retentionSeconds: 58,
@@ -152,8 +152,12 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       };
 
       const breathingMap = new Map();
-      restored.breathingHistory.forEach((b) => breathingMap.set(b.id, b));
-      incomingStore.breathingHistory.forEach((b) => breathingMap.set(b.id, b));
+      restored.breathingHistory.forEach((b) => {
+        breathingMap.set(b.id, b);
+      });
+      incomingStore.breathingHistory.forEach((b) => {
+        breathingMap.set(b.id, b);
+      });
       assert.strictEqual(breathingMap.size, 2);
     } finally {
       env.cleanup();
@@ -260,7 +264,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   it('T4.S14: Target retention open stopwatch verification', () => {
     const targetRetentionSec = 90;
     let targetChimeFired = false;
-    let stopwatchRunning = true;
+    const stopwatchRunning = true;
     let totalSec = 0;
 
     // Simulate ticking past the target to 115s
@@ -445,7 +449,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       // Simulate live retention stopwatch ticking
       let pbTriggerFired = false;
       let pbFiredAtSec = null;
-      let stopwatchStillOpen = true;
+      const stopwatchStillOpen = true;
 
       for (let sec = 1; sec <= 135; sec++) {
         if (best >= 30 && sec > best && !pbTriggerFired) {

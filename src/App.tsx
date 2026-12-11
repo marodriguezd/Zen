@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { initAllTranslations, HUB_TRANSLATIONS } from './translations';
-import { BottomNav, TabType } from './components/BottomNav';
+import { BottomNav, type TabType } from './components/BottomNav';
 import { NavigationRail } from './components/NavigationRail';
 import { Dashboard } from './components/Dashboard';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
@@ -230,7 +230,7 @@ export function App() {
     };
   }, [activeTab, isSessionActive, showExitModal]);
 
-  const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS['es']) as Record<string, string>;
+  const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS.es) as Record<string, string>;
 
   return (
     <div className="zen-app">

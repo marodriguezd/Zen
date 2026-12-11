@@ -1,5 +1,5 @@
-import React from 'react';
-import { Info, Wind, Snowflake, Flame, Trophy, ShieldCheck, ShieldAlert, Heart } from 'lucide-react';
+import type React from 'react';
+import { Wind, Snowflake, Flame, Trophy, ShieldCheck, ShieldAlert, Heart } from 'lucide-react';
 import { useModalAnimation } from '../hooks/useModalAnimation';
 
 interface AboutModalProps {
@@ -14,6 +14,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
   if (!mounted) return null;
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: fondo del modal — el cierre por teclado vive en el botón de cerrar del diálogo
     <div
       className={`modal-overlay ${active ? 'open active' : 'closing'}`}
       onClick={onClose}
@@ -21,6 +22,8 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
       aria-modal="true"
       aria-labelledby="about-modal-title"
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: el contenido solo detiene la propagación del clic del fondo; no es un control */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: el contenido no es un control; el teclado opera los botones reales del diálogo */}
       <div
         className="modal-content about-modal-content"
         onClick={(e) => e.stopPropagation()}
@@ -228,6 +231,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
 
         <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
           <button
+            type="button"
             className="hub-btn primary"
             onClick={onClose}
             style={{

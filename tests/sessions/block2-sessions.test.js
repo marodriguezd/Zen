@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { setupDOMEnvironment } from '../helpers/dom-shim.js';
 import { readProjectFile } from '../helpers/test-utils.js';
 
-const require = createRequire(import.meta.url);
+const _require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 

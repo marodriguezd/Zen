@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, fileExists } from '../helpers/test-utils.js';
+import { readProjectFile } from '../helpers/test-utils.js';
 
 describe('Release hardening — metadata, naming and version truth', () => {
   const pkg = JSON.parse(readProjectFile('package.json') || '{}');

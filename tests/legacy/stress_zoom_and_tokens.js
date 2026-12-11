@@ -1,13 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import assert from 'node:assert';
-import {
-  PROJECT_ROOT,
-  readProjectFile,
-  parseCssVariables,
-  calculateContrastRatio,
-  getRelativeLuminance,
-} from './helpers/test-utils.js';
+import { readProjectFile, parseCssVariables, calculateContrastRatio } from './helpers/test-utils.js';
 
 console.log('================================================================');
 console.log('  CHALLENGER 1: EMPIRICAL STRESS TEST SUITE (M1 VERIFICATION)');
@@ -92,7 +83,7 @@ const darkBg = rootVariables.get('--omega-bg-base') || '#0a0e13';
 const darkTextPrimary = rootVariables.get('--omega-text-primary') || '#f0f6fc';
 const darkTextSecondary = rootVariables.get('--omega-text-secondary') || '#8b9bb4';
 const darkCyan = rootVariables.get('--omega-primary-cyan') || '#00f0ff';
-const darkAmber = rootVariables.get('--omega-warm-amber') || '#ff7a00';
+const _darkAmber = rootVariables.get('--omega-warm-amber') || '#ff7a00';
 
 const darkPrimaryContrast = calculateContrastRatio(darkBg, darkTextPrimary);
 recordCheck(
@@ -169,7 +160,7 @@ const filesToCheckForQuadratic = [
   'Hydrocicle/src/index.css',
 ];
 
-let quadraticMatches = [];
+const quadraticMatches = [];
 for (const relPath of filesToCheckForQuadratic) {
   const content = readProjectFile(relPath);
   if (!content) continue;
@@ -191,7 +182,7 @@ recordCheck(
 // Check App.tsx scale clamping implementation
 const appTsx = readProjectFile('src/App.tsx') || '';
 const hasClampedScaleAssignment = /setProperty\(['"]--ui-scale-clamped['"],\s*clampedScale/.test(appTsx);
-const assignsUnclampedScaleToUiScale = /setProperty\(['"]--ui-scale['"],\s*scaleFactor/.test(appTsx);
+const _assignsUnclampedScaleToUiScale = /setProperty\(['"]--ui-scale['"],\s*scaleFactor/.test(appTsx);
 const rootHtmlUsesClamped = /html\s*\{[^}]*font-size:\s*calc\([^}]*var\(--ui-scale-clamped/s.test(hubCss);
 
 recordCheck(
@@ -260,7 +251,7 @@ const allCssFiles = [
   'Hydrocicle/src/index.css',
 ];
 
-let missingWebkitBackdrop = [];
+const missingWebkitBackdrop = [];
 
 for (const relPath of allCssFiles) {
   const content = readProjectFile(relPath);
@@ -268,8 +259,7 @@ for (const relPath of allCssFiles) {
 
   // Find all CSS rule blocks containing backdrop-filter
   const ruleRegex = /([^{]+)\{([^}]+)\}/g;
-  let ruleMatch;
-  while ((ruleMatch = ruleRegex.exec(content)) !== null) {
+  for (let ruleMatch = ruleRegex.exec(content); ruleMatch !== null; ruleMatch = ruleRegex.exec(content)) {
     const selector = ruleMatch[1].trim();
     const body = ruleMatch[2];
 
@@ -306,7 +296,7 @@ const allFiles = [
   'Hydrocicle/src/components/ShowerScreen.tsx',
 ];
 
-let polygonMatches = [];
+const polygonMatches = [];
 for (const relPath of allFiles) {
   const content = readProjectFile(relPath);
   if (!content) continue;

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { getActiveTranslation } from '../translations';
 
 export type SpherePhase = 'breathing' | 'retention' | 'recovery' | 'hot' | 'cold' | 'idle';
@@ -149,6 +149,8 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
         gap: phase === 'hot' || phase === 'cold' ? undefined : '2.1rem',
       }}
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: botón personalizado completo — role, tabIndex y Enter/Espacio se aplican cuando hay onClick (patrón del proyecto) */}
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role y aria-label son condicionales al mismo onClick; sin onClick el elemento es decorativo */}
       <div
         id={id}
         className={sphereClasses}
@@ -173,6 +175,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
         tabIndex={onClick ? 0 : undefined}
       >
         <svg
+          aria-hidden="true"
           className="wimhof-hex-svg"
           viewBox="0 0 200 200"
           style={{

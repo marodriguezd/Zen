@@ -412,7 +412,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
 
         // Hydro session state event says FALSE (hydro is idle)
         const sessionStatesRef = { bubble: true, hydro: false };
-        let activeTab = 'hydro';
+        const activeTab = 'hydro';
 
         // Actual implementation logic from src/App.tsx lines 145-152:
         const isSessionActiveAppImplementation = () => {
@@ -481,7 +481,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         viewsContainer.appendChild(viewBubble);
 
         const sessionStatesRef = { bubble: false, hydro: true };
-        let activeTab = 'breathing';
+        const activeTab = 'breathing';
 
         // Actual implementation logic from src/App.tsx lines 138-144:
         const isSessionActiveAppImplementation = () => {
@@ -594,7 +594,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
         // Step 2: User navigates to Hydro (e.g. after confirming exit from Bubble, Bubble exercise DOM was not unmounted)
         let activeTab = 'hydro';
         let showExitModal = false;
-        let pendingTab = null;
+        let _pendingTab = null;
         const sessionStatesRef = { bubble: true, hydro: false };
 
         // App.tsx tab selection logic
@@ -615,7 +615,7 @@ describe('Milestone 2 Challenger 2: Timer Drift, Pause/Resume Accumulation & Ses
           }
 
           if (active) {
-            pendingTab = targetTab;
+            _pendingTab = targetTab;
             showExitModal = true;
             return;
           }

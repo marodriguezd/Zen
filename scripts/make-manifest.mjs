@@ -90,6 +90,6 @@ const entries = files.map((f) => ({
   builtAt,
 }));
 
-fs.writeFileSync(path.join(dir, outFile), JSON.stringify(entries, null, 2) + '\n');
+fs.writeFileSync(path.join(dir, outFile), `${JSON.stringify(entries, null, 2)}\n`);
 console.log(`Release manifest (${entries.length} artifact(s)) → ${path.join(dir, outFile)}`);
 for (const e of entries) console.log(`  ${e.artifact}  ${e.sha256.slice(0, 12)}…  ${e.signing}`);

@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, fileExists } from './helpers/test-utils.js';
+import { readProjectFile } from './helpers/test-utils.js';
 import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stress Suite', () => {
   const hubCss = readProjectFile('src/styles/hub.css') || '';
   const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
   const tokensCss = readProjectFile('src/styles/tokens.css') || '';
-  const combinedCss = hubCss + '\n' + responsiveCss + '\n' + tokensCss;
+  const combinedCss = `${hubCss}\n${responsiveCss}\n${tokensCss}`;
 
   // =========================================================================
   // SUITE 1: 4-Edge Safe-Area Inset Verification across Landscape & Portrait
@@ -19,7 +19,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
       let match;
       const occurrences = [];
 
-      while ((match = envRegex.exec(combinedCss)) !== null) {
+      for (match = envRegex.exec(combinedCss); match !== null; match = envRegex.exec(combinedCss)) {
         occurrences.push({
           edge: match[1],
           fallbackPart: match[2].trim(),
@@ -169,7 +169,7 @@ describe('Milestone 3 Challenger 2: Safe-Areas & Multi-Column Desktop Grid Stres
   // =========================================================================
   describe('Suite 2: Multi-Column Dashboard Card Grid Wrapping and Responsiveness', () => {
     // Helper: Compute the exact layout model according to responsive.css
-    function computeGridLayout(viewportWidth, viewportHeight = 900) {
+    function computeGridLayout(viewportWidth, _viewportHeight = 900) {
       const isDesktop = viewportWidth >= 768;
       if (!isDesktop) {
         return {

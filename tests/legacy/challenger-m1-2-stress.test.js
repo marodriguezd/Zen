@@ -11,8 +11,7 @@ function parseKeyframesAccurate(cssContent) {
   if (!cssContent) return new Map();
   const keyframes = new Map();
   const kfRegex = /@keyframes\s+([a-zA-Z0-9_-]+)\s*\{/g;
-  let match;
-  while ((match = kfRegex.exec(cssContent)) !== null) {
+  for (let match = kfRegex.exec(cssContent); match !== null; match = kfRegex.exec(cssContent)) {
     const name = match[1];
     let depth = 1;
     let idx = match.index + match[0].length;
@@ -357,7 +356,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
       try {
         let activeTab = 'hydro';
         let showExitModal = false;
-        let pendingTab = null;
+        let _pendingTab = null;
 
         const isSessionActive = (tab) => {
           if (tab === 'breathing') {
@@ -376,7 +375,7 @@ describe('Milestone 1 Challenger 2: Animation, GPU Properties, and Session Prote
         const handleSelectTab = (targetTab) => {
           if (targetTab === activeTab) return;
           if (isSessionActive(activeTab)) {
-            pendingTab = targetTab;
+            _pendingTab = targetTab;
             showExitModal = true;
             return;
           }

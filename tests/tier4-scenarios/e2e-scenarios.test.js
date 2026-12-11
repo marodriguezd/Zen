@@ -20,8 +20,8 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
       env.localStorage.setItem('bubbleBreathingConfig', JSON.stringify(sessionConfig));
 
       // 3. User begins session: Active exercise state entered
-      let sessionState = 'breathing';
-      let currentRound = 1;
+      let _sessionState = 'breathing';
+      const _currentRound = 1;
       let breathCount = 0;
 
       // Simulate 30 rhythmic breaths
@@ -31,7 +31,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
       assert.strictEqual(breathCount, 30, 'Completed 30 breaths in round 1');
 
       // 4. Transition to Apnea Retention
-      sessionState = 'retention';
+      _sessionState = 'retention';
       const retentionStart = Date.now();
       const retentionDurationSeconds = 92; // 1 min 32 sec hold
       const simulatedRetentionEnd = retentionStart + retentionDurationSeconds * 1000;
@@ -40,14 +40,14 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
       assert.strictEqual(computedRetention, 92);
 
       // 5. Transition to Recovery Breath (15s hold)
-      sessionState = 'recovery';
+      _sessionState = 'recovery';
       const recoveryHoldSeconds = 15;
       assert.strictEqual(recoveryHoldSeconds, 15);
 
       // 6. Session Finishes: Record history
-      sessionState = 'results';
+      _sessionState = 'results';
       const historyRecord = {
-        id: 'bb_session_' + Date.now(),
+        id: `bb_session_${Date.now()}`,
         date: Date.now(),
         roundsCompleted: 1,
         retentionTimes: [retentionDurationSeconds],
@@ -102,7 +102,7 @@ describe('Tier 4: Real-World Application Scenarios (End-to-End User Journeys)', 
 
       // 4. Save Hydro session record
       const hydroRecord = {
-        id: 'hc_session_' + Date.now(),
+        id: `hc_session_${Date.now()}`,
         date: Date.now(),
         preset: hydroConfig.preset,
         rounds: hydroConfig.rounds,

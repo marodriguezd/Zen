@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { setupDOMEnvironment } from '../helpers/dom-shim.js';
-import { readProjectFile } from '../helpers/test-utils.js';
 
 describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
   it('T3.C1: Tab switching attempt while Bubble Breathing is active prompts ExitConfirmModal and protects timer', () => {
@@ -67,7 +66,7 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
   it('T3.C2: Tab switching attempt while HydroCycle contrast shower is active prompts ExitConfirmModal', () => {
     const env = setupDOMEnvironment();
     try {
-      let activeTab = 'hydro';
+      const _activeTab = 'hydro';
       let showExitModal = false;
 
       // In Hydrocicle, ShowerScreen renders id="hydroExerciseScreen" and class="shower-screen"
@@ -186,7 +185,7 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
     try {
       let activeTab = 'breathing';
       let showExitModal = false;
-      let isSessionActive = true;
+      const isSessionActive = true;
       let appExited = false;
 
       // Simulated back button listener logic from nativeService.ts & App.tsx

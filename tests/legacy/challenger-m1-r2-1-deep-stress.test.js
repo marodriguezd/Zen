@@ -2,13 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  PROJECT_ROOT,
-  readProjectFile,
-  parseCssVariables,
-  calculateContrastRatio,
-  getRelativeLuminance,
-} from './helpers/test-utils.js';
+import { PROJECT_ROOT, readProjectFile, calculateContrastRatio } from './helpers/test-utils.js';
 
 describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite', () => {
   // =========================================================================
@@ -114,8 +108,7 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
         const content = fs.readFileSync(fullPath, 'utf8');
         // Match CSS rule blocks
         const ruleRegex = /([^{]+)\{([^}]+)\}/g;
-        let match;
-        while ((match = ruleRegex.exec(content)) !== null) {
+        for (let match = ruleRegex.exec(content); match !== null; match = ruleRegex.exec(content)) {
           const selector = match[1].trim();
           const body = match[2];
 
@@ -376,7 +369,7 @@ describe('Milestone 1 Iteration 2 Challenger 1: Deep Empirical Stress Test Suite
 
     it('C1.T5.2: At maximum zoom 220% on 360px viewport, required header width is <= 280px', () => {
       const vp = 360;
-      const zoom = 220;
+      const _zoom = 220;
       const scale = 2.2;
       const baseFont = 13; // clamp(13, 11.52, 16) = 13
       const oneRem = baseFont * scale; // 28.6px

@@ -5,7 +5,7 @@ import { readProjectFile, fileExists } from '../helpers/test-utils.js';
 describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs >=768px)', () => {
   const hubCss = readProjectFile('src/styles/hub.css') || '';
   const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
-  const combinedCss = hubCss + '\n' + responsiveCss;
+  const combinedCss = `${hubCss}\n${responsiveCss}`;
 
   it('T1.R3.1: Mobile navigation shell (<768px) must render BottomNav with safe-area insets and touch targets >=44px', () => {
     // Authoritative source: ORIGINAL_REQUEST.md lines 21-22 & PROJECT.md lines 22, 119

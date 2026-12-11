@@ -351,7 +351,7 @@ export function setupDOMEnvironment() {
             this.released = true;
           },
         },
-        async request(type) {
+        async request(_type) {
           if (windowObj._wakeLockShouldFail) {
             throw new Error('WakeLock request failed: Permission denied');
           }
@@ -410,7 +410,7 @@ export function setupDOMEnvironment() {
         configurable: true,
         writable: true,
       });
-    } catch (e) {
+    } catch (_e) {
       // fallback
     }
   };
@@ -436,7 +436,7 @@ export function setupDOMEnvironment() {
           } else {
             delete globalThis[prop];
           }
-        } catch (e) {
+        } catch (_e) {
           // ignore cleanup error
         }
       }

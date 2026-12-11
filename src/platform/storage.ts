@@ -6,7 +6,8 @@ class MemoryBackend implements StorageBackend {
   private store = new Map<string, string>();
 
   getItem(key: string): string | null {
-    return this.store.has(key) ? this.store.get(key)! : null;
+    const value = this.store.get(key);
+    return value === undefined ? null : value;
   }
   setItem(key: string, value: string): void {
     this.store.set(String(key), String(value));

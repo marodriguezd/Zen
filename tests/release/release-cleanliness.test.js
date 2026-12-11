@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readProjectFile, fileExists, PROJECT_ROOT } from '../helpers/test-utils.js';
+import { readProjectFile, PROJECT_ROOT } from '../helpers/test-utils.js';
 
 function trackedFiles() {
   return execFileSync('git', ['ls-files'], { encoding: 'utf8', cwd: PROJECT_ROOT });

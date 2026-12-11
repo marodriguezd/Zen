@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, RotateCcw, X, Plus, Check, Award, Flame, ShieldAlert } from 'lucide-react';
-import { BreathingSphere } from './BreathingSphere';
+import type React from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Award, ShieldAlert } from 'lucide-react';
 import { recordPushUpSession } from '../services/zenStore';
 import { platformStorage } from '../platform/storage';
-import { playSingingBowl, playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
+import { playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
 
 interface PushUpModalProps {
@@ -57,6 +57,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
     }
   }, [isOpen]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el bucle de apnea se rearma solo con phase; el tiempo vivo se acumula en refs y currentElapsedMs se deriva de ellos
   useEffect(() => {
     if (phase !== 'holding') {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
@@ -134,13 +135,18 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: fondo del modal — no es un control; el diálogo se opera con sus botones reales
+    // biome-ignore lint/a11y/useKeyWithClickEvents: fondo del modal — el cierre por teclado vive en el botón de cerrar del diálogo
     <div className="zoom-modal-overlay active" onClick={onClose}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: el contenido solo detiene la propagación del clic del fondo; no es un control */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: el contenido no es un control; el teclado opera los botones reales del diálogo */}
       <div
         className="zoom-modal-content glass-card"
         onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: 420, textAlign: 'center', position: 'relative' }}
       >
         <button
+          type="button"
           onClick={onClose}
           style={{
             position: 'absolute',
@@ -203,6 +209,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
                 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
             </p>
             <button
+              type="button"
               className="start-button"
               onClick={acknowledgeSafety}
               style={{
@@ -227,6 +234,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             </div>
 
             <button
+              type="button"
               className="start-button"
               onClick={startTest}
               style={{
@@ -255,6 +263,14 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
 
             <div
               onClick={handleIncrement}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleIncrement();
+                }
+              }}
               style={{
                 width: 180,
                 height: 180,
@@ -279,6 +295,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             </div>
 
             <button
+              type="button"
               className="start-button"
               onClick={finishTest}
               style={{
@@ -321,6 +338,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             </div>
 
             <button
+              type="button"
               className="modal-btn primary"
               onClick={onClose}
               style={{

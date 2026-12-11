@@ -8,6 +8,7 @@ export function useModalAnimation(isOpen: boolean, durationMs: number = 200) {
   useEffect(() => {
     let unmountTimer: ReturnType<typeof setTimeout> | undefined;
     let animFrame: number | undefined;
+    let animTimer: ReturnType<typeof setTimeout> | undefined;
 
     if (isOpen) {
       setMounted(true);
@@ -17,9 +18,9 @@ export function useModalAnimation(isOpen: boolean, durationMs: number = 200) {
           setActive(true);
         });
       } else {
-        animFrame = setTimeout(() => {
+        animTimer = setTimeout(() => {
           setActive(true);
-        }, 16) as any;
+        }, 16);
       }
     } else {
       setActive(false);
@@ -29,12 +30,11 @@ export function useModalAnimation(isOpen: boolean, durationMs: number = 200) {
     }
 
     return () => {
-      if (animFrame) {
-        if (typeof cancelAnimationFrame !== 'undefined') {
-          cancelAnimationFrame(animFrame);
-        } else {
-          clearTimeout(animFrame as any);
-        }
+      if (animFrame !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+        cancelAnimationFrame(animFrame);
+      }
+      if (animTimer !== undefined) {
+        clearTimeout(animTimer);
       }
       if (unmountTimer) {
         clearTimeout(unmountTimer);

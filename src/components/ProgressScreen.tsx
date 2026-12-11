@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import type React from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Award,
   Calendar,
@@ -8,9 +9,7 @@ import {
   Snowflake,
   Wind,
   Flame,
-  CheckCircle2,
   ShieldCheck,
-  TrendingUp,
   FileCheck,
   ChevronDown,
   ChevronUp,
@@ -18,12 +17,10 @@ import {
   Lock,
   Copy,
   Check,
-  Share2,
 } from 'lucide-react';
 import {
   loadWimHofStore,
-  WimHofStoreData,
-  evaluateBadges,
+  type WimHofStoreData,
   evaluateAndPersistBadges,
   triggerBackupDownload,
   copyBackupJsonToClipboard,
@@ -79,7 +76,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     }
   };
 
-  const handleShareJson = async () => {
+  const _handleShareJson = async () => {
     const shared = await shareBackupJson();
     if (!shared) {
       // If share was not available or cancelled, fallback to file download
@@ -102,6 +99,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     importTimeoutRef.current = setTimeout(() => setImportStatus(null), 4000);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: suscripción única al montar; refreshData lee el store, no valores de render
   useEffect(() => {
     refreshData();
     window.addEventListener('zen-store-update', refreshData);
@@ -115,28 +113,27 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     };
   }, [combinedStreak]);
 
-  const { totalBreathing, totalRetentionSec, maxRetentionSec, totalColdSessions, totalColdSec, maxColdSec } =
-    useMemo(() => {
-      const totalB = storeData.breathingHistory.length;
-      const totalRetSec = storeData.breathingHistory.reduce((sum, s) => sum + (s.totalRetentionTime || 0), 0);
-      const maxRetSec = storeData.breathingHistory.reduce((max, s) => {
-        const top = Math.max(...(s.retentionTimes || [0]));
-        return Math.max(max, top);
-      }, 0);
+  const { totalBreathing, totalRetentionSec, maxRetentionSec, totalColdSec } = useMemo(() => {
+    const totalB = storeData.breathingHistory.length;
+    const totalRetSec = storeData.breathingHistory.reduce((sum, s) => sum + (s.totalRetentionTime || 0), 0);
+    const maxRetSec = storeData.breathingHistory.reduce((max, s) => {
+      const top = Math.max(...(s.retentionTimes || [0]));
+      return Math.max(max, top);
+    }, 0);
 
-      const totalCold = storeData.coldHistory.length;
-      const totalC = storeData.coldHistory.reduce((sum, s) => sum + (s.totalColdTime || 0), 0);
-      const maxC = storeData.coldHistory.reduce((max, s) => Math.max(max, s.totalColdTime || 0), 0);
+    const totalCold = storeData.coldHistory.length;
+    const totalC = storeData.coldHistory.reduce((sum, s) => sum + (s.totalColdTime || 0), 0);
+    const maxC = storeData.coldHistory.reduce((max, s) => Math.max(max, s.totalColdTime || 0), 0);
 
-      return {
-        totalBreathing: totalB,
-        totalRetentionSec: totalRetSec,
-        maxRetentionSec: maxRetSec,
-        totalColdSessions: totalCold,
-        totalColdSec: totalC,
-        maxColdSec: maxC,
-      };
-    }, [storeData.breathingHistory, storeData.coldHistory]);
+    return {
+      totalBreathing: totalB,
+      totalRetentionSec: totalRetSec,
+      maxRetentionSec: maxRetSec,
+      totalColdSessions: totalCold,
+      totalColdSec: totalC,
+      maxColdSec: maxC,
+    };
+  }, [storeData.breathingHistory, storeData.coldHistory]);
 
   // 28-day activity heatmap indexed by date aligned to calendar weeks.
   const { heatmapDays, weekDayHeaders } = useMemo(() => {
@@ -401,9 +398,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         <div
           style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem', marginBottom: '0.35rem' }}
         >
-          {weekDayHeaders.map((h, i) => (
+          {weekDayHeaders.map((h) => (
             <div
-              key={i}
+              key={h}
               style={{
                 textAlign: 'center',
                 fontSize: '0.72rem',
@@ -420,7 +417,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
         {/* 28-day numeric grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem' }}>
-          {heatmapDays.map((d, idx) => {
+          {heatmapDays.map((d) => {
             let bg = 'rgba(255, 255, 255, 0.04)';
             let borderColor = 'rgba(255, 255, 255, 0.08)';
             if (d.level === 2) {
@@ -433,7 +430,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
             return (
               <div
-                key={idx}
+                key={d.date.toISOString()}
                 title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
                 style={{
                   aspectRatio: '1 / 1',
@@ -615,6 +612,14 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 >
                   <div
                     onClick={() => toggleSessionExpand(session.id || String(sIdx))}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleSessionExpand(session.id || String(sIdx));
+                      }
+                    }}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -747,6 +752,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   }}
                 >
                   <svg
+                    aria-hidden="true"
                     viewBox="0 0 200 200"
                     style={{
                       position: 'absolute',
@@ -934,6 +940,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.6rem' }}>
           <button
+            type="button"
             className="modal-btn secondary"
             onClick={triggerBackupDownload}
             style={{
@@ -950,6 +957,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           </button>
 
           <button
+            type="button"
             className="modal-btn secondary"
             onClick={handleCopyJson}
             style={{
@@ -966,6 +974,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           </button>
 
           <button
+            type="button"
             className="modal-btn secondary"
             onClick={() => fileInputRef.current?.click()}
             style={{
@@ -982,6 +991,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           </button>
 
           <button
+            type="button"
             className="modal-btn secondary"
             onClick={() => setShowPasteModal((prev) => !prev)}
             style={{
@@ -1028,6 +1038,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
               <button
+                type="button"
                 className="modal-btn secondary"
                 onClick={() => {
                   setShowPasteModal(false);
@@ -1038,6 +1049,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 Cancelar
               </button>
               <button
+                type="button"
                 className="modal-btn primary"
                 onClick={handleDirectPasteImport}
                 disabled={!pastedJson.trim()}

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import {
   Flame,
   Wind,
@@ -13,15 +14,13 @@ import {
   Timer,
   ZoomIn,
   Award,
-  TrendingUp,
-  Snowflake,
   Info,
 } from 'lucide-react';
 import { useZenStats, formatTimeSeconds } from '../hooks/useZenStats';
 import { ZoomModal } from './ZoomModal';
 import { PushUpModal } from './PushUpModal';
 import { AboutModal } from './AboutModal';
-import { TabType } from './BottomNav';
+import type { TabType } from './BottomNav';
 
 interface DashboardProps {
   onNavigate: (tab: TabType) => void;
@@ -77,6 +76,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         <div className="hub-header-actions">
           <button
+            type="button"
             className="hub-icon-btn zoom-btn"
             onClick={() => setIsZoomModalOpen(true)}
             title={langDict.zoomLabel || 'Escala / Zoom'}
@@ -85,6 +85,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
 
           <button
+            type="button"
             className="hub-icon-btn about-btn"
             onClick={() => setIsAboutModalOpen(true)}
             title={langDict.aboutBtnTitle || 'Acerca de Zen'}
@@ -94,6 +95,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           <div className="hub-lang-container">
             <button
+              type="button"
               className="hub-icon-btn lang-btn"
               onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
               title={langDict.langIndicator || 'Idioma'}
@@ -103,6 +105,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             {isLangDropdownOpen && (
               <>
+                {/* biome-ignore lint/a11y/noStaticElementInteractions: velo del desplegable — no es un control; el idioma se elige con los botones de la lista */}
+                {/* biome-ignore lint/a11y/useKeyWithClickEvents: velo del desplegable — el cierre por teclado vive en el propio botón de idioma */}
                 <div className="lang-overlay active" onClick={() => setIsLangDropdownOpen(false)} />
                 <div
                   className="lang-dropdown hub-lang-dropdown open"
@@ -110,6 +114,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 >
                   {LANGUAGES.map((lang) => (
                     <button
+                      type="button"
                       key={lang.code}
                       className={`lang-option ${currentLang === lang.code ? 'active' : ''}`}
                       onClick={() => {
@@ -127,6 +132,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <button
+            type="button"
             className="hub-icon-btn theme-toggle-btn"
             onClick={onThemeToggle}
             title={langDict.toggleThemeLabel || 'Cambiar tema'}
@@ -159,7 +165,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {stats.habitsCompletedToday === 2 && <span className="routine-badge">100%</span>}
             </h3>
 
-            <div className="routine-item" onClick={() => onNavigate('breathing')} role="button" tabIndex={0}>
+            <div
+              className="routine-item"
+              onClick={() => onNavigate('breathing')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('breathing');
+                }
+              }}
+            >
               <div className="routine-item-left">
                 <div className="routine-icon-box breathing">
                   <Wind size={20} />
@@ -183,7 +200,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             </div>
 
-            <div className="routine-item" onClick={() => onNavigate('hydro')} role="button" tabIndex={0}>
+            <div
+              className="routine-item"
+              onClick={() => onNavigate('hydro')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('hydro');
+                }
+              }}
+            >
               <div className="routine-item-left">
                 <div className="routine-icon-box hydro">
                   <Droplets size={20} />
@@ -209,7 +237,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <div className="quick-cards">
-            <div className="quick-card breathing-card" onClick={() => onNavigate('breathing')}>
+            <div
+              className="quick-card breathing-card"
+              onClick={() => onNavigate('breathing')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('breathing');
+                }
+              }}
+            >
               <div className="quick-card-top">
                 <div className="quick-card-icon">
                   <Wind size={22} />
@@ -226,7 +265,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             </div>
 
-            <div className="quick-card hydro-card" onClick={() => onNavigate('hydro')}>
+            <div
+              className="quick-card hydro-card"
+              onClick={() => onNavigate('hydro')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('hydro');
+                }
+              }}
+            >
               <div className="quick-card-top">
                 <div className="quick-card-icon">
                   <Droplets size={22} />
@@ -247,6 +297,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="quick-card"
               style={{ borderColor: 'rgba(255, 122, 0, 0.4)' }}
               onClick={() => onNavigate('challenges')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onNavigate('challenges');
+                }
+              }}
             >
               <div className="quick-card-top">
                 <div
@@ -273,6 +331,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="quick-card"
               style={{ borderColor: 'rgba(255, 157, 0, 0.4)' }}
               onClick={() => setIsPushUpModalOpen(true)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsPushUpModalOpen(true);
+                }
+              }}
             >
               <div className="quick-card-top">
                 <div className="quick-card-icon" style={{ background: 'rgba(255, 157, 0, 0.2)', color: '#ff9d00' }}>

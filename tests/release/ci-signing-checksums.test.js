@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { readProjectFile, fileExists } from '../helpers/test-utils.js';
+import { readProjectFile } from '../helpers/test-utils.js';
 
 describe('Release hardening — checksums, signing optionality, CI integrity', () => {
   it('R13. make-checksums emits verifiable SHA-256 manifests', () => {
@@ -15,7 +15,7 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
       const out = execFileSync('node', ['scripts/make-checksums.mjs', tmp], { encoding: 'utf8' });
       assert.match(out, /SHA-256 checksums \(1 artifact/);
       const manifest = fs.readFileSync(path.join(tmp, 'SHA256SUMS.txt'), 'utf8');
-      assert.match(manifest, /^[0-9a-f]{64}  Zen-1\.0\.0\.apk$/m, 'manifest line must be "<sha256>  <file>"');
+      assert.match(manifest, /^[0-9a-f]{64} {2}Zen-1\.0\.0\.apk$/m, 'manifest line must be "<sha256>  <file>"');
       assert.doesNotMatch(manifest, /notes\.txt/, 'non-artifact files must be excluded');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

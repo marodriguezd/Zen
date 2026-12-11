@@ -76,7 +76,7 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
     // Authoritative source: PROJECT.md lines 94-98
     const tokensCss = readProjectFile('src/styles/tokens.css') || '';
     const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const vars = parseCssVariables(tokensCss + '\n' + hubCss);
+    const vars = parseCssVariables(`${tokensCss}\n${hubCss}`);
 
     const sm = parseInt(vars.get('--zen-radius-squircle-sm') || '0', 10);
     const md = parseInt(vars.get('--zen-radius-squircle-md') || '0', 10);

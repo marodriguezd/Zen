@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Trophy, Clock, TrendingUp } from 'lucide-react';
 
 export function formatTimeDigital(seconds: number): string {
@@ -85,6 +85,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
           const isAllTimeBest = bestRetentionSec > 0 && sec >= bestRetentionSec;
 
           return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: la posición ES la identidad de la ronda (ronda 1, 2, 3…); la lista se renderiza entera y nunca se reordena ni se filtra
             <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
               <div
                 style={{

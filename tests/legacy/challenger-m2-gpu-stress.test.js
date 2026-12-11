@@ -3,7 +3,6 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readProjectFile } from './helpers/test-utils.js';
-import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 /**
  * Accurate CSS Keyframes Parser with nested brace depth matching.
@@ -12,8 +11,7 @@ function parseKeyframesAccurate(cssContent) {
   if (!cssContent) return new Map();
   const keyframes = new Map();
   const kfRegex = /@keyframes\s+([a-zA-Z0-9_-]+)\s*\{/g;
-  let match;
-  while ((match = kfRegex.exec(cssContent)) !== null) {
+  for (let match = kfRegex.exec(cssContent); match !== null; match = kfRegex.exec(cssContent)) {
     const name = match[1];
     let depth = 1;
     let idx = match.index + match[0].length;

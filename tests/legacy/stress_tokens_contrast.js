@@ -1,4 +1,4 @@
-import { calculateContrastRatio, getRelativeLuminance, readProjectFile } from './helpers/test-utils.js';
+import { calculateContrastRatio, readProjectFile } from './helpers/test-utils.js';
 
 console.log('=== WCAG CONTRAST RATIO EMPIRICAL VERIFICATION ===\n');
 

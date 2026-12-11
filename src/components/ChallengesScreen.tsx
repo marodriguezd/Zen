@@ -1,21 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  Award,
-  CheckCircle2,
-  Circle,
-  Play,
-  Pause,
-  RotateCcw,
-  Flame,
-  Snowflake,
-  ChevronRight,
-  ShieldAlert,
-  Sparkles,
-  Wind,
-} from 'lucide-react';
+import type React from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { CheckCircle2, Play, Pause, RotateCcw, Flame, Snowflake, ShieldAlert, Sparkles, Wind } from 'lucide-react';
 import {
   loadWimHofStore,
-  ChallengeDay,
+  type ChallengeDay,
   updateChallengeDay,
   resetChallenge,
   recordColdSession,
@@ -111,6 +99,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     setStoreData(updated);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: suscripción única al montar; refreshData lee el store, no valores de render
   useEffect(() => {
     window.addEventListener('zen-store-update', refreshData);
     window.addEventListener('zen-sync', refreshData);
@@ -120,6 +109,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     };
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: escucha global registrada una sola vez; trabaja con refs y setters estables
   useEffect(() => {
     const handlePause = (e: CustomEvent<ZenPauseSessionDetail>) => {
       if (e.detail?.exit) {
@@ -228,6 +218,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     disableKeepAwake();
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el bucle se rearma solo con isSessionActive/isPlaying; el objetivo se captura al armar (la sesión es de un día fijo) y el resto vive en refs
   useEffect(() => {
     if (!isSessionActive || !isPlaying) {
       if (timerRef.current) cancelAnimationFrame(timerRef.current);
@@ -442,6 +433,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
         {sessionStage === 'prep' && (
           <button
+            type="button"
             className="start-button"
             style={{ padding: '0.45rem 1.2rem', fontSize: '0.85rem', maxWidth: '220px', margin: '0 auto' }}
             onClick={skipPrep}
@@ -455,6 +447,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}
         >
           <button
+            type="button"
             className="control-btn"
             title={langDict.cancelBtn || 'Cancelar'}
             aria-label={langDict.cancelBtn || 'Cancelar'}
@@ -463,6 +456,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
             <RotateCcw size={22} />
           </button>
           <button
+            type="button"
             className="control-btn primary-btn"
             onClick={handleTogglePlayPause}
             title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
@@ -520,6 +514,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           </p>
           <div style={{ display: 'flex', gap: '0.6rem' }}>
             <button
+              type="button"
               className="start-button"
               onClick={acknowledgeSafetyAndStart}
               style={{
@@ -532,6 +527,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               {langDict.safetyAckBtn || 'Entendido'}
             </button>
             <button
+              type="button"
               className="start-button"
               onClick={() => setPendingSafetyDay(null)}
               style={{
@@ -602,6 +598,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         </p>
 
         <button
+          type="button"
           className="start-button"
           onClick={() => requestStartDaySession(currentDayItem)}
           style={{
@@ -648,6 +645,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                 const isSelected = d.day === selectedDay;
                 return (
                   <button
+                    type="button"
                     key={d.day}
                     onClick={() => setSelectedDay(d.day)}
                     style={{

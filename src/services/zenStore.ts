@@ -207,7 +207,7 @@ function safeGetJson<T>(key: string, fallback: T): T {
   return storageGetJson<T>(key, fallback);
 }
 
-function safeSetJson(key: string, value: any): boolean {
+function safeSetJson(key: string, value: unknown): boolean {
   return storageSetJson(key, value);
 }
 
@@ -639,7 +639,7 @@ export function computeStoreStreak(store: WimHofStoreData): number {
     ...(Array.isArray(store.breathingHistory) ? store.breathingHistory : []).map((b) => new Date(b.date)),
     ...(Array.isArray(store.coldHistory) ? store.coldHistory : []).map((c) => new Date(c.date)),
     ...(Array.isArray(store.pushUpHistory) ? store.pushUpHistory : []).map((p) => new Date(p.date)),
-  ].filter((d) => !isNaN(d.getTime()));
+  ].filter((d) => !Number.isNaN(d.getTime()));
 
   if (dates.length === 0) return 0;
 
@@ -661,7 +661,7 @@ export function computeStoreStreak(store: WimHofStoreData): number {
   }
 
   let streak = 0;
-  let checkDate = dateSet.has(todayStr) ? new Date(today) : new Date(yesterday);
+  const checkDate = dateSet.has(todayStr) ? new Date(today) : new Date(yesterday);
 
   while (true) {
     const curStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, '0')}-${String(checkDate.getDate()).padStart(2, '0')}`;
@@ -1048,7 +1048,9 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
   if (mode === 'merge') {
     // Merge breathing sessions deduplicating by ID or timestamp
     const breathingMap = new Map<string, BreathingSessionRecord>();
-    existing.breathingHistory.forEach((b) => breathingMap.set(String(b.id), b));
+    existing.breathingHistory.forEach((b) => {
+      breathingMap.set(String(b.id), b);
+    });
     sanitizedBreathing.forEach((b) => {
       const id = String(b.id);
       const dupByDate = existing.breathingHistory.some((eb) => Math.abs(eb.date - b.date) < 1000);
@@ -1060,7 +1062,9 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
 
     // Merge cold sessions deduplicating by ID or timestamp
     const coldMap = new Map<string, ColdSessionRecord>();
-    existing.coldHistory.forEach((c) => coldMap.set(String(c.id), c));
+    existing.coldHistory.forEach((c) => {
+      coldMap.set(String(c.id), c);
+    });
     sanitizedCold.forEach((c) => {
       const id = String(c.id);
       const dupByDate = existing.coldHistory.some((ec) => Math.abs(ec.date - c.date) < 1000);
@@ -1072,7 +1076,9 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
 
     // Merge push-ups
     const pushUpMap = new Map<string, PushUpRecord>();
-    existing.pushUpHistory.forEach((p) => pushUpMap.set(String(p.id), p));
+    existing.pushUpHistory.forEach((p) => {
+      pushUpMap.set(String(p.id), p);
+    });
     sanitizedPushUps.forEach((p) => {
       const id = String(p.id);
       if (!pushUpMap.has(id)) {

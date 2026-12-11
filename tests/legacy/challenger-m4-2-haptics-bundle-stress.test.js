@@ -2,7 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PROJECT_ROOT, readProjectFile, fileExists } from './helpers/test-utils.js';
+import { PROJECT_ROOT, readProjectFile } from './helpers/test-utils.js';
 import { Capacitor } from '@capacitor/core';
 import { triggerHaptic, enableKeepAwake, disableKeepAwake } from '../src/services/nativeService.ts';
 
@@ -57,7 +57,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       let match;
       const allExtractedPaths = [];
 
-      while ((match = attributeRegex.exec(htmlContent)) !== null) {
+      for (match = attributeRegex.exec(htmlContent); match !== null; match = attributeRegex.exec(htmlContent)) {
         allExtractedPaths.push(match[1]);
       }
 
@@ -105,7 +105,7 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
       let match;
       const assetUrls = [];
 
-      while ((match = relativeAssetRegex.exec(htmlContent)) !== null) {
+      for (match = relativeAssetRegex.exec(htmlContent); match !== null; match = relativeAssetRegex.exec(htmlContent)) {
         assetUrls.push(match[1]);
       }
 
@@ -501,11 +501,11 @@ describe('Tier 5 Adversarial Stress Suite: Milestone 4 Multi-Platform & Haptics 
     });
 
     it('T5.M4.4.4: Malformed, poisoned and out-of-spec arguments are handled gracefully without crash', async () => {
-      let vibrateCount = 0;
+      let _vibrateCount = 0;
       Object.defineProperty(globalThis, 'navigator', {
         value: {
           vibrate: () => {
-            vibrateCount++;
+            _vibrateCount++;
             return true;
           },
         },

@@ -1,12 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, parseCssVariables, fileExists } from '../helpers/test-utils.js';
+import { readProjectFile, parseCssVariables } from '../helpers/test-utils.js';
 
 describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   // Read token sources: either tokens.css (M1 target) or hub.css / embedded styles
   const tokensCss = readProjectFile('src/styles/tokens.css') || '';
   const hubCss = readProjectFile('src/styles/hub.css') || '';
-  const combinedCss = tokensCss + '\n' + hubCss;
+  const combinedCss = `${tokensCss}\n${hubCss}`;
   const variables = parseCssVariables(combinedCss);
 
   it('T1.R1.1: Wim Hof palette tokens must be defined with exact hex color specifications', () => {

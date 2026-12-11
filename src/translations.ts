@@ -1293,7 +1293,7 @@ export function initAllTranslations() {
       ...(bubble[lang] || {}),
       ...(hydro[lang] || {}),
       ...(current[lang] || {}),
-      ...(HUB_TRANSLATIONS[lang] || HUB_TRANSLATIONS['es']),
+      ...(HUB_TRANSLATIONS[lang] || HUB_TRANSLATIONS.es),
     };
   });
 
@@ -1312,7 +1312,7 @@ export function getActiveTranslation(key: string, defaultVal: string): string {
   return (
     window.translations?.[activeLang]?.[key] ||
     HUB_TRANSLATIONS[activeLang]?.[key] ||
-    HUB_TRANSLATIONS['es']?.[key] ||
+    HUB_TRANSLATIONS.es?.[key] ||
     defaultVal
   );
 }

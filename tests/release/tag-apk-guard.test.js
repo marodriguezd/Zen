@@ -155,6 +155,7 @@ describe('Release hardening — tag builds can never publish debug APKs', () => 
       fs.writeFileSync(path.join(tmp, 'gradlew'), '#!/bin/sh\nexit 1\n');
       fs.chmodSync(path.join(tmp, 'gradlew'), 0o755);
       const tagBranch =
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: es un script de shell — ${GITHUB_REF_TYPE} es sintaxis de shell, no una interpolación JS
         'set -eo pipefail; if [ "${GITHUB_REF_TYPE}" = "tag" ]; then ./gradlew assembleRelease --stacktrace 2>&1 | tee gradle_build.log; else echo FALLBACK_RAN; fi';
       expectFails(() =>
         execFileSync('bash', ['-c', tagBranch], {

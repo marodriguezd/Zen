@@ -31,8 +31,8 @@ describe('Tier 1: Feature Coverage - R4 Multi-Platform Compilation & Services', 
     const packageJsonRaw = readProjectFile('package.json') || '{}';
     const pkg = JSON.parse(packageJsonRaw);
 
-    const hasTauriDev = Boolean(pkg.scripts && pkg.scripts['tauri:dev']);
-    const hasTauriBuild = Boolean(pkg.scripts && pkg.scripts['tauri:build']);
+    const hasTauriDev = Boolean(pkg.scripts?.['tauri:dev']);
+    const hasTauriBuild = Boolean(pkg.scripts?.['tauri:build']);
     const hasShellConfig = fileExists('src-tauri/tauri.conf.json');
     const hasShellEntry = fileExists('src-tauri/src/lib.rs');
 

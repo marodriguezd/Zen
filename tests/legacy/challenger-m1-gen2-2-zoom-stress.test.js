@@ -1,8 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import fs from 'node:fs';
-import path from 'node:path';
-import { PROJECT_ROOT, readProjectFile, calculateContrastRatio, getRelativeLuminance } from './helpers/test-utils.js';
+import { readProjectFile, calculateContrastRatio } from './helpers/test-utils.js';
 import { setupDOMEnvironment } from './helpers/dom-shim.js';
 
 describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Responsive Scaling Suite', () => {
@@ -97,7 +95,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
           input = (Math.random() * 300).toFixed(6);
         } else if (mode === 3) {
           // Scientific notation
-          input = (Math.random() * 10).toString() + 'e' + Math.floor(Math.random() * 20 - 10);
+          input = `${(Math.random() * 10).toString()}e${Math.floor(Math.random() * 20 - 10)}`;
         } else {
           // Null, empty, whitespace, booleans
           input = ['', ' ', '   \t\n', 'null', 'undefined', 'false', 'true', 'NaN'][i % 8];
@@ -280,7 +278,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       };
 
       for (const zoom of testZooms) {
-        const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
+        const { baseFontSize, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 13.0, `Base font at 320px must clamp to 13.0px (3.2vmin = 10.24px)`);
         assert.strictEqual(
           rootFontSize,
@@ -307,7 +305,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       };
 
       for (const zoom of testZooms) {
-        const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
+        const { baseFontSize, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 13.0, `Base font at 360px must clamp to 13.0px (3.2vmin = 11.52px)`);
         assert.strictEqual(
           rootFontSize,
@@ -334,7 +332,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       };
 
       for (const zoom of testZooms) {
-        const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
+        const { baseFontSize, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 16.0, `Base font at 768px must clamp to 16.0px (3.2vmin = 24.576px)`);
         assert.strictEqual(
           rootFontSize,
@@ -361,7 +359,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
       };
 
       for (const zoom of testZooms) {
-        const { baseFontSize, clampedScale, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
+        const { baseFontSize, rootFontSize } = computeRootFontSize(vpWidth, vpHeight, zoom);
         assert.strictEqual(baseFontSize, 16.0, `Base font at 1280x800 must clamp to 16.0px (3.2vmin = 25.6px)`);
         assert.strictEqual(
           rootFontSize,
@@ -406,7 +404,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
   describe('Task 3: Layout Responsiveness & Extreme Zoom Clamping', () => {
     it('C2.T3.1: Header minimum required width never causes horizontal overflow on 320px viewport at 220% zoom', () => {
       const vp = 320;
-      const zoom = 220;
+      const _zoom = 220;
       const scale = 2.2;
       const baseFont = 13.0;
       const oneRem = baseFont * scale; // 28.6px
@@ -502,7 +500,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         'Breathing sphere container must enforce max-height: 40vh',
       );
 
-      const sphereMatch = hubCss.match(/\.omega-view\s+\.breathing-sphere\s*,\s*[^\{]+\{([^}]+)\}/);
+      const sphereMatch = hubCss.match(/\.omega-view\s+\.breathing-sphere\s*,\s*[^{]+\{([^}]+)\}/);
       assert.ok(sphereMatch, '.breathing-sphere rule must exist in hub.css');
       assert.match(sphereMatch[1], /aspect-ratio:\s*1\s*\/\s*1/i, 'Breathing sphere must enforce aspect-ratio: 1 / 1');
       assert.match(sphereMatch[1], /border-radius:\s*50%/i, 'Breathing sphere must enforce border-radius: 50%');
@@ -584,8 +582,7 @@ describe('Milestone 1 Iteration 2 Challenger 2: Zoom Clamping, Edge Cases & Resp
         const content = readProjectFile(relPath);
         if (!content) continue;
         const ruleRegex = /([^{]+)\{([^}]+)\}/g;
-        let match;
-        while ((match = ruleRegex.exec(content)) !== null) {
+        for (let match = ruleRegex.exec(content); match !== null; match = ruleRegex.exec(content)) {
           const sel = match[1].trim();
           const body = match[2];
           const hasStandard = /backdrop-filter:\s*[^;]+;/i.test(body);

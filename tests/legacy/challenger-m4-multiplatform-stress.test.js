@@ -49,7 +49,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -279,7 +279,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -320,7 +320,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -366,7 +366,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
             }
             return false;
           }
-        } catch (err) {
+        } catch (_err) {
           return false;
         }
       }
@@ -475,7 +475,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       const env = setupDOMEnvironment();
       try {
         let electronCalledWith = null;
-        let capacitorCalled = false;
+        const _capacitorCalled = false;
         let webWakeLockCalled = false;
 
         env.window.electronAPI = {
@@ -552,7 +552,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let threwError = false;
         try {
           await enableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           threwError = true;
         }
 
@@ -674,7 +674,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let errorThrown = false;
         try {
           await disableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           errorThrown = true;
         }
 
@@ -700,7 +700,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         try {
           await enableKeepAwake();
           await disableKeepAwake();
-        } catch (e) {
+        } catch (_e) {
           error = true;
         }
 
@@ -861,7 +861,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
         let threw = false;
         try {
           await triggerHaptic('medium');
-        } catch (e) {
+        } catch (_e) {
           threw = true;
         }
 
@@ -912,7 +912,7 @@ describe('Milestone 4 Challenger: Tier 5 Multi-Platform Compilation, Electron IP
       const pluginsJsonPath = path.join(PROJECT_ROOT, 'android/app/src/main/assets/capacitor.plugins.json');
       assert.ok(fs.existsSync(pluginsJsonPath), 'capacitor.plugins.json must exist in android assets');
       const plugins = JSON.parse(fs.readFileSync(pluginsJsonPath, 'utf8'));
-      const pluginNames = plugins.map((p) => p.name || p.pkg);
+      const _pluginNames = plugins.map((p) => p.name || p.pkg);
       assert.ok(
         plugins.some((p) => p.pkg === '@capacitor-community/keep-awake'),
         'keep-awake plugin registered in android',
