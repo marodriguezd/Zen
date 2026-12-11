@@ -1,4 +1,4 @@
-# 🌌 About Zen (Acerca de Zen) — v1.0.1
+# 🌌 About Zen (Acerca de Zen) — v1.1.1
 
 **Zen** is a comprehensive, production-grade vitality and breathwork hub inspired by the **Wim Hof Method**, sacred geometry, and modern design principles. Built with React 19, Capacitor 9, and Tauri, Zen operates 100% offline with zero external network dependencies or telemetry, available across Android, Windows, macOS, and Linux.
 
