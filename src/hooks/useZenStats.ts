@@ -35,7 +35,11 @@ export function formatTimeSeconds(seconds: number): string {
   return s > 0 ? `${m}m ${s}s` : `${m}m`;
 }
 
-export function useZenStats() {
+// The recent-activity summaries are user-facing count labels, so the hook
+// takes the active language dictionary: the round unit must follow the
+// app language and agree in number (device QA, 1.1.2 defect 10 — the
+// summaries used to hardcode Spanish «rondas», even for a count of 1).
+export function useZenStats(langDict: Record<string, string> = {}) {
   const [stats, setStats] = useState<ZenStats>({
     totalBreathingSessions: 0,
     totalRetentionSeconds: 0,
@@ -56,6 +60,8 @@ export function useZenStats() {
     // used to evaluate badges. loadWimHofStore() already reconciles any
     // sessions the sub-apps recorded directly into their legacy keys, and
     // computeStoreStreak() is the single streak algorithm for the whole app.
+    const roundUnitFor = (count: number): string =>
+      count === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas';
     const store = loadWimHofStore();
     const breathingHistory = store.breathingHistory;
     const hydroHistory = store.coldHistory;
@@ -80,7 +86,7 @@ export function useZenStats() {
         type: 'breathing',
         date: d.toISOString(),
         title: 'Bubble Breathing',
-        summary: `${item.rounds || 1} rondas`,
+        summary: `${item.rounds || 1} ${roundUnitFor(item.rounds || 1)}`,
         detail: `Apnea: ${formatTimeSeconds(retention)}`,
         sensations: item.sensations,
       });
@@ -99,7 +105,7 @@ export function useZenStats() {
         type: 'hydro',
         date: d.toISOString(),
         title: 'HydroCycle',
-        summary: `${item.rounds || 1} rondas${tempBadge}`,
+        summary: `${item.rounds || 1} ${roundUnitFor(item.rounds || 1)}${tempBadge}`,
         detail: `Frío: ${formatTimeSeconds(item.totalColdTime || 0)}`,
         sensations: item.sensations,
       });
@@ -121,7 +127,9 @@ export function useZenStats() {
       combinedStreak: streak,
       recentActivities: activities.slice(0, 10),
     });
-  }, []);
+    // langDict is a dependency so a language change re-renders the
+    // localized count labels in the recent-activity summaries.
+  }, [langDict]);
 
   useEffect(() => {
     loadStats();

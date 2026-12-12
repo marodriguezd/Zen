@@ -175,7 +175,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             Total: <strong style={{ color: 'var(--color-text)' }}>{formatTimeDigital(totalRetention)}</strong>
           </span>
           <span>
-            {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}:{' '}
+            {validTimes.length === 1 ? langDict.roundUnit || 'Ronda' : langDict.roundsUnit || 'Rondas'}:{' '}
             <strong style={{ color: 'var(--color-text)' }}>{validTimes.length}</strong>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>

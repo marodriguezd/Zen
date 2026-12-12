@@ -115,7 +115,8 @@ export const ResultsScreen = () => {
               langDict={{
                 retentionGraphTitle: t('retentionGraphTitle', { defaultValue: 'Apnea por Ronda' }),
                 avgRetentionLabel: t('averageRetentionLabel', { defaultValue: 'Promedio' }),
-                roundLabel: t('roundSingular', { defaultValue: 'Ronda' })
+                roundUnit: t('roundSingular', { defaultValue: 'Ronda' }),
+                roundsUnit: t('roundsPlural', { defaultValue: 'Rondas' })
               }}
             />
           </div>

@@ -343,7 +343,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           <div className="streak-text">
             <h3 style={{ margin: 0, fontSize: '1.3rem' }}>{langDict.tabProgress || 'Progreso y Vitalidad'}</h3>
             <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-              {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak} {langDict.daysUnit || 'días'}
+              {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
+              {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
             </p>
           </div>
         </div>
@@ -632,7 +633,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                         {dateStr}
                       </span>
                       <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                        {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max:{' '}
+                        {roundCount}{' '}
+                        {roundCount === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas'} • Max:{' '}
                         <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>
                           {formatTimeSeconds(maxHold)}
                         </strong>
