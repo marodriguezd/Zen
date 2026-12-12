@@ -804,4 +804,36 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     assert.strictEqual(totalTime, 420);
     assert.strictEqual(totalColdTime, 120);
   });
+
+  it('T4.S27: First inhalation of a round after a full recovery animates — the timer start branch must not set the inhale sub-phase synchronously', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'Bubble-Breathing/src/hooks/useBreathingTimer.ts'), 'utf8');
+
+    // Device QA 1.1.2: after a FULL recovery, ExerciseScreen remounts and the
+    // timer effect runs in the same frame, so a synchronous
+    // setBreathSubPhase('inhale') in the start branch made the sphere's
+    // first computed style already the inhale target — its CSS transition
+    // never fired and the capsule sat frozen at full size for the whole
+    // first inhale of rounds 2+. The start branch must only arm the first
+    // breath; the inhale itself is delegated to the first tick.
+    const startIdx = src.indexOf('if (breathRef.current === 0)');
+    assert.ok(startIdx >= 0, 'useBreathingTimer must keep its first-breath start branch');
+    const startBlock = src.slice(startIdx, src.indexOf('\n      }', startIdx));
+    assert.ok(startBlock.includes('breathRef.current = 1'), 'start branch must still arm breath 1');
+    assert.ok(startBlock.includes('setCurrentBreath(1)'), 'start branch must still publish breath 1');
+    assert.ok(
+      !startBlock.includes("setBreathSubPhase('inhale')"),
+      "start branch must NOT set the 'inhale' sub-phase synchronously (capsule freeze, device QA 1.1.2)",
+    );
+
+    // The first inhale is delegated, not lost: the tick's guarded branch is
+    // what applies it once the remounted sphere has painted at idle scale —
+    // the same path every subsequent breath takes.
+    assert.match(
+      src,
+      /currentSubPhaseRef\.current !== 'inhale'\) \{\s*currentSubPhaseRef\.current = 'inhale';\s*setBreathSubPhase\('inhale'\);/,
+      "the tick must keep its `!== 'inhale'` branch that applies the inhale sub-phase",
+    );
+  });
 });

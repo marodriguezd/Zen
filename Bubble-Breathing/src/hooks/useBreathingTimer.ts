@@ -94,9 +94,14 @@ export const useBreathingTimer = () => {
       if (breathRef.current === 0) {
         breathRef.current = 1;
         setCurrentBreath(1);
-        currentSubPhaseRef.current = 'inhale';
-        setBreathSubPhase('inhale');
-        playInhaleCue(config.volume, timings.inhale);
+        // Deliberately do NOT set the 'inhale' sub-phase here. When a round
+        // starts right after a full recovery, ExerciseScreen remounts in the
+        // same frame; a synchronous 'inhale' would make the sphere's first
+        // computed style already the inhale target, so its CSS transition
+        // never fires and the capsule sits frozen at full size for the whole
+        // first inhale (device QA 1.1.2). The first tick applies the inhale
+        // through its `!== 'inhale'` branch, once the mounted sphere has
+        // painted at its idle scale — the same path every later breath takes.
       }
     }
 
