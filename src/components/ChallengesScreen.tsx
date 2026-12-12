@@ -420,7 +420,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         <div
           className="timer-display"
           aria-live="polite"
-          style={{ margin: '0.4rem 0', color: '#fff', fontWeight: 800 }}
+          style={{ margin: '0.4rem 0', color: 'var(--color-text)', fontWeight: 800 }}
         >
           {sessionStage === 'prep' ? `${prepCountdown}s` : `${timeLeft}s`}
         </div>
@@ -554,7 +554,10 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
             </p>
           </div>
         </div>
-        <div className="routine-badge" style={{ background: 'rgba(0, 240, 255, 0.2)', color: '#00f0ff' }}>
+        <div
+          className="routine-badge"
+          style={{ background: 'rgba(0, 240, 255, 0.2)', color: 'var(--zen-primary-cyan, #00f0ff)' }}
+        >
           {completedCount}/20 ({progressPercent}%)
         </div>
       </div>
@@ -668,7 +671,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                       justifyContent: 'center',
                       gap: '0.2rem',
                       cursor: 'pointer',
-                      color: '#fff',
+                      color: 'var(--color-text)',
                       transition: 'all 0.2s ease',
                     }}
                   >
@@ -676,7 +679,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                     <span
                       style={{
                         fontSize: '0.65rem',
-                        color: d.completed ? 'rgba(255, 255, 255, 0.85)' : 'var(--color-muted)',
+                        color: d.completed ? 'var(--color-text)' : 'var(--color-muted)',
                       }}
                     >
                       {d.targetSec}s
@@ -689,7 +692,9 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                           width: 6,
                           height: 6,
                           borderRadius: '50%',
-                          background: isSelected ? 'var(--zen-warm-amber, #ff7a00)' : 'rgba(255, 255, 255, 0.22)',
+                          background: isSelected
+                            ? 'var(--zen-warm-amber, #ff7a00)'
+                            : 'var(--zen-text-tertiary, #55687d)',
                           margin: '4px 0 5px',
                         }}
                       />

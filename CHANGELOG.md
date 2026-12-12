@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.2]
+
+### Fixed
+
+- El botón «Entrar ya» de la preparación del Reto ya no se estira ocupando
+  media pantalla: mantiene su tamaño normal de botón.
+- El botón «Finalizar» de la cabecera en las sesiones de respiración y de
+  frío vuelve a ser una píldora de texto legible, sin el círculo deformado.
+- Tema claro legible de punta a punta: el temporizador del Reto, las
+  etiquetas de los días del Reto, el indicador de fases de la respiración
+  (Respiración · Apnea · Recuperación), el panel «Acerca de», la pantalla
+  de Progreso (fechas, valores e insignias) y las opciones seleccionadas
+  en Respiración, Frío y Progreso ya se leen con normalidad.
+- En los resultados de respiración, el título «Retención por Ronda» y el
+  promedio ya no se solapan.
+- Plurales correctos en los seis idiomas: «1 día» y «1 ronda» en vez de
+  «1 días» y «1 rondas», también en la Actividad Reciente.
+- Frío: las descripciones de los ajustes «Choque Frío» y «Personalizado»
+  ya aparecen traducidas en todos los idiomas.
+- Respiración: «ronda» y «rondas» se escriben completas en español en las
+  estadísticas y en el gráfico de retención (antes salían «ron»/«rons»).
+- El panel «Acerca de» muestra la versión instalada real y la licencia
+  correcta: GPL-3.0.
+
 ## [Unreleased]
 
 ### Changed

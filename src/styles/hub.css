@@ -201,10 +201,25 @@ body {
   transform: none !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
-  width: clamp(2rem, 6vw, 2.25rem) !important;
   height: clamp(2rem, 6vw, 2.25rem) !important;
-  min-width: 36px !important;
   min-height: 36px !important;
+}
+
+/* The theme toggle is an icon button: fixed square. The finish control
+   carries a TEXT label («Finalizar»): forcing the same square on it
+   deformed it into a circle the text overflowed on both sides (device
+   QA, 1.1.2 defect 2) — it is an auto-width text pill instead. */
+.zen-view .header .theme-toggle-btn {
+  width: clamp(2rem, 6vw, 2.25rem) !important;
+  min-width: 36px !important;
+}
+
+.zen-view .header .finish-btn {
+  width: auto !important;
+  min-width: 36px !important;
+  padding: 0 0.95rem !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
 }
 
 .zen-view .header #progressBar {
@@ -520,13 +535,18 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   border-radius: 0.85rem !important;
 }
 
+/* Selected-chip text reads from the theme token, never fixed white:
+   the translucent accent wash below is pale on the light theme, where
+   white text vanished (device QA, 1.1.2 defect 7). --zen-text-primary
+   is near-white on dark and near-black on light, so both themes keep
+   their contrast. */
 .view-bubble .speed-btn.active,
 .zen-view .speed-btn.active,
 .zen-view .preset-btn.active {
   border: 1.5px solid var(--zen-teal-primary, #00a896) !important;
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35), inset 0 0 8px rgba(0, 168, 150, 0.15) !important;
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15)) !important;
-  color: #ffffff !important;
+  color: var(--zen-text-primary) !important;
   font-weight: 700 !important;
 }
 
@@ -534,7 +554,7 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   border: 1.5px solid var(--zen-teal-primary, #00a896) !important;
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35) !important;
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15)) !important;
-  color: #ffffff !important;
+  color: var(--zen-text-primary) !important;
   font-weight: 700 !important;
 }
 
@@ -633,14 +653,14 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   border-color: var(--zen-primary-cyan, #00f0ff) !important;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.4) !important;
   background: rgba(0, 240, 255, 0.2) !important;
-  color: #fff !important;
+  color: var(--zen-text-primary) !important;
 }
 
 .view-hydro .preset-btn.active {
   border-color: var(--zen-primary-cyan, #00f0ff) !important;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.35) !important;
   background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 136, 255, 0.25)) !important;
-  color: #fff !important;
+  color: var(--zen-text-primary) !important;
 }
 
 .view-hydro .soundscape-test-btn.testing {

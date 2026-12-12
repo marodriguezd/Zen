@@ -34,7 +34,6 @@ export function App() {
     initAllTranslations();
     return true;
   });
-  const { stats } = useZenStats();
   const [activeTab, setActiveTab] = useState<TabType>('hub');
   const [currentLang, setCurrentLang] = useState<string>(() => {
     const saved = platformStorage.getItem('zen_language');
@@ -232,6 +231,7 @@ export function App() {
   }, [activeTab, isSessionActive, showExitModal]);
 
   const langDict = (HUB_TRANSLATIONS[currentLang] || HUB_TRANSLATIONS.es) as Record<string, string>;
+  const { stats } = useZenStats(langDict);
 
   return (
     <div className="zen-app">

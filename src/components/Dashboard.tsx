@@ -52,7 +52,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   currentZoom,
   onZoomChange,
 }) => {
-  const { stats } = useZenStats();
+  const { stats } = useZenStats(langDict);
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [isPushUpModalOpen, setIsPushUpModalOpen] = useState(false);
@@ -148,7 +148,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="streak-flame">🔥</div>
               <div className="streak-text">
                 <h3>
-                  {stats.combinedStreak} {langDict.daysUnit || 'días'}
+                  {stats.combinedStreak}{' '}
+                  {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
                 </h3>
                 <p>{langDict.combinedStreak || 'Racha Activa'}</p>
               </div>

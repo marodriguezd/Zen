@@ -341,7 +341,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
             fontSize: '0.72rem',
             letterSpacing: '0.09em',
             textTransform: 'uppercase',
-            color: 'rgba(255, 255, 255, 0.75)',
+            color: 'var(--zen-text-tertiary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -351,9 +351,12 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
             userSelect: 'none',
           }}
         >
+          {/* Phase colors come from the theme tokens: the fixed dark-theme
+              hexes and the white-alpha inactive tone were invisible on the
+              light theme (device QA, 1.1.2 defect 6). */}
           <span
             style={{
-              color: phase === 'breathing' ? '#ff9d00' : 'rgba(255, 255, 255, 0.42)',
+              color: phase === 'breathing' ? 'var(--zen-warm-amber)' : 'var(--zen-text-tertiary)',
               fontWeight: phase === 'breathing' ? 800 : 500,
             }}
           >
@@ -362,7 +365,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
           <span style={{ opacity: 0.35 }}>•</span>
           <span
             style={{
-              color: phase === 'retention' ? '#00f0ff' : 'rgba(255, 255, 255, 0.42)',
+              color: phase === 'retention' ? 'var(--zen-primary-cyan)' : 'var(--zen-text-tertiary)',
               fontWeight: phase === 'retention' ? 800 : 500,
             }}
           >
@@ -371,7 +374,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
           <span style={{ opacity: 0.35 }}>•</span>
           <span
             style={{
-              color: phase === 'recovery' ? '#2ecc71' : 'rgba(255, 255, 255, 0.42)',
+              color: phase === 'recovery' ? 'var(--zen-success-green)' : 'var(--zen-text-tertiary)',
               fontWeight: phase === 'recovery' ? 800 : 500,
             }}
           >

@@ -543,7 +543,9 @@ body {
   border: 1.5px solid var(--zen-teal-primary, #00a896);
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15));
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35), inset 0 0 8px rgba(0, 168, 150, 0.15);
-  color: #ffffff;
+  /* Theme-token text, not fixed white: the wash above is pale on the
+     light theme and white text vanished on it (device QA, 1.1.2 #7). */
+  color: var(--color-text);
 }
 
 .speed-btn:hover:not(.active) {
@@ -649,6 +651,14 @@ body {
   width: 100%;
 }
 
+/* Only inside the horizontal config row may the start button grow (along
+   the row axis). As a base rule, flex-grow made it absorb free VERTICAL
+   space in column-flex screens — the giant stretched button on the
+   challenge prep screen (device QA, 1.1.2 defect 1). */
+.config-buttons .start-button {
+  flex: 1;
+}
+
 .reset-config-btn {
   background: rgba(255, 255, 255, 0.1);
   color: var(--color-text);
@@ -673,7 +683,6 @@ body {
   color: #fff;
   border: none;
   padding: 1rem;
-  flex: 1;
   border-radius: 1.5rem;
   font-size: 1.05rem;
   font-weight: 600;

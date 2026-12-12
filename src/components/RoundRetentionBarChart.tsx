@@ -54,8 +54,13 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            // Title and average wrap onto two lines instead of colliding
+            // when a long localized label («Promedio de apnea») meets the
+            // narrow results card (device QA, 1.1.2 defect 9).
+            flexWrap: 'wrap',
+            gap: '0.2rem 0.75rem',
             marginBottom: '0.75rem',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--zen-divider, rgba(255, 255, 255, 0.06))',
             paddingBottom: '0.4rem',
           }}
         >
@@ -67,12 +72,13 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
+              whiteSpace: 'nowrap',
             }}
           >
             <TrendingUp size={16} />
             {langDict.retentionGraphTitle || 'Retención por Ronda'}
           </span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)', whiteSpace: 'nowrap' }}>
             {langDict.avgRetentionLabel || 'Promedio'}: {formatTimeDigital(avgRetention)}
           </span>
         </div>
@@ -132,8 +138,11 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                     right: '8px',
                     fontSize: compact ? '0.7rem' : '0.78rem',
                     fontWeight: 700,
-                    color: '#ffffff',
-                    textShadow: '0 1px 3px rgba(0,0,0,0.8)',
+                    // Theme-token text: the value sits at the track's right
+                    // end, past short bars — fixed white vanished on the
+                    // light theme's pale track (device QA, 1.1.2 defect 8).
+                    color: 'var(--color-text)',
+                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
                     letterSpacing: '0.02em',
                     display: 'flex',
                     alignItems: 'center',
@@ -163,11 +172,11 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Clock size={13} />
-            Total: <strong style={{ color: '#fff' }}>{formatTimeDigital(totalRetention)}</strong>
+            Total: <strong style={{ color: 'var(--color-text)' }}>{formatTimeDigital(totalRetention)}</strong>
           </span>
           <span>
-            {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}:{' '}
-            <strong style={{ color: '#fff' }}>{validTimes.length}</strong>
+            {validTimes.length === 1 ? langDict.roundUnit || 'Ronda' : langDict.roundsUnit || 'Rondas'}:{' '}
+            <strong style={{ color: 'var(--color-text)' }}>{validTimes.length}</strong>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />
