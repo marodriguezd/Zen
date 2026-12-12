@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.3]
+
+### Fixed
+
+- Respiración: la animación de la cápsula ya no se queda congelada durante
+  la primera inhalación de la segunda ronda en adelante cuando se completa
+  la recuperación entera: la primera inhalación se anima como todas las
+  demás respiraciones.
+
+### Changed
+
+- Frío: el pitido periódico de aviso durante la fase fría suena ahora cada
+  60 segundos en vez de cada 15 segundos. Los avisos de los últimos
+  segundos y la fanfarria de fin quedan como estaban.
+
 ## [1.1.2]
 
 ### Fixed
