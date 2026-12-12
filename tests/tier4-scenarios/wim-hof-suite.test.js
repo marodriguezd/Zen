@@ -207,13 +207,22 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     assert.strictEqual(isMilestone(10), false, '10s is not a milestone');
     assert.strictEqual(isMilestone(25), false, '25s is not a milestone');
 
-    // Source pin: TimerContext must implement the same 60 s cadence and
-    // must not keep the old 15 s chain.
+    // Source pin: BOTH copies of the cadence must implement the same 60 s
+    // cadence and must not keep the old 15 s chain — Hydrocicle's
+    // TimerContext (contrast sessions) and the hub's ChallengesScreen
+    // (20-day challenge shower). PR #37 fixed only TimerContext; the
+    // challenge shower kept beeping at 15 s until its own copy was fixed.
     const fs = await import('node:fs');
     const path = await import('node:path');
     const timerSrc = fs.readFileSync(path.resolve(process.cwd(), 'Hydrocicle/src/contexts/TimerContext.tsx'), 'utf8');
     assert.ok(timerSrc.includes('elapsedSec % 60 === 0'), 'TimerContext must fire cold milestones every 60 s');
     assert.ok(!timerSrc.includes('elapsedSec === 15 ||'), 'TimerContext must not keep the old 15 s milestone chain');
+    const challengesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ChallengesScreen.tsx'), 'utf8');
+    assert.ok(challengesSrc.includes('elapsedSec % 60 === 0'), 'ChallengesScreen must fire cold milestones every 60 s');
+    assert.ok(
+      !challengesSrc.includes('elapsedSec === 15'),
+      'ChallengesScreen must not keep the old 15 s milestone chain',
+    );
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
