@@ -343,7 +343,10 @@ jobs:
 
           echo "Publishing release $RELEASE_TAG..."
           # Shared release-creation strategy (mirrored in desktop.yml
-          # release-desktop): never delete the release — desktop publishes
+          # release-desktop): every release is created as a PRE-RELEASE
+          # (Miguel's global policy: nothing becomes Latest until he has
+          # tested and approved it — pinned by R51). Never delete the
+          # release — desktop publishes
           # DMG/MSI/AppImage to this same tag concurrently, and a delete
           # would silently wipe those assets. Create once, then
           # clobber-upload, so concurrent publishes compose instead of
@@ -358,6 +361,7 @@ jobs:
             gh release create "$RELEASE_TAG" build-output/*.apk build-output/SHA256SUMS-android.txt build-output/manifest-android.json \
               --title "$RELEASE_TITLE" \
               --notes-file /tmp/release_notes.md \
+              --prerelease \
               2>&1 | tee /tmp/release.log || {
                 echo "Create raced with a concurrent publish, falling back to clobber upload..."
                 gh release upload "$RELEASE_TAG" build-output/*.apk build-output/SHA256SUMS-android.txt build-output/manifest-android.json --clobber 2>&1 | tee -a /tmp/release.log
