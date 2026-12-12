@@ -54,8 +54,13 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            // Title and average wrap onto two lines instead of colliding
+            // when a long localized label («Promedio de apnea») meets the
+            // narrow results card (device QA, 1.1.2 defect 9).
+            flexWrap: 'wrap',
+            gap: '0.2rem 0.75rem',
             marginBottom: '0.75rem',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--zen-divider, rgba(255, 255, 255, 0.06))',
             paddingBottom: '0.4rem',
           }}
         >
@@ -67,12 +72,13 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
+              whiteSpace: 'nowrap',
             }}
           >
             <TrendingUp size={16} />
             {langDict.retentionGraphTitle || 'Retención por Ronda'}
           </span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)', whiteSpace: 'nowrap' }}>
             {langDict.avgRetentionLabel || 'Promedio'}: {formatTimeDigital(avgRetention)}
           </span>
         </div>
