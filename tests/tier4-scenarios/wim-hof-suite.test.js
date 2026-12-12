@@ -184,7 +184,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     }
   });
 
-  it('T4.S11: Blind cold shower guidance with 5-second preparation buffer and milestone chimes', () => {
+  it('T4.S11: Blind cold shower guidance with 5-second preparation buffer and milestone chimes', async () => {
     const prepSeconds = 5;
     const ticks = [];
     for (let elapsed = 0; elapsed <= prepSeconds; elapsed++) {
@@ -193,18 +193,27 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     }
     assert.deepStrictEqual(ticks, [5, 4, 3, 2, 1, 0], 'Countdown proceeds 5..0');
 
-    const isMilestone = (sec) => {
-      return sec === 15 || sec === 30 || sec === 45 || sec === 60 || (sec > 60 && sec % 30 === 0);
-    };
+    // QA 1.1.2 (12 Dec 2026): milestones fire every 60 s of cold time; the
+    // old 15/30/45 + every-30 s cadence beeped far too often.
+    const isMilestone = (sec) => sec > 0 && sec % 60 === 0;
 
-    assert.strictEqual(isMilestone(15), true, '15s is milestone (Week 1)');
-    assert.strictEqual(isMilestone(30), true, '30s is milestone (Week 2)');
-    assert.strictEqual(isMilestone(45), true, '45s is milestone (Week 3)');
-    assert.strictEqual(isMilestone(60), true, '60s is milestone (Week 4 / 1 min)');
-    assert.strictEqual(isMilestone(90), true, '90s is milestone (1.5 min)');
+    assert.strictEqual(isMilestone(15), false, '15s is not a milestone (60 s cadence)');
+    assert.strictEqual(isMilestone(30), false, '30s is not a milestone (60 s cadence)');
+    assert.strictEqual(isMilestone(45), false, '45s is not a milestone (60 s cadence)');
+    assert.strictEqual(isMilestone(60), true, '60s is milestone (1 min)');
+    assert.strictEqual(isMilestone(90), false, '90s is not a milestone (60 s cadence)');
     assert.strictEqual(isMilestone(120), true, '120s is milestone (2 min)');
+    assert.strictEqual(isMilestone(180), true, '180s is milestone (3 min)');
     assert.strictEqual(isMilestone(10), false, '10s is not a milestone');
     assert.strictEqual(isMilestone(25), false, '25s is not a milestone');
+
+    // Source pin: TimerContext must implement the same 60 s cadence and
+    // must not keep the old 15 s chain.
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const timerSrc = fs.readFileSync(path.resolve(process.cwd(), 'Hydrocicle/src/contexts/TimerContext.tsx'), 'utf8');
+    assert.ok(timerSrc.includes('elapsedSec % 60 === 0'), 'TimerContext must fire cold milestones every 60 s');
+    assert.ok(!timerSrc.includes('elapsedSec === 15 ||'), 'TimerContext must not keep the old 15 s milestone chain');
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
