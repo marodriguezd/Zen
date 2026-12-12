@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.4]
+
+### Fixed
+
+- Frío: el pitido periódico de aviso en la ducha del reto de 20 días
+  suena ahora también cada 60 segundos, completando el cambio de
+  cadencia anunciado en la 1.1.3 (que solo había alcanzado a las
+  sesiones de contraste). Los avisos de los últimos segundos y la
+  fanfarria de fin no cambian.
+
 ## [1.1.3]
 
 ### Fixed

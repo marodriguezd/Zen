@@ -1,4 +1,4 @@
-# 🌌 About Zen — v1.1.3
+# 🌌 About Zen — v1.1.4
 
 **Zen** is a free, open-source, offline-first hub for the **Wim Hof Method**: guided breathing and retention, cold exposure and contrast showers, an apnea push-up test, and a vitality dashboard that tracks it all. It runs 100% on-device — no accounts, no telemetry, no network at runtime — on Android, Windows, macOS, Linux, and the web.
 

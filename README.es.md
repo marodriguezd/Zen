@@ -33,12 +33,12 @@
 
 Descarga el archivo APK precompilado directamente desde GitHub Releases:
 
-👉 **[Descargar Zen-1.1.3.apk (v1.1.3)](https://github.com/marodriguezd/Zen/releases/download/v1.1.3/Zen-1.1.3.apk)**
+👉 **[Descargar Zen-1.1.4.apk (v1.1.4)](https://github.com/marodriguezd/Zen/releases/download/v1.1.4/Zen-1.1.4.apk)**
 
-**v1.1.3 es la versión oficial multiplataforma**. Las versiones de escritorio de la misma release — `Zen-1.1.3.dmg` (macOS), `Zen-1.1.3.msi` (Windows), `Zen-1.1.3.AppImage` (Linux) — están adjuntas en la [página de la release v1.1.3](https://github.com/marodriguezd/Zen/releases/tag/v1.1.3). Verifica Android con `sha256sum -c SHA256SUMS-android.txt` y escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
+**v1.1.4 es la versión oficial multiplataforma**. Las versiones de escritorio de la misma release — `Zen-1.1.4.dmg` (macOS), `Zen-1.1.4.msi` (Windows), `Zen-1.1.4.AppImage` (Linux) — están adjuntas en la [página de la release v1.1.4](https://github.com/marodriguezd/Zen/releases/tag/v1.1.4). Verifica Android con `sha256sum -c SHA256SUMS-android.txt` y escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
 
 ### Pasos de Instalación:
-1. Abre el enlace anterior desde el navegador de tu móvil Android y descarga `Zen-1.1.3.apk`.
+1. Abre el enlace anterior desde el navegador de tu móvil Android y descarga `Zen-1.1.4.apk`.
 2. Toca la notificación de descarga o localiza el archivo en tu carpeta de **Descargas**.
 3. Si Android te lo solicita, activa la opción **"Permitir desde esta fuente"** para tu navegador o gestor de archivos.
 4. Pulsa **Instalar** y ¡abre Zen en tu dispositivo!
