@@ -140,14 +140,14 @@ export const ConfigScreen = () => {
           onClick={() => applyPreset('coldshock')}
         >
           <span className="preset-btn-name">{t('presetColdShock')}</span>
-          <span className="preset-btn-desc">3m Cold</span>
+          <span className="preset-btn-desc">{t('presetColdShockDesc')}</span>
         </button>
         <button 
           className={`preset-btn ${config.preset === 'custom' ? 'active' : ''}`}
           onClick={() => applyPreset('custom')}
         >
           <span className="preset-btn-name">{t('presetCustom')}</span>
-          <span className="preset-btn-desc">Custom</span>
+          <span className="preset-btn-desc">{t('presetCustomDesc')}</span>
         </button>
       </div>
 
