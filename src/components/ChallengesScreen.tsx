@@ -256,16 +256,9 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
       const remaining = Math.max(0, targetDuration - elapsedSec);
       setTimeLeft(remaining);
 
-      // Acoustic water milestone chimes at 15s, 30s, 45s, 60s, and every 30s beyond
-      if (
-        (elapsedSec === 15 ||
-          elapsedSec === 30 ||
-          elapsedSec === 45 ||
-          elapsedSec === 60 ||
-          (elapsedSec > 60 && elapsedSec % 30 === 0)) &&
-        elapsedSec !== lastMilestoneSecRef.current &&
-        remaining > 5
-      ) {
+      // Acoustic water milestone chimes every 60s (QA 1.1.2 decision,
+      // 12 Dec 2026 — same cadence as Hydrocicle's TimerContext)
+      if (elapsedSec > 0 && elapsedSec % 60 === 0 && elapsedSec !== lastMilestoneSecRef.current && remaining > 5) {
         lastMilestoneSecRef.current = elapsedSec;
         playWaterMilestoneCue(0.9, elapsedSec);
       }
