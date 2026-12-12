@@ -201,10 +201,25 @@ body {
   transform: none !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
-  width: clamp(2rem, 6vw, 2.25rem) !important;
   height: clamp(2rem, 6vw, 2.25rem) !important;
-  min-width: 36px !important;
   min-height: 36px !important;
+}
+
+/* The theme toggle is an icon button: fixed square. The finish control
+   carries a TEXT label («Finalizar»): forcing the same square on it
+   deformed it into a circle the text overflowed on both sides (device
+   QA, 1.1.2 defect 2) — it is an auto-width text pill instead. */
+.zen-view .header .theme-toggle-btn {
+  width: clamp(2rem, 6vw, 2.25rem) !important;
+  min-width: 36px !important;
+}
+
+.zen-view .header .finish-btn {
+  width: auto !important;
+  min-width: 36px !important;
+  padding: 0 0.95rem !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
 }
 
 .zen-view .header #progressBar {
