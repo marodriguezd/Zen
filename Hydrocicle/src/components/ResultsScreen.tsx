@@ -129,13 +129,13 @@ export const ResultsScreen = () => {
       <div className="results-title">{t('resultsTitle')}</div>
       
       <div id="resultsContent" style={{ marginBottom: '2rem', textAlign: 'center' }}>
-        <p style={{ fontSize: '1.25rem', marginBottom: '0.6rem', color: '#fff' }}>
+        <p style={{ fontSize: '1.25rem', marginBottom: '0.6rem', color: 'var(--color-text)' }}>
           {t('totalTimeLabel')}: <strong>{formatTime(totalTime)}</strong>
         </p>
         <p style={{ fontSize: '1.15rem', marginBottom: '1rem', color: '#3498db' }}>
           {t('totalColdTimeLabel')}: <strong>{formatTime(totalColdTime)}</strong>
         </p>
-        <p style={{ fontSize: '1rem', marginBottom: '1rem', color: '#fff', opacity: 0.8 }}>
+        <p style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--color-text)', opacity: 0.8 }}>
           {t('averageLabel')}: <strong>{formatTime(averageColdTime)}</strong>
         </p>
         
@@ -180,7 +180,7 @@ export const ResultsScreen = () => {
                     gap: '0.35rem',
                     background: active ? 'rgba(0, 210, 255, 0.22)' : 'rgba(255, 255, 255, 0.06)',
                     border: active ? '1px solid var(--zen-cold-blue, #00d2ff)' : '1px solid rgba(255, 255, 255, 0.12)',
-                    color: active ? '#00d2ff' : 'var(--color-muted)',
+                    color: active ? 'var(--zen-cold-blue, #00d2ff)' : 'var(--color-muted)',
                     borderRadius: '9999px',
                     padding: '0.3rem 0.65rem',
                     fontSize: '0.78rem',
@@ -223,7 +223,7 @@ export const ResultsScreen = () => {
             </button>
 
             <div style={{ minWidth: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}>
-              <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fff' }}>
+              <span style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--color-text)' }}>
                 {tempValue !== null ? tempValue : '--'}
               </span>
               <button
@@ -232,7 +232,7 @@ export const ResultsScreen = () => {
                 style={{
                   background: 'rgba(255, 255, 255, 0.1)',
                   border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#00d2ff',
+                  color: 'var(--zen-cold-blue, #00d2ff)',
                   borderRadius: '6px',
                   padding: '2px 6px',
                   fontSize: '0.75rem',
@@ -281,7 +281,7 @@ export const ResultsScreen = () => {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ fontSize: '1.5rem', display: 'flex' }}><Trophy size={32} color="#f1c40f" /></div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>{longestStreak}</div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text)' }}>{longestStreak}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--color-muted)' }}>{t('bestStreak')}</div>
           </div>
         </div>

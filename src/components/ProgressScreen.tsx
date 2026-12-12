@@ -448,7 +448,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   color: d.isToday
                     ? '#fff'
                     : d.isFuture
-                      ? 'rgba(255, 255, 255, 0.2)'
+                      ? 'var(--zen-text-tertiary, #55687d)'
                       : d.level > 0
                         ? '#fff'
                         : 'var(--color-muted)',
@@ -628,7 +628,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#fff' }}>{dateStr}</span>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-text)' }}>
+                        {dateStr}
+                      </span>
                       <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
                         {roundCount} {langDict.roundLabel ? `${langDict.roundLabel}s` : 'rondas'} • Max:{' '}
                         <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>
@@ -804,7 +806,11 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
                 <div>
                   <div
-                    style={{ fontSize: '0.84rem', fontWeight: 700, color: b.unlocked ? '#fff' : 'var(--color-muted)' }}
+                    style={{
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      color: b.unlocked ? 'var(--color-text)' : 'var(--color-muted)',
+                    }}
                   >
                     {title}
                   </div>
@@ -836,7 +842,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                     style={{
                       width: '100%',
                       height: '4px',
-                      background: 'rgba(255, 255, 255, 0.08)',
+                      background: 'var(--zen-divider, rgba(255, 255, 255, 0.08))',
                       borderRadius: '2px',
                       overflow: 'hidden',
                     }}
@@ -888,7 +894,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               background: 'rgba(46, 204, 113, 0.2)',
               border: '1px solid #2ecc71',
               fontSize: '0.8rem',
-              color: '#fff',
+              color: 'var(--color-text)',
               textAlign: 'center',
             }}
           >
@@ -908,8 +914,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               border:
                 importMode === 'merge'
                   ? '1px solid var(--zen-primary-cyan, #00f0ff)'
-                  : '1px solid rgba(255, 255, 255, 0.1)',
-              color: importMode === 'merge' ? '#00f0ff' : 'var(--color-muted)',
+                  : '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.1))',
+              color: importMode === 'merge' ? 'var(--zen-primary-cyan, #00f0ff)' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',
               fontSize: '0.75rem',
@@ -926,8 +932,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               border:
                 importMode === 'overwrite'
                   ? '1px solid var(--zen-warm-amber, #ff7a00)'
-                  : '1px solid rgba(255, 255, 255, 0.1)',
-              color: importMode === 'overwrite' ? '#ff7a00' : 'var(--color-muted)',
+                  : '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.1))',
+              color: importMode === 'overwrite' ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--color-muted)',
               borderRadius: '9999px',
               padding: '0.2rem 0.6rem',
               fontSize: '0.75rem',
@@ -1025,10 +1031,10 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               rows={4}
               style={{
                 width: '100%',
-                background: 'rgba(0, 0, 0, 0.35)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                background: 'var(--zen-bg-surface-2, rgba(0, 0, 0, 0.35))',
+                border: '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.15))',
                 borderRadius: '8px',
-                color: '#fff',
+                color: 'var(--color-text)',
                 fontSize: '0.78rem',
                 fontFamily: 'monospace',
                 padding: '0.5rem',

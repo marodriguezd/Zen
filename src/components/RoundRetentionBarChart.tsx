@@ -132,8 +132,11 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                     right: '8px',
                     fontSize: compact ? '0.7rem' : '0.78rem',
                     fontWeight: 700,
-                    color: '#ffffff',
-                    textShadow: '0 1px 3px rgba(0,0,0,0.8)',
+                    // Theme-token text: the value sits at the track's right
+                    // end, past short bars — fixed white vanished on the
+                    // light theme's pale track (device QA, 1.1.2 defect 8).
+                    color: 'var(--color-text)',
+                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
                     letterSpacing: '0.02em',
                     display: 'flex',
                     alignItems: 'center',
@@ -163,11 +166,11 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Clock size={13} />
-            Total: <strong style={{ color: '#fff' }}>{formatTimeDigital(totalRetention)}</strong>
+            Total: <strong style={{ color: 'var(--color-text)' }}>{formatTimeDigital(totalRetention)}</strong>
           </span>
           <span>
             {langDict.roundLabel ? `${langDict.roundLabel}s` : 'Rondas'}:{' '}
-            <strong style={{ color: '#fff' }}>{validTimes.length}</strong>
+            <strong style={{ color: 'var(--color-text)' }}>{validTimes.length}</strong>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />

@@ -97,13 +97,13 @@ export const ResultsScreen = () => {
     <div id="resultsScreen" className="screen active">
       <div className="results-title">{t('resultsTitle')}</div>
       <div id="resultsContent" style={{ marginBottom: '1.2rem', textAlign: 'center', width: '100%' }}>
-        <p style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: '#fff' }}>
+        <p style={{ fontSize: '1.2rem', marginBottom: '0.4rem', color: 'var(--color-text)' }}>
           {t('totalSessionLabel')}: <strong>{formatTime(totalSessionTime)}</strong>
         </p>
-        <p style={{ fontSize: '1.1rem', marginBottom: '0.4rem', color: 'rgba(255, 255, 255, 0.9)' }}>
+        <p style={{ fontSize: '1.1rem', marginBottom: '0.4rem', color: 'var(--color-text)', opacity: 0.9 }}>
           {t('totalRetentionLabel')}: <strong>{formatTime(totalRetentionTime)}</strong>
         </p>
-        <p style={{ fontSize: '1rem', marginBottom: '0.8rem', color: 'rgba(255, 255, 255, 0.8)' }}>
+        <p style={{ fontSize: '1rem', marginBottom: '0.8rem', color: 'var(--color-text)', opacity: 0.8 }}>
           {t('averageRetentionLabel')}: <strong>{formatTime(averageRetentionTime)}</strong>
         </p>
         
@@ -148,7 +148,7 @@ export const ResultsScreen = () => {
                     gap: '0.35rem',
                     background: active ? 'rgba(0, 240, 255, 0.22)' : 'rgba(255, 255, 255, 0.06)',
                     border: active ? '1px solid var(--zen-primary-cyan, #00f0ff)' : '1px solid rgba(255, 255, 255, 0.12)',
-                    color: active ? '#00f0ff' : 'var(--color-muted)',
+                    color: active ? 'var(--zen-primary-cyan, #00f0ff)' : 'var(--color-muted)',
                     borderRadius: '9999px',
                     padding: '0.3rem 0.65rem',
                     fontSize: '0.78rem',

@@ -543,7 +543,9 @@ body {
   border: 1.5px solid var(--zen-teal-primary, #00a896);
   background: linear-gradient(135deg, rgba(0, 168, 150, 0.25), rgba(2, 195, 154, 0.15));
   box-shadow: 0 0 12px rgba(0, 168, 150, 0.35), inset 0 0 8px rgba(0, 168, 150, 0.15);
-  color: #ffffff;
+  /* Theme-token text, not fixed white: the wash above is pale on the
+     light theme and white text vanished on it (device QA, 1.1.2 #7). */
+  color: var(--color-text);
 }
 
 .speed-btn:hover:not(.active) {
