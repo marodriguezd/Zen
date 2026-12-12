@@ -249,9 +249,11 @@ export const TimerProvider = ({ children }: { children: React.ReactNode }) => {
         secondsInPhaseRef.current = Math.min(phaseTargetSecRef.current, elapsedSec);
         setTimeLeft(remaining);
 
+        // QA 1.1.2 (12 Dec 2026): the old 15 s milestone cadence was annoying; milestones now fire every 60 s.
         if (
           phase === 'cold' &&
-          (elapsedSec === 15 || elapsedSec === 30 || elapsedSec === 45 || elapsedSec === 60 || (elapsedSec > 60 && elapsedSec % 30 === 0)) &&
+          elapsedSec > 0 &&
+          elapsedSec % 60 === 0 &&
           elapsedSec !== lastMilestoneSecRef.current &&
           remaining > 5
         ) {
