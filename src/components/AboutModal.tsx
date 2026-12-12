@@ -1,6 +1,7 @@
 import type React from 'react';
 import { Wind, Snowflake, Flame, Trophy, ShieldCheck, ShieldAlert, Heart } from 'lucide-react';
 import { useModalAnimation } from '../hooks/useModalAnimation';
+import { APP_VERSION } from '../version';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -35,7 +36,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
           flexDirection: 'column',
           padding: '1.5rem',
           borderRadius: '1.25rem',
-          background: 'var(--color-surface, rgba(16, 22, 34, 0.95))',
+          // Surface from the theme tokens: the old fallback referenced the
+          // never-defined --color-surface, so the panel was ALWAYS the dark
+          // navy while its text followed the theme — illegible on light
+          // (device QA, 1.1.2 defects 4 and 13).
+          background: 'var(--zen-bg-surface-elevated, #10182b)',
           border: '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.12))',
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6)',
           backdropFilter: 'blur(16px)',
@@ -59,12 +64,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
                   padding: '2px 8px',
                   borderRadius: '999px',
                   background: 'rgba(76, 161, 175, 0.2)',
-                  color: '#4ca1af',
+                  color: 'var(--zen-teal-primary)',
                   fontWeight: 600,
                   border: '1px solid rgba(76, 161, 175, 0.35)',
                 }}
               >
-                v1.0.0
+                v{APP_VERSION}
               </span>
             </div>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: 'var(--color-muted, #94a3b8)' }}>
@@ -87,10 +92,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
         >
           <div
             style={{
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: 'var(--zen-glass-fill, rgba(255, 255, 255, 0.04))',
               padding: '0.85rem',
               borderRadius: '0.75rem',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              border: '1px solid var(--zen-glass-border, rgba(255, 255, 255, 0.06))',
             }}
           >
             <p style={{ margin: 0 }}>
@@ -101,7 +106,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#4ca1af', marginTop: '2px' }}>
+              <div style={{ color: 'var(--zen-teal-primary)', marginTop: '2px' }}>
                 <Wind size={18} />
               </div>
               <div>
@@ -114,7 +119,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#3498db', marginTop: '2px' }}>
+              <div style={{ color: 'var(--zen-primary-water)', marginTop: '2px' }}>
                 <Snowflake size={18} />
               </div>
               <div>
@@ -127,7 +132,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#ff7a00', marginTop: '2px' }}>
+              <div style={{ color: 'var(--zen-warm-amber)', marginTop: '2px' }}>
                 <Flame size={18} />
               </div>
               <div>
@@ -140,7 +145,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
             </div>
 
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
-              <div style={{ color: '#2ecc71', marginTop: '2px' }}>
+              <div style={{ color: 'var(--zen-success-green)', marginTop: '2px' }}>
                 <Trophy size={18} />
               </div>
               <div>
@@ -163,7 +168,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
               background: 'rgba(46, 204, 113, 0.1)',
               border: '1px solid rgba(46, 204, 113, 0.25)',
               fontSize: '0.8rem',
-              color: '#2ecc71',
+              color: 'var(--zen-success-green)',
             }}
           >
             <ShieldCheck size={20} style={{ flexShrink: 0 }} />
@@ -187,7 +192,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
                 alignItems: 'center',
                 gap: '0.5rem',
                 marginBottom: '0.45rem',
-                color: '#e74c3c',
+                color: 'var(--zen-danger-red)',
               }}
             >
               <ShieldAlert size={17} style={{ flexShrink: 0 }} />
@@ -209,7 +214,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
               marginTop: '0.25rem',
             }}
           >
-            <p style={{ margin: '0 0 0.35rem' }}>{langDict.aboutLicenseLabel || 'Licencia MIT • Código Abierto'}</p>
+            <p style={{ margin: '0 0 0.35rem' }}>{langDict.aboutLicenseLabel || 'Licencia GPL-3.0 • Código Abierto'}</p>
             <p
               style={{
                 margin: '0 0 0.35rem',
@@ -219,7 +224,8 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
                 gap: '4px',
               }}
             >
-              {langDict.aboutCreatedWith || 'Creado con'} <Heart size={13} color="#e74c3c" fill="#e74c3c" />{' '}
+              {langDict.aboutCreatedWith || 'Creado con'}{' '}
+              <Heart size={13} color="var(--zen-danger-red)" fill="var(--zen-danger-red)" />{' '}
               {langDict.aboutForCommunity || 'para la comunidad de biohacking y respiración consciente.'}
             </p>
             <p style={{ margin: 0, fontSize: '0.68rem', opacity: 0.75, lineHeight: 1.35 }}>

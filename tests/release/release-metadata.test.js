@@ -186,4 +186,25 @@ describe('Release hardening — metadata, naming and version truth', () => {
       `AGENTS.md counts ${JSON.stringify(citedCounts)} != live suite counts ${JSON.stringify(live)} — update the manual in the same change`,
     );
   });
+
+  it('R50. the About panel shows the package.json version via the Vite define (no hardcoded version or license)', () => {
+    // Real failure this guards: the About panel hardcoded «v1.0.0» and
+    // «Licencia MIT» through two releases and a relicense (device QA,
+    // 1.1.2 defect 13). The version must flow from the single source of
+    // truth: vite.config.ts reads package.json and injects it as
+    // __APP_VERSION__, src/version.ts re-exports it as APP_VERSION, and
+    // the panel renders that plus the localized GPL-3.0 license label.
+    const viteConfig = readProjectFile('vite.config.ts') || '';
+    assert.match(viteConfig, /__APP_VERSION__/, 'vite.config.ts must define __APP_VERSION__');
+    assert.match(viteConfig, /package\.json/, 'vite.config.ts must source __APP_VERSION__ from package.json');
+    const versionModule = readProjectFile('src/version.ts') || '';
+    assert.match(versionModule, /__APP_VERSION__/, 'src/version.ts must consume the injected constant');
+    assert.match(versionModule, /APP_VERSION/, 'src/version.ts must export APP_VERSION');
+    const about = readProjectFile('src/components/AboutModal.tsx') || '';
+    assert.ok(about.length > 0, 'AboutModal.tsx must exist');
+    assert.match(about, /APP_VERSION/, 'AboutModal must render APP_VERSION, not a literal');
+    assert.doesNotMatch(about, /v\d+\.\d+\.\d+/, 'AboutModal must not contain a hardcoded version literal');
+    assert.doesNotMatch(about, /MIT/, 'AboutModal must not mention MIT (the license is GPL-3.0)');
+    assert.match(about, /aboutLicenseLabel/, 'AboutModal must use the localized aboutLicenseLabel (GPL-3.0)');
+  });
 });

@@ -1,10 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+// The version has ONE source of truth — package.json — and reaches the
+// frontend as the compile-time constant __APP_VERSION__ (consumed via
+// src/version.ts). The About panel used to hardcode «v1.0.0» and drifted
+// two releases behind; release test R50 pins this wiring.
+const pkgVersion = JSON.parse(readFileSync(path.resolve(__dirname, './package.json'), 'utf8')).version as string;
 
 export default defineConfig({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(pkgVersion),
+  },
   plugins: [
     react(),
     // Real PWA for the web build (Block 4, audit finding 14): precache every
