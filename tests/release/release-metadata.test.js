@@ -207,4 +207,22 @@ describe('Release hardening — metadata, naming and version truth', () => {
     assert.doesNotMatch(about, /MIT/, 'AboutModal must not mention MIT (the license is GPL-3.0)');
     assert.match(about, /aboutLicenseLabel/, 'AboutModal must use the localized aboutLicenseLabel (GPL-3.0)');
   });
+
+  it('R51. every release is created as a pre-release (never Latest on publish)', () => {
+    // Real failure this guards: v1.1.2 was published as «Latest» because
+    // neither workflow passed --prerelease to `gh release create`, against
+    // the global policy (everything stays pre-release until Miguel tests
+    // and approves it) and had to be flipped by hand. Both publishers
+    // share the create-once strategy, so both create commands are pinned.
+    for (const wf of ['.github/workflows/android.yml', '.github/workflows/desktop.yml']) {
+      const lines = (readProjectFile(wf) || '').split('\n');
+      const createIdx = lines.map((l, i) => (l.includes('gh release create') ? i : -1)).filter((i) => i >= 0);
+      assert.ok(createIdx.length >= 1, `${wf} must contain a gh release create invocation`);
+      for (const i of createIdx) {
+        // The invocation spans the create line plus its \-continuations.
+        const block = lines.slice(i, i + 7).join('\n');
+        assert.match(block, /--prerelease/, `${wf}: gh release create must pass --prerelease`);
+      }
+    }
+  });
 });

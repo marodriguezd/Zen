@@ -445,7 +445,10 @@ jobs:
           node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes=desktop > /tmp/desktop_release_notes.md
           cat /tmp/desktop_release_notes.md
           # Shared release-creation strategy (mirrored in android.yml):
-          # never delete the release — android.yml uploads APK assets to
+          # every release is created as a PRE-RELEASE (Miguel's global
+          # policy: nothing becomes Latest until he has tested and
+          # approved it — pinned by R51). Never delete the release —
+          # android.yml uploads APK assets to
           # this same tag concurrently, and a delete would silently wipe
           # those assets. Create once, then clobber-upload, so concurrent
           # publishes compose instead of racing. Either workflow may finish
@@ -459,6 +462,7 @@ jobs:
             gh release create "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt \
               --title "Zen $RELEASE_TAG" \
               --notes-file /tmp/desktop_release_notes.md \
+              --prerelease \
               2>&1 | tee /tmp/desktop-release.log || {
                 echo "Create raced with a concurrent publish, falling back to clobber upload..."
                 gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber
