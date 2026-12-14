@@ -72,11 +72,19 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
       const next = { ...prev, ...updates };
       if (updates.language) {
         next.language = normalizeLanguage(updates.language);
-        localStorage.setItem('zen_language', next.language);
+        try {
+          localStorage.setItem('zen_language', next.language);
+        } catch (e) {
+          console.warn('Could not persist zen_language; language is kept in memory only.', e);
+        }
         window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { language: next.language } }));
       }
       if (updates.theme) {
-        localStorage.setItem('zen_theme', updates.theme);
+        try {
+          localStorage.setItem('zen_theme', updates.theme);
+        } catch (e) {
+          console.warn('Could not persist zen_theme; theme is kept in memory only.', e);
+        }
         window.dispatchEvent(new CustomEvent('subapp-sync', { detail: { theme: updates.theme } }));
       }
       return next;
@@ -106,7 +114,13 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('bubbleBreathingConfig', JSON.stringify(config));
+    // Protected persist (audit V-02): a full quota must not throw
+    // inside the effect; the config keeps living in memory.
+    try {
+      localStorage.setItem('bubbleBreathingConfig', JSON.stringify(config));
+    } catch (e) {
+      console.warn('Could not persist bubbleBreathingConfig; config is kept in memory only.', e);
+    }
     document.documentElement.setAttribute('data-theme', config.theme);
   }, [config]);
 
