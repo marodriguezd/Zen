@@ -510,6 +510,138 @@ describe('Tier 5: zenStore safe persistence', () => {
     assert.doesNotThrow(() => store.evaluateBadges(bigStore, 0));
     assert.ok(bigStore.badges.find((b) => b.id === 'retention_2m').unlocked);
   });
+
+  it('T5.S16: hub record functions no longer mirror into the legacy keys (M-03)', () => {
+    // The legacy keys are the sub-apps' own persistence: a session the
+    // sub-app recorded itself lives there, and the hub must leave that
+    // list byte-identical when IT records — the store is the single
+    // source of truth, the key is not its mirror.
+    mock.setItem(
+      BUBBLE_KEY,
+      JSON.stringify([
+        { id: 'subapp-1', date: '2024-01-10T08:00:00.000Z', retentionSeconds: 80, rounds: 3, speed: 'slow' },
+      ]),
+    );
+    const legacyBefore = mock.getItem(BUBBLE_KEY);
+
+    const ok = store.recordBreathingSession({
+      id: 'hub-b1',
+      date: Date.now(),
+      rounds: 2,
+      retentionTimes: [40, 50],
+      totalRetentionTime: 90,
+    });
+    assert.strictEqual(ok, true);
+    assert.strictEqual(mock.getItem(BUBBLE_KEY), legacyBefore, 'hub record must not write the legacy key');
+
+    // The store holds both sessions: the hub-recorded one directly and
+    // the sub-app's own, absorbed by reconciliation on load.
+    const loaded = store.loadWimHofStore();
+    assert.ok(loaded.breathingHistory.some((s) => s.id === 'hub-b1'));
+    assert.ok(loaded.breathingHistory.some((s) => String(s.id) === 'subapp-1'));
+    // Reconciliation reads the legacy key; it never rewrites it.
+    assert.strictEqual(mock.getItem(BUBBLE_KEY), legacyBefore);
+
+    // Same for cold: a hub-recorded session leaves HYDRO_KEY untouched.
+    const okCold = store.recordColdSession({
+      id: 'hub-c1',
+      date: Date.now(),
+      type: 'free_shower',
+      totalColdTime: 60,
+    });
+    assert.strictEqual(okCold, true);
+    assert.strictEqual(mock.getItem(HYDRO_KEY), null);
+    assert.ok(store.loadWimHofStore().coldHistory.some((s) => s.id === 'hub-c1'));
+  });
+
+  it('T5.S17: store histories rotate at 5000 sessions per type, oldest out (M-03)', () => {
+    // Seed 4 999 breathing sessions through the real import path,
+    // newest first (the store's invariant), then record past the cap.
+    const base = 1700000000000;
+    const seed = [];
+    for (let i = 0; i < 4999; i++) {
+      seed.push({
+        id: `seed-${i}`,
+        date: base + (4999 - i) * 1000,
+        rounds: 1,
+        retentionTimes: [30],
+        totalRetentionTime: 30,
+      });
+    }
+    const imported = store.importBackupJson(backupPayload({ breathingHistory: seed }), 'overwrite');
+    assert.strictEqual(imported.success, true);
+    assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 4999);
+
+    store.recordBreathingSession({
+      id: 'new-1',
+      date: base + 5000000,
+      rounds: 1,
+      retentionTimes: [31],
+      totalRetentionTime: 31,
+    });
+    store.recordBreathingSession({
+      id: 'new-2',
+      date: base + 5001000,
+      rounds: 1,
+      retentionTimes: [32],
+      totalRetentionTime: 32,
+    });
+
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 5000, 'history is capped at 5000 per type');
+    assert.ok(loaded.breathingHistory.some((s) => s.id === 'new-1'));
+    assert.ok(loaded.breathingHistory.some((s) => s.id === 'new-2'));
+    assert.ok(
+      loaded.breathingHistory.some((s) => s.id === 'seed-0'),
+      'the newest seeded sessions stay',
+    );
+    assert.ok(!loaded.breathingHistory.some((s) => s.id === 'seed-4998'), 'the oldest session rotated out');
+
+    // The persisted store itself is capped, not just the in-memory view.
+    assert.strictEqual(JSON.parse(mock.getItem(STORE_KEY)).breathingHistory.length, 5000);
+
+    // The import recovery copy is a rotated store too: importing over a
+    // full history keeps _prev at the cap, never above it.
+    const again = store.importBackupJson(backupPayload({ coldHistory: [ISO_COLD] }), 'merge');
+    assert.strictEqual(again.success, true);
+    assert.strictEqual(JSON.parse(mock.getItem(PREV_KEY)).breathingHistory.length, 5000);
+  });
+
+  it('T5.S18: an over-cap persisted store loads rotated (M-03)', () => {
+    // A store written before the cap existed (or by another writer) with
+    // more than 5000 sessions of one type loads trimmed to the newest
+    // 5000, and the trimmed form is what gets persisted back.
+    const base = 1700000000000;
+    const over = [];
+    for (let i = 0; i < 5001; i++) {
+      over.push({
+        id: `over-${i}`,
+        date: base + (5001 - i) * 1000,
+        rounds: 1,
+        retentionTimes: [30],
+        totalRetentionTime: 30,
+      });
+    }
+    mock.setItem(
+      STORE_KEY,
+      JSON.stringify({
+        version: 1,
+        breathingHistory: over,
+        coldHistory: [],
+        pushUpHistory: [],
+        challengeDays: [],
+        badges: [],
+      }),
+    );
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 5000);
+    assert.ok(
+      loaded.breathingHistory.some((s) => s.id === 'over-0'),
+      'the newest session stays',
+    );
+    assert.ok(!loaded.breathingHistory.some((s) => s.id === 'over-5000'), 'the oldest session rotated out');
+    assert.strictEqual(JSON.parse(mock.getItem(STORE_KEY)).breathingHistory.length, 5000);
+  });
 });
 
 describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
