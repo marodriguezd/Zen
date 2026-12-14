@@ -149,28 +149,6 @@ export const ConfigScreen = () => {
     };
   }, [isTabActive, config.speed, config.customTime, timings.inhale, timings.exhale]);
 
-  const getPreviewStyles = () => {
-    let scale = 1.0;
-    let duration = 300;
-    let easing = 'ease-in-out';
-
-    if (previewSubPhase === 'inhale') {
-      scale = 1.3;
-      duration = timings.inhale;
-      easing = 'ease-out';
-    } else if (previewSubPhase === 'exhale') {
-      scale = 0.9;
-      duration = timings.exhale;
-      easing = 'ease-in';
-    }
-
-    return {
-      transform: `scale(${scale}) translateZ(0)`,
-      transition: `transform ${duration}ms ${easing}`,
-      willChange: 'transform'
-    };
-  };
-
   const speedTranslationKeys: Record<string, string> = {
     slow: 'speedSlow',
     standard: 'speedStandard',

@@ -109,7 +109,6 @@ export const ConfigScreen = () => {
 
   return (
     <div id="configScreen" className="screen active">
-      {/* Dynamic Visual Preview Hexagon - Cold ice crystal aesthetic */}
       <BreathingSphere
         phase="cold"
         scale={1.1}
@@ -119,7 +118,6 @@ export const ConfigScreen = () => {
       />
       <div className="preview-label">{t('previewLabel')}</div>
 
-      {/* Preset Selector */}
       <div className="preset-selector" style={{ marginTop: '1rem' }}>
         <button 
           className={`preset-btn ${config.preset === 'standard' ? 'active' : ''}`}
@@ -151,7 +149,6 @@ export const ConfigScreen = () => {
         </button>
       </div>
 
-      {/* Sliders */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', width: '100%', margin: '1rem 0' }}>
         
         {config.preset === 'custom' && (
@@ -214,7 +211,6 @@ export const ConfigScreen = () => {
           </>
         )}
 
-        {/* Ambient audio selection */}
         <div className="soundscape-selector-group">
           <label className="soundscape-label">{t('soundscapeLabel')}</label>
           <div className="soundscape-grid">
@@ -267,7 +263,6 @@ export const ConfigScreen = () => {
           )}
         </div>
 
-        {/* Volume & test audio signal */}
         <div className="slider-group">
           <label>
             <span>{t('volumeLabel')}</span>
@@ -307,7 +302,6 @@ export const ConfigScreen = () => {
         </div>
       )}
 
-      {/* Buttons */}
       <div className="config-buttons">
         <button className="reset-config-btn" onClick={handleResetConfig}>
           {t('resetConfigBtn')}

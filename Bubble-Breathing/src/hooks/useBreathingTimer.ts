@@ -4,17 +4,8 @@ import { useSettings } from '../contexts/SettingsContext';
 import { 
   playInhaleCue, 
   playExhaleCue, 
-  playLastBreathCue, 
-  triggerHaptic
+  playLastBreathCue
 } from '../services/zenAudioService';
-
-export const playTone = (_frequency: number, _duration: number, _volume: number) => {
-  // Handled by zenAudioService; kept as no-op for backward compatibility
-};
-
-export const vibrate = (pattern: number | number[]) => {
-  triggerHaptic('medium', pattern).catch(() => {});
-};
 
 export const speedSettings: Record<string, { inhale: number; exhale: number }> = {
   slow: { inhale: 2300, exhale: 1700 },

@@ -24,7 +24,6 @@ import {
   evaluateAndPersistBadges,
   triggerBackupDownload,
   copyBackupJsonToClipboard,
-  shareBackupJson,
   importBackupJson,
 } from '../services/zenStore';
 import { formatTimeSeconds } from '../hooks/useZenStats';
@@ -76,14 +75,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     }
   };
 
-  const _handleShareJson = async () => {
-    const shared = await shareBackupJson();
-    if (!shared) {
-      // If share was not available or cancelled, fallback to file download
-      triggerBackupDownload();
-    }
-  };
-
   const handleDirectPasteImport = () => {
     if (!pastedJson.trim()) return;
     const result = importBackupJson(pastedJson.trim(), importMode);
@@ -121,17 +112,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       return Math.max(max, top);
     }, 0);
 
-    const totalCold = storeData.coldHistory.length;
     const totalC = storeData.coldHistory.reduce((sum, s) => sum + (s.totalColdTime || 0), 0);
-    const maxC = storeData.coldHistory.reduce((max, s) => Math.max(max, s.totalColdTime || 0), 0);
 
     return {
       totalBreathing: totalB,
       totalRetentionSec: totalRetSec,
       maxRetentionSec: maxRetSec,
-      totalColdSessions: totalCold,
       totalColdSec: totalC,
-      maxColdSec: maxC,
     };
   }, [storeData.breathingHistory, storeData.coldHistory]);
 

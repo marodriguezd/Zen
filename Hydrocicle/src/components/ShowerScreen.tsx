@@ -81,7 +81,6 @@ export const ShowerScreen = () => {
         {instructionText}
       </div>
 
-      {/* 4s/6s Breath Pacing Toggle Pill (Cold Phase only) */}
       {!isHot && (
         <button
           type="button"
@@ -109,7 +108,6 @@ export const ShowerScreen = () => {
         </button>
       )}
 
-      {/* Wim Hof Sacred Geometry Rounded Hexagon with Perimeter Progress */}
       <BreathingSphere
         phase={phase}
         scale={sphereScale}
@@ -125,7 +123,6 @@ export const ShowerScreen = () => {
         {formatTimeDigital(timeLeft)}
       </div>
 
-      {/* Up Next Preview */}
       {isHot && (
         <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)', display: 'flex', gap: '0.4rem', justifyContent: 'center', alignItems: 'center' }}>
           <span>{t('nextPhaseLabel', { defaultValue: 'Siguiente:' })}</span>
@@ -135,7 +132,6 @@ export const ShowerScreen = () => {
         </div>
       )}
 
-      {/* Controls Panel */}
       <div className="controls-panel" style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
         <button 
           className="control-btn" 

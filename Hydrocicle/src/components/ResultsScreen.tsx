@@ -112,7 +112,6 @@ export const ResultsScreen = () => {
     }
   };
 
-  // Reset saved flag when session resets
   useEffect(() => {
     if (phase === 'idle') {
       savedRef.current = false;
