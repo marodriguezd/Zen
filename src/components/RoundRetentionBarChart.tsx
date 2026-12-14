@@ -174,7 +174,8 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Clock size={13} />
-            Total: <strong style={{ color: 'var(--color-text)' }}>{formatTimeDigital(totalRetention)}</strong>
+            {langDict.totalLabel || 'Total'}:{' '}
+            <strong style={{ color: 'var(--color-text)' }}>{formatTimeDigital(totalRetention)}</strong>
           </span>
           <span>
             {validTimes.length === 1 ? langDict.roundUnit || 'Ronda' : langDict.roundsUnit || 'Rondas'}:{' '}
@@ -182,7 +183,8 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
             <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />
-            Max: <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{formatTimeDigital(maxInSession)}</strong>
+            {langDict.maxLabel || 'Max'}:{' '}
+            <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>{formatTimeDigital(maxInSession)}</strong>
           </span>
         </div>
       )}

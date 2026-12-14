@@ -71,7 +71,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       if (importTimeoutRef.current) clearTimeout(importTimeoutRef.current);
       importTimeoutRef.current = setTimeout(() => setImportStatus(null), 3500);
     } else {
-      setImportStatus('No se pudo copiar al portapapeles.');
+      setImportStatus(langDict.copyClipboardErrorMsg || 'No se pudo copiar al portapapeles.');
     }
   };
 
@@ -84,7 +84,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       setShowPasteModal(false);
       setPastedJson('');
     } else {
-      setImportStatus(result.message || 'Error al importar datos JSON.');
+      setImportStatus(result.message || langDict.importErrorMsg || 'Error al importar datos JSON.');
     }
     if (importTimeoutRef.current) clearTimeout(importTimeoutRef.current);
     importTimeoutRef.current = setTimeout(() => setImportStatus(null), 4000);
@@ -296,13 +296,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         setImportStatus(langDict.importSuccessMsg || '¡Datos restaurados con éxito!');
         refreshData();
       } else {
-        setImportStatus(result.message || 'Error al importar datos.');
+        setImportStatus(result.message || langDict.importFileErrorMsg || 'Error al importar datos.');
       }
       if (importTimeoutRef.current) clearTimeout(importTimeoutRef.current);
       importTimeoutRef.current = setTimeout(() => setImportStatus(null), 4000);
     };
     reader.onerror = () => {
-      setImportStatus('Error al leer el archivo seleccionado.');
+      setImportStatus(langDict.readFileErrorMsg || 'Error al leer el archivo seleccionado.');
       if (importTimeoutRef.current) clearTimeout(importTimeoutRef.current);
       importTimeoutRef.current = setTimeout(() => setImportStatus(null), 4000);
     };
@@ -380,7 +380,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             {monthRangeLabel}
           </span>
           <span style={{ fontSize: '0.74rem', color: 'var(--zen-teal-accent, #02c39a)', fontWeight: 600 }}>
-            {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} días ({monthlyAdherence.pct}%)
+            {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
+            {monthlyAdherence.pct}%)
           </span>
         </div>
 
@@ -463,15 +464,15 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, background: 'rgba(255, 157, 0, 0.6)' }} />
-            Respiración
+            {langDict.heatmapBreathLabel || 'Respiración'}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, background: 'rgba(0, 240, 255, 0.6)' }} />
-            Frío
+            {langDict.heatmapColdLabel || 'Frío'}
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, background: '#2ecc71' }} />
-            Ambos (100%)
+            {langDict.heatmapLegendBothLabel || 'Ambos (100%)'}
           </span>
         </div>
       </div>
@@ -623,7 +624,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                       </span>
                       <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
                         {roundCount}{' '}
-                        {roundCount === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas'} • Max:{' '}
+                        {roundCount === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas'} •{' '}
+                        {langDict.maxLabel || 'Max'}:{' '}
                         <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>
                           {formatTimeSeconds(maxHold)}
                         </strong>
@@ -872,8 +874,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           <span>{langDict.backupTitle || 'Privacidad y Copias de Seguridad'}</span>
         </h4>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-muted)', margin: '0 0 0.8rem' }}>
-          Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu
-          historial cuando quieras.
+          {langDict.backupPrivacyDesc ||
+            'Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu historial cuando quieras.'}
         </p>
 
         {importStatus && (
@@ -1043,7 +1045,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 }}
                 style={{ padding: '0.4rem 0.8rem', fontSize: '0.78rem' }}
               >
-                Cancelar
+                {langDict.cancelActionLabel || 'Cancelar'}
               </button>
               <button
                 type="button"
@@ -1052,7 +1054,11 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 disabled={!pastedJson.trim()}
                 style={{ padding: '0.4rem 0.9rem', fontSize: '0.78rem' }}
               >
-                Importar ({importMode === 'merge' ? 'Combinar' : 'Sobrescribir'})
+                {langDict.importActionBtn || 'Importar'} (
+                {importMode === 'merge'
+                  ? langDict.mergeShortLabel || 'Combinar'
+                  : langDict.overwriteShortLabel || 'Sobrescribir'}
+                )
               </button>
             </div>
           </div>
