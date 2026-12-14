@@ -136,13 +136,28 @@ describe('Release hardening — cleanliness and manifest regressions', () => {
 
   it('R23. release publishes exactly the expected payload — nothing else', () => {
     const desktop = readProjectFile('.github/workflows/desktop.yml') || '';
-    // The publish step globs the assembled payload dir only. Checksum and
-    // manifest names are platform-scoped (desktop vs android) so concurrent
-    // clobber-uploads to the same tag compose instead of overwriting.
+    // The publish step uploads exactly the allowlisted FILES array built
+    // from the assembled payload dir: Windows + Linux always, the DMG
+    // only when the best-effort macOS build produced one (MAC_PRESENT).
+    // Checksum and manifest names are platform-scoped (desktop vs
+    // android) so concurrent clobber-uploads to the same tag compose
+    // instead of overwriting.
     assert.match(
       desktop,
-      /payload\/\*\.dmg payload\/\*\.msi payload\/\*\.AppImage payload\/manifest-\*\.json payload\/SHA256SUMS-desktop\.txt/,
+      /FILES=\(payload\/\*\.msi payload\/\*\.AppImage payload\/manifest-\*\.json payload\/SHA256SUMS-desktop\.txt\)/,
+      'publish allowlist must be the guaranteed payload (MSI, AppImage, manifests, desktop checksums)',
     );
+    assert.match(
+      desktop,
+      /if \[ "\$MAC_PRESENT" = "true" \]; then\s*\n\s*FILES\+=\(payload\/\*\.dmg\)/,
+      'the DMG may join the publish set only when verified present',
+    );
+    assert.match(
+      desktop,
+      /gh release upload "\$RELEASE_TAG" "\$\{FILES\[@\]\}" --clobber/,
+      'upload must use the allowlist',
+    );
+    assert.match(desktop, /gh release create "\$RELEASE_TAG" "\$\{FILES\[@\]\}"/, 'create must use the allowlist');
     assert.doesNotMatch(desktop, /merge-multiple:\s*true/, 'artifacts must not be merged (filename collisions)');
     const android = readProjectFile('.github/workflows/android.yml') || '';
     assert.match(

@@ -18,10 +18,12 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
       assert.match(yml, /gh release create/, `${file} must create the release when missing`);
       assert.match(yml, /falling back to clobber upload/, `${file} must survive a concurrent create race`);
       assert.match(yml, /--clobber/, `${file} must clobber-upload so re-runs replace assets`);
-      // Tag-only, version-tag shaped, fail-closed publication.
+      // Tag-only, version-tag shaped, fail-closed publication. The
+      // desktop gate may prefix always() (its macOS decoupling) but must
+      // still be anchored on the v* tag condition.
       assert.match(
         yml,
-        /if:\s*startsWith\(github\.ref,\s*['"]refs\/tags\/v['"]\)/,
+        /if:\s*(always\(\)\s*&&\s*)?startsWith\(github\.ref,\s*['"]refs\/tags\/v['"]\)/,
         `${file} publish must run on v* tags only`,
       );
       assert.match(yml, /v\[0-9\]\*/, `${file} must validate the tag shape`);
@@ -40,6 +42,18 @@ describe('Release hardening — race-safe publication, reproducible CI, least pr
     const pubStart = desktop.indexOf('Publish to GitHub Release');
     assert.ok(pubStart !== -1, 'desktop publish step must exist');
     assert.doesNotMatch(desktop.slice(pubStart), /continue-on-error/, 'desktop publish must fail the job on error');
+    // macOS decoupling (Miguel's decision, 14 Dec 2026): build-mac is
+    // best-effort and the publish gate requires Windows + Linux only —
+    // a missing runner must never skip the whole desktop release again.
+    const macJob = desktop.slice(desktop.indexOf('build-mac:'), desktop.indexOf('build-win:'));
+    assert.match(macJob, /continue-on-error:\s*true/, 'build-mac must be best-effort (continue-on-error)');
+    const pubJobStart = desktop.indexOf('release-desktop:');
+    assert.ok(pubJobStart !== -1, 'release-desktop job must exist');
+    const pubIf = desktop.slice(pubJobStart, desktop.indexOf('runs-on:', pubJobStart));
+    assert.match(pubIf, /always\(\)/, 'release-desktop must run even when build-mac failed/was cancelled');
+    assert.match(pubIf, /needs\.build-win\.result == 'success'/, 'release-desktop must require the Windows build');
+    assert.match(pubIf, /needs\.build-linux\.result == 'success'/, 'release-desktop must require the Linux build');
+    assert.doesNotMatch(pubIf, /needs\.build-mac/, 'release-desktop must NOT gate on the macOS build');
   });
 
   it('R37. concurrent android/desktop uploads compose (disjoint asset sets)', () => {

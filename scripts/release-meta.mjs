@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node scripts/release-meta.mjs [--tag=v1.0.0] [--json]
- *   node scripts/release-meta.mjs [--tag=v1.0.0] --notes[=android|desktop]
+ *   node scripts/release-meta.mjs [--tag=v1.0.0] --notes[=android|desktop] [--without=mac]
  *
  * With --tag, exits 1 when the Git tag does not match package.json
  * (tag "v1.0.0" must equal version "1.0.0"). CI calls this on every
@@ -76,16 +76,23 @@ if (tagArg) {
   log(`Tag ${tag} matches package.json version ${version}.`);
 }
 
-function buildReleaseNotes(platform, tag = releaseTag) {
+function buildReleaseNotes(platform, tag = releaseTag, { withoutMac = false } = {}) {
   const download = (name) => `https://github.com/${repoSlug}/releases/download/${tag}/${name}`;
   if (platform === 'desktop') {
+    // --without=mac (desktop.yml, when the best-effort macOS build did
+    // not produce a DMG): the notes must only announce artifacts that
+    // are actually attached, and say plainly that macOS is missing.
+    const artifactList = withoutMac ? 'MSI / AppImage' : 'DMG / MSI / AppImage';
+    const macNotice = withoutMac
+      ? '\n> ⚠️ **No macOS build in this release.** The macOS build is best-effort and did not make it this time — if that gives you trouble, please open an issue.\n'
+      : '';
+    const macDownload = withoutMac ? '' : `- macOS: **[${artifacts.dmg}](${download(artifacts.dmg)})**\n`;
     return `## 🌌 Zen ${tag} — Desktop
 
-Zen ${tag} — desktop artifacts (DMG / MSI / AppImage) with per-platform manifests and SHA-256 checksums. Android APK assets are published to this same release by the Android workflow.
-
+Zen ${tag} — desktop artifacts (${artifactList}) with per-platform manifests and SHA-256 checksums. Android APK assets are published to this same release by the Android workflow.
+${macNotice}
 ### 📥 Downloads
-- macOS: **[${artifacts.dmg}](${download(artifacts.dmg)})**
-- Windows: **[${artifacts.msi}](${download(artifacts.msi)})**
+${macDownload}- Windows: **[${artifacts.msi}](${download(artifacts.msi)})**
 - Linux: **[${artifacts.appimage}](${download(artifacts.appimage)})**
 
 Verify downloads against \`SHA256SUMS-desktop.txt\`, attached to this release.
@@ -121,7 +128,7 @@ if (notesArg) {
     console.error(`FATAL: --notes platform "${platform}" is not one of: android, desktop`);
     process.exit(1);
   }
-  console.log(buildReleaseNotes(platform));
+  console.log(buildReleaseNotes(platform, releaseTag, { withoutMac: args.includes('--without=mac') }));
 } else if (args.includes('--json')) {
   console.log(JSON.stringify({ version, appId: tauriConf?.identifier ?? null, artifacts }, null, 2));
 } else {

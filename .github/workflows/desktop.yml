@@ -16,6 +16,13 @@
 #           imported into the runner's certificate store and its thumbprint
 #           is passed to the Tauri bundler via a temporary --config file.
 # When secrets are absent, artifacts build UNSIGNED and CI reports it explicitly.
+#
+# macOS is BEST-EFFORT (Miguel's decision, 14 Dec 2026): hosted macOS
+# runners are scarce, so build-mac carries continue-on-error and the
+# release-desktop job publishes with Windows + Linux alone when no DMG
+# materializes — the DMG joins the payload only when it exists, and the
+# generated release notes say so when it does not. If the missing macOS
+# build gives someone trouble, they can open an issue.
 name: Build & Release Desktop
 
 on:
@@ -35,6 +42,11 @@ jobs:
   build-mac:
     name: Build macOS DMG
     runs-on: macos-latest
+    # Best-effort (Miguel's decision, 14 Dec 2026): a macOS runner that
+    # never materializes — or a failed macOS build — must not block the
+    # Windows + Linux release. release-desktop treats the DMG as an
+    # optional payload member and publishes without it.
+    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -366,7 +378,11 @@ jobs:
     # Only publish a GitHub Release on version tags; every push still
     # produces downloadable workflow artifacts via the jobs above.
     # Manual dispatches off-tag stop after the workflow-artifact uploads.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Decoupled from macOS (Miguel's decision, 14 Dec 2026): always()
+    # lets this job run even when build-mac failed or was cancelled for
+    # lack of a runner, and only Windows + Linux gate the publication —
+    # the DMG is verified as an optional payload member below.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-win.result == 'success' && needs.build-linux.result == 'success'
     runs-on: ubuntu-latest
     # The only desktop job allowed to create/update the GitHub Release.
     permissions:
@@ -401,26 +417,48 @@ jobs:
             echo "found $count .$ext artifact(s) in $dir"
             test -f "$dir/manifest.json" || { echo "FATAL: manifest.json missing in $dir"; exit 1; }
           }
-          check_one Zen-macOS-DMG dmg
           check_one Zen-Windows-MSI msi
           check_one Zen-Linux-AppImage AppImage
+          # macOS is optional (best-effort, see build-mac): the DMG joins
+          # the payload only when the artifact carries BOTH the .dmg and
+          # its manifest; anything less warns and publishes without it.
+          MAC_PRESENT=false
+          mac_dir="desktop-artifacts/Zen-macOS-DMG"
+          dmg_count=0
+          for f in "$mac_dir"/*.dmg; do
+            if [ -f "$f" ]; then dmg_count=$((dmg_count + 1)); fi
+          done
+          if [ "$dmg_count" -gt 0 ] && [ -f "$mac_dir/manifest.json" ]; then
+            MAC_PRESENT=true
+            echo "found $dmg_count .dmg artifact(s) in $mac_dir (macOS included in this release)"
+          else
+            echo "::warning::macOS DMG not available for this release (best-effort build) — publishing Windows + Linux only."
+          fi
+          echo "MAC_PRESENT=$MAC_PRESENT" >> "$GITHUB_ENV"
           echo "Desktop per-job payloads verified for v$VERSION."
 
       - name: Assemble clean release payload
         run: |
           set -e
           rm -rf payload && mkdir -p payload
-          cp desktop-artifacts/Zen-macOS-DMG/*.dmg payload/
+          # The macOS members join only when the DMG verified as present;
+          # Windows + Linux are the guaranteed minimum payload.
+          if [ "$MAC_PRESENT" = "true" ]; then
+            cp desktop-artifacts/Zen-macOS-DMG/*.dmg payload/
+            cp desktop-artifacts/Zen-macOS-DMG/manifest.json payload/manifest-mac.json
+          fi
           cp desktop-artifacts/Zen-Windows-MSI/*.msi payload/
           cp desktop-artifacts/Zen-Linux-AppImage/*.AppImage payload/
-          cp desktop-artifacts/Zen-macOS-DMG/manifest.json payload/manifest-mac.json
           cp desktop-artifacts/Zen-Windows-MSI/manifest.json payload/manifest-windows.json
           cp desktop-artifacts/Zen-Linux-AppImage/manifest.json payload/manifest-linux.json
           # Desktop-scoped checksum name: android.yml uploads
           # SHA256SUMS-android.txt + manifest-android.json to the same tag
           # concurrently, so a shared SHA256SUMS.txt would clobber the other
           # platform's verification data. Distinct names compose.
-          node scripts/make-checksums.mjs payload --extra=manifest-mac.json --extra=manifest-windows.json --extra=manifest-linux.json --out=SHA256SUMS-desktop.txt
+          EXTRAS=()
+          if [ "$MAC_PRESENT" = "true" ]; then EXTRAS+=(--extra=manifest-mac.json); fi
+          EXTRAS+=(--extra=manifest-windows.json --extra=manifest-linux.json)
+          node scripts/make-checksums.mjs payload "${EXTRAS[@]}" --out=SHA256SUMS-desktop.txt
           cat payload/SHA256SUMS-desktop.txt
           # Publish exactly and only these files — nothing else.
           ls payload/
@@ -442,7 +480,12 @@ jobs:
           # Release notes are generated by scripts/release-meta.mjs
           # (audit finding 9): artifact names and download links are
           # derived from package.json, never hand-written in this YAML.
-          node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes=desktop > /tmp/desktop_release_notes.md
+          # Without a DMG in the payload, --without=mac keeps the notes
+          # truthful: they must not announce an artifact that is not
+          # attached to the release.
+          WITHOUT_MAC=""
+          if [ "$MAC_PRESENT" != "true" ]; then WITHOUT_MAC="--without=mac"; fi
+          node scripts/release-meta.mjs --tag="$RELEASE_TAG" --notes=desktop $WITHOUT_MAC > /tmp/desktop_release_notes.md
           cat /tmp/desktop_release_notes.md
           # Shared release-creation strategy (mirrored in android.yml):
           # every release is created as a PRE-RELEASE (Miguel's global
@@ -456,15 +499,23 @@ jobs:
           # Per-platform names (SHA256SUMS-desktop.txt, manifest-*.json vs
           # android's SHA256SUMS-android.txt, manifest-android.json)
           # guarantee the clobber sets are disjoint.
+          # Publish exactly the assembled payload: the allowlist below is
+          # the whole set, and the .dmg glob joins it only when the DMG
+          # verified as present (an unmatched glob would reach gh as a
+          # literal filename and fail the publish).
+          FILES=(payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt)
+          if [ "$MAC_PRESENT" = "true" ]; then
+            FILES+=(payload/*.dmg)
+          fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber
+            gh release upload "$RELEASE_TAG" "${FILES[@]}" --clobber
           else
-            gh release create "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt \
+            gh release create "$RELEASE_TAG" "${FILES[@]}" \
               --title "Zen $RELEASE_TAG" \
               --notes-file /tmp/desktop_release_notes.md \
               --prerelease \
               2>&1 | tee /tmp/desktop-release.log || {
                 echo "Create raced with a concurrent publish, falling back to clobber upload..."
-                gh release upload "$RELEASE_TAG" payload/*.dmg payload/*.msi payload/*.AppImage payload/manifest-*.json payload/SHA256SUMS-desktop.txt --clobber
+                gh release upload "$RELEASE_TAG" "${FILES[@]}" --clobber
               }
           fi
