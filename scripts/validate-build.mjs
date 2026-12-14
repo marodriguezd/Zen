@@ -150,7 +150,15 @@ check(/webDir:\s*['"]dist['"]/.test(cap), 'capacitor webDir must be dist');
 const manifest = read('android/app/src/main/AndroidManifest.xml') ?? '';
 check(/WAKE_LOCK/.test(manifest), 'AndroidManifest must declare WAKE_LOCK');
 check(/VIBRATE/.test(manifest), 'AndroidManifest must declare VIBRATE');
-check(/INTERNET/.test(manifest), 'AndroidManifest must declare INTERNET');
+// Offline by construction (P21): INTERNET must NOT be declared. Judge the
+// XML, not the prose — strip comments first, because the manifest's own
+// comment explains this policy and names the very permission it forbids;
+// a raw-text match would pass or fail on that comment instead of the build.
+const manifestXml = manifest.replace(/<!--[\s\S]*?-->/g, '');
+check(
+  !/<uses-permission[^>]*android\.permission\.INTERNET/.test(manifestXml),
+  'AndroidManifest must not declare INTERNET (offline policy, see P21)',
+);
 // Android launcher icons at every density
 for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
   check(

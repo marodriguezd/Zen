@@ -34,4 +34,24 @@ describe('Android privacy posture (audit finding 7)', () => {
     assert.match(manifest, /android\.permission\.WAKE_LOCK/, 'keep-awake needs WAKE_LOCK');
     assert.match(manifest, /android\.permission\.VIBRATE/, 'haptics need VIBRATE');
   });
+
+  it('P25. validate-build enforces the same INTERNET policy on the XML, not on its prose', () => {
+    // The gauntlet's validate stage is the second gate for this policy, and
+    // it must judge the same thing P21 judges. Before M-04 it required the
+    // word INTERNET to appear anywhere in the raw manifest — satisfied by
+    // the explanatory comment alone, and blind to a real declaration.
+    const validator = readProjectFile('scripts/validate-build.mjs') || '';
+    assert.ok(
+      validator.includes('/<!--[') && validator.includes('-->/g'),
+      'validate-build must strip XML comments before judging the manifest',
+    );
+    assert.ok(
+      validator.includes('uses-permission') && validator.includes('android\\.permission\\.INTERNET'),
+      'validate-build must look for an INTERNET uses-permission declaration',
+    );
+    assert.ok(
+      !validator.includes('must declare INTERNET'),
+      'validate-build must not require INTERNET (the pre-M-04 check was inverted and vacuous)',
+    );
+  });
 });
