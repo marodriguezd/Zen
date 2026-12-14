@@ -828,4 +828,85 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       "the tick must keep its `!== 'inhale'` branch that applies the inhale sub-phase",
     );
   });
+
+  it('T4.S28: Progress screen strings come from the language dictionary, not hard-coded Spanish (audit M-05)', () => {
+    // The Progress screen used to hard-code ~15 user-facing strings in
+    // Spanish (backup paragraph, import errors and modal buttons,
+    // heatmap legend, chart totals) while neighbouring labels already
+    // went through langDict, so any non-Spanish language saw a mixed
+    // screen. Pin the real sources: every one of those strings is now
+    // read from the dictionary (the `|| '…'` Spanish fallback is the
+    // file's established pattern for missing keys), and the old
+    // un-keyed renderings do not come back. Key parity across the six
+    // languages is T4.S23's job; the exact Spanish wording is pinned
+    // against the dictionary below.
+    const progress = readProjectFile('src/components/ProgressScreen.tsx') || '';
+    const stats = readProjectFile('src/hooks/useZenStats.ts') || '';
+    const chart = readProjectFile('src/components/RoundRetentionBarChart.tsx') || '';
+    const dict = readProjectFile('src/translations.ts') || '';
+    assert.ok(progress.length > 0 && stats.length > 0 && chart.length > 0 && dict.length > 0);
+
+    for (const key of [
+      'copyClipboardErrorMsg',
+      'importErrorMsg',
+      'importFileErrorMsg',
+      'readFileErrorMsg',
+      'backupPrivacyDesc',
+      'heatmapLegendBothLabel',
+      'cancelActionLabel',
+      'importActionBtn',
+      'mergeShortLabel',
+      'overwriteShortLabel',
+      'maxLabel',
+    ]) {
+      assert.ok(progress.includes(`langDict.${key}`), `ProgressScreen must read ${key} from the dictionary`);
+    }
+    assert.ok(
+      !/setImportStatus\('/.test(progress),
+      'ProgressScreen must never set a bare literal status message (import/copy errors are dictionary keys)',
+    );
+    assert.ok(
+      !/>\s*Tus datos/.test(progress) && !/>\s*Cancelar\s*</.test(progress) && !/>\s*Ambos \(100%\)\s*</.test(progress),
+      'ProgressScreen must not render the backup paragraph, Cancel button or heatmap legend as bare Spanish text',
+    );
+    assert.ok(!progress.includes('Importar ('), 'The paste-import button label must be composed from dictionary keys');
+    assert.ok(!progress.includes('• Max:'), 'The session-row Max label must come from the dictionary');
+
+    assert.ok(
+      stats.includes('langDict.activityApneaLabel'),
+      'useZenStats must read the apnea detail label from the dictionary',
+    );
+    assert.ok(
+      stats.includes('langDict.activityColdLabel'),
+      'useZenStats must read the cold detail label from the dictionary',
+    );
+    assert.ok(
+      !stats.includes('`Apnea: ${') && !stats.includes('`Frío: ${'),
+      'useZenStats must not hard-code the detail prefixes',
+    );
+
+    assert.ok(
+      chart.includes('langDict.totalLabel'),
+      'RoundRetentionBarChart must read the Total label from the dictionary',
+    );
+    assert.ok(
+      chart.includes('langDict.maxLabel'),
+      'RoundRetentionBarChart must read the Max label from the dictionary',
+    );
+    assert.ok(
+      !chart.includes('Total: <strong') && !chart.includes('Max: <strong'),
+      'RoundRetentionBarChart must not hard-code the Total/Max footer labels',
+    );
+
+    // The Spanish wording itself is unchanged — it now lives in the dictionary.
+    assert.ok(
+      dict.includes("heatmapLegendBothLabel: 'Ambos (100%)'"),
+      'es heatmapLegendBothLabel must keep the original wording',
+    );
+    assert.ok(
+      dict.includes("copyClipboardErrorMsg: 'No se pudo copiar al portapapeles.'"),
+      'es copyClipboardErrorMsg must keep the original wording',
+    );
+    assert.ok(dict.includes("activityColdLabel: 'Frío'"), 'es activityColdLabel must keep the original wording');
+  });
 });

@@ -87,7 +87,7 @@ export function useZenStats(langDict: Record<string, string> = {}) {
         date: d.toISOString(),
         title: 'Bubble Breathing',
         summary: `${item.rounds || 1} ${roundUnitFor(item.rounds || 1)}`,
-        detail: `Apnea: ${formatTimeSeconds(retention)}`,
+        detail: `${langDict.activityApneaLabel || 'Apnea'}: ${formatTimeSeconds(retention)}`,
         sensations: item.sensations,
       });
     });
@@ -106,7 +106,7 @@ export function useZenStats(langDict: Record<string, string> = {}) {
         date: d.toISOString(),
         title: 'HydroCycle',
         summary: `${item.rounds || 1} ${roundUnitFor(item.rounds || 1)}${tempBadge}`,
-        detail: `Frío: ${formatTimeSeconds(item.totalColdTime || 0)}`,
+        detail: `${langDict.activityColdLabel || 'Frío'}: ${formatTimeSeconds(item.totalColdTime || 0)}`,
         sensations: item.sensations,
       });
     });
