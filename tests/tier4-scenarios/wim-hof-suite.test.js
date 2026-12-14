@@ -240,6 +240,48 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       !challengesSrc.includes('if (remaining > 0 && remaining <= 5) {'),
       'ChallengesScreen must not call the countdown beep unguarded',
     );
+
+    // Source pin (audit V-01, 14 Dec 2026): HTMLAudioElement.src returns
+    // the resolved absolute URL, so comparing it against the relative
+    // track path is always "different" and every effect run reassigns
+    // src — since the effect depends on config.volume, moving the volume
+    // slider restarted the soundscape from zero. All three sites must
+    // remember the assigned track in a ref (the pattern Bubble's
+    // ConfigScreen already used) and never compare against audio.src.
+    const bubbleSoundscapeSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Bubble-Breathing/src/components/SoundscapeManager.tsx'),
+      'utf8',
+    );
+    const hydroSoundscapeSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Hydrocicle/src/components/SoundscapeManager.tsx'),
+      'utf8',
+    );
+    const hydroConfigSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Hydrocicle/src/components/ConfigScreen.tsx'),
+      'utf8',
+    );
+    for (const [name, fileSrc] of [
+      ['Bubble SoundscapeManager', bubbleSoundscapeSrc],
+      ['Hydrocicle SoundscapeManager', hydroSoundscapeSrc],
+      ['Hydrocicle ConfigScreen', hydroConfigSrc],
+    ]) {
+      assert.ok(
+        !fileSrc.includes('.src !== src'),
+        `${name} must not compare audio.src against the relative track path`,
+      );
+    }
+    assert.ok(
+      bubbleSoundscapeSrc.includes('currentTrackRef.current !== src'),
+      'Bubble SoundscapeManager must gate src assignment on currentTrackRef',
+    );
+    assert.ok(
+      hydroSoundscapeSrc.includes('currentTrackRef.current !== src'),
+      'Hydrocicle SoundscapeManager must gate src assignment on currentTrackRef',
+    );
+    assert.ok(
+      hydroConfigSrc.includes('testTrackRef.current !== src'),
+      'Hydrocicle ConfigScreen must gate preview src assignment on testTrackRef',
+    );
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
