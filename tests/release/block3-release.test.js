@@ -80,8 +80,13 @@ describe('Release hardening — block 3: signing guard, generated notes, no tele
     assert.match(android, /--notes-file \/tmp\/release_notes\.md/, 'android create must consume the generated notes');
     assert.match(
       desktop,
-      /release-meta\.mjs --tag="\$RELEASE_TAG" --notes=desktop > \/tmp\/desktop_release_notes\.md/,
+      /release-meta\.mjs --tag="\$RELEASE_TAG" --notes=desktop \$WITHOUT_MAC > \/tmp\/desktop_release_notes\.md/,
       'desktop must generate its notes with release-meta --notes=desktop',
+    );
+    assert.match(
+      desktop,
+      /if \[ "\$MAC_PRESENT" != "true" \]; then WITHOUT_MAC="--without=mac"; fi/,
+      'desktop must pass --without=mac exactly when no DMG is published (truthful notes)',
     );
     assert.match(
       desktop,
@@ -109,6 +114,21 @@ describe('Release hardening — block 3: signing guard, generated notes, no tele
       assert.ok(
         desk.includes(`releases/download/v${v}/Zen-${v}.${ext}`),
         `desktop notes must link the versioned ${ext}`,
+      );
+    }
+    // --without=mac: when the best-effort macOS build produced no DMG,
+    // the notes must not announce it — no DMG link, a plain notice, and
+    // the Windows/Linux links untouched.
+    const noMac = execFileSync('node', ['scripts/release-meta.mjs', '--notes=desktop', '--without=mac'], {
+      encoding: 'utf8',
+    });
+    assert.doesNotMatch(noMac, new RegExp(`Zen-${v}\\.dmg`), 'notes without mac must not link the DMG');
+    assert.doesNotMatch(noMac, /DMG \/ MSI/, 'notes without mac must not list the DMG among the artifacts');
+    assert.match(noMac, /No macOS build in this release/, 'notes without mac must say the macOS build is missing');
+    for (const ext of ['msi', 'AppImage']) {
+      assert.ok(
+        noMac.includes(`releases/download/v${v}/Zen-${v}.${ext}`),
+        `notes without mac must still link the versioned ${ext}`,
       );
     }
     // Tag/notes composition: a mismatched tag must still fail in notes mode.
