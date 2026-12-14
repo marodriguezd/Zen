@@ -108,7 +108,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     const totalB = storeData.breathingHistory.length;
     const totalRetSec = storeData.breathingHistory.reduce((sum, s) => sum + (s.totalRetentionTime || 0), 0);
     const maxRetSec = storeData.breathingHistory.reduce((max, s) => {
-      const top = Math.max(...(s.retentionTimes || [0]));
+      // Reduce, never Math.max(...array): the spread throws RangeError on
+      // an unbounded retentionTimes array (audit M-01).
+      const top = (s.retentionTimes || []).reduce((m, t) => Math.max(m, t), 0);
       return Math.max(max, top);
     }, 0);
 
@@ -583,7 +585,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               const roundCount = session.rounds || (session.retentionTimes ? session.retentionTimes.length : 1);
               const maxHold =
                 session.retentionTimes && session.retentionTimes.length > 0
-                  ? Math.max(...session.retentionTimes)
+                  ? session.retentionTimes.reduce((m, t) => Math.max(m, t), 0)
                   : session.totalRetentionTime || 0;
 
               return (

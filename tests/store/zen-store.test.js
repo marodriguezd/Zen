@@ -415,6 +415,101 @@ describe('Tier 5: zenStore safe persistence', () => {
     const totalRetention = bubbleLegacy.reduce((sum, item) => sum + (Number(item.retentionSeconds) || 0), 0);
     assert.strictEqual(totalRetention, 245);
   });
+
+  it('T5.S13: a backup with a giant retentionTimes array is rejected whole, live store untouched', () => {
+    store.importBackupJson(backupPayload({ breathingHistory: [ISO_BREATHING] }), 'overwrite');
+    const storeBefore = mock.getItem(STORE_KEY);
+    const prevBefore = mock.getItem(PREV_KEY);
+
+    const giant = backupPayload({
+      breathingHistory: [{ ...ISO_BREATHING, id: 'b-giant', retentionTimes: new Array(200000).fill(60) }],
+    });
+    const rejected = store.importBackupJson(giant, 'overwrite');
+    assert.strictEqual(rejected.success, false);
+    assert.ok(rejected.message, 'a wholesale rejection must carry an explanation');
+    assert.strictEqual(store.importBackupJson(giant, 'merge').success, false, 'merge mode rejects it too');
+
+    assert.strictEqual(mock.getItem(STORE_KEY), storeBefore, 'live store must be byte-identical after rejection');
+    assert.strictEqual(mock.getItem(PREV_KEY), prevBefore, 'recovery copy must not be touched by a rejected import');
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.strictEqual(loaded.breathingHistory[0].id, 'b-2024-01-15');
+
+    // A valid backup still imports normally afterwards (merge and overwrite
+    // semantics unchanged for well-formed data).
+    const merged = store.importBackupJson(backupPayload({ coldHistory: [ISO_COLD] }), 'merge');
+    assert.strictEqual(merged.success, true);
+    assert.strictEqual(store.loadWimHofStore().coldHistory.length, 1);
+    assert.strictEqual(store.loadWimHofStore().breathingHistory.length, 1);
+  });
+
+  it('T5.S14: a backup with a giant sensations array is rejected whole too', () => {
+    const giant = backupPayload({
+      coldHistory: [{ ...ISO_COLD, sensations: new Array(5000).fill('cold') }],
+    });
+    const rejected = store.importBackupJson(giant, 'overwrite');
+    assert.strictEqual(rejected.success, false);
+    assert.ok(rejected.message);
+    assert.strictEqual(mock.getItem(STORE_KEY), null, 'nothing may be persisted by a rejected import');
+    assert.strictEqual(store.loadWimHofStore().coldHistory.length, 0);
+  });
+
+  it('T5.S15: oversized stored arrays are truncated on load and badge evaluation never spreads', () => {
+    // A store already carrying an oversized retentionTimes (written by a
+    // buggy or hostile source) must load truncated instead of bricking
+    // every subsequent start.
+    mock.setItem(
+      STORE_KEY,
+      JSON.stringify({
+        version: 1,
+        breathingHistory: [
+          {
+            id: 'b-poison',
+            date: 1705312800000,
+            rounds: 3,
+            retentionTimes: new Array(5000).fill(130),
+            totalRetentionTime: 650000,
+          },
+        ],
+        coldHistory: [],
+        pushUpHistory: [],
+        challengeDays: [],
+        badges: [],
+      }),
+    );
+    const loaded = store.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.ok(
+      loaded.breathingHistory[0].retentionTimes.length <= 1000,
+      'stored arrays are truncated to the cap on load',
+    );
+    assert.ok(
+      loaded.badges.find((b) => b.id === 'retention_2m').unlocked,
+      'badges still evaluate over the truncated data',
+    );
+
+    // Direct evaluation over an in-memory store with a giant array: the old
+    // Math.max(...times) spread threw a RangeError at this size.
+    const skeleton = store.normalizeStoreData({});
+    const bigStore = {
+      version: 1,
+      breathingHistory: [
+        {
+          id: 'b-big',
+          date: 1705312800000,
+          rounds: 1,
+          retentionTimes: new Array(200000).fill(130),
+          totalRetentionTime: 26000000,
+        },
+      ],
+      coldHistory: [],
+      pushUpHistory: [],
+      challengeDays: skeleton.challengeDays,
+      badges: skeleton.badges,
+    };
+    assert.doesNotThrow(() => store.evaluateBadges(bigStore, 0));
+    assert.ok(bigStore.badges.find((b) => b.id === 'retention_2m').unlocked);
+  });
 });
 
 describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
