@@ -61,6 +61,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const coldAccumMsRef = useRef(0);
   const lastMilestoneSecRef = useRef<number | null>(null);
   const lastPrepSecRef = useRef<number | null>(null);
+  const lastCountdownSecRef = useRef<number | null>(null);
 
   const foldSegment = () => {
     if (segmentStartRef.current !== null) {
@@ -188,6 +189,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     coldAccumMsRef.current = 0;
     lastMilestoneSecRef.current = null;
     lastPrepSecRef.current = 5;
+    lastCountdownSecRef.current = null;
     stageRef.current = 'prep';
     setSessionStage('prep');
     setPrepCountdown(5);
@@ -263,7 +265,8 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         playWaterMilestoneCue(0.9, elapsedSec);
       }
 
-      if (remaining > 0 && remaining <= 5) {
+      if (remaining > 0 && remaining <= 5 && remaining !== lastCountdownSecRef.current) {
+        lastCountdownSecRef.current = remaining;
         playCountdownBeep(0.7, remaining);
       }
 

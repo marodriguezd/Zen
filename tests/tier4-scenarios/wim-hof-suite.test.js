@@ -223,6 +223,23 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       !challengesSrc.includes('elapsedSec === 15'),
       'ChallengesScreen must not keep the old 15 s milestone chain',
     );
+
+    // Source pin (audit H-01, 14 Dec 2026): the final countdown beep must
+    // be deduplicated per second like the milestone and prep cues in the
+    // same file — unguarded, it fired on every animation frame (~300
+    // beeps with haptics instead of 5, one per second).
+    assert.ok(
+      challengesSrc.includes('remaining !== lastCountdownSecRef.current'),
+      'ChallengesScreen must guard the final countdown beep with lastCountdownSecRef',
+    );
+    assert.ok(
+      challengesSrc.includes('lastCountdownSecRef.current = remaining'),
+      'ChallengesScreen must record the last countdown second it beeped',
+    );
+    assert.ok(
+      !challengesSrc.includes('if (remaining > 0 && remaining <= 5) {'),
+      'ChallengesScreen must not call the countdown beep unguarded',
+    );
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
