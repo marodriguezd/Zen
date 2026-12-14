@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, fileExists } from '../helpers/test-utils.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { readProjectFile, fileExists, PROJECT_ROOT } from '../helpers/test-utils.js';
 
 describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
   const conf = JSON.parse(readProjectFile('src-tauri/tauri.conf.json') || '{}');
@@ -107,5 +109,40 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
       /usesCleartextTraffic\s*=\s*["']true["']/,
       'manifest must not opt into cleartext traffic',
     );
+  });
+
+  it('P26. vendored sub-apps carry no standalone entry point and never register a service worker', () => {
+    // Audit V-12: the vendored trees once shipped their own standalone
+    // scaffolding (src/main.tsx + index.html + vite.config.ts with
+    // VitePWA), and that main.tsx registered a second service worker next
+    // to the hub's single one. The scaffolding is deleted; the vendored
+    // package.json files stay only because the root pnpm-workspace.yaml
+    // lists both trees as workspace members (pnpm-lock.yaml importers) —
+    // with no entry point left, there is nothing standalone to run.
+    for (const tree of ['Bubble-Breathing', 'Hydrocicle']) {
+      for (const entry of ['src/main.tsx', 'index.html', 'vite.config.ts']) {
+        assert.ok(!fileExists(`${tree}/${entry}`), `${tree}/${entry} must not exist (standalone entry point)`);
+      }
+      const files = [];
+      const walk = (dir) => {
+        for (const name of fs.readdirSync(dir)) {
+          if (name === 'node_modules') continue;
+          const full = path.join(dir, name);
+          if (fs.statSync(full).isDirectory()) walk(full);
+          else if (/\.(ts|tsx|js|jsx|html)$/.test(name)) files.push(full);
+        }
+      };
+      walk(path.join(PROJECT_ROOT, tree));
+      assert.ok(files.length > 0, `${tree} sources must be scanned`);
+      for (const file of files) {
+        const code = fs.readFileSync(file, 'utf8');
+        const rel = path.relative(PROJECT_ROOT, file);
+        assert.doesNotMatch(
+          code,
+          /serviceWorker\s*\.\s*register|pwa-register|registerSW\s*\(/,
+          `${rel} must not register a service worker`,
+        );
+      }
+    }
   });
 });
