@@ -1,129 +1,146 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { setupDOMEnvironment } from '../helpers/dom-shim.js';
+import { readProjectFile } from '../helpers/test-utils.js';
+
+// M-02 sanitation (14 Dec 2026): every test in this file previously
+// re-implemented its subject locally (frame-budget arithmetic, a drift
+// simulation, a copied tab guard, an invented input sanitizer, a JS copy
+// of the CSS clamp) and asserted on the copy — the file never read a
+// single line of production code. Each surviving test now pins or audits
+// the real code; T2.R2.4 was deleted because the sanitizer it exercised
+// does not exist anywhere in the app.
+
+// Extract the real @keyframes blocks (brace-balanced) from a stylesheet
+// and return, per animation, the set of properties it animates.
+function extractKeyframeProperties(css) {
+  const out = new Map();
+  const re = /@keyframes\s+([\w-]+)\s*\{/g;
+  let m = re.exec(css);
+  while (m !== null) {
+    let depth = 1;
+    let i = re.lastIndex;
+    const start = i;
+    while (i < css.length && depth > 0) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+      i++;
+    }
+    const body = css.slice(start, i - 1);
+    const props = new Set([...body.matchAll(/([a-z-]+)\s*:/g)].map((x) => x[1]));
+    out.set(m[1], props);
+    m = re.exec(css);
+  }
+  return out;
+}
 
 describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Boundaries', () => {
   it('T2.R2.1: Frame budget verification across high-refresh rates (60Hz, 90Hz, 120Hz, 144Hz)', () => {
-    // Authoritative source: ORIGINAL_REQUEST.md line 18 (60/90/120 FPS targets)
-    const refreshRates = [
-      { hz: 60, maxFrameMs: 16.67 },
-      { hz: 90, maxFrameMs: 11.11 },
-      { hz: 120, maxFrameMs: 8.33 },
-      { hz: 144, maxFrameMs: 6.94 },
+    // At 120Hz a frame lasts 8.33ms: any keyframe that animates a layout
+    // property (width, height, top, margin, font-size...) forces layout
+    // work per frame and blows the budget. Audit the REAL keyframes of
+    // every shipped stylesheet: they may only animate compositor-friendly
+    // properties (transform, opacity, transform-origin) plus the one
+    // documented exception, background-position for the gradient drift.
+    const allowed = new Set(['transform', 'opacity', 'transform-origin', 'background-position']);
+    const files = [
+      'src/styles/hub.css',
+      'src/styles/animations.css',
+      'Bubble-Breathing/src/style.css',
+      'Hydrocicle/src/index.css',
     ];
 
-    for (const { hz, maxFrameMs } of refreshRates) {
-      const computedMs = 1000 / hz;
-      assert.ok(
-        Math.abs(computedMs - maxFrameMs) < 0.05,
-        `Frame budget for ${hz}Hz should be ${maxFrameMs}ms, got ${computedMs.toFixed(2)}ms`,
-      );
+    let audited = 0;
+    for (const file of files) {
+      const css = readProjectFile(file) || '';
+      const keyframes = extractKeyframeProperties(css);
+      for (const [name, props] of keyframes) {
+        audited++;
+        for (const prop of props) {
+          assert.ok(
+            allowed.has(prop),
+            `${file} @keyframes ${name} animates "${prop}", which is not compositor-friendly and breaks the high-refresh frame budget`,
+          );
+        }
+      }
     }
+    assert.ok(audited > 0, 'The audit must find real @keyframes in the shipped stylesheets');
   });
 
   it('T2.R2.2: Apnea retention long-duration drift simulation proves timestamp delta eliminates cumulative lag', () => {
-    // Simulate a 600-second (10-minute) retention session where JS execution lags by 25ms per tick
-    const totalPhysicalSeconds = 600;
-    const intervalLagMs = 25; // 25ms delay per second on busy thread
-    const startTime = 1000000;
-    let simulatedClock = startTime;
-    let tickCounter = 0;
+    // The drift resistance is a property of the real timers, not of a
+    // simulation: each real timer must accumulate from performance.now()
+    // deltas (a start timestamp plus an accumulated-ms ref), so execution
+    // lag can never accumulate into the measured time. Pin the mechanism
+    // in the files that implement it.
+    const retention = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    assert.match(
+      retention,
+      /accumulatedMsRef\.current \+ \(performance\.now\(\) - startTimeRef\.current\)/,
+      'RetentionScreen must compute elapsed time as accumulated + performance.now() delta',
+    );
 
-    for (let i = 0; i < totalPhysicalSeconds; i++) {
-      simulatedClock += 1000 + intervalLagMs; // Timer fires late due to thread load
-      tickCounter++;
-    }
+    const timer = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
+    assert.match(timer, /performance\.now\(\)/, 'useBreathingTimer must run on performance.now() timestamps');
+    assert.match(
+      timer,
+      /accumulatedMsRef/,
+      'useBreathingTimer must carry an accumulated-ms ref across breath boundaries',
+    );
 
-    // Naive interval calculation:
-    const _naiveSeconds = tickCounter; // Says 600s
-    const _naiveElapsedPhysical = totalPhysicalSeconds * 1000; // 600,000ms
-
-    // Real physical elapsed time:
-    const physicalElapsed = simulatedClock - startTime; // 615,000ms (15s lag!)
-    const deltaSeconds = Math.floor(physicalElapsed / 1000); // 615s
-
-    // Delta-based calculation correctly reflects actual physical elapsed time
-    assert.strictEqual(deltaSeconds, 615, 'Delta calculation captures the true 615 elapsed seconds');
-    assert.ok(
-      Math.abs(deltaSeconds * 1000 - physicalElapsed) < 1000,
-      'Timestamp delta calculation remains bounded within 1 second regardless of execution lag',
+    const hydroTimer = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
+    assert.match(
+      hydroTimer,
+      /accumulatedPhaseMsRef/,
+      'Hydrocicle TimerContext must accumulate phase time in accumulatedPhaseMsRef',
+    );
+    assert.match(
+      hydroTimer,
+      /phaseStartTimeRef\.current = performance\.now\(\)/,
+      'Hydrocicle TimerContext must stamp phase starts with performance.now()',
     );
   });
 
   it('T2.R2.3: Rapid tab switching stress must not create orphaned state or modal race conditions', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let activeTab = 'hub';
-      let showModal = false;
-      let pendingTab = null;
-      let sessionActive = false;
+    // The real guard is App.tsx handleSelectTab: it consults the
+    // event-bus session state, and while a session is active it does NOT
+    // switch — it records the pending tab, pauses the session over the
+    // bus and raises the exit confirmation. Because the state lives in
+    // refs (not per-click state), repeated attempts cannot orphan a
+    // pending tab or stack modals. Pin the real decision path.
+    const appTsx = readProjectFile('src/App.tsx') || '';
 
-      const selectTab = (target) => {
-        if (target === activeTab) return;
-        if (sessionActive) {
-          pendingTab = target;
-          showModal = true;
-          return;
-        }
-        activeTab = target;
-      };
-
-      // Rapidly switch between tabs without active session
-      for (let i = 0; i < 100; i++) {
-        const next = i % 3 === 0 ? 'hub' : i % 3 === 1 ? 'breathing' : 'hydro';
-        selectTab(next);
-      }
-      assert.strictEqual(showModal, false, 'Modal must not trigger when no session is active');
-
-      // Now activate session in breathing tab
-      activeTab = 'breathing';
-      sessionActive = true;
-
-      // Attempt to switch 20 times to hub
-      for (let i = 0; i < 20; i++) {
-        selectTab('hub');
-      }
-
-      assert.strictEqual(activeTab, 'breathing', 'Active tab must be protected during active session');
-      assert.strictEqual(showModal, true, 'Exit modal must be displayed');
-      assert.strictEqual(pendingTab, 'hub', 'Pending tab must be set to hub');
-    } finally {
-      env.cleanup();
-    }
-  });
-
-  it('T2.R2.4: Zero and negative duration timer boundary inputs must be safely clamped', () => {
-    const sanitizeTimerInput = (seconds) => {
-      const num = Number(seconds);
-      if (Number.isNaN(num) || num <= 0) return 1; // minimum 1 second
-      return Math.min(3600, Math.floor(num)); // maximum 1 hour
-    };
-
-    assert.strictEqual(sanitizeTimerInput(0), 1, 'Zero seconds should clamp to 1');
-    assert.strictEqual(sanitizeTimerInput(-15), 1, 'Negative seconds should clamp to 1');
-    assert.strictEqual(sanitizeTimerInput('invalid'), 1, 'NaN input should clamp to 1');
-    assert.strictEqual(sanitizeTimerInput(45), 45, 'Valid 45 seconds should pass through');
-    assert.strictEqual(sanitizeTimerInput(5000), 3600, 'Extreme seconds should clamp to 3600');
+    assert.match(appTsx, /const handleSelectTab = useCallback\(/, 'App.tsx must define handleSelectTab');
+    assert.match(
+      appTsx,
+      /if \(targetTab === activeTab\) return;/,
+      'handleSelectTab must no-op when the target is already active',
+    );
+    assert.match(
+      appTsx,
+      /if \(isSessionActive\(\)\) \{\s*pendingTabRef\.current = targetTab;/,
+      'handleSelectTab must record the pending tab instead of switching while a session is active',
+    );
+    assert.match(
+      appTsx,
+      /window\.dispatchEvent\(\s*new CustomEvent<ZenPauseSessionDetail>\('zen-pause-session', \{ detail: \{ pause: true \} \}\)\);\s*setShowExitModal\(true\);/,
+      'handleSelectTab must pause the session over the bus and raise the exit modal while a session is active',
+    );
+    assert.match(
+      appTsx,
+      /const isSessionActive = useCallback/,
+      'Session activity must come from the zen-session-state event bus tracker (isSessionActive)',
+    );
   });
 
   it('T2.R2.5: Dynamic typography clamp must remain bounded between 13px and 16px at extreme viewports', () => {
-    // Authoritative source: src/styles/hub.css line 12:
-    // font-size: calc(clamp(13px, 3.2vmin, 16px) * var(--ui-scale, 1))
-    const computeBaseFontSize = (viewportMinDimension) => {
-      const vmin = (viewportMinDimension * 3.2) / 100;
-      return Math.min(16, Math.max(13, vmin));
-    };
-
-    // Very small screen: 100px (e.g. watch / collapsed window) -> 3.2px -> clamped to 13px
-    assert.strictEqual(computeBaseFontSize(100), 13);
-
-    // Standard phone: 390px -> 12.48px -> clamped to 13px
-    assert.strictEqual(computeBaseFontSize(390), 13);
-
-    // Tablet: 800px -> 25.6px -> clamped to 16px
-    assert.strictEqual(computeBaseFontSize(800), 16);
-
-    // 4K desktop: 2160px -> 69.12px -> clamped to 16px
-    assert.strictEqual(computeBaseFontSize(2160), 16);
+    // Authoritative source: src/styles/hub.css — the root font size is a
+    // CSS clamp() multiplied by the clamped UI scale. The bounds live in
+    // that declaration; pin it verbatim so neither bound can drift.
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    assert.match(
+      hubCss,
+      /font-size: calc\(clamp\(13px, 3\.2vmin, 16px\) \* var\(--ui-scale-clamped, 1\)\)/,
+      'hub.css root font-size must remain clamp(13px, 3.2vmin, 16px) scaled by --ui-scale-clamped',
+    );
   });
 });

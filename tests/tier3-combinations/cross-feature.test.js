@@ -1,253 +1,139 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { setupDOMEnvironment } from '../helpers/dom-shim.js';
+import { readProjectFile } from '../helpers/test-utils.js';
+
+// M-02 sanitation (14 Dec 2026): this file previously simulated every
+// combination locally — a DOM-query session detector with a copied
+// handleSelectTab (T3.C1, T3.C2), a local zoom/breakpoint function
+// (T3.C3), a hand-rolled settings sync (T3.C4), a copied back-button
+// handler (T3.C5) and a synthetic storage event (T3.C6) — without
+// reading a single line of production code.
+// Deleted: T3.C1 and T3.C2, which protected the DOM-based session
+// detection that App.tsx removed in Block 2 (session activity now comes
+// exclusively from the zen-session-state event bus; the real contract is
+// exercised in Tier 6, T6.1–T6.3), and T3.C3, an arithmetic mirror of
+// the zoom clamp and breakpoint already pinned against the real code in
+// T2.R1.1 and T2.R3.1. The surviving tests pin the real cross-feature
+// mechanisms in the files that implement them.
 
 describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
-  it('T3.C1: Tab switching attempt while Bubble Breathing is active prompts ExitConfirmModal and protects timer', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let activeTab = 'breathing';
-      let showExitModal = false;
-      let pendingTab = null;
-      let keepAwakeActive = true;
-
-      // Mock active exercise screen in DOM (Bubble's screen id is unique
-      // since Block 2; session detection in App.tsx itself is bus-only —
-      // see the Tier 6 contract tests — this simulation keeps the DOM-side
-      // scenario shape with the current ids)
-      const exerciseEl = env.document.createElement('div');
-      exerciseEl.id = 'bubbleExerciseScreen';
-      exerciseEl.className = 'screen active';
-      env.root.appendChild(exerciseEl);
-
-      const isSessionActive = () => {
-        return Boolean(env.document.querySelector('#bubbleExerciseScreen, #retentionScreen, #recoveryScreen'));
-      };
-
-      const handleSelectTab = (targetTab) => {
-        if (targetTab === activeTab) return;
-        if (isSessionActive()) {
-          pendingTab = targetTab;
-          showExitModal = true;
-          return;
-        }
-        activeTab = targetTab;
-      };
-
-      // Step 1: User tries to switch to 'hub'
-      handleSelectTab('hub');
-      assert.strictEqual(activeTab, 'breathing', 'Active tab must not switch while session is running');
-      assert.strictEqual(showExitModal, true, 'Exit modal must open');
-      assert.strictEqual(pendingTab, 'hub', 'Pending destination must be recorded');
-      assert.strictEqual(keepAwakeActive, true, 'KeepAwake must remain active during prompt');
-
-      // Step 2: User cancels exit
-      showExitModal = false;
-      pendingTab = null;
-      assert.strictEqual(activeTab, 'breathing', 'User stays on breathing exercise');
-
-      // Step 3: User confirms exit on second attempt
-      handleSelectTab('hub');
-      const handleConfirmExit = () => {
-        showExitModal = false;
-        keepAwakeActive = false;
-        activeTab = pendingTab || 'hub';
-        pendingTab = null;
-      };
-      handleConfirmExit();
-
-      assert.strictEqual(activeTab, 'hub', 'Switches to hub upon confirmation');
-      assert.strictEqual(keepAwakeActive, false, 'KeepAwake deactivated after leaving exercise');
-    } finally {
-      env.cleanup();
-    }
-  });
-
-  it('T3.C2: Tab switching attempt while HydroCycle contrast shower is active prompts ExitConfirmModal', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const _activeTab = 'hydro';
-      let showExitModal = false;
-
-      // In Hydrocicle, ShowerScreen renders id="hydroExerciseScreen" and class="shower-screen"
-      const showerEl = env.document.createElement('div');
-      showerEl.id = 'hydroExerciseScreen';
-      showerEl.className = 'screen active';
-      env.root.appendChild(showerEl);
-
-      // Robust session detection covering both contract specifications
-      const isShowerActive = () => {
-        return Boolean(env.document.querySelector('.shower-screen, #hydroExerciseScreen.active, #hydroExerciseScreen'));
-      };
-
-      assert.strictEqual(isShowerActive(), true, 'Active shower session is detected');
-
-      // Attempt navigation
-      if (isShowerActive()) {
-        showExitModal = true;
-      }
-      assert.strictEqual(showExitModal, true, 'Exit modal triggered for active shower');
-    } finally {
-      env.cleanup();
-    }
-  });
-
-  it('T3.C3: Zoom scaling interacts harmoniously with squircle tokens and responsive layouts', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const applyZoomAndLayout = (zoomPercent, viewportWidth) => {
-        const scaleFactor = zoomPercent / 100;
-        const clampedScale = Math.min(2.2, Math.max(0.8, scaleFactor));
-        env.documentElement.style.setProperty('--ui-scale', scaleFactor.toString());
-        env.documentElement.style.setProperty('--ui-scale-clamped', clampedScale.toString());
-
-        const mode = viewportWidth < 768 ? 'mobile' : 'desktop';
-        return {
-          scaleFactor,
-          clampedScale,
-          mode,
-        };
-      };
-
-      // Test 1: Mobile at 150% zoom
-      const mobileResult = applyZoomAndLayout(150, 390);
-      assert.strictEqual(mobileResult.scaleFactor, 1.5);
-      assert.strictEqual(mobileResult.clampedScale, 1.5);
-      assert.strictEqual(mobileResult.mode, 'mobile');
-      assert.strictEqual(env.documentElement.style.getPropertyValue('--ui-scale'), '1.5');
-
-      // Test 2: Desktop at 80% zoom
-      const desktopResult = applyZoomAndLayout(80, 1920);
-      assert.strictEqual(desktopResult.scaleFactor, 0.8);
-      assert.strictEqual(desktopResult.clampedScale, 0.8);
-      assert.strictEqual(desktopResult.mode, 'desktop');
-    } finally {
-      env.cleanup();
-    }
-  });
-
   it('T3.C4: Bi-directional settings synchronization (theme and language) between Hub and sub-apps', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let currentLang = 'es';
-      let currentTheme = 'dark';
-      let zenSyncDispatched = false;
+    // Hub -> sub-apps (real code in src/App.tsx): a language or theme
+    // change writes the shared preference, rewrites BOTH vendored
+    // configs and broadcasts 'zen-sync'.
+    const appTsx = readProjectFile('src/App.tsx') || '';
+    assert.match(
+      appTsx,
+      /platformStorage\.setItem\('zen_language', lang\)/,
+      'Hub language change must persist the shared zen_language preference',
+    );
+    assert.match(
+      appTsx,
+      /bCfg\.language = lang;[\s\S]*?platformStorage\.setJson\('bubbleBreathingConfig', bCfg\)/,
+      'Hub language change must rewrite the Bubble-Breathing config',
+    );
+    assert.match(
+      appTsx,
+      /hCfg\.language = lang;[\s\S]*?platformStorage\.setJson\('hydrocicleConfig', hCfg\)/,
+      'Hub language change must rewrite the Hydrocicle config',
+    );
+    assert.match(
+      appTsx,
+      /bCfg\.theme = currentTheme;[\s\S]*?platformStorage\.setJson\('bubbleBreathingConfig', bCfg\)/,
+      'Hub theme change must rewrite the Bubble-Breathing config',
+    );
+    assert.match(
+      appTsx,
+      /window\.dispatchEvent\(new CustomEvent\('zen-sync'\)\)/,
+      'Hub settings changes must broadcast zen-sync to the sub-apps',
+    );
 
-      env.window.addEventListener('zen-sync', () => {
-        zenSyncDispatched = true;
-      });
+    // Sub-apps -> Hub: App.tsx listens for 'subapp-sync' and applies the
+    // reported language/theme; the vendored SettingsContext providers
+    // are the emitters (they dispatch the event with the new values).
+    assert.match(
+      appTsx,
+      /window\.addEventListener\('subapp-sync', handleSubappSync as EventListener\)/,
+      'Hub must listen for subapp-sync events',
+    );
+    assert.match(
+      appTsx,
+      /if \(e\.detail\?\.language\) \{\s*setCurrentLang\(normalizeLanguage\(e\.detail\.language\)\);/,
+      'Hub must apply a language reported over subapp-sync',
+    );
+    assert.match(
+      appTsx,
+      /if \(e\.detail\?\.theme\) \{\s*setCurrentTheme\(e\.detail\.theme\);/,
+      'Hub must apply a theme reported over subapp-sync',
+    );
 
-      // Simulating Hub settings change
-      const changeLanguage = (newLang) => {
-        currentLang = newLang;
-        env.localStorage.setItem('zen_language', newLang);
-
-        const bCfg = JSON.parse(env.localStorage.getItem('bubbleBreathingConfig') || '{}');
-        bCfg.language = newLang;
-        env.localStorage.setItem('bubbleBreathingConfig', JSON.stringify(bCfg));
-
-        const hCfg = JSON.parse(env.localStorage.getItem('hydrocicleConfig') || '{}');
-        hCfg.language = newLang;
-        env.localStorage.setItem('hydrocicleConfig', JSON.stringify(hCfg));
-
-        env.window.dispatchEvent(new env.window.CustomEvent('zen-sync'));
-      };
-
-      changeLanguage('en');
-
-      assert.strictEqual(currentLang, 'en');
-      assert.strictEqual(env.localStorage.getItem('zen_language'), 'en');
-      assert.strictEqual(JSON.parse(env.localStorage.getItem('bubbleBreathingConfig')).language, 'en');
-      assert.strictEqual(JSON.parse(env.localStorage.getItem('hydrocicleConfig')).language, 'en');
-      assert.strictEqual(zenSyncDispatched, true, 'zen-sync event was broadcast to sub-apps');
-
-      // Simulating sub-app sync event back to Hub
-      env.window.addEventListener('subapp-sync', (e) => {
-        if (e.detail?.theme) currentTheme = e.detail.theme;
-        if (e.detail?.language) currentLang = e.detail.language;
-      });
-
-      env.window.dispatchEvent(
-        new env.window.CustomEvent('subapp-sync', {
-          detail: { theme: 'light', language: 'fr' },
-        }),
-      );
-
-      assert.strictEqual(currentTheme, 'light');
-      assert.strictEqual(currentLang, 'fr');
-    } finally {
-      env.cleanup();
-    }
+    const bubbleSettings = readProjectFile('Bubble-Breathing/src/contexts/SettingsContext.tsx') || '';
+    assert.match(
+      bubbleSettings,
+      /new CustomEvent\('subapp-sync', \{ detail: \{ language: next\.language \} \}\)/,
+      'Bubble SettingsContext must report language changes over subapp-sync',
+    );
+    assert.match(
+      bubbleSettings,
+      /new CustomEvent\('subapp-sync', \{ detail: \{ theme: updates\.theme \} \}\)/,
+      'Bubble SettingsContext must report theme changes over subapp-sync',
+    );
   });
 
   it('T3.C5: Android back button handler intercepts active exercise session and keeps KeepAwake engaged', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let activeTab = 'breathing';
-      let showExitModal = false;
-      const isSessionActive = true;
-      let appExited = false;
+    // The real handler is the registerBackButtonHandler callback in
+    // src/App.tsx. Its decision table: modal open -> close it and
+    // consume the press; session active on a non-hub tab -> record the
+    // pending tab, pause over the bus, raise the exit modal, consume;
+    // plain non-hub tab -> go hub, consume; hub root -> return false so
+    // the native exit proceeds. KeepAwake is only released on a
+    // confirmed exit (handleConfirmExit), never by the back handler.
+    const appTsx = readProjectFile('src/App.tsx') || '';
 
-      // Simulated back button listener logic from nativeService.ts & App.tsx
-      const handleBackButton = () => {
-        if (showExitModal) {
-          showExitModal = false;
-          return true; // handled, closed modal
-        }
-
-        if (activeTab !== 'hub') {
-          if (isSessionActive) {
-            showExitModal = true;
-            return true; // handled, intercepted exit
-          }
-          activeTab = 'hub';
-          return true;
-        }
-
-        appExited = true;
-        return false; // Exit app
-      };
-
-      // Press back while session is running
-      const handled = handleBackButton();
-      assert.strictEqual(handled, true, 'Back button was intercepted');
-      assert.strictEqual(showExitModal, true, 'Exit confirmation modal was raised');
-      assert.strictEqual(activeTab, 'breathing', 'User is still in breathing session');
-      assert.strictEqual(appExited, false, 'App did not exit');
-
-      // Second press back closes the modal
-      const handledSecond = handleBackButton();
-      assert.strictEqual(handledSecond, true);
-      assert.strictEqual(showExitModal, false, 'Modal dismissed');
-    } finally {
-      env.cleanup();
-    }
+    assert.match(appTsx, /registerBackButtonHandler\(\(\) => \{/, 'App.tsx must register the hardware back handler');
+    assert.match(
+      appTsx,
+      /if \(showExitModal\) \{\s*setShowExitModal\(false\);\s*return true;/,
+      'Back with the exit modal open must close the modal and consume the press',
+    );
+    assert.match(
+      appTsx,
+      /if \(isSessionActive\(\)\) \{\s*pendingTabRef\.current = 'hub';[\s\S]*?setShowExitModal\(true\);\s*return true;/,
+      'Back during an active session must raise the exit modal (and keep the session, and KeepAwake, alive)',
+    );
+    assert.match(
+      appTsx,
+      /\/\/ Root tab: return false to allow native app exit\.\s*return false;/,
+      'Back on the hub root must return false so the native app exit proceeds',
+    );
+    assert.match(
+      appTsx,
+      /const handleConfirmExit = useCallback\(\(\) => \{\s*setShowExitModal\(false\);\s*disableKeepAwake\(\);/,
+      'KeepAwake must be released on confirmed exit, not by the back handler itself',
+    );
   });
 
   it('T3.C6: Multi-window storage events synchronize streak and checklist metrics dynamically', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let habitChecked = false;
+    // The real refresh path is useZenStats: it recomputes the dashboard
+    // metrics (streak, checklist, recent activity) from the unified
+    // store and re-runs that computation on every cross-context signal —
+    // 'storage' (other windows), 'zen-sync', 'zen-store-update' and
+    // 'subapp-sync' — removing all four listeners on cleanup.
+    const stats = readProjectFile('src/hooks/useZenStats.ts') || '';
+    assert.ok(stats.length > 0, 'src/hooks/useZenStats.ts must exist');
 
-      // Listen for simulated storage event from another window
-      env.window.addEventListener('storage', (e) => {
-        const eventKey = e.key || e.detail?.key;
-        if (eventKey === 'bubbleBreathingHistory' || eventKey === 'hydrocicleHistory') {
-          habitChecked = true;
-        }
-      });
-
-      // External write
-      env.localStorage.setItem('bubbleBreathingHistory', JSON.stringify([{ date: Date.now() }]));
-      const storageEvent = new env.window.CustomEvent('storage', {
-        detail: { key: 'bubbleBreathingHistory' },
-      });
-      storageEvent.key = 'bubbleBreathingHistory';
-      env.window.dispatchEvent(storageEvent);
-
-      assert.strictEqual(habitChecked, true, 'Storage event triggered refresh of dashboard habit metrics');
-    } finally {
-      env.cleanup();
+    for (const eventName of ['storage', 'zen-sync', 'zen-store-update', 'subapp-sync']) {
+      assert.match(
+        stats,
+        new RegExp(`window\\.addEventListener\\('${eventName}', loadStats\\)`),
+        `useZenStats must refresh on '${eventName}' events`,
+      );
+      assert.match(
+        stats,
+        new RegExp(`window\\.removeEventListener\\('${eventName}', loadStats\\)`),
+        `useZenStats must remove its '${eventName}' listener on cleanup`,
+      );
     }
+    assert.match(stats, /loadWimHofStore\(\)/, 'useZenStats must recompute from the unified store (loadWimHofStore)');
   });
 });

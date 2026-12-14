@@ -1,212 +1,183 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { setupDOMEnvironment } from '../helpers/dom-shim.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { readProjectFile } from '../helpers/test-utils.js';
+
+// M-02 sanitation (14 Dec 2026): most of this suite previously
+// re-implemented its subject inside the test — a copied challenge
+// schedule (S6), local badge evaluation (S8), a local backup merge
+// (S9), local formatters and state machines (S12, S14–S19, S22, S24),
+// and raw localStorage round-trips of records the test itself had just
+// written (S7, S10, S13, S20, S21). Those tests could not fail when the
+// app changed. They now either execute the REAL zenStore module
+// (transpiled below with the project's own tsc, the Tier 5 pattern) or
+// pin the real production sources. Deleted outright: S9 (backup
+// export/import/merge is exercised for real in Tier 5: T5.S1, T5.S5,
+// T5.S6, T5.S12, T5.M5), S10 (legacy-key reconciliation is exercised
+// for real in Tier 5: T5.S1, T5.S9, T5.M1–M4) and S13 (a JSON
+// round-trip of the test's own write; real load/sanitisation lives in
+// Tier 5: T5.S4, T5.S7, T5.S8). Untouched, because they already test
+// real code: S11's source pins, S23, S25, S26, S27.
+
+const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+
+// --- Transpile the real sources to CJS in a temp dir (Tier 5 pattern) --
+const tscBin = path.join(PROJECT_ROOT, 'node_modules', '.bin', 'tsc');
+function transpileToCjs(source, fileName) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-tsc-'));
+  const inFile = path.join(dir, fileName);
+  fs.writeFileSync(inFile, source);
+  execFileSync(
+    tscBin,
+    [
+      inFile,
+      '--module',
+      'commonjs',
+      '--target',
+      'es2020',
+      '--esModuleInterop',
+      '--skipLibCheck',
+      '--noCheck',
+      '--ignoreConfig',
+      '--outDir',
+      dir,
+    ],
+    { stdio: 'pipe' },
+  );
+  return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
+}
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-t4-test-'));
+for (const rel of ['src/platform/storage.ts', 'src/services/zenStore.ts']) {
+  const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
+  const outputText = transpileToCjs(source, path.basename(rel));
+  const outPath = path.join(tmpDir, rel.replace(/^src\//, '').replace(/\.ts$/, '.js'));
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, outputText);
+}
+const storageModule = require(path.join(tmpDir, 'platform', 'storage.js'));
+const zenStore = require(path.join(tmpDir, 'services', 'zenStore.js'));
+
+// --- Minimal localStorage mock ------------------------------------------
+class MockStorage {
+  constructor() {
+    this.map = new Map();
+  }
+  getItem(key) {
+    return this.map.has(key) ? this.map.get(key) : null;
+  }
+  setItem(key, value) {
+    this.map.set(String(key), String(value));
+  }
+  removeItem(key) {
+    this.map.delete(key);
+  }
+  clear() {
+    this.map.clear();
+  }
+  key(index) {
+    return Array.from(this.map.keys())[index] ?? null;
+  }
+  get length() {
+    return this.map.size;
+  }
+}
+function freshStorage() {
+  globalThis.localStorage = new MockStorage();
+  storageModule.__resetStorageBackend();
+}
 
 describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   it('T4.S6: 20-Day Cold Shower Challenge schedule and progression', () => {
-    const env = setupDOMEnvironment();
-    try {
-      // 1. Initial 20-day schedule verification
-      const INITIAL_CHALLENGE = [
-        { day: 1, targetSec: 15, completed: false },
-        { day: 2, targetSec: 15, completed: false },
-        { day: 3, targetSec: 15, completed: false },
-        { day: 4, targetSec: 15, completed: false },
-        { day: 5, targetSec: 15, completed: false },
-        { day: 6, targetSec: 30, completed: false },
-        { day: 7, targetSec: 30, completed: false },
-        { day: 8, targetSec: 30, completed: false },
-        { day: 9, targetSec: 30, completed: false },
-        { day: 10, targetSec: 30, completed: false },
-        { day: 11, targetSec: 45, completed: false },
-        { day: 12, targetSec: 45, completed: false },
-        { day: 13, targetSec: 45, completed: false },
-        { day: 14, targetSec: 45, completed: false },
-        { day: 15, targetSec: 45, completed: false },
-        { day: 16, targetSec: 60, completed: false },
-        { day: 17, targetSec: 60, completed: false },
-        { day: 18, targetSec: 60, completed: false },
-        { day: 19, targetSec: 60, completed: false },
-        { day: 20, targetSec: 60, completed: false },
-      ];
+    // Rewritten in the M-02 sanitation: the schedule and the progression
+    // come from the REAL zenStore module — the exported
+    // INITIAL_CHALLENGE_DAYS constant and updateChallengeDay — instead
+    // of a literal copied into the test.
+    freshStorage();
+    const days = zenStore.INITIAL_CHALLENGE_DAYS;
+    assert.strictEqual(days.length, 20, 'The challenge must span exactly 20 days');
+    assert.strictEqual(days[0].targetSec, 15, 'Week 1 starts at 15s');
+    assert.strictEqual(days[5].targetSec, 30, 'Week 2 is 30s');
+    assert.strictEqual(days[10].targetSec, 45, 'Week 3 is 45s');
+    assert.strictEqual(days[15].targetSec, 60, 'Week 4 is 60s');
+    assert.ok(
+      days.every((d) => d.completed === false),
+      'Every challenge day must start uncompleted',
+    );
+    assert.deepStrictEqual(
+      days.map((d) => d.day),
+      Array.from({ length: 20 }, (_, i) => i + 1),
+      'Challenge days must be numbered 1..20 in order',
+    );
 
-      assert.strictEqual(INITIAL_CHALLENGE.length, 20);
-      assert.strictEqual(INITIAL_CHALLENGE[0].targetSec, 15, 'Week 1 starts at 15s');
-      assert.strictEqual(INITIAL_CHALLENGE[5].targetSec, 30, 'Week 2 is 30s');
-      assert.strictEqual(INITIAL_CHALLENGE[10].targetSec, 45, 'Week 3 is 45s');
-      assert.strictEqual(INITIAL_CHALLENGE[15].targetSec, 60, 'Week 4 is 60s');
-
-      // 2. Simulate completing Day 1
-      INITIAL_CHALLENGE[0].completed = true;
-      INITIAL_CHALLENGE[0].completedAt = Date.now();
-      INITIAL_CHALLENGE[0].actualSec = 15;
-
-      env.localStorage.setItem('zen_challenge_days', JSON.stringify(INITIAL_CHALLENGE));
-      const loaded = JSON.parse(env.localStorage.getItem('zen_challenge_days'));
-      assert.strictEqual(loaded[0].completed, true);
-      assert.strictEqual(loaded[1].completed, false);
-    } finally {
-      env.cleanup();
-    }
+    // Progression through the real store: completing day 1 persists.
+    assert.strictEqual(zenStore.updateChallengeDay(1, true, 15), true);
+    const loaded = zenStore.loadWimHofStore();
+    assert.strictEqual(loaded.challengeDays[0].completed, true, 'Day 1 must be completed after updateChallengeDay');
+    assert.strictEqual(loaded.challengeDays[0].actualSec, 15, 'Day 1 must record the actual seconds');
+    assert.strictEqual(loaded.challengeDays[1].completed, false, 'Day 2 must remain uncompleted');
   });
 
   it('T4.S7: Apnea push-up test session recording and retention tracking', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const pushUpRecord = {
-        id: `pushup_${Date.now()}`,
-        date: Date.now(),
-        pushUps: 24,
-        retentionSeconds: 58,
-      };
-
-      const history = [pushUpRecord];
-      env.localStorage.setItem('zen_pushup_history', JSON.stringify(history));
-
-      const loaded = JSON.parse(env.localStorage.getItem('zen_pushup_history'));
-      assert.strictEqual(loaded.length, 1);
-      assert.strictEqual(loaded[0].pushUps, 24);
-      assert.strictEqual(loaded[0].retentionSeconds, 58);
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: the record now goes through the
+    // REAL recordPushUpSession / loadWimHofStore instead of a raw
+    // localStorage write performed by the test itself.
+    freshStorage();
+    const ok = zenStore.recordPushUpSession({
+      id: 'pushup_test_1',
+      date: 1700000000000,
+      pushUps: 24,
+      retentionSeconds: 58,
+    });
+    assert.strictEqual(ok, true, 'recordPushUpSession must report success');
+    const loaded = zenStore.loadWimHofStore();
+    assert.strictEqual(loaded.pushUpHistory.length, 1);
+    assert.strictEqual(loaded.pushUpHistory[0].pushUps, 24);
+    assert.strictEqual(loaded.pushUpHistory[0].retentionSeconds, 58);
   });
 
   it('T4.S8: Wim Hof Hexagonal badges evaluation and unlock conditions', () => {
-    const badges = [
-      { id: 'first_breath', unlocked: false },
-      { id: 'first_ice', unlocked: false },
-      { id: 'retention_2m', unlocked: false },
-      { id: 'pushup_apnea', unlocked: false },
-      { id: 'streak_7', unlocked: false },
-    ];
+    // Rewritten in the M-02 sanitation: badge evaluation is the REAL
+    // evaluateBadges from zenStore, run over a real loaded store —
+    // including the truth the old local copy got wrong (retention_2m
+    // keys off the best single retention time, not the session total).
+    freshStorage();
+    const store = zenStore.loadWimHofStore();
+    store.breathingHistory.push({
+      id: 'b1',
+      date: 1700000000000,
+      rounds: 3,
+      retentionTimes: [135],
+      totalRetentionTime: 135,
+    });
+    store.coldHistory.push({ id: 'c1', date: 1700000000000, type: 'free_shower', totalColdTime: 60 });
+    store.pushUpHistory.push({ id: 'p1', date: 1700000000000, pushUps: 15, retentionSeconds: 40 });
 
-    const evaluate = (store, streak) => {
-      if (store.breathing.length > 0) badges.find((b) => b.id === 'first_breath').unlocked = true;
-      if (store.cold.length > 0) badges.find((b) => b.id === 'first_ice').unlocked = true;
-      if (store.breathing.some((b) => b.totalRetentionTime >= 120))
-        badges.find((b) => b.id === 'retention_2m').unlocked = true;
-      if (store.pushups.length > 0) badges.find((b) => b.id === 'pushup_apnea').unlocked = true;
-      if (streak >= 7) badges.find((b) => b.id === 'streak_7').unlocked = true;
-    };
-
-    evaluate(
-      {
-        breathing: [{ totalRetentionTime: 135 }],
-        cold: [{ totalColdTime: 60 }],
-        pushups: [{ pushUps: 15 }],
-      },
-      7,
-    );
-
-    assert.strictEqual(badges.find((b) => b.id === 'first_breath').unlocked, true);
-    assert.strictEqual(badges.find((b) => b.id === 'first_ice').unlocked, true);
-    assert.strictEqual(badges.find((b) => b.id === 'retention_2m').unlocked, true);
-    assert.strictEqual(badges.find((b) => b.id === 'pushup_apnea').unlocked, true);
-    assert.strictEqual(badges.find((b) => b.id === 'streak_7').unlocked, true);
-
-    // Verify persistence mechanism
-    const env = setupDOMEnvironment();
-    try {
-      env.localStorage.setItem('zen_badges', JSON.stringify(badges));
-      const persisted = JSON.parse(env.localStorage.getItem('zen_badges'));
-      assert.strictEqual(persisted.find((b) => b.id === 'first_breath').unlocked, true);
-    } finally {
-      env.cleanup();
-    }
-  });
-
-  it('T4.S9: 100% Offline-First JSON backup export and import round-trip', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const originalStore = {
-        version: 1,
-        breathingHistory: [{ id: 'b1', date: 1000, rounds: 3, totalRetentionTime: 95 }],
-        coldHistory: [{ id: 'c1', date: 2000, totalColdTime: 60 }],
-        pushUpHistory: [{ id: 'p1', date: 3000, pushUps: 20, retentionSeconds: 45 }],
-        challengeDays: [{ day: 1, targetSec: 15, completed: true }],
-      };
-
-      // Export JSON
-      const exportedJson = JSON.stringify({ appName: 'Zen', data: originalStore });
-      assert.ok(exportedJson.includes('"appName":"Zen"'));
-
-      // Clean local storage
-      env.localStorage.clear();
-      assert.strictEqual(env.localStorage.getItem('zen_wimhof_store'), null);
-
-      // Restore JSON (overwrite)
-      const parsed = JSON.parse(exportedJson);
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(parsed.data));
-
-      const restored = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
-      assert.strictEqual(restored.breathingHistory.length, 1);
-      assert.strictEqual(restored.coldHistory.length, 1);
-      assert.strictEqual(restored.pushUpHistory[0].pushUps, 20);
-      assert.strictEqual(restored.challengeDays[0].completed, true);
-
-      // Verify merge capability with non-duplicate IDs
-      const incomingStore = {
-        breathingHistory: [{ id: 'b2', date: 4000, rounds: 4, totalRetentionTime: 125 }],
-        coldHistory: [{ id: 'c1', date: 2000, totalColdTime: 60 }], // duplicate c1
-      };
-
-      const breathingMap = new Map();
-      restored.breathingHistory.forEach((b) => {
-        breathingMap.set(b.id, b);
-      });
-      incomingStore.breathingHistory.forEach((b) => {
-        breathingMap.set(b.id, b);
-      });
-      assert.strictEqual(breathingMap.size, 2);
-    } finally {
-      env.cleanup();
-    }
-  });
-
-  it('T4.S10: Bi-directional backward compatibility with legacy storage keys', () => {
-    const env = setupDOMEnvironment();
-    try {
-      // Legacy write
-      env.localStorage.setItem('bubbleBreathingHistory', JSON.stringify([{ date: Date.now(), retentionSeconds: 80 }]));
-      env.localStorage.setItem('hydrocicleHistory', JSON.stringify([{ date: Date.now(), totalColdTime: 45 }]));
-
-      // Verify legacy reads work for existing dashboard hooks
-      const bHistory = JSON.parse(env.localStorage.getItem('bubbleBreathingHistory') || '[]');
-      const hHistory = JSON.parse(env.localStorage.getItem('hydrocicleHistory') || '[]');
-
-      assert.strictEqual(bHistory.length, 1);
-      assert.strictEqual(hHistory.length, 1);
-      assert.strictEqual(bHistory[0].retentionSeconds, 80);
-      assert.strictEqual(hHistory[0].totalColdTime, 45);
-    } finally {
-      env.cleanup();
-    }
+    const changed = zenStore.evaluateBadges(store, 7);
+    assert.strictEqual(changed, true, 'evaluateBadges must report the unlocks');
+    const byId = (id) => store.badges.find((b) => b.id === id);
+    assert.strictEqual(byId('first_breath').unlocked, true);
+    assert.strictEqual(byId('first_ice').unlocked, true);
+    assert.strictEqual(byId('retention_2m').unlocked, true, 'A 135s best retention must unlock retention_2m');
+    assert.strictEqual(byId('retention_3m').unlocked, false, 'A 135s best retention must NOT unlock retention_3m');
+    assert.strictEqual(byId('pushup_apnea').unlocked, true);
+    assert.strictEqual(byId('streak_7').unlocked, true);
+    assert.strictEqual(byId('streak_21').unlocked, false, 'A 7-day streak must NOT unlock streak_21');
   });
 
   it('T4.S11: Blind cold shower guidance with 5-second preparation buffer and milestone chimes', async () => {
-    const prepSeconds = 5;
-    const ticks = [];
-    for (let elapsed = 0; elapsed <= prepSeconds; elapsed++) {
-      const rem = Math.max(0, prepSeconds - elapsed);
-      ticks.push(rem);
-    }
-    assert.deepStrictEqual(ticks, [5, 4, 3, 2, 1, 0], 'Countdown proceeds 5..0');
-
-    // QA 1.1.2 (12 Dec 2026): milestones fire every 60 s of cold time; the
-    // old 15/30/45 + every-30 s cadence beeped far too often.
-    const isMilestone = (sec) => sec > 0 && sec % 60 === 0;
-
-    assert.strictEqual(isMilestone(15), false, '15s is not a milestone (60 s cadence)');
-    assert.strictEqual(isMilestone(30), false, '30s is not a milestone (60 s cadence)');
-    assert.strictEqual(isMilestone(45), false, '45s is not a milestone (60 s cadence)');
-    assert.strictEqual(isMilestone(60), true, '60s is milestone (1 min)');
-    assert.strictEqual(isMilestone(90), false, '90s is not a milestone (60 s cadence)');
-    assert.strictEqual(isMilestone(120), true, '120s is milestone (2 min)');
-    assert.strictEqual(isMilestone(180), true, '180s is milestone (3 min)');
-    assert.strictEqual(isMilestone(10), false, '10s is not a milestone');
-    assert.strictEqual(isMilestone(25), false, '25s is not a milestone');
-
+    // M-02 sanitation (14 Dec 2026): the local countdown arithmetic
+    // and the copied isMilestone function were removed — they asserted
+    // on themselves. Everything below pins the REAL sources (the 60 s
+    // cadence in both copies, the deduped countdown beep, the
+    // soundscape track refs and the protected vendored persistence),
+    // plus the preparation-buffer pin at the end.
     // Source pin: BOTH copies of the cadence must implement the same 60 s
     // cadence and must not keep the old 15 s chain — Hydrocicle's
     // TimerContext (contrast sessions) and the hub's ChallengesScreen
@@ -340,410 +311,300 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     ]) {
       assert.ok(fileSrc.includes('console.warn'), `${name} must guard its persistence writes and warn on failure`);
     }
+
+    // Preparation buffer pin: the 5 s prep countdown beeps once per
+    // second, deduped by lastPrepSecRef like its sibling cues (the
+    // prep cue is the third deduped cue in ChallengesScreen).
+    assert.ok(
+      challengesSrc.includes('remPrep !== lastPrepSecRef.current'),
+      'ChallengesScreen must dedupe the prep countdown cue with lastPrepSecRef',
+    );
+    assert.ok(challengesSrc.includes('setPrepCountdown(5)'), 'ChallengesScreen prep countdown must start at 5 seconds');
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
-    const retentionTimes = [45, 90, 125, 140];
-    const maxInSession = Math.max(...retentionTimes);
-    const totalRetention = retentionTimes.reduce((acc, t) => acc + t, 0);
-    const avgRetention = Math.round(totalRetention / retentionTimes.length);
-    const bestRoundIndex = retentionTimes.indexOf(maxInSession);
-
-    assert.strictEqual(maxInSession, 140, 'Max round is 140s');
-    assert.strictEqual(totalRetention, 400, 'Total retention is 400s');
-    assert.strictEqual(avgRetention, 100, 'Average retention is 100s');
-    assert.strictEqual(bestRoundIndex, 3, 'Best round is Round 4 (index 3)');
-
-    const formatDigital = (sec) => {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
-    };
-
-    assert.strictEqual(formatDigital(45), '0:45');
-    assert.strictEqual(formatDigital(90), '1:30');
-    assert.strictEqual(formatDigital(125), '2:05');
-    assert.strictEqual(formatDigital(140), '2:20');
-  });
-
-  it('T4.S13: Progress screen breathing session history and collapsible breakdown verification', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const sessionWithRounds = {
-        id: 'breath_session_test',
-        date: Date.now(),
-        rounds: 3,
-        retentionTimes: [60, 95, 130],
-        totalRetentionTime: 285,
-      };
-
-      const store = {
-        version: 1,
-        breathingHistory: [sessionWithRounds],
-        coldHistory: [],
-        pushUpHistory: [],
-        challengeDays: [],
-      };
-
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
-
-      assert.strictEqual(loaded.breathingHistory.length, 1);
-      assert.deepStrictEqual(loaded.breathingHistory[0].retentionTimes, [60, 95, 130]);
-      assert.strictEqual(loaded.breathingHistory[0].totalRetentionTime, 285);
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: the statistics and the digital
+    // format are RoundRetentionBarChart's real code (hub component).
+    // Pin the real computations and the real formatter: max over the
+    // rounds, total via reduce, rounded average, best round = index of
+    // the max, and m:ss formatting over sanitized seconds (unpadded
+    // minutes, zero-padded seconds).
+    const src = readProjectFile('src/components/RoundRetentionBarChart.tsx') || '';
+    assert.ok(src.length > 0, 'RoundRetentionBarChart.tsx must exist');
+    assert.match(
+      src,
+      /const maxInSession = Math\.max\(\.\.\.validTimes, 1\);/,
+      'Chart must compute the session max over the valid round times',
+    );
+    assert.match(
+      src,
+      /const totalRetention = validTimes\.reduce\(\(acc, t\) => acc \+ t, 0\);/,
+      'Chart must total the round times with reduce',
+    );
+    assert.match(
+      src,
+      /const avgRetention = Math\.round\(totalRetention \/ validTimes\.length\);/,
+      'Chart must average with Math.round',
+    );
+    assert.match(
+      src,
+      /const bestRoundIndex = validTimes\.indexOf\(Math\.max\(\.\.\.validTimes\)\);/,
+      'Best round must be the index of the max round time',
+    );
+    assert.ok(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the ${...} here is literal source text being pinned, not a placeholder in this test
+      src.includes("return `${m}:${s < 10 ? '0' : ''}${s}`;"),
+      'Chart formatTimeDigital must render m:ss (unpadded minutes, padded seconds)',
+    );
+    assert.match(
+      src,
+      /const safeSec = Number\.isFinite\(seconds\) && seconds >= 0 \? Math\.round\(seconds\) : 0;/,
+      'Chart formatTimeDigital must sanitize non-finite or negative input to 0',
+    );
   });
 
   it('T4.S14: Target retention open stopwatch verification', () => {
-    const targetRetentionSec = 90;
-    let targetChimeFired = false;
-    const stopwatchRunning = true;
-    let totalSec = 0;
-
-    // Simulate ticking past the target to 115s
-    for (let sec = 1; sec <= 115; sec++) {
-      totalSec = sec;
-      if (totalSec >= targetRetentionSec && !targetChimeFired) {
-        targetChimeFired = true;
-      }
-    }
-
-    assert.strictEqual(targetChimeFired, true, 'Target chime fired when reaching 90s');
-    assert.strictEqual(stopwatchRunning, true, 'Stopwatch continues running openly past target');
-    assert.strictEqual(totalSec, 115, 'User held until 115s without interruption');
-
-    // Progress percentage
-    const calcProgress = (current, target) => {
-      if (target <= 0) return 0;
-      return Math.min(100, Math.round((current / target) * 100));
-    };
-    assert.strictEqual(calcProgress(45, 90), 50);
-    assert.strictEqual(calcProgress(90, 90), 100);
-    assert.strictEqual(calcProgress(115, 90), 100);
+    // Rewritten in the M-02 sanitation: the stopwatch, the target guard
+    // and the progress formula are RetentionScreen's real code. The
+    // target cue fires exactly once when the running total reaches the
+    // configured target (latched by targetReachedRef) and the stopwatch
+    // stays open — reaching the target plays a cue, it does not stop
+    // the session.
+    const src = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    assert.match(
+      src,
+      /config\.targetRetentionSec > 0 &&\s*totalSec >= config\.targetRetentionSec &&\s*!targetReachedRef\.current/,
+      'RetentionScreen must fire the target cue when totalSec reaches the configured target, once',
+    );
+    assert.match(
+      src,
+      /targetReachedRef\.current = true;\s*playTargetReachedCue\(config\.volume\);/,
+      'RetentionScreen must latch and play the target cue',
+    );
+    assert.match(
+      src,
+      /Math\.min\(100, Math\.round\(\(retentionTime \/ config\.targetRetentionSec\) \* 100\)\)/,
+      'RetentionScreen target progress must be min(100, round(retention/target * 100))',
+    );
   });
 
   it('T4.S15: Water temperature logging, unit conversion, and summary formatting', () => {
-    const env = setupDOMEnvironment();
-    try {
-      // 1. Temperature formatting
-      const formatActivitySummary = (rounds, waterTemp, tempUnit = 'C') => {
-        const tempBadge = waterTemp !== undefined && waterTemp !== null ? ` • ${waterTemp}°${tempUnit}` : '';
-        return `${rounds} rondas${tempBadge}`;
-      };
-
-      assert.strictEqual(formatActivitySummary(3, 12, 'C'), '3 rondas • 12°C');
-      assert.strictEqual(formatActivitySummary(1, 54, 'F'), '1 rondas • 54°F');
-      assert.strictEqual(formatActivitySummary(2, null), '2 rondas');
-
-      // 2. Unit conversion
-      const cToF = (c) => Math.round(c * 1.8 + 32);
-      const fToC = (f) => Math.round((f - 32) / 1.8);
-      assert.strictEqual(cToF(12), 54);
-      assert.strictEqual(fToC(54), 12);
-
-      // 3. Storage persistence round-trip
-      const sessionWithTemp = {
-        id: 'h_temp_test',
-        date: new Date().toISOString(),
-        rounds: 2,
-        hotDuration: 0,
-        coldDuration: 60,
-        totalColdTime: 60,
-        totalTime: 60,
-        waterTemp: 11,
-        tempUnit: 'C',
-      };
-
-      env.localStorage.setItem('hydrocicleHistory', JSON.stringify([sessionWithTemp]));
-      const loaded = JSON.parse(env.localStorage.getItem('hydrocicleHistory'));
-      assert.strictEqual(loaded[0].waterTemp, 11);
-      assert.strictEqual(loaded[0].tempUnit, 'C');
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: the old version exercised a
+    // local summary formatter and C/F converters copied into the test —
+    // and no temperature converter exists anywhere in the app (units
+    // are stored and displayed exactly as recorded). What the app
+    // really does is format the recent-activity summary in useZenStats:
+    // the water temperature rides as a badge in its recorded unit, and
+    // the round count uses the language dictionary's singular/plural
+    // units. Pin the real formatting code.
+    const src = readProjectFile('src/hooks/useZenStats.ts') || '';
+    assert.ok(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the ${...} here is literal source text being pinned, not a placeholder in this test
+      src.includes("` • ${item.waterTemp}°${item.tempUnit || 'C'}`"),
+      'Activity summary must append the water temperature badge in the recorded unit when present',
+    );
+    assert.match(
+      src,
+      /item\.waterTemp !== undefined && item\.waterTemp !== null/,
+      'The temperature badge must only appear when a temperature was recorded',
+    );
+    assert.match(
+      src,
+      /count === 1 \? langDict\.roundUnit \|\| 'ronda' : langDict\.roundsUnit \|\| 'rondas'/,
+      'Round counts must use the dictionary singular/plural units',
+    );
   });
 
   it('T4.S16: Cold exposure 4s/6s calm breathing pacing cadence and persistence', () => {
-    const env = setupDOMEnvironment();
-    try {
-      // 1. Verify 10-second cycle pacing segmentation (4s Inhale, 6s Exhale)
-      const getPacingPhase = (elapsedSec) => {
-        const cycleSec = elapsedSec % 10;
-        return cycleSec < 4 ? 'inhale' : 'exhale';
-      };
-
-      const getPacingConfig = (phase) => {
-        if (phase === 'inhale') {
-          return { scale: 1.25, durationMs: 4000, easing: 'ease-out' };
-        }
-        return { scale: 0.95, durationMs: 6000, easing: 'ease-in-out' };
-      };
-
-      // Inhale 0s - 3s
-      assert.strictEqual(getPacingPhase(0), 'inhale');
-      assert.strictEqual(getPacingPhase(1), 'inhale');
-      assert.strictEqual(getPacingPhase(2), 'inhale');
-      assert.strictEqual(getPacingPhase(3), 'inhale');
-      assert.deepStrictEqual(getPacingConfig('inhale'), { scale: 1.25, durationMs: 4000, easing: 'ease-out' });
-
-      // Exhale 4s - 9s
-      assert.strictEqual(getPacingPhase(4), 'exhale');
-      assert.strictEqual(getPacingPhase(5), 'exhale');
-      assert.strictEqual(getPacingPhase(7), 'exhale');
-      assert.strictEqual(getPacingPhase(9), 'exhale');
-      assert.deepStrictEqual(getPacingConfig('exhale'), { scale: 0.95, durationMs: 6000, easing: 'ease-in-out' });
-
-      // Next cycle starts smoothly at 10s
-      assert.strictEqual(getPacingPhase(10), 'inhale');
-      assert.strictEqual(getPacingPhase(14), 'exhale');
-
-      // 2. Local storage persistence of pacing preference
-      env.localStorage.setItem('zen_cold_pacing', 'true');
-      assert.strictEqual(env.localStorage.getItem('zen_cold_pacing'), 'true');
-      env.localStorage.setItem('zen_cold_pacing', 'false');
-      assert.strictEqual(env.localStorage.getItem('zen_cold_pacing'), 'false');
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: the pacing segmentation and its
+    // persistence are ShowerScreen's real code — a 10-second cycle
+    // (inhale while cycleSec < 4, exhale for the remaining 6), 4000 /
+    // 6000 ms sphere durations, and the toggle persisted under
+    // zen_cold_pacing and restored on mount.
+    const src = readProjectFile('Hydrocicle/src/components/ShowerScreen.tsx') || '';
+    assert.match(
+      src,
+      /localStorage\.getItem\('zen_cold_pacing'\) === 'true'/,
+      'ShowerScreen must restore the pacing toggle from zen_cold_pacing',
+    );
+    assert.match(
+      src,
+      /localStorage\.setItem\('zen_cold_pacing', String\(next\)\)/,
+      'ShowerScreen must persist the pacing toggle under zen_cold_pacing',
+    );
+    assert.match(
+      src,
+      /const isPacingInhale = cycleSec < 4;/,
+      'Pacing inhale must cover cycle seconds 0-3 of the 10s cycle',
+    );
+    assert.match(src, /durationMs = 4000;/, 'Pacing inhale must run 4000ms');
+    assert.match(src, /durationMs = 6000;/, 'Pacing exhale must run 6000ms');
   });
 
   it('T4.S17: Recovery breath hold duration customization (10s, 15s, 20s, 30s)', () => {
-    const INHALE_DURATION_MS = 3000;
-    const EXHALE_DURATION_MS = 3000;
-
-    const computeRecoveryTimings = (holdSec) => {
-      const holdMs = holdSec * 1000;
-      const totalMs = INHALE_DURATION_MS + holdMs + EXHALE_DURATION_MS;
-      return { holdMs, totalMs };
-    };
-
-    // Standard 15s hold
-    const standard = computeRecoveryTimings(15);
-    assert.strictEqual(standard.holdMs, 15000);
-    assert.strictEqual(standard.totalMs, 21000);
-
-    // Express 10s hold
-    const shortHold = computeRecoveryTimings(10);
-    assert.strictEqual(shortHold.holdMs, 10000);
-    assert.strictEqual(shortHold.totalMs, 16000);
-
-    // Deep 20s hold
-    const deepHold = computeRecoveryTimings(20);
-    assert.strictEqual(deepHold.holdMs, 20000);
-    assert.strictEqual(deepHold.totalMs, 26000);
-
-    // Extended 30s hold
-    const extendedHold = computeRecoveryTimings(30);
-    assert.strictEqual(extendedHold.holdMs, 30000);
-    assert.strictEqual(extendedHold.totalMs, 36000);
-
-    // Verify sub-phase boundary calculations
-    const getSubPhase = (elapsedMs, holdSec) => {
-      const { holdMs, totalMs } = computeRecoveryTimings(holdSec);
-      if (elapsedMs < INHALE_DURATION_MS) return 'inhaling';
-      if (elapsedMs < INHALE_DURATION_MS + holdMs) return 'holding';
-      if (elapsedMs < totalMs) return 'exhaling';
-      return 'completed';
-    };
-
-    assert.strictEqual(getSubPhase(1500, 20), 'inhaling');
-    assert.strictEqual(getSubPhase(5000, 20), 'holding');
-    assert.strictEqual(getSubPhase(22000, 20), 'holding');
-    assert.strictEqual(getSubPhase(24000, 20), 'exhaling');
-    assert.strictEqual(getSubPhase(27000, 20), 'completed');
+    // Rewritten in the M-02 sanitation: the recovery timeline is
+    // RecoveryScreen's real arithmetic — fixed 3s inhale and 3s exhale
+    // around a configurable hold — and the offered hold values are the
+    // real ConfigScreen option list. Pin both.
+    const src = readProjectFile('Bubble-Breathing/src/components/RecoveryScreen.tsx') || '';
+    assert.match(src, /const INHALE_DURATION_MS = 3000;/, 'Recovery inhale must be 3000ms');
+    assert.match(src, /const EXHALE_DURATION_MS = 3000;/, 'Recovery exhale must be 3000ms');
+    assert.match(
+      src,
+      /const holdDurationMs = \(config\.recoveryDurationSec \|\| 15\) \* 1000;/,
+      'Recovery hold must come from config.recoveryDurationSec (default 15s)',
+    );
+    assert.match(
+      src,
+      /const totalRecoveryMs = INHALE_DURATION_MS \+ holdDurationMs \+ EXHALE_DURATION_MS;/,
+      'Total recovery must be inhale + hold + exhale',
+    );
+    assert.match(
+      src,
+      /elapsed < INHALE_DURATION_MS \+ holdDurationMs/,
+      'The holding sub-phase must span until inhale + hold elapses',
+    );
+    const configSrc = readProjectFile('Bubble-Breathing/src/components/ConfigScreen.tsx') || '';
+    assert.match(
+      configSrc,
+      /\[10, 15, 20, 30\]\.map\(\(sec\) =>/,
+      'ConfigScreen must offer recovery holds of 10/15/20/30s',
+    );
   });
 
   it('T4.S18: Real-time Personal Best detection and open-ended celebration during retention', () => {
-    const env = setupDOMEnvironment();
-    try {
-      // Historical sessions with a personal best of 110s
-      const store = {
-        version: 1,
-        breathingHistory: [
-          { id: '1', date: Date.now() - 86400000, retentionTimes: [45, 90, 110], totalRetentionTime: 245 },
-        ],
-      };
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
-
-      // Calculate historical best
-      let best = 0;
-      const loadedStore = JSON.parse(env.localStorage.getItem('zen_wimhof_store') || '{}');
-      if (loadedStore.breathingHistory) {
-        loadedStore.breathingHistory.forEach((s) => {
-          if (Array.isArray(s.retentionTimes)) {
-            best = Math.max(best, ...s.retentionTimes);
-          } else if (s.totalRetentionTime) {
-            best = Math.max(best, s.totalRetentionTime);
-          }
-        });
-      }
-      assert.strictEqual(best, 110, 'Historical PB correctly identified as 110s');
-
-      // Simulate live retention stopwatch ticking
-      let pbTriggerFired = false;
-      let pbFiredAtSec = null;
-      const stopwatchStillOpen = true;
-
-      for (let sec = 1; sec <= 135; sec++) {
-        if (best >= 30 && sec > best && !pbTriggerFired) {
-          pbTriggerFired = true;
-          pbFiredAtSec = sec;
-        }
-      }
-
-      assert.strictEqual(pbTriggerFired, true, 'PB celebration fired during live retention');
-      assert.strictEqual(pbFiredAtSec, 111, 'PB celebration fired at exactly 111s (1 second above PB 110s)');
-      assert.strictEqual(stopwatchStillOpen, true, 'Stopwatch remained open and uninterrupted at 135s');
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: PB detection is RetentionScreen's
+    // real code — the historical best is computed from the unified
+    // store's records (best single retention time per session) and the
+    // celebration fires once, live, the first second the running total
+    // passes a best of at least 30s, without closing the stopwatch.
+    const src = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    assert.match(
+      src,
+      /best = Math\.max\(best, \.\.\.s\.retentionTimes\);/,
+      "PB must consider each session's best retention time",
+    );
+    assert.match(
+      src,
+      /historicalBestRef\.current = best;/,
+      'RetentionScreen must store the historical best in historicalBestRef',
+    );
+    assert.match(
+      src,
+      /historicalBestRef\.current >= 30 &&\s*totalSec > historicalBestRef\.current &&\s*!pbReachedRef\.current/,
+      'PB celebration must require a best of at least 30s and fire the first second past it, once',
+    );
+    assert.match(
+      src,
+      /pbReachedRef\.current = true;\s*setIsNewPb\(true\);\s*playPersonalBestCue\(config\.volume\);/,
+      'PB celebration must latch, flag the new PB and play the PB cue',
+    );
   });
 
   it('T4.S19: Clean-room physiological breathing cadence speed calculations (Lenta, Normal, Rápida, Personalizada)', () => {
-    const speedSettings = {
-      slow: { inhale: 2300, exhale: 1700 },
-      standard: { inhale: 1850, exhale: 1350 },
-      fast: { inhale: 1350, exhale: 950 },
-    };
+    // Rewritten in the M-02 sanitation: the cadence table is parsed out
+    // of the REAL speedSettings in useBreathingTimer.ts (the old test
+    // asserted on a copy of the table), and the custom-timing split is
+    // pinned to the real getBreathTiming.
+    const src = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
+    const tableMatch = src.match(/export const speedSettings[^=]*= \{([\s\S]*?)\};/);
+    assert.ok(tableMatch, 'useBreathingTimer must export the speedSettings table');
+    const table = {};
+    for (const m of tableMatch[1].matchAll(/(\w+): \{ inhale: (\d+), exhale: (\d+) \}/g)) {
+      table[m[1]] = { inhale: Number(m[2]), exhale: Number(m[3]) };
+    }
+    assert.deepStrictEqual(Object.keys(table).sort(), ['fast', 'slow', 'standard']);
 
-    const getBreathTiming = (totalMs) => {
-      const inhale = totalMs * 0.6;
-      return { inhale: Math.round(inhale), exhale: Math.round(totalMs - inhale) };
-    };
-
-    // Lenta: 4.0s (15 rpm)
-    assert.strictEqual(speedSettings.slow.inhale + speedSettings.slow.exhale, 4000);
+    // Lenta: 4.0s cycle (15 rpm)
+    assert.strictEqual(table.slow.inhale + table.slow.exhale, 4000);
     assert.strictEqual(Math.round(60000 / 4000), 15);
 
-    // Normal: 3.2s (~19 rpm)
-    assert.strictEqual(speedSettings.standard.inhale + speedSettings.standard.exhale, 3200);
+    // Normal: 3.2s cycle (~19 rpm)
+    assert.strictEqual(table.standard.inhale + table.standard.exhale, 3200);
     assert.strictEqual(Math.round(60000 / 3200), 19);
 
-    // Rápida: 2.3s (~26 rpm)
-    assert.strictEqual(speedSettings.fast.inhale + speedSettings.fast.exhale, 2300);
+    // Rápida: 2.3s cycle (~26 rpm)
+    assert.strictEqual(table.fast.inhale + table.fast.exhale, 2300);
     assert.strictEqual(Math.round(60000 / 2300), 26);
 
-    // Personalizada 5.0s: 60/40 ratio
-    const custom5s = getBreathTiming(5000);
-    assert.strictEqual(custom5s.inhale, 3000);
-    assert.strictEqual(custom5s.exhale, 2000);
+    // Personalizada: getBreathTiming splits the total 60/40, and the
+    // custom speed routes through it.
+    assert.match(src, /const inhale = totalMs \* 0\.60;/, 'getBreathTiming must split custom totals 60/40');
+    assert.match(
+      src,
+      /return getBreathTiming\(config\.customTime \* 1000\);/,
+      'Custom speed must route through getBreathTiming',
+    );
   });
 
   it('T4.S20: Breathwork bodily sensations multi-select check-in and persistence round-trip', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const sessionWithSensations = {
-        id: 'sens_session_1',
-        date: Date.now(),
-        rounds: 3,
-        retentionTimes: [60, 90, 120],
-        totalRetentionTime: 270,
-        sensations: ['tingling', 'calm', 'euphoria'],
-      };
+    // Rewritten in the M-02 sanitation: the round-trip now runs through
+    // the REAL store (recordBreathingSession + updateBreathingSession +
+    // loadWimHofStore) instead of the test writing and re-reading its
+    // own JSON.
+    freshStorage();
+    const record = {
+      id: 'sens_session_1',
+      date: 1700000000000,
+      rounds: 3,
+      retentionTimes: [60, 90, 120],
+      totalRetentionTime: 270,
+      sensations: ['tingling', 'calm', 'euphoria'],
+    };
+    assert.strictEqual(zenStore.recordBreathingSession(record), true);
+    let loaded = zenStore.loadWimHofStore();
+    assert.strictEqual(loaded.breathingHistory.length, 1);
+    assert.deepStrictEqual(loaded.breathingHistory[0].sensations, ['tingling', 'calm', 'euphoria']);
 
-      const store = {
-        version: 1,
-        breathingHistory: [sessionWithSensations],
-        coldHistory: [],
-        pushUpHistory: [],
-        challengeDays: [],
-      };
-
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
-
-      assert.strictEqual(loaded.breathingHistory.length, 1);
-      assert.deepStrictEqual(loaded.breathingHistory[0].sensations, ['tingling', 'calm', 'euphoria']);
-
-      // Toggle sensation: remove euphoria, add heat
-      const current = loaded.breathingHistory[0].sensations;
-      const updated = current.includes('euphoria') ? current.filter((s) => s !== 'euphoria') : [...current, 'euphoria'];
-      updated.push('heat');
-
-      loaded.breathingHistory[0].sensations = updated;
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(loaded));
-
-      const reloaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
-      assert.deepStrictEqual(reloaded.breathingHistory[0].sensations, ['tingling', 'calm', 'heat']);
-    } finally {
-      env.cleanup();
-    }
+    // Toggle sensations through the real update path: remove euphoria,
+    // add heat.
+    assert.strictEqual(
+      zenStore.updateBreathingSession('sens_session_1', { sensations: ['tingling', 'calm', 'heat'] }),
+      true,
+    );
+    loaded = zenStore.loadWimHofStore();
+    assert.deepStrictEqual(loaded.breathingHistory[0].sensations, ['tingling', 'calm', 'heat']);
   });
 
   it('T4.S21: Cold exposure physiological response check-in and persistence round-trip', () => {
-    const env = setupDOMEnvironment();
-    try {
-      const coldSessionWithResponse = {
-        id: 'cold_sens_1',
-        date: Date.now(),
-        type: 'free_shower',
-        totalColdTime: 60,
-        waterTemp: 12,
-        tempUnit: 'C',
-        sensations: ['no_shivering', 'core_control', 'energized'],
-      };
-
-      const store = {
-        version: 1,
-        breathingHistory: [],
-        coldHistory: [coldSessionWithResponse],
-        pushUpHistory: [],
-        challengeDays: [],
-      };
-
-      env.localStorage.setItem('zen_wimhof_store', JSON.stringify(store));
-      const loaded = JSON.parse(env.localStorage.getItem('zen_wimhof_store'));
-
-      assert.strictEqual(loaded.coldHistory.length, 1);
-      assert.deepStrictEqual(loaded.coldHistory[0].sensations, ['no_shivering', 'core_control', 'energized']);
-      assert.strictEqual(loaded.coldHistory[0].waterTemp, 12);
-    } finally {
-      env.cleanup();
-    }
+    // Rewritten in the M-02 sanitation: the round-trip runs through the
+    // REAL recordColdSession / loadWimHofStore instead of the test
+    // writing and re-reading its own JSON.
+    freshStorage();
+    const record = {
+      id: 'cold_sens_1',
+      date: 1700000000000,
+      type: 'free_shower',
+      totalColdTime: 60,
+      waterTemp: 12,
+      tempUnit: 'C',
+      sensations: ['no_shivering', 'core_control', 'energized'],
+    };
+    assert.strictEqual(zenStore.recordColdSession(record), true);
+    const loaded = zenStore.loadWimHofStore();
+    assert.strictEqual(loaded.coldHistory.length, 1);
+    assert.deepStrictEqual(loaded.coldHistory[0].sensations, ['no_shivering', 'core_control', 'energized']);
+    assert.strictEqual(loaded.coldHistory[0].waterTemp, 12);
+    assert.strictEqual(loaded.coldHistory[0].tempUnit, 'C');
   });
 
   it('T4.S22: Multi-round Wim Hof breathing cycle resets breath counter between rounds (Breathing -> Retention -> Recovery -> Round 2 Breathing)', () => {
-    const totalRounds = 2;
-    const breathsPerRound = 30;
-    let phase = 'breathing';
-    let currentRound = 1;
-    let breathRef = 0;
-
-    const resetRefsOnLeaveBreathing = () => {
-      if (phase !== 'breathing') {
-        breathRef = 0;
-      }
-    };
-
-    for (let round = 1; round <= totalRounds; round++) {
-      assert.strictEqual(phase, 'breathing', `Round ${round} must start in breathing phase`);
-      assert.strictEqual(breathRef, 0, `Round ${round} must start with breathRef reset to 0`);
-
-      for (let b = 1; b <= breathsPerRound; b++) {
-        breathRef = b;
-      }
-      assert.strictEqual(breathRef, breathsPerRound);
-
-      phase = 'retention';
-      resetRefsOnLeaveBreathing();
-      assert.strictEqual(phase, 'retention');
-      assert.strictEqual(breathRef, 0, 'breathRef must reset upon entering retention');
-
-      phase = 'recovery';
-      assert.strictEqual(phase, 'recovery');
-
-      if (currentRound >= totalRounds) {
-        phase = 'finished';
-      } else {
-        currentRound += 1;
-        phase = 'breathing';
-      }
-    }
-
-    assert.strictEqual(phase, 'finished', 'Session finishes after completing all rounds');
-    assert.strictEqual(currentRound, 2);
+    // Rewritten in the M-02 sanitation: the reset is useBreathingTimer's
+    // real effect — leaving the breathing phase (or stopping) zeroes
+    // the breath counter and the accumulated time, and completing the
+    // last breath of a round resets the counter before transitioning
+    // to retention. Pin both real reset sites.
+    const src = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
+    assert.match(
+      src,
+      /\/\/ Reset internal breath counters whenever leaving breathing phase, stopping, or starting a new round\s*useEffect\(\(\) => \{\s*if \(!isPlaying \|\| phase !== 'breathing'\) \{\s*breathRef\.current = 0;/,
+      'Leaving the breathing phase must reset the breath counter',
+    );
+    assert.match(
+      src,
+      /if \(breathRef\.current >= config\.breaths\) \{\s*stopLoop\(\);\s*breathRef\.current = 0;[\s\S]*?setPhase\('retention'\);/,
+      'Completing the last breath must reset the counter and transition to retention',
+    );
   });
 
   it('T4.S23: Full 6-language translation key parity across Hub, Bubble-Breathing, and HydroCycle (es, en, fr, de, it, zh)', async () => {
@@ -902,42 +763,38 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   });
 
   it('T4.S24: Contrast shower 5m hot / 2m cold timer targets, countdown, and duration recording', () => {
-    const config = { hotDuration: 300, coldDuration: 120, rounds: 1 };
-    let phase = config.hotDuration > 0 ? 'hot' : 'cold';
-    let phaseTargetSec = phase === 'hot' ? config.hotDuration : config.coldDuration;
-    let timeLeft = phaseTargetSec;
-    const roundResults = [];
-
-    assert.strictEqual(phase, 'hot');
-    assert.strictEqual(phaseTargetSec, 300);
-    assert.strictEqual(timeLeft, 300);
-
-    // Simulate natural completion of hot phase (elapsed 300s)
-    const hotElapsed = 300;
-    timeLeft = Math.max(0, phaseTargetSec - hotElapsed);
-    assert.strictEqual(timeLeft, 0);
-
-    roundResults.push({ round: 1, hotDuration: phaseTargetSec, coldDuration: 0 });
-    phase = 'cold';
-    phaseTargetSec = config.coldDuration;
-    timeLeft = phaseTargetSec;
-
-    assert.strictEqual(phase, 'cold');
-    assert.strictEqual(phaseTargetSec, 120);
-    assert.strictEqual(timeLeft, 120);
-
-    // Simulate natural completion of cold phase (elapsed 120s)
-    const coldElapsed = 120;
-    timeLeft = Math.max(0, phaseTargetSec - coldElapsed);
-    assert.strictEqual(timeLeft, 0);
-    roundResults[0].coldDuration = phaseTargetSec;
-
-    const totalTime = roundResults.reduce((acc, r) => acc + r.hotDuration + r.coldDuration, 0);
-    const totalColdTime = roundResults.reduce((acc, r) => acc + r.coldDuration, 0);
-    assert.strictEqual(roundResults[0].hotDuration, 300);
-    assert.strictEqual(roundResults[0].coldDuration, 120);
-    assert.strictEqual(totalTime, 420);
-    assert.strictEqual(totalColdTime, 120);
+    // Rewritten in the M-02 sanitation: phase selection, targets and
+    // duration recording are TimerContext's real code — the session
+    // starts hot when a hot duration is configured (otherwise cold),
+    // each phase target comes from the config durations, and the round
+    // results record the actual per-phase durations. Pin the real
+    // decision points.
+    const src = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
+    assert.match(
+      src,
+      /const initialPhase = config\.hotDuration > 0 \? 'hot' : 'cold';/,
+      'Contrast session must start hot when hotDuration > 0, otherwise cold',
+    );
+    assert.match(
+      src,
+      /phaseTargetSecRef\.current = config\.hotDuration;/,
+      'The hot phase target must come from config.hotDuration',
+    );
+    assert.match(
+      src,
+      /phaseTargetSecRef\.current = config\.coldDuration;/,
+      'The cold phase target must come from config.coldDuration',
+    );
+    assert.match(
+      src,
+      /hotDuration: isHot \? durationLogged : updated\[existIdx\]\.hotDuration/,
+      'Round results must record the logged hot duration for the hot phase',
+    );
+    assert.match(
+      src,
+      /coldDuration: !isHot \? durationLogged : updated\[existIdx\]\.coldDuration/,
+      'Round results must record the logged cold duration for the cold phase',
+    );
   });
 
   it('T4.S27: First inhalation of a round after a full recovery animates — the timer start branch must not set the inhale sub-phase synchronously', async () => {

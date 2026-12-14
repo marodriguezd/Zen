@@ -74,24 +74,26 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
 
   it('T1.R2.5: High-precision timer loops must calculate elapsed time using timestamp deltas to prevent drift', () => {
     // Authoritative source: PROJECT.md line 54 (F5) & Survey 2 line 21
-    // Algorithmic test of timestamp delta reconciliation
-    const startTime = Date.now() - 5000; // 5000ms ago
-    const simulatedTicks = 4; // Suppose setInterval drifted and only ticked 4 times
+    // Rewritten in the M-02 sanitation (14 Dec 2026): the previous version
+    // simulated tick drift with local arithmetic and asserted on the
+    // simulation itself. The drift-proof property lives in the real timer
+    // code, so each real timer file is now pinned individually: every one
+    // of them must compute elapsed time from performance.now() deltas —
+    // if any of them regresses to counting ticks, this test fails.
+    const timerFiles = [
+      'Bubble-Breathing/src/components/RetentionScreen.tsx',
+      'Bubble-Breathing/src/hooks/useBreathingTimer.ts',
+      'Hydrocicle/src/contexts/TimerContext.tsx',
+    ];
 
-    // Naive interval calculation: 4 * 1000 = 4000ms (1000ms drift error)
-    const naiveElapsed = simulatedTicks * 1000;
-    // High-precision delta calculation:
-    const deltaElapsed = Date.now() - startTime;
-
-    assert.strictEqual(naiveElapsed, 4000);
-    assert.ok(Math.abs(deltaElapsed - 5000) <= 20, 'Timestamp delta must reflect true physical elapsed time (~5000ms)');
-
-    // Verify sub-apps or hooks incorporate Date.now() or performance.now() delta tracking
-    const retentionHook = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
-    const timerHook = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
-    const hydroTimer = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
-
-    const usesDelta = /Date\.now\(\)|performance\.now\(\)/.test(retentionHook + timerHook + hydroTimer);
-    assert.ok(usesDelta, 'Apnea retention and shower timers must incorporate timestamp delta reconciliation');
+    for (const file of timerFiles) {
+      const src = readProjectFile(file) || '';
+      assert.ok(src.length > 0, `${file} must exist`);
+      assert.match(
+        src,
+        /performance\.now\(\)/,
+        `${file} must compute elapsed time from performance.now() timestamp deltas, never by counting ticks`,
+      );
+    }
   });
 });
