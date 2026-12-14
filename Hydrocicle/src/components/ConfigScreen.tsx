@@ -24,6 +24,7 @@ export const ConfigScreen = () => {
     }
   });
   const testSoundscapeRef = useRef<HTMLAudioElement | null>(null);
+  const testTrackRef = useRef<string | null>(null);
 
   // Clean up soundscape test audio on unmount
   useEffect(() => {
@@ -45,7 +46,8 @@ export const ConfigScreen = () => {
       const baseUrl = import.meta.env.BASE_URL || '/';
       const trackFile = config.soundscape === 'wind' ? 'whitenoise' : config.soundscape;
       const src = `${baseUrl}assets/${trackFile}.mp3`;
-      if (testSoundscapeRef.current.src !== src) {
+      if (testTrackRef.current !== src) {
+        testTrackRef.current = src;
         testSoundscapeRef.current.src = src;
       }
       testSoundscapeRef.current.volume = config.volume;

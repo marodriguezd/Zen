@@ -6,6 +6,7 @@ export const SoundscapeManager = () => {
   const { config } = useSettings();
   const { isPlaying } = useSession();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentTrackRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -24,7 +25,8 @@ export const SoundscapeManager = () => {
       src = `${baseUrl}assets/${trackFile}.mp3`;
     }
 
-    if (src && audio.src !== src) {
+    if (src && currentTrackRef.current !== src) {
+      currentTrackRef.current = src;
       audio.src = src;
     }
 
