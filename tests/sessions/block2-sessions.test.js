@@ -8,6 +8,10 @@
  *   with the project's own TypeScript (same technique as Tier 5) and run in
  *   a child Node process pinned to TZ=Europe/Madrid with a controllable
  *   Date, so the DST cases (23 h / 25 h civil days) are genuinely exercised.
+ *   Since V-11 the submodule streak files are shims re-exporting the
+ *   canonical src/services/streak (which computeStoreStreak delegates to);
+ *   the temp layout mirrors the repo paths so the shims' re-export
+ *   resolves to that very module in the child process.
  * - The pause-contract and isSessionActive tests combine source-level
  *   contract assertions with a behaviour simulation on the house dom-shim.
  *   App.tsx and the submodule SessionContexts are React components that
@@ -163,10 +167,15 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, outputText);
     };
-    transpile(path.join(PROJECT_ROOT, 'src/platform/storage.ts'), 'platform/storage.js');
-    transpile(path.join(PROJECT_ROOT, 'src/services/zenStore.ts'), 'services/zenStore.js');
-    transpile(path.join(PROJECT_ROOT, 'Bubble-Breathing/src/utils/streak.ts'), 'bubble-streak.js');
-    transpile(path.join(PROJECT_ROOT, 'Hydrocicle/src/utils/streak.ts'), 'hydro-streak.js');
+    // Mirror the repo layout in the temp dir so relative imports resolve
+    // exactly as in the app: zenStore -> ../platform/storage and ./streak,
+    // and each submodule's utils/streak shim -> ../../../src/services/streak
+    // (the canonical implementation, audit V-11).
+    transpile(path.join(PROJECT_ROOT, 'src/platform/storage.ts'), 'src/platform/storage.js');
+    transpile(path.join(PROJECT_ROOT, 'src/services/zenStore.ts'), 'src/services/zenStore.js');
+    transpile(path.join(PROJECT_ROOT, 'src/services/streak.ts'), 'src/services/streak.js');
+    transpile(path.join(PROJECT_ROOT, 'Bubble-Breathing/src/utils/streak.ts'), 'Bubble-Breathing/src/utils/streak.js');
+    transpile(path.join(PROJECT_ROOT, 'Hydrocicle/src/utils/streak.ts'), 'Hydrocicle/src/utils/streak.js');
 
     const driver = `
       const path = require('path');
@@ -187,9 +196,9 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
         static now() { return holder.now; }
       }
       globalThis.Date = FakeDate;
-      const store = require(path.join(TMP, 'services', 'zenStore.js'));
-      const bubbleStreak = require(path.join(TMP, 'bubble-streak.js'));
-      const hydroStreak = require(path.join(TMP, 'hydro-streak.js'));
+      const store = require(path.join(TMP, 'src', 'services', 'zenStore.js'));
+      const bubbleStreak = require(path.join(TMP, 'Bubble-Breathing', 'src', 'utils', 'streak.js'));
+      const hydroStreak = require(path.join(TMP, 'Hydrocicle', 'src', 'utils', 'streak.js'));
       const localMs = (y, m, d) => new RealDate(y, m, d, 12, 0, 0).getTime();
       function scenario(nowParts, dayParts) {
         holder.now = localMs(...nowParts);
@@ -209,6 +218,14 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       }
       const spring = scenario([2026, 2, 30], [[2026, 2, 28], [2026, 2, 29], [2026, 2, 30]]);
       const fall = scenario([2026, 9, 26], [[2026, 9, 24], [2026, 9, 25], [2026, 9, 26]]);
+      const gap = scenario([2026, 2, 30], [[2026, 2, 30], [2026, 2, 26]]);
+      const yesterdayAnchor = scenario([2026, 2, 30], [[2026, 2, 29], [2026, 2, 28]]);
+      const stale = scenario([2026, 2, 30], [[2026, 2, 24], [2026, 2, 23]]);
+      const split = scenario(
+        [2026, 2, 30],
+        [[2026, 2, 30], [2026, 2, 29], [2026, 2, 20], [2026, 2, 19], [2026, 2, 18], [2026, 2, 17], [2026, 2, 16]],
+      );
+      const empty = scenario([2026, 2, 30], []);
       holder.now = localMs(2026, 2, 30);
       const pushupOnly = store.computeStoreStreak({
         version: 1, breathingHistory: [], coldHistory: [],
@@ -217,7 +234,7 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       });
       const springSpanH = (new RealDate(2026, 2, 30).getTime() - new RealDate(2026, 2, 29).getTime()) / 3600000;
       const fallSpanH = (new RealDate(2026, 9, 26).getTime() - new RealDate(2026, 9, 25).getTime()) / 3600000;
-      console.log(JSON.stringify({ spring, fall, pushupOnly, springSpanH, fallSpanH }));
+      console.log(JSON.stringify({ spring, fall, pushupOnly, springSpanH, fallSpanH, gap, yesterdayAnchor, stale, split, empty }));
     `;
     const driverPath = path.join(tmpDir, 'driver.cjs');
     fs.writeFileSync(driverPath, driver);
@@ -248,6 +265,57 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     assert.strictEqual(r.fall.hydro.currentStreak, 3, 'Hydro streak must match the hub across the 25h day');
 
     assert.strictEqual(r.pushupOnly, 3, 'Hub streak must include push-up-only days (finding 23)');
+
+    // Equivalence beyond DST (V-11): one canonical implementation sits
+    // behind all three routes, so gaps, yesterday-anchored and stale
+    // streaks, the current/longest split and the empty history must agree
+    // everywhere too — not just the DST cases above.
+    assert.strictEqual(r.gap.hub, 1, 'Gap after today: hub current streak must be 1');
+    assert.strictEqual(r.gap.bubble.currentStreak, 1);
+    assert.strictEqual(r.gap.hydro.currentStreak, 1);
+    assert.strictEqual(r.gap.bubble.longestStreak, 1);
+    assert.strictEqual(r.gap.hydro.longestStreak, 1);
+
+    assert.strictEqual(r.yesterdayAnchor.hub, 2, 'No session today: the streak must anchor on yesterday');
+    assert.strictEqual(r.yesterdayAnchor.bubble.currentStreak, 2);
+    assert.strictEqual(r.yesterdayAnchor.hydro.currentStreak, 2);
+    assert.strictEqual(r.yesterdayAnchor.bubble.longestStreak, 2);
+    assert.strictEqual(r.yesterdayAnchor.hydro.longestStreak, 2);
+
+    assert.strictEqual(r.stale.hub, 0, 'A streak whose last session is 6 days old must read 0 at the hub');
+    assert.strictEqual(r.stale.bubble.currentStreak, 0);
+    assert.strictEqual(r.stale.hydro.currentStreak, 0);
+    assert.strictEqual(r.stale.bubble.longestStreak, 2, 'Longest streak must survive a stale current streak');
+    assert.strictEqual(r.stale.hydro.longestStreak, 2);
+
+    assert.strictEqual(r.split.hub, 2);
+    assert.strictEqual(r.split.bubble.currentStreak, 2);
+    assert.strictEqual(r.split.hydro.currentStreak, 2);
+    assert.strictEqual(r.split.bubble.longestStreak, 5, 'Longest streak must keep the old 5-day run');
+    assert.strictEqual(r.split.hydro.longestStreak, 5);
+
+    assert.strictEqual(r.empty.hub, 0);
+    assert.deepStrictEqual(r.empty.bubble, { currentStreak: 0, longestStreak: 0 });
+    assert.deepStrictEqual(r.empty.hydro, { currentStreak: 0, longestStreak: 0 });
+
+    // V-11 source pins: the canonical algorithm lives in the hub and both
+    // submodule files are pure shims onto it — no fourth copy can regrow.
+    const canonicalSrc = readProjectFile('src/services/streak.ts') || '';
+    assert.ok(
+      canonicalSrc.includes('export function computeStreaks'),
+      'src/services/streak.ts must hold the canonical computeStreaks (V-11)',
+    );
+    for (const rel of ['Bubble-Breathing/src/utils/streak.ts', 'Hydrocicle/src/utils/streak.ts']) {
+      const shim = readProjectFile(rel) || '';
+      assert.ok(
+        shim.includes("export * from '../../../src/services/streak'"),
+        `${rel} must be a shim re-exporting the canonical hub streak (V-11)`,
+      );
+      assert.ok(
+        !shim.includes('export function computeStreaks') && !shim.includes('export function civilDayNumber'),
+        `${rel} must not carry its own copy of the algorithm (V-11)`,
+      );
+    }
   });
 
   it('T6.5: Hub timers run on performance.now() accumulators; pacing goes through platformStorage', () => {

@@ -49,7 +49,7 @@ function transpileToCjs(source, fileName) {
   return fs.readFileSync(path.join(dir, fileName.replace(/\.ts$/, '.js')), 'utf8');
 }
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-t2r4-test-'));
-for (const rel of ['src/platform/storage.ts', 'src/services/zenStore.ts']) {
+for (const rel of ['src/platform/storage.ts', 'src/services/streak.ts', 'src/services/zenStore.ts']) {
   const source = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
   const outputText = transpileToCjs(source, path.basename(rel));
   const outPath = path.join(tmpDir, rel.replace(/^src\//, '').replace(/\.ts$/, '.js'));

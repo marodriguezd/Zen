@@ -185,6 +185,7 @@ export interface WimHofStoreData {
 }
 
 import { storageGetItem, storageGetJson, storageRemoveItem, storageSetItem, storageSetJson } from '../platform/storage';
+import { computeStreaks } from './streak';
 
 export const STORE_VERSION = 1;
 
@@ -676,6 +677,9 @@ function loadWimHofStoreInternal(): WimHofStoreData {
 }
 
 // Compute active habit streak from all recorded sessions in store.
+// Delegates to the canonical civil-day algorithm in services/streak
+// (audit V-11): this function only gathers the session dates, so the
+// hub's streak and the submodules' streaks share one implementation.
 export function computeStoreStreak(store: WimHofStoreData): number {
   const dates: Date[] = [
     ...(Array.isArray(store.breathingHistory) ? store.breathingHistory : []).map((b) => new Date(b.date)),
@@ -683,39 +687,7 @@ export function computeStoreStreak(store: WimHofStoreData): number {
     ...(Array.isArray(store.pushUpHistory) ? store.pushUpHistory : []).map((p) => new Date(p.date)),
   ].filter((d) => !Number.isNaN(d.getTime()));
 
-  if (dates.length === 0) return 0;
-
-  const dateSet = new Set(
-    dates.map(
-      (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-    ),
-  );
-
-  const today = new Date();
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
-  if (!dateSet.has(todayStr) && !dateSet.has(yesterdayStr)) {
-    return 0;
-  }
-
-  let streak = 0;
-  const checkDate = dateSet.has(todayStr) ? new Date(today) : new Date(yesterday);
-
-  while (true) {
-    const curStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, '0')}-${String(checkDate.getDate()).padStart(2, '0')}`;
-    if (dateSet.has(curStr)) {
-      streak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-
-  return streak;
+  return computeStreaks(dates).currentStreak;
 }
 
 // Evaluate and unlock badges based on session metrics and streak.
