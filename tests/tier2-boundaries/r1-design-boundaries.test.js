@@ -1,36 +1,40 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { calculateContrastRatio, readProjectFile, parseCssVariables } from '../helpers/test-utils.js';
-import { setupDOMEnvironment } from '../helpers/dom-shim.js';
 
 describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => {
   it('T2.R1.1: Extreme UI Zoom Scaling Clamp must strictly bound scale factor between 0.8 and 2.2', () => {
-    // Authoritative source: src/App.tsx lines 36-37
-    // Algorithm under test: const clampedScale = Math.min(2.2, Math.max(0.8, scaleFactor));
-    const computeClampedScale = (zoomPercent) => {
-      const scaleFactor = zoomPercent / 100;
-      return Math.min(2.2, Math.max(0.8, scaleFactor));
-    };
-
-    // Sub-boundary 1: Minimum extreme zoom (10%, 50%) -> should clamp to 0.8
-    assert.strictEqual(computeClampedScale(10), 0.8);
-    assert.strictEqual(computeClampedScale(50), 0.8);
-    assert.strictEqual(computeClampedScale(80), 0.8);
-
-    // Sub-boundary 2: Normal range (100%, 150%) -> should scale proportionally
-    assert.strictEqual(computeClampedScale(100), 1.0);
-    assert.strictEqual(computeClampedScale(150), 1.5);
-    assert.strictEqual(computeClampedScale(220), 2.2);
-
-    // Sub-boundary 3: Maximum extreme zoom (300%, 500%) -> should clamp to 2.2
-    assert.strictEqual(computeClampedScale(300), 2.2);
-    assert.strictEqual(computeClampedScale(500), 2.2);
+    // Authoritative source: src/App.tsx (handleZoomChange and the
+    // --ui-scale effect). Rewritten in the M-02 sanitation (14 Dec 2026):
+    // the previous version re-implemented the clamp locally and asserted
+    // on the copy. The bounds now pin the real expressions in App.tsx —
+    // if the production clamp changes or disappears, this test fails.
+    const appTsx = readProjectFile('src/App.tsx') || '';
+    assert.match(
+      appTsx,
+      /Math\.min\(220, Math\.max\(80, newZoom\)\)/,
+      'App.tsx must clamp the zoom percent between 80 and 220 in handleZoomChange',
+    );
+    assert.match(
+      appTsx,
+      /Math\.min\(2\.2, Math\.max\(0\.8, scaleFactor\)\)/,
+      'App.tsx must clamp the derived scale factor between 0.8 and 2.2 for --ui-scale-clamped',
+    );
   });
 
   it('T2.R1.2: Volcanic basalt background and primary text must achieve WCAG 2.1 AAA contrast ratio (>= 7.0:1)', () => {
     // Authoritative source: PROJECT.md lines 83, 92 & WCAG 2.1 AAA (7:1 for normal text)
-    const backgroundHex = '#0a0e13';
-    const textPrimaryHex = '#f0f6fc';
+    // Rewritten in the M-02 sanitation: the hex pair is no longer copied
+    // into the test — the values are parsed out of the real stylesheets,
+    // so a token change that breaks AAA contrast fails here.
+    const tokensCss = readProjectFile('src/styles/tokens.css') || '';
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    const vars = parseCssVariables(`${tokensCss}\n${hubCss}`);
+
+    const backgroundHex = vars.get('--zen-bg-base');
+    const textPrimaryHex = vars.get('--zen-text-primary');
+    assert.ok(backgroundHex, '--zen-bg-base must be declared in the real stylesheets');
+    assert.ok(textPrimaryHex, '--zen-text-primary must be declared in the real stylesheets');
 
     const contrastRatio = calculateContrastRatio(backgroundHex, textPrimaryHex);
     assert.ok(
@@ -39,28 +43,31 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
     );
   });
 
-  it('T2.R1.3: Rapid high-frequency theme toggling must maintain DOM and LocalStorage state consistency', () => {
-    const env = setupDOMEnvironment();
-    try {
-      let currentTheme = 'dark';
-      const toggle = () => {
-        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        env.documentElement.setAttribute('data-theme', currentTheme);
-        env.localStorage.setItem('zen_theme', currentTheme);
-      };
-
-      // Toggle 50 times in rapid succession
-      for (let i = 0; i < 50; i++) {
-        toggle();
-      }
-
-      // 50 toggles from 'dark' should end back at 'dark'
-      assert.strictEqual(currentTheme, 'dark');
-      assert.strictEqual(env.documentElement.getAttribute('data-theme'), 'dark');
-      assert.strictEqual(env.localStorage.getItem('zen_theme'), 'dark');
-    } finally {
-      env.cleanup();
-    }
+  it('T2.R1.3: Theme state must drive DOM attribute and persisted preference from a single source', () => {
+    // Rewritten in the M-02 sanitation: the previous version toggled a
+    // local variable against the DOM shim 50 times and asserted on the
+    // simulation. Consistency in the real app holds by construction —
+    // one React state in App.tsx, and a single effect that writes BOTH
+    // the data-theme attribute and the zen_theme preference from that
+    // same state, so the two can never diverge while toggling. Pin the
+    // real mechanism: initial value read from the persisted preference,
+    // and the effect writing both sinks from `currentTheme`.
+    const appTsx = readProjectFile('src/App.tsx') || '';
+    assert.match(
+      appTsx,
+      /platformStorage\.getItem\('zen_theme'\)/,
+      'App.tsx must initialise the theme from the persisted zen_theme preference',
+    );
+    assert.match(
+      appTsx,
+      /document\.documentElement\.setAttribute\('data-theme', currentTheme\)/,
+      'App.tsx must write the data-theme attribute from the theme state',
+    );
+    assert.match(
+      appTsx,
+      /platformStorage\.setItem\('zen_theme', currentTheme\)/,
+      'App.tsx must persist zen_theme from the same theme state (single source of truth)',
+    );
   });
 
   it('T2.R1.4: Critical CSS custom property declarations must support fallback values', () => {

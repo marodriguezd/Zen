@@ -1,85 +1,74 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { readProjectFile } from '../helpers/test-utils.js';
+
+// M-02 sanitation (14 Dec 2026): every test in this file previously
+// re-implemented its subject locally (a width<768 function, a 1440px cap
+// function, tab-width division, a padding adder, a resize listener) and
+// asserted on the copy — the file never read production code. The
+// surviving tests pin the real declarative CSS, which is where these
+// boundaries actually live. Deleted: T2.R3.3 (its premise was false —
+// BottomNav renders five tabs, not three — and the rest was bare
+// division) and T2.R3.5 (no JS resize listener exists in the app; the
+// navigation mode is a pure CSS media query, so there is no listener
+// state to oscillate).
 
 describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries', () => {
   it('T2.R3.1: Exact breakpoint boundary evaluation (767px mobile vs 768px desktop)', () => {
     // Authoritative source: ORIGINAL_REQUEST.md lines 21-23
-    const determineNavigationMode = (width) => {
-      return width < 768 ? 'bottom-nav' : 'navigation-rail';
-    };
+    // The 768px boundary is a real media query in the shipped CSS, and
+    // the shell mounts both navigation forms, letting the query decide.
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
+    const combinedCss = `${hubCss}\n${responsiveCss}`;
 
-    assert.strictEqual(determineNavigationMode(320), 'bottom-nav');
-    assert.strictEqual(determineNavigationMode(767), 'bottom-nav', '767px is the upper boundary of mobile');
-    assert.strictEqual(determineNavigationMode(768), 'navigation-rail', '768px is the lower boundary of desktop rail');
-    assert.strictEqual(determineNavigationMode(769), 'navigation-rail');
-    assert.strictEqual(determineNavigationMode(1920), 'navigation-rail');
+    assert.match(
+      combinedCss,
+      /@media[^{]*\(\s*min-width\s*:\s*768px\s*\)/,
+      'The shipped CSS must switch layouts at the exact min-width: 768px boundary',
+    );
+
+    const appTsx = readProjectFile('src/App.tsx') || '';
+    assert.match(appTsx, /<BottomNav/, 'App.tsx must mount BottomNav (mobile form)');
+    assert.match(appTsx, /<NavigationRail/, 'App.tsx must mount NavigationRail (desktop form)');
   });
 
   it('T2.R3.2: Ultra-wide display viewports (2560px, 3840px, 7680px) must maintain balanced content width constraints', () => {
     // Authoritative source: PROJECT.md line 23
-    // Desktop layout must not stretch cards indefinitely (e.g. max dashboard container width ~1200px-1440px)
-    const computeContainerWidth = (viewportWidth) => {
-      const maxDesktopWidth = 1440;
-      return Math.min(viewportWidth, maxDesktopWidth);
-    };
+    // The real cap: responsive.css bounds the desktop content box at
+    // 1440px, including a dedicated ultra-wide media query, so cards
+    // never stretch indefinitely on 4K/8K displays.
+    const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
 
-    assert.strictEqual(computeContainerWidth(1024), 1024);
-    assert.strictEqual(computeContainerWidth(1440), 1440);
-    assert.strictEqual(
-      computeContainerWidth(2560),
-      1440,
-      '2560px wide display must cap at 1440px to prevent card distortion',
+    assert.match(
+      responsiveCss,
+      /@media \(min-width: 1440px\) \{[\s\S]*?max-width: 1440px/,
+      'responsive.css must cap the content width at 1440px under the ultra-wide (min-width: 1440px) media query',
     );
-    assert.strictEqual(computeContainerWidth(3840), 1440, '4K display must cap at 1440px');
-    assert.strictEqual(computeContainerWidth(7680), 1440, '8K display must cap at 1440px');
-  });
-
-  it('T2.R3.3: Compact mobile viewport (320px width) must fit all 3 navigation tabs without overflow', () => {
-    // Sub-app tabs: Hub (Inicio), Breathing (Respiración), Hydro (Duchas)
-    const totalViewportWidth = 320;
-    const tabCount = 3;
-    const horizontalPadding = 16; // 8px left and right
-    const availableWidth = totalViewportWidth - horizontalPadding;
-    const minTabWidth = 80;
-
-    const computedTabWidth = availableWidth / tabCount;
-    assert.ok(
-      computedTabWidth >= minTabWidth,
-      `Each tab receives ${computedTabWidth.toFixed(1)}px, which must be >= ${minTabWidth}px`,
+    assert.match(
+      responsiveCss,
+      /\.hub-dashboard \{[\s\S]*?max-width: 1440px/,
+      'The desktop dashboard container must carry the 1440px max-width',
     );
   });
 
   it('T2.R3.4: Safe area insets boundary: dynamic calculation with 0px vs 60px notch', () => {
-    const computeHeaderPaddingTop = (safeAreaTopPx, basePaddingRem = 0.5, rootFontSize = 16) => {
-      const basePaddingPx = basePaddingRem * rootFontSize;
-      return basePaddingPx + safeAreaTopPx;
-    };
+    // The real mechanism is additive CSS: a fixed base padding plus
+    // env(safe-area-inset-top, 0px), so a 0px inset (desktop, no notch)
+    // leaves exactly the base and any notch adds on top of it. Pin the
+    // real declaration in hub.css (the top bar) and the --safe-area-top
+    // token that feeds the other layouts.
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
 
-    // Sub-boundary 1: No notch / desktop (0px safe area)
-    const noNotchPadding = computeHeaderPaddingTop(0);
-    assert.strictEqual(noNotchPadding, 8, 'Header top padding is 8px with 0px safe area');
-
-    // Sub-boundary 2: Standard Android camera punch hole (24px)
-    const standardNotchPadding = computeHeaderPaddingTop(24);
-    assert.strictEqual(standardNotchPadding, 32, 'Header top padding is 32px with 24px safe area');
-
-    // Sub-boundary 3: Deep notch / Dynamic Island (59px)
-    const deepNotchPadding = computeHeaderPaddingTop(59);
-    assert.strictEqual(deepNotchPadding, 67, 'Header top padding is 67px with 59px safe area');
-  });
-
-  it('T2.R3.5: Rapid window resize oscillation across 768px boundary maintains clean state transition', () => {
-    let currentMode = 'bottom-nav';
-    const resizeListener = (w) => {
-      currentMode = w < 768 ? 'bottom-nav' : 'navigation-rail';
-    };
-
-    // Oscillate between 760px and 775px 50 times
-    for (let i = 0; i < 50; i++) {
-      resizeListener(i % 2 === 0 ? 760 : 775);
-    }
-
-    // Last iteration was 775px -> should be navigation-rail
-    assert.strictEqual(currentMode, 'navigation-rail');
+    assert.match(
+      hubCss,
+      /--safe-area-top: env\(safe-area-inset-top, 0px\)/,
+      'hub.css must define --safe-area-top from env(safe-area-inset-top) with a 0px fallback',
+    );
+    assert.match(
+      hubCss,
+      /padding-top: calc\(0\.5rem \+ env\(safe-area-inset-top, 0px\)\)/,
+      'The top bar padding must be base (0.5rem) + safe-area-inset-top, so the inset adds dynamically',
+    );
   });
 });
