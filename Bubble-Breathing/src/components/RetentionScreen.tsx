@@ -47,7 +47,12 @@ export const RetentionScreen = () => {
           if (store.breathingHistory) {
             store.breathingHistory.forEach((s: any) => {
               if (Array.isArray(s.retentionTimes)) {
-                best = Math.max(best, ...s.retentionTimes);
+                // Loop, never Math.max(best, ...array): the spread throws
+                // RangeError on an unbounded array read raw from storage
+                // (audit M-01).
+                for (const t of s.retentionTimes) {
+                  best = Math.max(best, t);
+                }
               } else if (s.totalRetentionTime) {
                 best = Math.max(best, s.totalRetentionTime);
               }

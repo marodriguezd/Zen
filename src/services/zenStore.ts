@@ -188,6 +188,16 @@ import { storageGetItem, storageGetJson, storageRemoveItem, storageSetItem, stor
 
 export const STORE_VERSION = 1;
 
+// Size caps for untrusted data (audit M-01). A real session holds a few
+// dozen rounds and a handful of sensations, so these bounds are generous;
+// anything beyond them is a corrupt or hostile payload, not user data.
+// Arrays inside a record are truncated to the cap on the load path (a
+// poisoned store must never brick the app) and rejected wholesale on the
+// import path (a bad backup is refused whole, with an explanation, before
+// anything is built or written).
+const MAX_RECORD_ARRAY_LENGTH = 1000;
+const MAX_HISTORY_RECORDS = 100000;
+
 // Backup `appName` values accepted on import. The historical value is kept
 // because every backup exported by released versions carries it; it is a
 // format identifier, not user-facing branding.
@@ -263,7 +273,7 @@ function clampedNumber(value: unknown, min: number, max: number): number | undef
 
 function sanitizeStringArray(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const strings = value.filter((s): s is string => typeof s === 'string');
+  const strings = value.filter((s): s is string => typeof s === 'string').slice(0, MAX_RECORD_ARRAY_LENGTH);
   return strings.length > 0 ? strings : undefined;
 }
 
@@ -296,7 +306,8 @@ function sanitizeBreathingRecord(raw: unknown, idx: number): BreathingSessionRec
   if (Array.isArray(raw.retentionTimes)) {
     retentionTimes = raw.retentionTimes
       .map((t: unknown) => clampedNumber(t, 0, 86400))
-      .filter((t: number | undefined): t is number => t !== undefined);
+      .filter((t: number | undefined): t is number => t !== undefined)
+      .slice(0, MAX_RECORD_ARRAY_LENGTH);
   }
   const legacyRetention = clampedNumber(raw.totalRetentionTime ?? raw.retentionSeconds, 0, 604800);
   if (retentionTimes.length === 0) {
@@ -395,7 +406,7 @@ function sanitizeBadges(raw: unknown): BadgeDefinition[] {
 function sanitizeHistory<T>(raw: unknown, sanitize: (item: unknown, idx: number) => T | null, onDrop: () => void): T[] {
   if (!Array.isArray(raw)) return [];
   const result: T[] = [];
-  raw.forEach((item, idx) => {
+  raw.slice(0, MAX_HISTORY_RECORDS).forEach((item, idx) => {
     const clean = sanitize(item, idx);
     if (clean) result.push(clean);
     else onDrop();
@@ -695,7 +706,9 @@ export function evaluateBadges(store: WimHofStoreData, currentStreak: number): b
 
   const maxRetention = store.breathingHistory.reduce((max, s) => {
     const times = Array.isArray(s.retentionTimes) && s.retentionTimes.length > 0 ? s.retentionTimes : [0];
-    const highestInSession = Math.max(...times);
+    // Reduce, never Math.max(...times): a spread over an unbounded array
+    // throws RangeError once it grows past the engine's argument limit.
+    const highestInSession = times.reduce((m, t) => Math.max(m, t), 0);
     return Math.max(max, highestInSession);
   }, 0);
 
@@ -972,12 +985,64 @@ export interface ImportBackupResult {
   dropped?: SanitizeReport;
 }
 
+// Pre-import size validation (audit M-01): a backup whose records carry
+// oversized arrays — or whose histories carry an absurd number of records —
+// is rejected whole, before anything is sanitized, merged or persisted.
+// Without this, a crafted `retentionTimes` with hundreds of thousands of
+// entries sailed through sanitization unbounded and the old
+// `Math.max(...times)` spread in badge evaluation blew the stack mid-import,
+// silently killing the import; had it been persisted, every later load
+// would have thrown the same way and the store would have been reset.
+function findImportSizeViolation(data: Record<string, unknown>): string | null {
+  const histories: [string, unknown][] = [
+    ['breathingHistory', data.breathingHistory],
+    ['coldHistory', data.coldHistory],
+    ['pushUpHistory', data.pushUpHistory],
+  ];
+  for (const [name, list] of histories) {
+    if (Array.isArray(list) && list.length > MAX_HISTORY_RECORDS) {
+      return `La copia contiene demasiados registros en ${name} (${list.length}; el máximo admitido es ${MAX_HISTORY_RECORDS}).`;
+    }
+  }
+  const checkRecordArrays = (list: unknown, fields: string[]): string | null => {
+    if (!Array.isArray(list)) return null;
+    for (const record of list) {
+      if (!isPlainObject(record)) continue;
+      for (const field of fields) {
+        const value = record[field];
+        if (Array.isArray(value) && value.length > MAX_RECORD_ARRAY_LENGTH) {
+          return `La copia contiene un registro con el campo ${field} demasiado grande (${value.length} elementos; el máximo admitido es ${MAX_RECORD_ARRAY_LENGTH}).`;
+        }
+      }
+    }
+    return null;
+  };
+  return (
+    checkRecordArrays(data.breathingHistory, ['retentionTimes', 'sensations']) ??
+    checkRecordArrays(data.coldHistory, ['sensations'])
+  );
+}
+
 // Import state from a JSON backup. The payload is fully validated and the
 // merged store is built and badge-evaluated in memory before anything is
 // persisted; the previous store is kept under `zen_wimhof_store_prev`
 // (see restorePreviousStore) and every write is rolled back if one fails,
 // so a rejected or half-written import never touches the live data.
 export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 'merge'): ImportBackupResult {
+  try {
+    return importBackupJsonInternal(rawJson, mode);
+  } catch {
+    // Safety net (audit M-01): no unexpected failure may cross into the UI
+    // as an uncaught throw. Writes only happen at the very end, atomically
+    // with rollback, so reaching this point leaves the live data untouched.
+    return {
+      success: false,
+      message: 'La importación falló por un error inesperado. Tus datos actuales no se han modificado.',
+    };
+  }
+}
+
+function importBackupJsonInternal(rawJson: string, mode: 'merge' | 'overwrite'): ImportBackupResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
@@ -1022,6 +1087,17 @@ export function importBackupJson(rawJson: string, mode: 'merge' | 'overwrite' = 
   const data = isPlainObject(parsed.data) ? parsed.data : parsed;
   if (!Array.isArray(data.breathingHistory) || !Array.isArray(data.coldHistory)) {
     return { success: false, message: 'Formato JSON inválido: faltan campos de historial.' };
+  }
+
+  // Size validation runs before any sanitizing, merging or loading of the
+  // live store: an oversized backup is rejected whole, with an explanation,
+  // and nothing — not even the recovery copy — is written.
+  const sizeViolation = findImportSizeViolation(data);
+  if (sizeViolation) {
+    return {
+      success: false,
+      message: `${sizeViolation} La importación se ha rechazado entera y tus datos actuales no se han modificado.`,
+    };
   }
 
   // Sanitize imported records, counting what had to be dropped.

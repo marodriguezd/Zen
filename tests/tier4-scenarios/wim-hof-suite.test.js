@@ -333,8 +333,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     assert.ok(src.length > 0, 'RoundRetentionBarChart.tsx must exist');
     assert.match(
       src,
-      /const maxInSession = Math\.max\(\.\.\.validTimes, 1\);/,
-      'Chart must compute the session max over the valid round times',
+      /const maxInSession = validTimes\.reduce\(\(m, t\) => Math\.max\(m, t\), 1\);/,
+      'Chart must compute the session max over the valid round times (reduce, never a spread: audit M-01)',
     );
     assert.match(
       src,
@@ -348,7 +348,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     );
     assert.match(
       src,
-      /const bestRoundIndex = validTimes\.indexOf\(Math\.max\(\.\.\.validTimes\)\);/,
+      /const bestRoundIndex = validTimes\.indexOf\(validTimes\.reduce\(\(m, t\) => Math\.max\(m, t\), 0\)\);/,
       'Best round must be the index of the max round time',
     );
     assert.ok(
@@ -481,8 +481,8 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     const src = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
     assert.match(
       src,
-      /best = Math\.max\(best, \.\.\.s\.retentionTimes\);/,
-      "PB must consider each session's best retention time",
+      /for \(const t of s\.retentionTimes\) \{\s*best = Math\.max\(best, t\);/,
+      "PB must consider each session's best retention time (loop, never a spread: audit M-01)",
     );
     assert.match(
       src,

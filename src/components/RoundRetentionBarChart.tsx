@@ -29,10 +29,12 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
     return null;
   }
 
-  const maxInSession = Math.max(...validTimes, 1);
+  // Reduce, never Math.max(...array): the spread throws RangeError on an
+  // unbounded retentionTimes array (audit M-01).
+  const maxInSession = validTimes.reduce((m, t) => Math.max(m, t), 1);
   const totalRetention = validTimes.reduce((acc, t) => acc + t, 0);
   const avgRetention = Math.round(totalRetention / validTimes.length);
-  const bestRoundIndex = validTimes.indexOf(Math.max(...validTimes));
+  const bestRoundIndex = validTimes.indexOf(validTimes.reduce((m, t) => Math.max(m, t), 0));
 
   return (
     <div
