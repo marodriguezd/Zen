@@ -198,6 +198,29 @@ export const STORE_VERSION = 1;
 const MAX_RECORD_ARRAY_LENGTH = 1000;
 const MAX_HISTORY_RECORDS = 100000;
 
+// History rotation (audit M-03): the unified store is the single source of
+// truth for session history, and each of its histories is bounded. 5 000
+// sessions of one type is over thirteen years of daily practice; beyond
+// the cap the oldest sessions rotate out (every store list is newest-first,
+// so rotation keeps the head) instead of the full history living two or
+// three times over in localStorage — store, legacy keys and the import
+// recovery copy — until the quota fails without warning.
+const MAX_STORE_SESSIONS_PER_TYPE = 5000;
+
+function rotateHistory<T>(list: T[]): T[] {
+  return list.length > MAX_STORE_SESSIONS_PER_TYPE ? list.slice(0, MAX_STORE_SESSIONS_PER_TYPE) : list;
+}
+
+// Trim every history of the store to the rotation cap, in place. Returns
+// true when anything was dropped.
+function rotateStoreHistories(store: WimHofStoreData): boolean {
+  const before = store.breathingHistory.length + store.coldHistory.length + store.pushUpHistory.length;
+  store.breathingHistory = rotateHistory(store.breathingHistory);
+  store.coldHistory = rotateHistory(store.coldHistory);
+  store.pushUpHistory = rotateHistory(store.pushUpHistory);
+  return store.breathingHistory.length + store.coldHistory.length + store.pushUpHistory.length !== before;
+}
+
 // Backup `appName` values accepted on import. The historical value is kept
 // because every backup exported by released versions carries it; it is a
 // format identifier, not user-facing branding.
@@ -429,9 +452,11 @@ export function normalizeStoreData(raw: unknown, report?: SanitizeReport): WimHo
   }
   return {
     version: STORE_VERSION,
-    breathingHistory: sanitizeHistory(raw.breathingHistory, sanitizeBreathingRecord, () => rep.breathingDropped++),
-    coldHistory: sanitizeHistory(raw.coldHistory, sanitizeColdRecord, () => rep.coldDropped++),
-    pushUpHistory: sanitizeHistory(raw.pushUpHistory, sanitizePushUpRecord, () => rep.pushUpsDropped++),
+    breathingHistory: rotateHistory(
+      sanitizeHistory(raw.breathingHistory, sanitizeBreathingRecord, () => rep.breathingDropped++),
+    ),
+    coldHistory: rotateHistory(sanitizeHistory(raw.coldHistory, sanitizeColdRecord, () => rep.coldDropped++)),
+    pushUpHistory: rotateHistory(sanitizeHistory(raw.pushUpHistory, sanitizePushUpRecord, () => rep.pushUpsDropped++)),
     challengeDays: sanitizeChallengeDays(raw.challengeDays),
     badges: sanitizeBadges(raw.badges),
   };
@@ -637,6 +662,12 @@ function loadWimHofStoreInternal(): WimHofStoreData {
   if (storeChanged) {
     store.breathingHistory.sort((a, b) => b.date - a.date);
     store.coldHistory.sort((a, b) => b.date - a.date);
+  }
+  // Rotation is the last word before persisting: reconciliation can push a
+  // history past the cap when the legacy keys held many sessions the store
+  // had never absorbed.
+  const rotated = rotateStoreHistories(store);
+  if (storeChanged || rotated) {
     safeSetJson(STORAGE_KEYS.STORE, store);
   }
 
@@ -743,18 +774,20 @@ export function evaluateAndPersistBadges(store: WimHofStoreData, currentStreak?:
   return changed;
 }
 
-// Record breathing session with backward-compatible key synchronization.
+// Record breathing session in the unified store, the single source of
+// truth (audit M-03): the hub no longer mirrors the session into the
+// legacy `bubbleBreathingHistory` key. That key is Bubble-Breathing's own
+// persistence — the sub-app writes its own sessions there and the hub
+// absorbs them by reconciliation on load — so hub writes to it only
+// duplicated the store's history a second time, unbounded.
 // Returns false when any persistence write fails (e.g. quota exceeded)
 // instead of reporting a success that never reached storage.
 export function recordBreathingSession(session: BreathingSessionRecord): boolean {
   const store = loadWimHofStore();
   store.breathingHistory.unshift(session);
-
-  const legacyList = readRawArray(STORAGE_KEYS.BUBBLE_HISTORY);
-  legacyList.unshift(toLegacyBubbleRecord(session));
+  rotateStoreHistories(store);
 
   let ok = true;
-  ok = safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList) && ok;
   ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
   if (ok) broadcastStoreUpdate();
@@ -768,25 +801,19 @@ export function updateBreathingSession(id: string, updates: Partial<BreathingSes
   if (!session) return false;
 
   Object.assign(session, updates);
-  let ok = safeSetJson(STORAGE_KEYS.STORE, store);
-
-  const legacyList = readRawArray(STORAGE_KEYS.BUBBLE_HISTORY);
-  const legIndex = legacyList.findIndex((s: any) => isPlainObject(s) && String(s.id) === String(id));
-  if (legIndex >= 0) {
-    // Rewrite the legacy entry in full legacy format so translated fields
-    // (ISO date, retentionSeconds, speed) stay consistent.
-    legacyList[legIndex] = toLegacyBubbleRecord(session);
-    ok = safeSetJson(STORAGE_KEYS.BUBBLE_HISTORY, legacyList) && ok;
-  }
+  const ok = safeSetJson(STORAGE_KEYS.STORE, store);
   evaluateAndPersistBadges(store);
   if (ok) broadcastStoreUpdate();
   return ok;
 }
 
 // Record cold session and update corresponding challenge day if present.
+// Like recordBreathingSession, the store is the only write (audit M-03):
+// `hydrocicleHistory` is Hydrocicle's own persistence, not a hub mirror.
 export function recordColdSession(session: ColdSessionRecord): boolean {
   const store = loadWimHofStore();
   store.coldHistory.unshift(session);
+  rotateStoreHistories(store);
 
   let ok = true;
   if (session.challengeDay && session.challengeDay >= 1 && session.challengeDay <= 20) {
@@ -799,10 +826,6 @@ export function recordColdSession(session: ColdSessionRecord): boolean {
     }
   }
 
-  const legacyList = readRawArray(STORAGE_KEYS.HYDRO_HISTORY);
-  legacyList.unshift(toLegacyHydroRecord(session));
-
-  ok = safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList) && ok;
   ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
   evaluateAndPersistBadges(store);
   if (ok) broadcastStoreUpdate();
@@ -816,14 +839,7 @@ export function updateColdSession(id: string, updates: Partial<ColdSessionRecord
   if (!session) return false;
 
   Object.assign(session, updates);
-  let ok = safeSetJson(STORAGE_KEYS.STORE, store);
-
-  const legacyList = readRawArray(STORAGE_KEYS.HYDRO_HISTORY);
-  const legIndex = legacyList.findIndex((s: any) => isPlainObject(s) && String(s.id) === String(id));
-  if (legIndex >= 0) {
-    legacyList[legIndex] = toLegacyHydroRecord(session);
-    ok = safeSetJson(STORAGE_KEYS.HYDRO_HISTORY, legacyList) && ok;
-  }
+  const ok = safeSetJson(STORAGE_KEYS.STORE, store);
   evaluateAndPersistBadges(store);
   if (ok) broadcastStoreUpdate();
   return ok;
@@ -833,6 +849,7 @@ export function updateColdSession(id: string, updates: Partial<ColdSessionRecord
 export function recordPushUpSession(record: PushUpRecord): boolean {
   const store = loadWimHofStore();
   store.pushUpHistory.unshift(record);
+  rotateStoreHistories(store);
   let ok = true;
   ok = safeSetJson(STORAGE_KEYS.PUSHUP_HISTORY, store.pushUpHistory) && ok;
   ok = safeSetJson(STORAGE_KEYS.STORE, store) && ok;
@@ -1198,12 +1215,23 @@ function importBackupJsonInternal(rawJson: string, mode: 'merge' | 'overwrite'):
     badges: finalBadges,
   };
 
+  // Rotation also binds the import: merging two long histories must not
+  // resurrect an unbounded store (audit M-03). The recovery copy below is
+  // the pre-import store as loaded — already rotated by the load path —
+  // so the cap covers it too.
+  rotateStoreHistories(store);
+
   // Evaluate badges on the in-memory store BEFORE persisting anything: a
   // failure here must never leave a half-imported store behind.
   evaluateBadges(store, computeStoreStreak(store));
 
   // Build the full write set, including the previous-store recovery copy and
-  // the legacy keys in their complete legacy formats.
+  // the legacy keys in their complete legacy formats. The legacy writes here
+  // (and in restorePreviousStore) are NOT the per-record mirror removed from
+  // record*/update* (audit M-03): an import replaces the store wholesale, so
+  // the sub-apps' own keys must be replaced with it — otherwise their lists
+  // would keep showing the pre-import history and the next load would
+  // reconcile those stale sessions back into the imported store.
   const entries: { key: string; value: unknown }[] = [
     { key: STORAGE_KEYS.STORE_PREV, value: existing },
     { key: STORAGE_KEYS.STORE, value: store },
