@@ -15,10 +15,8 @@ export const SoundscapeManager = () => {
 
     const audio = audioRef.current;
     
-    // Set volume
     audio.volume = config.volume;
 
-    // Set track based on selection
     let src = '';
     if (config.soundscape && config.soundscape !== 'none') {
       // Resolve path base-relative to avoid breakage on GitHub Pages subfolder paths

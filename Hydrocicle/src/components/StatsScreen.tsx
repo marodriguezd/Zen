@@ -64,7 +64,7 @@ export const StatsScreen = () => {
               let statusDotColor = '#3498db';
               
               if (session.totalColdTime >= 180) {
-                StatusIconComponent = Snowflake; // Ice cream or something else? Just snowflake is fine
+                StatusIconComponent = Snowflake;
                 statusDotColor = '#1abc9c';
               } else if (session.totalColdTime >= 60) {
                 StatusIconComponent = Droplet;
