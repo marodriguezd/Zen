@@ -282,6 +282,64 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       hydroConfigSrc.includes('testTrackRef.current !== src'),
       'Hydrocicle ConfigScreen must gate preview src assignment on testTrackRef',
     );
+
+    // Source pin (audit V-02, 14 Dec 2026): both vendored histories grew
+    // without bound and persisted with an unguarded setItem inside the
+    // effect — once the quota fills, that throws QuotaExceededError on
+    // every history change and the loss is silent. Both copies must cap
+    // the history at 500 sessions when adding, persist through the
+    // protected persistHistory helper (one retry with the newest half,
+    // then a console.warn), and the settings persistence must warn
+    // instead of throwing too.
+    const bubbleHistorySrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Bubble-Breathing/src/contexts/HistoryContext.tsx'),
+      'utf8',
+    );
+    const hydroHistorySrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Hydrocicle/src/contexts/HistoryContext.tsx'),
+      'utf8',
+    );
+    for (const [name, fileSrc, bareWrite] of [
+      [
+        'Bubble HistoryContext',
+        bubbleHistorySrc,
+        "localStorage.setItem('bubbleBreathingHistory', JSON.stringify(history))",
+      ],
+      [
+        'Hydrocicle HistoryContext',
+        hydroHistorySrc,
+        "localStorage.setItem('hydrocicleHistory', JSON.stringify(history))",
+      ],
+    ]) {
+      assert.ok(
+        fileSrc.includes('MAX_HISTORY_SESSIONS = 500'),
+        `${name} must cap the vendored history at 500 sessions`,
+      );
+      assert.ok(
+        fileSrc.includes('.slice(0, MAX_HISTORY_SESSIONS)'),
+        `${name} must apply the history cap when adding a session`,
+      );
+      assert.ok(
+        fileSrc.includes('persistHistory(history)'),
+        `${name} must persist through the protected persistHistory helper`,
+      );
+      assert.ok(fileSrc.includes('console.warn'), `${name} must leave a console.warn trace when persistence fails`);
+      assert.ok(!fileSrc.includes(bareWrite), `${name} must not persist the history with an unguarded setItem`);
+    }
+    const bubbleSettingsSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Bubble-Breathing/src/contexts/SettingsContext.tsx'),
+      'utf8',
+    );
+    const hydroSettingsSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'Hydrocicle/src/contexts/SettingsContext.tsx'),
+      'utf8',
+    );
+    for (const [name, fileSrc] of [
+      ['Bubble SettingsContext', bubbleSettingsSrc],
+      ['Hydrocicle SettingsContext', hydroSettingsSrc],
+    ]) {
+      assert.ok(fileSrc.includes('console.warn'), `${name} must guard its persistence writes and warn on failure`);
+    }
   });
 
   it('T4.S12: Wim Hof round-by-round retention bar chart formatting and best round detection', () => {
