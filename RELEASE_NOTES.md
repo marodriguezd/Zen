@@ -1,13 +1,16 @@
-# Zen v1.0.0 — Official Multiplatform Release
+## Zen v1.0.0
 
-We are excited to announce the first official production release of **Zen (v1.0.0)**, an open-source, privacy-first vitality and breathwork hub inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic principles.
+First public release of the app, published under its original name, Omega. Zen is an offline-first breathwork and cold exposure hub: all data stays on the device and there is no telemetry.
 
-This milestone introduces full native multiplatform availability with dedicated automated builds for **Android** (Capacitor 8 APK), **macOS** (Universal DMG), **Windows** (MSI installer), and **Linux** (standalone AppImage). Designed strictly offline-first with zero telemetry and no tracking, all user sessions and personal records remain private on your device with complete local JSON backup and restore capabilities.
+### Added
 
-### What is New in v1.0.0:
-- **Conscious Breathwork Suite**: Rhythmic breathing with multi-layer concentric ripple visualizers, open retention apnea stopwatch, and automated personal best celebration.
-- **Cold Exposure & Contrast Protocols**: Progressive 20-day cold challenge, water temperature tracking in Celsius and Fahrenheit, and 432Hz acoustic guidance.
-- **Endurance Testing & Gamification**: Apnea push-up endurance counter, 28-day activity heatmap, and 10 collectible hexagonal achievement badges.
-- **Global Accessibility**: Complete multilingual support across English, Spanish, French, German, Italian, and Simplified Chinese.
+- 20-Day Cold Shower Challenge: four progressive weeks from 15 to 60 seconds, with 432 Hz audio cues and calendar completion tracking.
+- Apnea Push-Up Test: push-up counter during breath retention, with stopwatch and automatic logging of the result.
+- Progress screen: 28-day activity heatmap, 10 hexagonal badges, and JSON backup export and import.
+- Rounded hexagon as the visual identity, with a perimeter progress ring.
+- 432 Hz audio engine built on Web Audio, with singing bowl and bell tones and haptic feedback.
+- Five-tab navigation: Hub, Breathing, Cold, Challenges and Progress.
+- Monotonic timers based on performance.now(), so sessions keep time when the app is in the background.
+- Interface in six languages: English, Spanish, French, German, Italian and Simplified Chinese.
 
-Experience a distraction-free, zero-lag biohacking companion built for resilience and mindfulness across all your devices.
+The packages for this version (Android APK, macOS DMG, Windows MSI and Linux AppImage) are attached to this release.
