@@ -93,7 +93,7 @@ describe('Release hardening — metadata, naming and version truth', () => {
   it('R31. public download links resolve to the versioned v1.0.0 release asset', () => {
     // The floating `latest` release carries branch/dev APKs; links labeled
     // with the release version must target the pinned tag asset instead.
-    for (const doc of ['README.md', 'README.es.md']) {
+    for (const doc of ['README.md', 'README_ES.md', 'README_DE.md', 'README_FR.md', 'README_IT.md', 'README_ZH.md']) {
       const text = readProjectFile(doc) || '';
       assert.doesNotMatch(
         text,
