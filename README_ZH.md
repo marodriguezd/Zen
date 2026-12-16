@@ -45,6 +45,29 @@
 
 > **校验**：每个产物都提供校验和。使用 `sha256sum -c SHA256SUMS-android.txt` 校验 Android 下载，使用 `sha256sum -c SHA256SUMS-desktop.txt` 校验桌面二进制文件。
 
+## 截图
+
+**桌面**
+
+![主页](docs/assets/screenshot-desktop-home.png)
+
+![呼吸](docs/assets/screenshot-desktop-breathing.png)
+
+![冷水 / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![挑战](docs/assets/screenshot-desktop-challenges.png)
+
+![进度](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Android 上的呼吸](docs/assets/screenshot-mobile-breathing.png)
+
+![Android 上的冷水](docs/assets/screenshot-mobile-cold.png)
+
+![Android 上的挑战](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## 主要功能

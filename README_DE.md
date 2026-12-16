@@ -45,6 +45,29 @@ Vorkompilierte native Binaries für alle wichtigen Plattformen werden automatisc
 
 > **Verifizierung**: Für jedes Artefakt werden Prüfsummen bereitgestellt. Android-Downloads mit `sha256sum -c SHA256SUMS-android.txt` und Desktop-Binaries mit `sha256sum -c SHA256SUMS-desktop.txt` verifizieren.
 
+## Screenshots
+
+**Desktop**
+
+![Start](docs/assets/screenshot-desktop-home.png)
+
+![Atmung](docs/assets/screenshot-desktop-breathing.png)
+
+![Kälte / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![Herausforderungen](docs/assets/screenshot-desktop-challenges.png)
+
+![Fortschritt](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Atmung auf Android](docs/assets/screenshot-mobile-breathing.png)
+
+![Kälte auf Android](docs/assets/screenshot-mobile-cold.png)
+
+![Herausforderungen auf Android](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## Hauptfunktionen

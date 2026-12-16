@@ -45,6 +45,29 @@ Les binaires natifs précompilés pour les principales plateformes sont génér�
 
 > **Vérification** : Des sommes de contrôle sont fournies pour chaque artefact. Vérifiez les téléchargements Android avec `sha256sum -c SHA256SUMS-android.txt` et les binaires de bureau avec `sha256sum -c SHA256SUMS-desktop.txt`.
 
+## Captures d'écran
+
+**Bureau**
+
+![Accueil](docs/assets/screenshot-desktop-home.png)
+
+![Respiration](docs/assets/screenshot-desktop-breathing.png)
+
+![Froid / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![Défis](docs/assets/screenshot-desktop-challenges.png)
+
+![Progrès](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Respiration sur Android](docs/assets/screenshot-mobile-breathing.png)
+
+![Froid sur Android](docs/assets/screenshot-mobile-cold.png)
+
+![Défis sur Android](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## Fonctionnalités principales

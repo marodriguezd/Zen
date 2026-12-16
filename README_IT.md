@@ -45,6 +45,29 @@ I binari nativi precompilati per le principali piattaforme vengono compilati e p
 
 > **Verifica**: Per ogni artefatto sono forniti i checksum. Verifica i download Android con `sha256sum -c SHA256SUMS-android.txt` e i binari desktop con `sha256sum -c SHA256SUMS-desktop.txt`.
 
+## Schermate
+
+**Desktop**
+
+![Home](docs/assets/screenshot-desktop-home.png)
+
+![Respirazione](docs/assets/screenshot-desktop-breathing.png)
+
+![Freddo / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![Sfide](docs/assets/screenshot-desktop-challenges.png)
+
+![Progressi](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Respirazione su Android](docs/assets/screenshot-mobile-breathing.png)
+
+![Freddo su Android](docs/assets/screenshot-mobile-cold.png)
+
+![Sfide su Android](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## Funzionalità principali

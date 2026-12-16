@@ -45,6 +45,29 @@ Los binarios nativos precompilados para las principales plataformas se compilan 
 
 > **Verificación**: Se proporcionan sumas de comprobación para cada artefacto. Verifica las descargas de Android con `sha256sum -c SHA256SUMS-android.txt` y los binarios de escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
 
+## Capturas de pantalla
+
+**Escritorio**
+
+![Inicio](docs/assets/screenshot-desktop-home.png)
+
+![Respiración](docs/assets/screenshot-desktop-breathing.png)
+
+![Frío / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![Retos](docs/assets/screenshot-desktop-challenges.png)
+
+![Progreso](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Respiración en Android](docs/assets/screenshot-mobile-breathing.png)
+
+![Frío en Android](docs/assets/screenshot-mobile-cold.png)
+
+![Retos en Android](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## Características principales

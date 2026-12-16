@@ -45,6 +45,29 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 > **Verification**: Checksums are provided for every artifact. Verify Android downloads with `sha256sum -c SHA256SUMS-android.txt` and desktop binaries with `sha256sum -c SHA256SUMS-desktop.txt`.
 
+## Screenshots
+
+**Desktop**
+
+![Home](docs/assets/screenshot-desktop-home.png)
+
+![Breathing](docs/assets/screenshot-desktop-breathing.png)
+
+![Cold / HydroCycle](docs/assets/screenshot-desktop-cold.png)
+
+![Challenges](docs/assets/screenshot-desktop-challenges.png)
+
+![Progress](docs/assets/screenshot-desktop-progress.png)
+
+**Android**
+
+![Breathing on Android](docs/assets/screenshot-mobile-breathing.png)
+
+![Cold on Android](docs/assets/screenshot-mobile-cold.png)
+
+![Challenges on Android](docs/assets/screenshot-mobile-challenges.png)
+
+
 ---
 
 ## Key Features
