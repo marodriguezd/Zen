@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.5]
+
+### Fixed
+
+- Escritorio: la app no arrancaba. La ventana principal se creaba dos
+  veces —la definía `tauri.conf.json` (Tauri la crea automáticamente) y
+  el setup de Rust la volvía a construir para enganchar el control de
+  navegación— y el arranque moría con «a webview with label `main`
+  already exists». La ventana se construye ahora una sola vez, en el
+  setup, que es donde la navegación se engancha.
+- Linux: el AppImage pedía glibc 2.43 (las librerías empaquetadas
+  salían de la imagen más reciente de Ubuntu del job de CI) y no
+  cargaba en Ubuntu 24.04 LTS. El job de Linux queda fijado a la
+  imagen LTS (ubuntu-24.04, glibc 2.39).
+
 ## [1.1.4]
 
 ### Fixed

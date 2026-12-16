@@ -15,14 +15,33 @@ describe('Tauri security (shell config + Rust commands)', () => {
   it('P8. Tauri shell keeps the stable identifier and a single locked-down window', () => {
     assert.strictEqual(conf?.identifier, 'com.marodriguezd.zen', 'identifier must stay com.marodriguezd.zen');
     assert.strictEqual(conf?.productName, 'Zen', 'productName must be Zen');
+    // Tauri auto-creates every window listed in `app.windows`, so the
+    // config must define none: the single main window is built once in
+    // the Rust setup, the only place the navigation handler can be
+    // attached. Defining it in both places crashed the published v1.1.4
+    // desktop builds at startup ("a webview with label `main` already
+    // exists"); this pin keeps the two from ever coexisting again.
     const windows = conf?.app?.windows ?? [];
-    assert.strictEqual(windows.length, 1, 'exactly one window, like the Electron shell');
-    assert.strictEqual(windows[0]?.label, 'main');
+    assert.strictEqual(
+      windows.length,
+      0,
+      'tauri.conf.json must not define windows: Tauri auto-creates them and setup builds the window itself',
+    );
+    assert.match(
+      lib,
+      /WebviewWindowBuilder::new\(\s*app,\s*"main",\s*tauri::WebviewUrl::App\("index\.html"\.into\(\)\)\s*,?\s*\)/,
+      'the main window must be built once, in setup, with the bundled app as its URL',
+    );
+    assert.doesNotMatch(lib, /from_config/, 'building from the config duplicates the auto-created window');
+    assert.strictEqual([...lib.matchAll(/WebviewWindowBuilder::/g)].length, 1, 'exactly one window may be built');
+    assert.match(lib, /\.title\("Zen"\)/, 'window title must stay Zen');
+    assert.match(lib, /\.inner_size\(1200\.0, 800\.0\)/, 'window size must stay 1200x800');
+    assert.match(lib, /\.min_inner_size\(768\.0, 520\.0\)/, 'window minimum size must stay 768x520');
+    assert.match(lib, /\.on_navigation\(/, 'the navigation lockdown must stay attached to the builder');
     // Release builds are compiled without the devtools feature, so the
     // webview inspector cannot be opened in production (the Electron
     // shell gated devtools on unpackaged runs to the same effect).
     assert.doesNotMatch(cargo, /devtools/, 'Cargo.toml must not enable the Tauri devtools feature');
-    assert.match(lib, /WebviewWindowBuilder::from_config/, 'the window must be built from tauri.conf.json, not ad-hoc');
   });
 
   it('P9. The keep-awake command validates its payload and drives the keepawake crate', () => {
