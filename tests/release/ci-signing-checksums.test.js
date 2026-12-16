@@ -69,7 +69,11 @@ describe('Release hardening — checksums, signing optionality, CI integrity', (
     const android = readProjectFile('.github/workflows/android.yml') || '';
     assert.match(desktop, /runs-on:\s*macos-latest/, 'DMG must build on macOS');
     assert.match(desktop, /runs-on:\s*windows-latest/, 'MSI must build on Windows');
-    assert.match(desktop, /runs-on:\s*ubuntu-latest/, 'AppImage must build on Linux');
+    assert.match(
+      desktop,
+      /build-linux:[\s\S]*?runs-on:\s*ubuntu-24\.04/,
+      'AppImage must build on the pinned Ubuntu LTS image: the bundle absorbs the image libraries, and ubuntu-latest raised the glibc floor to 2.43',
+    );
     assert.match(desktop, /release-meta\.mjs --tag=/, 'desktop must gate tags against package.json');
     assert.match(android, /release-meta\.mjs --tag=/, 'android must gate tags against package.json');
     assert.match(desktop, /make-checksums\.mjs/, 'desktop must publish checksums');

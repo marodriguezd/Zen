@@ -80,26 +80,34 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![set_keep_awake])
         .setup(|app| {
             let handle = app.handle().clone();
-            let window_config = app
-                .config()
-                .app
-                .windows
-                .first()
-                .expect("tauri.conf.json must define the main window")
-                .clone();
-            tauri::WebviewWindowBuilder::from_config(app.handle(), &window_config)?
-                .on_navigation(move |url| {
-                    if is_allowed_navigation(url) {
-                        return true;
-                    }
-                    if url.scheme() == "https" {
-                        // External links open in the OS browser, never in
-                        // the app webview (Electron: shell.openExternal).
-                        let _ = handle.opener().open_url(url.as_str(), None::<&str>);
-                    }
-                    false
-                })
-                .build()?;
+            // The window is built here, in code, and tauri.conf.json must
+            // NOT define it as well: Tauri auto-creates every window in
+            // `app.windows`, and building a second one with the same label
+            // fails startup ("a webview with label `main` already exists"
+            // — the published v1.1.4 desktop builds died exactly there).
+            // Setup is also the only place the navigation handler can be
+            // attached: it is a builder-only option.
+            tauri::WebviewWindowBuilder::new(
+                app,
+                "main",
+                tauri::WebviewUrl::App("index.html".into()),
+            )
+            .title("Zen")
+            .inner_size(1200.0, 800.0)
+            .min_inner_size(768.0, 520.0)
+            .background_color(tauri::window::Color(0x0a, 0x0e, 0x13, 0xff))
+            .on_navigation(move |url| {
+                if is_allowed_navigation(url) {
+                    return true;
+                }
+                if url.scheme() == "https" {
+                    // External links open in the OS browser, never in
+                    // the app webview (Electron: shell.openExternal).
+                    let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                }
+                false
+            })
+            .build()?;
             Ok(())
         })
         .run(tauri::generate_context!())

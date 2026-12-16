@@ -280,7 +280,11 @@ jobs:
 
   build-linux:
     name: Build Linux AppImage
-    runs-on: ubuntu-latest
+    # Pinned to the LTS image on purpose: the AppImage absorbs the build
+    # image's system libraries, so building on ubuntu-latest raised the
+    # artifact's glibc floor to 2.43 and it no longer loaded on Ubuntu
+    # 24.04 LTS. ubuntu-24.04 keeps the floor at glibc 2.39.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
