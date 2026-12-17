@@ -19,10 +19,6 @@
   display: none !important;
 }
 
-.bottom-nav {
-  display: flex !important;
-}
-
 .dashboard-grid,
 .hub-cards-grid,
 .dashboard-grid.hub-cards-grid {
@@ -48,11 +44,6 @@
     overflow: hidden !important;
     padding-left: env(safe-area-inset-left, 0px) !important;
     padding-right: env(safe-area-inset-right, 0px) !important;
-  }
-
-  /* Bottom navigation hidden on desktop */
-  .bottom-nav {
-    display: none !important;
   }
 
   /* NavigationRail visible on desktop */
