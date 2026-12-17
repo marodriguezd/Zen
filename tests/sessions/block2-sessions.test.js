@@ -4,18 +4,18 @@
  *
  * Harness notes (why each test uses the technique it uses):
  * - The streak equivalence test (T6.4) executes the REAL code: the hub's
- *   computeStoreStreak and both submodules' computeStreaks are transpiled
- *   with the project's own TypeScript (same technique as Tier 5) and run in
- *   a child Node process pinned to TZ=Europe/Madrid with a controllable
- *   Date, so the DST cases (23 h / 25 h civil days) are genuinely exercised.
- *   Since V-11 the submodule streak files are shims re-exporting the
- *   canonical src/services/streak (which computeStoreStreak delegates to);
- *   the temp layout mirrors the repo paths so the shims' re-export
- *   resolves to that very module in the child process.
+ *   computeStoreStreak and both native modules' streak wrappers are
+ *   transpiled with the project's own TypeScript (same technique as
+ *   Tier 5) and run in a child Node process pinned to TZ=Europe/Madrid
+ *   with a controllable Date, so the DST cases (23 h / 25 h civil days)
+ *   are genuinely exercised. Since V-11 both native history modules
+ *   import the canonical src/services/streak (which computeStoreStreak
+ *   delegates to); the temp layout mirrors the repo paths so those
+ *   imports resolve to that very module in the child process.
  * - The pause-contract and isSessionActive tests combine source-level
  *   contract assertions with a behaviour simulation on the house dom-shim.
- *   App.tsx and the submodule SessionContexts are React components that
- *   cannot be mounted with the harness this repo has (no React renderer /
+ *   App.tsx and the native session hooks are React code that cannot be
+ *   mounted with the harness this repo has (no React renderer /
  *   testing-library anywhere in the suites — the same reason Tiers 3-4 are
  *   opaque-box). The source assertions pin the wiring that matters (exit ->
  *   reset, no DOM access in the guard), and the simulation pins the bus
@@ -64,12 +64,12 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
   });
 
   it('T6.2: All three zen-pause-session consumers treat exit as a full session reset/stop', () => {
-    const bubble = readProjectFile('Bubble-Breathing/src/contexts/SessionContext.tsx') || '';
+    const bubble = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     const bubbleHandler = sliceBetween(bubble, 'handlePauseSession', "addEventListener('zen-pause-session'");
     assert.ok(bubbleHandler.includes('exit'), 'Bubble handler must inspect the exit flag (finding 3)');
     assert.ok(bubbleHandler.includes('resetSession()'), 'Bubble handler must reset the session on exit');
 
-    const hydro = readProjectFile('Hydrocicle/src/contexts/SessionContext.tsx') || '';
+    const hydro = readProjectFile('src/components/hydro/useHydroSession.ts') || '';
     const hydroHandler = sliceBetween(hydro, 'handlePauseSession', "addEventListener('zen-pause-session'");
     assert.ok(hydroHandler.includes('exit'), 'Hydro handler must inspect the exit flag');
     assert.ok(hydroHandler.includes('resetSession()'), 'Hydro handler must reset the session on exit');
@@ -131,7 +131,7 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     }
   });
 
-  it('T6.4: Civil-day streaks agree across hub and both submodules on DST days (23h/25h)', () => {
+  it('T6.4: Civil-day streaks agree across hub and both native modules on DST days (23h/25h)', () => {
     // Transpile the real implementations (Tier 5 technique). TypeScript 7
     // no longer ships the JS compiler API (no ts.transpileModule), so this
     // goes through the project's own tsc CLI: same options, emit-only.
@@ -169,13 +169,13 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     };
     // Mirror the repo layout in the temp dir so relative imports resolve
     // exactly as in the app: zenStore -> ../platform/storage and ./streak,
-    // and each submodule's utils/streak shim -> ../../../src/services/streak
-    // (the canonical implementation, audit V-11).
+    // and each native module's history -> ../../services/streak (the
+    // canonical implementation, audit V-11).
     transpile(path.join(PROJECT_ROOT, 'src/platform/storage.ts'), 'src/platform/storage.js');
     transpile(path.join(PROJECT_ROOT, 'src/services/zenStore.ts'), 'src/services/zenStore.js');
     transpile(path.join(PROJECT_ROOT, 'src/services/streak.ts'), 'src/services/streak.js');
-    transpile(path.join(PROJECT_ROOT, 'Bubble-Breathing/src/utils/streak.ts'), 'Bubble-Breathing/src/utils/streak.js');
-    transpile(path.join(PROJECT_ROOT, 'Hydrocicle/src/utils/streak.ts'), 'Hydrocicle/src/utils/streak.js');
+    transpile(path.join(PROJECT_ROOT, 'src/components/breathing/history.ts'), 'src/components/breathing/history.js');
+    transpile(path.join(PROJECT_ROOT, 'src/components/hydro/history.ts'), 'src/components/hydro/history.js');
 
     const driver = `
       const path = require('path');
@@ -197,8 +197,8 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       }
       globalThis.Date = FakeDate;
       const store = require(path.join(TMP, 'src', 'services', 'zenStore.js'));
-      const bubbleStreak = require(path.join(TMP, 'Bubble-Breathing', 'src', 'utils', 'streak.js'));
-      const hydroStreak = require(path.join(TMP, 'Hydrocicle', 'src', 'utils', 'streak.js'));
+      const bubbleHistory = require(path.join(TMP, 'src', 'components', 'breathing', 'history.js'));
+      const hydroHistory = require(path.join(TMP, 'src', 'components', 'hydro', 'history.js'));
       const localMs = (y, m, d) => new RealDate(y, m, d, 12, 0, 0).getTime();
       function scenario(nowParts, dayParts) {
         holder.now = localMs(...nowParts);
@@ -208,12 +208,11 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
           breathingHistory: dates.map((ms, i) => ({ id: 'b' + i, date: ms, rounds: 1, retentionTimes: [60], totalRetentionTime: 60 })),
           coldHistory: [], pushUpHistory: [], challengeDays: [], badges: []
         };
-        const iso = dates.map(ms => new RealDate(ms).toISOString());
-        const nowDate = new RealDate(holder.now);
+        const entries = dates.map(ms => ({ date: new RealDate(ms).toISOString() }));
         return {
           hub: store.computeStoreStreak(hubStore),
-          bubble: bubbleStreak.computeStreaks(iso, nowDate),
-          hydro: hydroStreak.computeStreaks(iso, nowDate)
+          bubble: bubbleHistory.breathingStreaks(entries),
+          hydro: hydroHistory.hydroStreaks(entries)
         };
       }
       const spring = scenario([2026, 2, 30], [[2026, 2, 28], [2026, 2, 29], [2026, 2, 30]]);
@@ -299,20 +298,20 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     assert.deepStrictEqual(r.empty.hydro, { currentStreak: 0, longestStreak: 0 });
 
     // V-11 source pins: the canonical algorithm lives in the hub and both
-    // submodule files are pure shims onto it — no fourth copy can regrow.
+    // native history modules import it — no second copy can regrow.
     const canonicalSrc = readProjectFile('src/services/streak.ts') || '';
     assert.ok(
       canonicalSrc.includes('export function computeStreaks'),
       'src/services/streak.ts must hold the canonical computeStreaks (V-11)',
     );
-    for (const rel of ['Bubble-Breathing/src/utils/streak.ts', 'Hydrocicle/src/utils/streak.ts']) {
-      const shim = readProjectFile(rel) || '';
+    for (const rel of ['src/components/breathing/history.ts', 'src/components/hydro/history.ts']) {
+      const src = readProjectFile(rel) || '';
       assert.ok(
-        shim.includes("export * from '../../../src/services/streak'"),
-        `${rel} must be a shim re-exporting the canonical hub streak (V-11)`,
+        src.includes("import { computeStreaks } from '../../services/streak'"),
+        `${rel} must import the canonical hub streak (V-11)`,
       );
       assert.ok(
-        !shim.includes('export function computeStreaks') && !shim.includes('export function civilDayNumber'),
+        !src.includes('function computeStreaks') && !src.includes('function civilDayNumber'),
         `${rel} must not carry its own copy of the algorithm (V-11)`,
       );
     }
@@ -348,32 +347,55 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
   });
 
   it('T6.6: Exercise screens have unique ids across the integrated document', () => {
-    const bubbleScreen = readProjectFile('Bubble-Breathing/src/components/ExerciseScreen.tsx') || '';
-    assert.ok(bubbleScreen.includes('id="bubbleExerciseScreen"'), 'Bubble exercise screen must use its unique id');
-    assert.ok(!bubbleScreen.includes('id="exerciseScreen"'), 'Bubble must not keep the duplicated id');
-
-    const hydroScreen = readProjectFile('Hydrocicle/src/components/ShowerScreen.tsx') || '';
-    assert.ok(hydroScreen.includes('id="hydroExerciseScreen"'), 'Hydro shower screen must use its unique id');
-    assert.ok(!hydroScreen.includes('id="exerciseScreen"'), 'Hydro must not keep the duplicated id');
+    // The original regression was two exercise screens sharing the id
+    // "exerciseScreen" in one document. The native screens render their
+    // element ids explicitly (the breathing hexagon carries one; the
+    // hydro shower screen renders none), so the live guard is: every
+    // static id across both native modules is unique, and the old shared
+    // id appears nowhere — neither in the screens nor in hub.css.
+    const ids = [];
+    for (const mod of ['breathing', 'hydro']) {
+      const dir = path.join(PROJECT_ROOT, 'src', 'components', mod);
+      for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
+        const src = fs.readFileSync(path.join(dir, name), 'utf8');
+        assert.ok(!src.includes('id="exerciseScreen"'), `${mod}/${name} must not use the old shared exercise id`);
+        for (const m of src.matchAll(/\bid="([^"]+)"/g)) ids.push(m[1]);
+      }
+    }
+    assert.ok(ids.includes('exerciseHexagon'), 'The breathing exercise screen must keep its unique hexagon id');
+    assert.strictEqual(
+      new Set(ids).size,
+      ids.length,
+      `Native module screen ids must be unique (found: ${ids.join(', ')})`,
+    );
 
     const hubCss = readProjectFile('src/styles/hub.css') || '';
-    assert.ok(hubCss.includes('#bubbleExerciseScreen'), 'hub.css must target the Bubble screen by its new id');
-    assert.ok(hubCss.includes('#hydroExerciseScreen'), 'hub.css must target the Hydro screen by its new id');
-    assert.ok(!/#exerciseScreen/.test(hubCss), 'hub.css must not reference the old shared id');
-
-    const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
-    assert.ok(bubbleCss.includes('#bubbleExerciseScreen'), 'Bubble stylesheet must use the new id');
-    assert.ok(!/#exerciseScreen/.test(bubbleCss), 'Bubble stylesheet must not reference the old id');
+    assert.ok(
+      !/#(bubbleExerciseScreen|hydroExerciseScreen|exerciseScreen|retentionScreen|recoveryScreen)\b/.test(hubCss),
+      'hub.css must not target the retired exercise-screen ids',
+    );
   });
 
   it('T6.7: Results screens write sensations onto the just-saved record by id, never index [0]', () => {
-    const bubble = readProjectFile('Bubble-Breathing/src/components/ResultsScreen.tsx') || '';
+    const bubble = readProjectFile('src/components/breathing/BreathingResultsScreen.tsx') || '';
     assert.ok(!bubble.includes('breathingHistory[0]'), 'Bubble must not assume the newest record is at index 0');
-    assert.ok(bubble.includes('savedIdRef.current'), 'Bubble must locate the store record by the saved session id');
+    assert.ok(bubble.includes('savedSessionId'), 'Bubble must locate the store record by the saved session id');
+    assert.ok(
+      bubble.includes('updateBreathingSession(savedSessionId, { sensations: next })'),
+      'Bubble must write sensations onto the saved record by id',
+    );
 
-    const hydro = readProjectFile('Hydrocicle/src/components/ResultsScreen.tsx') || '';
+    const hydro = readProjectFile('src/components/hydro/HydroResultsScreen.tsx') || '';
     assert.ok(!hydro.includes('coldHistory[0]'), 'Hydro must not assume the newest record is at index 0');
-    assert.ok(hydro.includes('savedIdRef.current'), 'Hydro must locate the store record by the saved session id');
+    assert.ok(hydro.includes('savedSessionId'), 'Hydro must locate the store record by the saved session id');
+    assert.ok(
+      hydro.includes('updateHydroSession(savedSessionId, { sensations: next })'),
+      'Hydro must write sensations onto the saved record by id',
+    );
+    assert.ok(
+      hydro.includes('updateHydroSession(savedSessionId, { waterTemp, tempUnit: unit })'),
+      'Hydro must write the water temperature onto the saved record by id',
+    );
   });
 
   it('T6.8: useZenStats reads the unified store; Bubble duration comes from accumulated active time', () => {
@@ -385,24 +407,22 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
       'useZenStats must not read only the legacy keys anymore',
     );
 
-    const bubbleCtx = readProjectFile('Bubble-Breathing/src/contexts/SessionContext.tsx') || '';
+    const bubbleHook = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     assert.ok(
-      bubbleCtx.includes('getSessionActiveSeconds'),
-      'Bubble session context must expose accumulated active time',
+      bubbleHook.includes('getSessionActiveSeconds'),
+      'Bubble session hook must expose accumulated active time',
     );
     assert.ok(
-      bubbleCtx.includes('performance.now()'),
+      bubbleHook.includes('performance.now()'),
       'Bubble active time must accumulate from performance.now() deltas',
     );
-
-    const bubbleResults = readProjectFile('Bubble-Breathing/src/components/ResultsScreen.tsx') || '';
     assert.ok(
-      bubbleResults.includes('getSessionActiveSeconds()'),
-      'Bubble results must use the accumulated active time',
+      bubbleHook.includes('setSessionDuration(Math.max(getSessionActiveSeconds(), totalRetentionTime))'),
+      'Bubble session duration must come from the accumulated active time',
     );
     assert.ok(
-      !bubbleResults.includes('Date.now() - sessionStartTime'),
-      'Bubble results must not derive duration from a wall-clock delta that includes pauses',
+      !bubbleHook.includes('Date.now() - sessionStartTime'),
+      'Bubble duration must not derive from a wall-clock delta that includes pauses',
     );
   });
 });

@@ -18,9 +18,13 @@ import { readProjectFile } from '../helpers/test-utils.js';
 
 describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
   it('T3.C4: Bi-directional settings synchronization (theme and language) between Hub and sub-apps', () => {
-    // Hub -> sub-apps (real code in src/App.tsx): a language or theme
-    // change writes the shared preference, rewrites BOTH vendored
-    // configs and broadcasts 'zen-sync'.
+    // Hub -> modules (real code in src/App.tsx): a language or theme
+    // change writes the shared preference, rewrites BOTH native module
+    // configs and broadcasts 'zen-sync'. Since the native rebuild the
+    // shell owns language/theme: the modules emit no settings changes —
+    // their loaders fall back to the shared zen_language / zen_theme
+    // keys — and report only history syncs over 'subapp-sync', which
+    // the hub re-broadcasts as 'zen-sync'.
     const appTsx = readProjectFile('src/App.tsx') || '';
     assert.match(
       appTsx,
@@ -30,27 +34,27 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
     assert.match(
       appTsx,
       /bCfg\.language = lang;[\s\S]*?platformStorage\.setJson\('bubbleBreathingConfig', bCfg\)/,
-      'Hub language change must rewrite the Bubble-Breathing config',
+      'Hub language change must rewrite the breathing module config',
     );
     assert.match(
       appTsx,
       /hCfg\.language = lang;[\s\S]*?platformStorage\.setJson\('hydrocicleConfig', hCfg\)/,
-      'Hub language change must rewrite the Hydrocicle config',
+      'Hub language change must rewrite the hydro module config',
     );
     assert.match(
       appTsx,
       /bCfg\.theme = currentTheme;[\s\S]*?platformStorage\.setJson\('bubbleBreathingConfig', bCfg\)/,
-      'Hub theme change must rewrite the Bubble-Breathing config',
+      'Hub theme change must rewrite the breathing module config',
     );
     assert.match(
       appTsx,
       /window\.dispatchEvent\(new CustomEvent\('zen-sync'\)\)/,
-      'Hub settings changes must broadcast zen-sync to the sub-apps',
+      'Hub settings changes must broadcast zen-sync to the modules',
     );
 
-    // Sub-apps -> Hub: App.tsx listens for 'subapp-sync' and applies the
-    // reported language/theme; the vendored SettingsContext providers
-    // are the emitters (they dispatch the event with the new values).
+    // Modules -> Hub: App.tsx listens for 'subapp-sync' and applies a
+    // reported language/theme; the native modules report history syncs
+    // and the hub turns those into a 'zen-sync' refresh.
     assert.match(
       appTsx,
       /window\.addEventListener\('subapp-sync', handleSubappSync as EventListener\)/,
@@ -66,17 +70,33 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
       /if \(e\.detail\?\.theme\) \{\s*setCurrentTheme\(e\.detail\.theme\);/,
       'Hub must apply a theme reported over subapp-sync',
     );
-
-    const bubbleSettings = readProjectFile('Bubble-Breathing/src/contexts/SettingsContext.tsx') || '';
     assert.match(
-      bubbleSettings,
-      /new CustomEvent\('subapp-sync', \{ detail: \{ language: next\.language \} \}\)/,
-      'Bubble SettingsContext must report language changes over subapp-sync',
+      appTsx,
+      /if \(e\.detail\?\.type\) \{\s*window\.dispatchEvent\(new CustomEvent\('zen-sync'\)\);/,
+      'Hub must re-broadcast module history syncs as zen-sync',
     );
+
+    for (const [file, key] of [
+      ['src/components/breathing/config.ts', 'zen_language'],
+      ['src/components/hydro/config.ts', 'zen_language'],
+      ['src/components/breathing/config.ts', 'zen_theme'],
+      ['src/components/hydro/config.ts', 'zen_theme'],
+    ]) {
+      const src = readProjectFile(file) || '';
+      assert.ok(src.includes(`platformStorage.getItem('${key}')`), `${file} must fall back to the shared ${key}`);
+    }
+
+    const bubbleHistory = readProjectFile('src/components/breathing/history.ts') || '';
     assert.match(
-      bubbleSettings,
-      /new CustomEvent\('subapp-sync', \{ detail: \{ theme: updates\.theme \} \}\)/,
-      'Bubble SettingsContext must report theme changes over subapp-sync',
+      bubbleHistory,
+      /new CustomEvent\('subapp-sync', \{ detail: \{ type: 'history', app: 'bubble' \} \}\)/,
+      'Breathing module must report history changes over subapp-sync',
+    );
+    const hydroHistory = readProjectFile('src/components/hydro/history.ts') || '';
+    assert.match(
+      hydroHistory,
+      /new CustomEvent\('subapp-sync', \{ detail: \{ type: 'history', app: 'hydro' \} \}\)/,
+      'Hydro module must report history changes over subapp-sync',
     );
   });
 
