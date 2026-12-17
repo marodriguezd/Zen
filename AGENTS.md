@@ -12,7 +12,7 @@ pnpm run gauntlet
 
 Etapas, en orden y fail-fast (`scripts/gauntlet.mjs`): **1** formato (Biome en modo check) · **2** lint (Biome, avisos = errores) · **3** tipos (`tsc -b` + `pnpm run typecheck:strict`) · **4** las tres suites · **5** `pnpm run validate` · **6** Rust en `src-tauri/` (`cargo fmt --check` + `cargo clippy -- -D warnings`; sin cargo en el PATH, la etapa falla con mensaje claro).
 
-Suites vigentes: funcional **94** · plataforma **28** · release **51**.
+Suites vigentes: funcional **101** · plataforma **28** · release **51**.
 
 CI (`.github/workflows/ci.yml`) ejecuta exactamente `pnpm run gauntlet` en cada PR y cada push a `main`, con permisos `contents: read`, Node 24 e instalación `pnpm install --frozen-lockfile`. Nada está hecho hasta que el guantelete pasa entero. Al extender las suites: la funcional se registra a mano en `TEST_TIERS` (`tests/runner.js`, nombres `^T[1-6]\.`); plataforma y release se auto-descubren en sus carpetas (nombres `^P\d+\.` / `^R\d+\.`).
 
