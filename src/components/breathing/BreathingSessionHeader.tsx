@@ -34,6 +34,21 @@ export function BreathingSessionHeader({
 
   const inSession = phase === 'breathing' || phase === 'retention' || phase === 'recovery';
 
+  // Config phase (1.2.2 design line): minimal Mountain header — hexagon
+  // logo + tab title, no progress track or session chrome.
+  if (phase === 'idle') {
+    return (
+      <div className="px-4 pt-4">
+        <div className="flex items-center gap-2.5">
+          <div className="zen-hex-badge">
+            <img src="/assets/zen-icon.svg" alt="Zen" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">{tr(langDict, 'tabBreathing')}</h1>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="px-4 pt-4">
       <div className="flex items-center justify-between gap-3">

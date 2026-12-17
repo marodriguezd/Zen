@@ -1,13 +1,24 @@
 import { cn } from 'cn';
-import { ChevronDown, CloudRain, Play, Settings2, ShieldAlert, Square, VolumeX, Waves, Wind } from 'lucide-react';
+import {
+  ChevronDown,
+  CloudRain,
+  Hexagon,
+  Mountain,
+  Play,
+  Settings2,
+  ShieldAlert,
+  Square,
+  VolumeX,
+  Waves,
+  Wind,
+} from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../../platform/storage';
-import { BreathingSphere } from '../BreathingSphere';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
-import { estimateSessionTime, getConfigTimings, SAFETY_ACK_KEY } from './config';
+import { estimateSessionTime, SAFETY_ACK_KEY } from './config';
 import { useBreathingConfig } from './useBreathingConfig';
 
 interface BreathingConfigScreenProps {
@@ -65,11 +76,23 @@ function SliderGroup({ label, value, children }: { label: string; value: string;
   return (
     <div className="w-full">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-semibold text-foreground">{value}</span>
+        <span className="text-foreground">{label}</span>
+        <span className="font-semibold text-primary">{value}</span>
       </div>
       {children}
     </div>
+  );
+}
+
+function SliderCard({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
+  return (
+    <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
+      <CardContent className="pt-6">
+        <SliderGroup label={label} value={value}>
+          {children}
+        </SliderGroup>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -81,49 +104,10 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
   const { config, updateConfig } = useBreathingConfig();
   const t = (key: string) => langDict[key] ?? key;
 
-  const [previewBreathCount, setPreviewBreathCount] = useState(1);
-  const [previewSubPhase, setPreviewSubPhase] = useState<'idle' | 'inhale' | 'exhale'>('idle');
   const [testingSoundscape, setTestingSoundscape] = useState(false);
   const [safetyAcked, setSafetyAcked] = useState(() => platformStorage.getItem(SAFETY_ACK_KEY) === 'true');
-  const [isTabActive, setIsTabActive] = useState(true);
   const testAudioRef = useRef<HTMLAudioElement | null>(null);
   const testTrackRef = useRef('');
-
-  const timings = getConfigTimings(config);
-
-  useEffect(() => {
-    const onTabChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ tab?: string }>).detail;
-      if (detail?.tab) setIsTabActive(detail.tab === 'breathing');
-    };
-    window.addEventListener('zen-tab-change', onTabChange);
-    return () => window.removeEventListener('zen-tab-change', onTabChange);
-  }, []);
-
-  useEffect(() => {
-    if (!isTabActive) {
-      setPreviewSubPhase('idle');
-      return;
-    }
-    setPreviewBreathCount(1);
-    setPreviewSubPhase('idle');
-    let inhaleTimer: number | null = null;
-    let exhaleTimer: number | null = null;
-    const runCycle = (isFirst: boolean) => {
-      if (!isFirst) setPreviewBreathCount((c) => c + 1);
-      setPreviewSubPhase('inhale');
-      inhaleTimer = window.setTimeout(() => {
-        setPreviewSubPhase('exhale');
-        exhaleTimer = window.setTimeout(() => runCycle(false), timings.exhale);
-      }, timings.inhale);
-    };
-    const startTimer = window.setTimeout(() => runCycle(true), 500);
-    return () => {
-      clearTimeout(startTimer);
-      if (inhaleTimer) clearTimeout(inhaleTimer);
-      if (exhaleTimer) clearTimeout(exhaleTimer);
-    };
-  }, [isTabActive, timings.inhale, timings.exhale]);
 
   useEffect(() => {
     if (testingSoundscape && config.soundscape !== 'none') {
@@ -176,23 +160,37 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
     setTestingSoundscape(false);
   };
 
+  const targetSummary =
+    config.targetRetentionSec === 0
+      ? t('targetRetentionFree')
+      : `${config.targetRetentionSec}s ${t('phaseRetention').toLowerCase()}`;
+  const sessionSummary = `${config.breaths} ${t('breathsUnit')} · ${config.rounds === 11 ? '∞' : config.rounds} ${
+    config.rounds === 1 ? t('roundSingular') : t('roundsPlural')
+  } · ${targetSummary}`;
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-4 py-6">
-        <div className="flex flex-col items-center gap-2">
-          <BreathingSphere
-            phase="breathing"
-            scale={previewSubPhase === 'inhale' ? 1.3 : previewSubPhase === 'exhale' ? 0.92 : 1.0}
-            durationMs={
-              previewSubPhase === 'inhale' ? timings.inhale : previewSubPhase === 'exhale' ? timings.exhale : 300
-            }
-            easing={previewSubPhase === 'inhale' ? 'ease-out' : 'ease-in'}
-            counter={previewBreathCount}
-            id="previewHexagon"
-            size={200}
-          />
-          <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
-        </div>
+        <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
+          <CardContent className="flex flex-col gap-2 pt-6">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+                <Mountain size={14} />
+                {t('yourSessionLabel')}
+              </p>
+              <Hexagon size={20} className="shrink-0 text-primary" />
+            </div>
+            <p className="text-base font-semibold text-foreground">{sessionSummary}</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.09em] uppercase">
+              <span className="font-extrabold text-primary">{t('phaseBreathing')}</span>
+              <span className="text-muted-foreground/50">•</span>
+              <span className="text-muted-foreground">{t('phaseRetention')}</span>
+              <span className="text-muted-foreground/50">•</span>
+              <span className="text-muted-foreground">{t('phaseRecovery')}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
+          </CardContent>
+        </Card>
 
         <div className="flex w-full gap-2" role="group" aria-label={t('speedCustom')}>
           {SPEEDS.map((s) => (
@@ -202,37 +200,40 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           ))}
         </div>
 
+        {config.speed === 'custom' && (
+          <SliderCard label={t('customSpeedLabel')} value={`${config.customTime.toFixed(1)}s`}>
+            <Slider
+              min={1.5}
+              max={6.0}
+              step={0.1}
+              value={[config.customTime]}
+              onValueChange={([v]) => updateConfig({ customTime: v })}
+            />
+          </SliderCard>
+        )}
+
+        <SliderCard label={t('roundsLabel')} value={config.rounds === 11 ? '∞' : String(config.rounds)}>
+          <Slider
+            min={1}
+            max={11}
+            step={1}
+            value={[config.rounds]}
+            onValueChange={([v]) => updateConfig({ rounds: v })}
+          />
+        </SliderCard>
+
+        <SliderCard label={t('breathsLabel')} value={String(config.breaths)}>
+          <Slider
+            min={5}
+            max={60}
+            step={5}
+            value={[config.breaths]}
+            onValueChange={([v]) => updateConfig({ breaths: v })}
+          />
+        </SliderCard>
+
         <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
-          <CardContent className="flex flex-col gap-5 pt-6">
-            {config.speed === 'custom' && (
-              <SliderGroup label={t('customSpeedLabel')} value={`${config.customTime.toFixed(1)}s`}>
-                <Slider
-                  min={1.5}
-                  max={6.0}
-                  step={0.1}
-                  value={[config.customTime]}
-                  onValueChange={([v]) => updateConfig({ customTime: v })}
-                />
-              </SliderGroup>
-            )}
-            <SliderGroup label={t('roundsLabel')} value={config.rounds === 11 ? '∞' : String(config.rounds)}>
-              <Slider
-                min={1}
-                max={11}
-                step={1}
-                value={[config.rounds]}
-                onValueChange={([v]) => updateConfig({ rounds: v })}
-              />
-            </SliderGroup>
-            <SliderGroup label={t('breathsLabel')} value={String(config.breaths)}>
-              <Slider
-                min={5}
-                max={60}
-                step={5}
-                value={[config.breaths]}
-                onValueChange={([v]) => updateConfig({ breaths: v })}
-              />
-            </SliderGroup>
+          <CardContent className="pt-6">
             <SliderGroup
               label={t('targetRetentionLabel')}
               value={config.targetRetentionSec === 0 ? t('targetRetentionFree') : `${config.targetRetentionSec}s`}
@@ -362,13 +363,13 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
         )}
 
         <div className="flex w-full items-center gap-2">
-          <Button type="button" variant="outline" className="rounded-full" onClick={handleReset}>
+          <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={handleReset}>
             {t('resetConfigBtn')}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="rounded-full"
+            className="flex-1 rounded-full"
             onClick={() => {
               setTestingSoundscape(false);
               onShowStats?.();
@@ -376,10 +377,16 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           >
             {t('statsBtn')}
           </Button>
-          <Button type="button" className="flex-1 rounded-full" onClick={handleStart} disabled={!safetyAcked}>
-            {t('startBtn')}
-          </Button>
         </div>
+
+        <Button
+          type="button"
+          className="h-12 w-full rounded-full text-base"
+          onClick={handleStart}
+          disabled={!safetyAcked}
+        >
+          <Play size={18} fill="currentColor" /> {t('startBtn')}
+        </Button>
 
         <details className={detailsClass}>
           <summary className={summaryClass}>
