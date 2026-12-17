@@ -1,77 +1,119 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, parseCssVariables } from '../helpers/test-utils.js';
+import { describe, it } from 'node:test';
+import { parseBlockVariables, parseCssVariables, readProjectFile } from '../helpers/test-utils.js';
 
 describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
-  // Read token sources: either tokens.css (M1 target) or hub.css / embedded styles
+  // Since pass 0 of 1.2.0 the token source for the new system is
+  // tailwind.css: Mountain's Verdigris sampled from its real UI (dark)
+  // plus Mountain's palette file (light). The legacy --zen-* tokens still
+  // live in tokens.css/hub.css and dress the not-yet-migrated screens.
+  const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
+  const darkVars = parseBlockVariables(tailwindCss, /html\[data-theme="dark"\]\s*\{/);
+  const lightVars = parseBlockVariables(tailwindCss, /(^|\n):root\s*\{/);
   const tokensCss = readProjectFile('src/styles/tokens.css') || '';
   const hubCss = readProjectFile('src/styles/hub.css') || '';
-  const combinedCss = `${tokensCss}\n${hubCss}`;
-  const variables = parseCssVariables(combinedCss);
+  const legacyVars = parseCssVariables(`${tokensCss}\n${hubCss}`);
 
   it('T1.R1.1: Wim Hof palette tokens must be defined with exact hex color specifications', () => {
-    // Authoritative source: PROJECT.md lines 81-94
-    const requiredColors = {
-      '--zen-bg-base': '#0a0e13',
-      '--zen-primary-cyan': '#00f0ff',
-      '--zen-warm-amber': '#ff7a00',
-      '--zen-cold-blue': '#00d2ff',
-      '--zen-text-primary': '#f0f6fc',
+    // Dark values sampled pixel-by-pixel from Mountain's real Verdigris UI
+    // (zen-120/verdigris-sample.md); the rendered UI outranks the file.
+    const requiredDark = {
+      '--background': '#11131a',
+      '--foreground': '#ffffff',
+      '--card': '#1a1b23',
+      '--primary': '#a5d48b',
+      '--primary-foreground': '#123802',
+      '--secondary': '#85d7ae',
+      '--tertiary': '#ffb86a',
+      '--accent': '#295017',
+      '--ring': '#a5d48b',
     };
-
-    for (const [tokenName, expectedValue] of Object.entries(requiredColors)) {
-      const val = variables.get(tokenName);
-      assert.ok(val !== undefined, `Expected token "${tokenName}" to be declared in tokens.css or hub.css`);
+    for (const [token, expected] of Object.entries(requiredDark)) {
       assert.strictEqual(
-        val.toLowerCase(),
-        expectedValue.toLowerCase(),
-        `Token "${tokenName}" expected ${expectedValue}, got "${val}"`,
+        darkVars.get(token)?.toLowerCase(),
+        expected,
+        `Dark token "${token}" expected ${expected}, got "${darkVars.get(token)}"`,
+      );
+    }
+
+    // PROVISIONAL: no real light render of Mountain exists in the fleet's
+    // captures, so the light pins come from Mountain's palette file and
+    // must be re-sampled against the app before being treated as final.
+    const requiredLight = {
+      '--background': '#f2f4f7',
+      '--foreground': '#111827',
+      '--primary': '#374151',
+      '--secondary': '#0d9488',
+      '--tertiary': '#6366f1',
+    };
+    for (const [token, expected] of Object.entries(requiredLight)) {
+      assert.strictEqual(
+        lightVars.get(token)?.toLowerCase(),
+        expected,
+        `Light token "${token}" expected ${expected}, got "${lightVars.get(token)}"`,
       );
     }
   });
 
   it('T1.R1.2: Continuous squircle border-radius tokens must match Android 17 specifications', () => {
-    // Authoritative source: PROJECT.md lines 94-98
-    const requiredRadii = {
-      '--zen-radius-squircle-sm': '12px',
-      '--zen-radius-squircle-md': '20px',
-      '--zen-radius-squircle-lg': '28px',
-      '--zen-radius-bubble': '50%',
+    // The radius scale now hangs off --radius in tailwind.css (@theme):
+    // M3 Expressive base 1rem with the shadcn multiplier ladder.
+    assert.strictEqual(lightVars.get('--radius'), '1rem', 'Base --radius must be the M3 Expressive 1rem');
+    const themeVars = parseBlockVariables(tailwindCss, /@theme inline\s*\{/);
+    const multiplier = (token) => {
+      const value = themeVars.get(token) || '';
+      const calc = /calc\(var\(--radius\) \* ([\d.]+)\)/.exec(value);
+      return calc ? Number(calc[1]) : 1;
     };
-
-    for (const [tokenName, expectedValue] of Object.entries(requiredRadii)) {
-      const val = variables.get(tokenName);
-      assert.ok(val !== undefined, `Expected squircle token "${tokenName}" to be declared`);
-      assert.strictEqual(val, expectedValue, `Squircle token "${tokenName}" expected "${expectedValue}", got "${val}"`);
-    }
+    const px = (token) => multiplier(token) * 16;
+    assert.ok(px('--radius-sm') > 0, 'Small radius must be greater than 0');
+    assert.ok(px('--radius-md') > px('--radius-sm'), 'Medium radius must exceed small');
+    assert.strictEqual(px('--radius-lg'), 16, 'Large radius must equal the 1rem base');
+    assert.ok(px('--radius-xl') > px('--radius-lg'), 'Extra-large radius must exceed large');
   });
 
   it('T1.R1.3: Frosted glassmorphism tokens and luminous borders must be declared', () => {
-    // Authoritative source: PROJECT.md lines 99-102
-    assert.ok(variables.has('--zen-glass-blur'), 'Expected "--zen-glass-blur" token to be defined');
-    assert.strictEqual(variables.get('--zen-glass-blur'), 'blur(16px)', 'Glass blur must specify blur(16px)');
+    // New system: the glass surfaces are the sampled Mountain values —
+    // the frosted sheet (popover) and the frosted navigation bar (high).
+    assert.strictEqual(
+      darkVars.get('--popover')?.toLowerCase(),
+      '#232629',
+      'Glass sheet token must be the sampled #232629',
+    );
+    assert.strictEqual(
+      darkVars.get('--surface-container-high')?.toLowerCase(),
+      '#24282b',
+      'Glass navigation token must be the sampled #24282B',
+    );
 
-    assert.ok(variables.has('--zen-border-luminous'), 'Expected "--zen-border-luminous" token to be defined');
+    // Legacy screens keep the original glass tokens until they migrate.
+    assert.strictEqual(legacyVars.get('--zen-glass-blur'), 'blur(16px)', 'Glass blur must specify blur(16px)');
     assert.match(
-      variables.get('--zen-border-luminous'),
+      legacyVars.get('--zen-border-luminous') || '',
       /rgba\(\s*0\s*,\s*240\s*,\s*255/i,
       'Luminous border must use glacier cyan tint rgba(0, 240, 255, ...)',
     );
   });
 
   it('T1.R1.4: Unified UI controls (buttons, modals, switches) must apply design tokens and glassmorphism', () => {
-    // Authoritative source: ORIGINAL_REQUEST.md line 15 & PROJECT.md lines 84-86
-    const glassStyle = readProjectFile('src/styles/glassmorphism.css') || combinedCss;
-
-    // Check for backdrop-filter blur usage on cards or modals
-    const hasBackdropBlur = /backdrop-filter:\s*var\(--zen-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle);
-    assert.ok(hasBackdropBlur, 'Frosted glass elements must implement backdrop-filter blur');
-
-    // Check for glass surface background definition
+    const glassStyle = readProjectFile('src/styles/glassmorphism.css') || '';
     assert.ok(
-      variables.has('--zen-bg-glass') || /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(combinedCss),
+      /backdrop-filter:\s*var\(--zen-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle),
+      'Frosted glass elements must implement backdrop-filter blur',
+    );
+    assert.ok(
+      legacyVars.has('--zen-bg-glass') ||
+        /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(`${tokensCss}\n${hubCss}`),
       'Unified controls must share translucent glass surface tokens',
     );
+
+    // The shadcn controls must consume the semantic tokens, never raw colors.
+    const button = readProjectFile('src/components/ui/button.tsx') || '';
+    const dialog = readProjectFile('src/components/ui/dialog.tsx') || '';
+    const slider = readProjectFile('src/components/ui/slider.tsx') || '';
+    assert.match(button, /bg-primary/, 'Button must paint with the primary token');
+    assert.match(dialog, /bg-popover/, 'Dialog must paint with the popover (glass) token');
+    assert.match(slider, /bg-primary/, 'Slider must paint with the primary token');
   });
 
   it('T1.R1.5: Breathing sphere geometry must be organic and circular, eliminating sharp polygons', () => {

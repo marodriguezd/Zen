@@ -1,6 +1,6 @@
+import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -38,6 +38,26 @@ export function parseCssVariables(cssContent) {
     vars.set(match[1].trim(), match[2].trim());
   }
   return vars;
+}
+
+/**
+ * Parses the custom properties declared inside one selector block of a
+ * stylesheet. parseCssVariables flattens every block into a single map, so
+ * it cannot tell apart same-named variables in different blocks (e.g. the
+ * light :root tokens vs. the dark overrides in tailwind.css).
+ */
+export function parseBlockVariables(cssContent, selectorPattern) {
+  if (!cssContent) return new Map();
+  const match = selectorPattern.exec(cssContent);
+  if (!match) return new Map();
+  const open = cssContent.indexOf('{', match.index);
+  let depth = 0;
+  let end = open;
+  for (; end < cssContent.length; end++) {
+    if (cssContent[end] === '{') depth++;
+    if (cssContent[end] === '}' && --depth === 0) break;
+  }
+  return parseCssVariables(cssContent.slice(open, end));
 }
 
 /**
