@@ -943,12 +943,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   color: var(--color-text);
 }
 
-/* Zoom modal */
-.zoom-modal-content {
-  max-width: 380px;
-  text-align: left;
-}
-
 /* Zoom quick card */
 .zoom-quick-card {
   display: flex;
