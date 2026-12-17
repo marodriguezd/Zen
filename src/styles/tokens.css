@@ -75,10 +75,7 @@ html[data-theme="light"],
   --zen-glass-shadow: 0 8px 24px 0 rgba(10, 30, 50, 0.06);
   --zen-glass-shadow-elevated: 0 16px 36px -6px rgba(10, 30, 50, 0.12);
 
-  /* Focus ring + ambient backdrop (frontend refresh, light theme) */
-  --zen-focus-ring: #008cb0;
-  --zen-focus-ring-halo: rgba(0, 140, 176, 0.20);
-  --zen-focus-ring-halo-strong: rgba(0, 140, 176, 0.42);
+  /* Ambient backdrop (frontend refresh, light theme) */
   --zen-bg-ambient:
     radial-gradient(120% 90% at 85% -10%, rgba(0, 140, 176, 0.09) 0%, rgba(0, 140, 176, 0) 55%),
     radial-gradient(110% 85% at -10% 105%, rgba(0, 128, 128, 0.08) 0%, rgba(0, 128, 128, 0) 55%),
@@ -241,12 +238,6 @@ html[data-theme="light"],
   --zen-space-6: 1.5rem;
   --zen-space-7: 2rem;
   --zen-space-8: 2.5rem;
-
-  /* Focus ring (frontend refresh): single ring color + halo shadows so
-     every :focus-visible treatment in the app reads from one place */
-  --zen-focus-ring: #00f0ff;
-  --zen-focus-ring-halo: rgba(0, 240, 255, 0.18);
-  --zen-focus-ring-halo-strong: rgba(0, 240, 255, 0.45);
 
   /* Ambient app backdrop (frontend refresh): static glacier/teal radial
      washes over the base color, painted once on the app root container.

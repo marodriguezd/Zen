@@ -147,4 +147,24 @@ html[data-theme="dark"] {
   html {
     @apply font-sans;
     }
+  /* Visible keyboard focus (Block 4, audit finding 21), re-expressed on the
+     house --ring token: a real :focus-visible outline for every interactive
+     element. Mouse/touch focus does not trigger :focus-visible, so pointer
+     UX is unchanged. Range inputs get a thumb glow instead. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    }
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 18%, transparent);
+    }
+  input[type="range"]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+    }
 }
