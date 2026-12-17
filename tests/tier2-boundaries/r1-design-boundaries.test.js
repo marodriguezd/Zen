@@ -1,6 +1,6 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { calculateContrastRatio, readProjectFile, parseCssVariables } from '../helpers/test-utils.js';
+import { describe, it } from 'node:test';
+import { calculateContrastRatio, parseBlockVariables, readProjectFile } from '../helpers/test-utils.js';
 
 describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => {
   it('T2.R1.1: Extreme UI Zoom Scaling Clamp must strictly bound scale factor between 0.8 and 2.2', () => {
@@ -23,18 +23,17 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
   });
 
   it('T2.R1.2: Volcanic basalt background and primary text must achieve WCAG 2.1 AAA contrast ratio (>= 7.0:1)', () => {
-    // Authoritative source: PROJECT.md lines 83, 92 & WCAG 2.1 AAA (7:1 for normal text)
-    // Rewritten in the M-02 sanitation: the hex pair is no longer copied
-    // into the test — the values are parsed out of the real stylesheets,
-    // so a token change that breaks AAA contrast fails here.
-    const tokensCss = readProjectFile('src/styles/tokens.css') || '';
-    const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const vars = parseCssVariables(`${tokensCss}\n${hubCss}`);
+    // Authoritative source: WCAG 2.1 AAA (7:1 for normal text). Since
+    // pass 0 of 1.2.0 the pair is parsed out of the new token source —
+    // the dark block of tailwind.css (Mountain's Verdigris, sampled from
+    // its real UI) — so a token change that breaks AAA contrast fails here.
+    const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
+    const vars = parseBlockVariables(tailwindCss, /html\[data-theme="dark"\]\s*\{/);
 
-    const backgroundHex = vars.get('--zen-bg-base');
-    const textPrimaryHex = vars.get('--zen-text-primary');
-    assert.ok(backgroundHex, '--zen-bg-base must be declared in the real stylesheets');
-    assert.ok(textPrimaryHex, '--zen-text-primary must be declared in the real stylesheets');
+    const backgroundHex = vars.get('--background');
+    const textPrimaryHex = vars.get('--foreground');
+    assert.ok(backgroundHex, '--background must be declared in the dark block of tailwind.css');
+    assert.ok(textPrimaryHex, '--foreground must be declared in the dark block of tailwind.css');
 
     const contrastRatio = calculateContrastRatio(backgroundHex, textPrimaryHex);
     assert.ok(
@@ -80,14 +79,20 @@ describe('Tier 2: Boundary & Corner Cases - R1 Design System Boundaries', () => 
   });
 
   it('T2.R1.5: Squircle tokens must maintain distinct hierarchy with non-zero dimensions across sm, md, lg', () => {
-    // Authoritative source: PROJECT.md lines 94-98
-    const tokensCss = readProjectFile('src/styles/tokens.css') || '';
-    const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const vars = parseCssVariables(`${tokensCss}\n${hubCss}`);
+    // The radius ladder now hangs off --radius in tailwind.css (@theme
+    // multipliers over the 1rem base); the hierarchy intent is unchanged.
+    const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
+    const themeVars = parseBlockVariables(tailwindCss, /@theme inline\s*\{/);
+    const lightVars = parseBlockVariables(tailwindCss, /(^|\n):root\s*\{/);
+    const basePx = parseFloat(lightVars.get('--radius') || '0') * 16;
+    const px = (token) => {
+      const calc = /calc\(var\(--radius\) \* ([\d.]+)\)/.exec(themeVars.get(token) || '');
+      return (calc ? Number(calc[1]) : 1) * basePx;
+    };
 
-    const sm = parseInt(vars.get('--zen-radius-squircle-sm') || '0', 10);
-    const md = parseInt(vars.get('--zen-radius-squircle-md') || '0', 10);
-    const lg = parseInt(vars.get('--zen-radius-squircle-lg') || '0', 10);
+    const sm = px('--radius-sm');
+    const md = px('--radius-md');
+    const lg = px('--radius-lg');
 
     assert.ok(sm > 0, 'Small squircle radius must be greater than 0px');
     assert.ok(md > sm, 'Medium squircle radius must be strictly greater than small squircle radius');
