@@ -111,36 +111,36 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
     );
   });
 
-  it('P26. vendored sub-apps carry no standalone entry point and never register a service worker', () => {
-    // Audit V-12: the vendored trees once shipped their own standalone
-    // scaffolding (src/main.tsx + index.html + vite.config.ts with
-    // VitePWA), and that main.tsx registered a second service worker next
-    // to the hub's single one. The scaffolding is deleted; the vendored
-    // package.json files stay only because the root pnpm-workspace.yaml
-    // lists both trees as workspace members (pnpm-lock.yaml importers) —
-    // with no entry point left, there is nothing standalone to run.
-    for (const tree of ['Bubble-Breathing', 'Hydrocicle']) {
-      for (const entry of ['src/main.tsx', 'index.html', 'vite.config.ts']) {
-        assert.ok(!fileExists(`${tree}/${entry}`), `${tree}/${entry} must not exist (standalone entry point)`);
+  it('P26. native modules carry no standalone entry point and never register a service worker', () => {
+    // Audit V-12: the former vendored trees once shipped their own
+    // standalone scaffolding (src/main.tsx + index.html + vite.config.ts
+    // with VitePWA), and that main.tsx registered a second service
+    // worker next to the hub's single one. The trees and their
+    // scaffolding are gone in 1.2.0; the breathing and hydro modules are
+    // native components under src/components/, so the guard now scans
+    // them: no standalone entry point and no service-worker registration
+    // may regrow there — the hub's src/main.tsx stays the only entry.
+    for (const mod of ['breathing', 'hydro']) {
+      const dir = `src/components/${mod}`;
+      for (const entry of ['main.tsx', 'index.html', 'vite.config.ts']) {
+        assert.ok(!fileExists(`${dir}/${entry}`), `${dir}/${entry} must not exist (standalone entry point)`);
       }
       const files = [];
-      const walk = (dir) => {
-        for (const name of fs.readdirSync(dir)) {
-          if (name === 'node_modules') continue;
-          const full = path.join(dir, name);
-          if (fs.statSync(full).isDirectory()) walk(full);
+      const walk = (rel) => {
+        for (const name of fs.readdirSync(path.join(PROJECT_ROOT, rel))) {
+          const full = path.join(rel, name);
+          if (fs.statSync(path.join(PROJECT_ROOT, full)).isDirectory()) walk(full);
           else if (/\.(ts|tsx|js|jsx|html)$/.test(name)) files.push(full);
         }
       };
-      walk(path.join(PROJECT_ROOT, tree));
-      assert.ok(files.length > 0, `${tree} sources must be scanned`);
+      walk(dir);
+      assert.ok(files.length > 0, `${dir} sources must be scanned`);
       for (const file of files) {
-        const code = fs.readFileSync(file, 'utf8');
-        const rel = path.relative(PROJECT_ROOT, file);
+        const code = fs.readFileSync(path.join(PROJECT_ROOT, file), 'utf8');
         assert.doesNotMatch(
           code,
           /serviceWorker\s*\.\s*register|pwa-register|registerSW\s*\(/,
-          `${rel} must not register a service worker`,
+          `${file} must not register a service worker`,
         );
       }
     }

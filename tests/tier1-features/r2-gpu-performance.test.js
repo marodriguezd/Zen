@@ -10,9 +10,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     // keyframes/utilities (the Wim Hof halo and ripple) live in
     // tailwind.css now, so the audit reads that sheet instead.
     const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
-    const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
-    const hydroCss = readProjectFile('Hydrocicle/src/index.css') || '';
-    const allCss = `${hubCss}\n${tailwindCss}\n${bubbleCss}\n${hydroCss}`;
+    const allCss = `${hubCss}\n${tailwindCss}`;
 
     // Verify presence of will-change transform or opacity for high-frequency elements
     assert.match(
@@ -24,8 +22,8 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
 
   it('T1.R2.2: Header and session progress bars must eliminate layout thrashing by avoiding width animations', () => {
     // Authoritative source: PROJECT.md lines 11, 52 & Survey 2 line 17
-    const bubbleHeader = readProjectFile('Bubble-Breathing/src/components/Header.tsx') || '';
-    const hydroHeader = readProjectFile('Hydrocicle/src/components/Header.tsx') || '';
+    const bubbleHeader = readProjectFile('src/components/breathing/BreathingSessionHeader.tsx') || '';
+    const hydroHeader = readProjectFile('src/components/hydro/HydroSessionHeader.tsx') || '';
     const _hubCss = readProjectFile('src/styles/hub.css') || '';
 
     // If progress bar is animated with transition: width, that triggers continuous layout reflows.
@@ -36,36 +34,35 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     assert.strictEqual(
       bubbleUsesWidthTransition,
       false,
-      'Bubble-Breathing Header.tsx must not animate width; use transform: scaleX()',
+      'BreathingSessionHeader.tsx must not animate width; use transform: scaleX()',
     );
     assert.strictEqual(
       hydroUsesWidthTransition,
       false,
-      'Hydrocicle Header.tsx must not animate width; use transform: scaleX()',
+      'HydroSessionHeader.tsx must not animate width; use transform: scaleX()',
     );
   });
 
   it('T1.R2.3: Golden glow and pulsating animations must avoid expensive box-shadow keyframes', () => {
     // Authoritative source: PROJECT.md line 52 & Survey 2 lines 18, 90-100
-    const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
-    const keyframes = parseKeyframes(bubbleCss);
-    const glowKeyframe = keyframes.get('lastBreathGlow');
-
-    if (glowKeyframe) {
-      // In target state, box-shadow animation should be replaced with opacity on pseudo-elements
-      const animatesBoxShadow = /box-shadow\s*:/i.test(glowKeyframe);
-      assert.strictEqual(
-        animatesBoxShadow,
-        false,
-        'lastBreathGlow keyframe must not animate multi-layer box-shadow (causes CPU rasterization)',
-      );
+    // The vendored lastBreathGlow keyframe is gone with the native
+    // rebuild; the glow now rides the halo/ripple keyframes in the
+    // shipped house sheets. The invariant is unchanged and now covers
+    // every shipped keyframe: none of them may animate box-shadow
+    // (multi-layer shadows in keyframes cause CPU rasterization).
+    const hubCss = readProjectFile('src/styles/hub.css') || '';
+    const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
+    const keyframes = parseKeyframes(`${hubCss}\n${tailwindCss}`);
+    assert.ok(keyframes.size > 0, 'The shipped stylesheets must carry the audited keyframes');
+    for (const [name, body] of keyframes) {
+      assert.ok(!/box-shadow\s*:/i.test(body), `@keyframes ${name} must not animate box-shadow`);
     }
   });
 
   it('T1.R2.4: CSS transition and animation syntax must be valid without invalid combinations', () => {
     // Authoritative source: Survey 2 line 19
-    // Hydrocicle/src/components/ShowerScreen.tsx had invalid: transition: 'transform 1s ease-in-out infinite alternate'
-    const showerScreen = readProjectFile('Hydrocicle/src/components/ShowerScreen.tsx') || '';
+    // The vendored ShowerScreen had invalid: transition: 'transform 1s ease-in-out infinite alternate'
+    const showerScreen = readProjectFile('src/components/hydro/HydroShowerScreen.tsx') || '';
 
     const hasInvalidTransition = /transition:\s*['"][^'"]*infinite\s+alternate['"]/i.test(showerScreen);
     assert.strictEqual(
@@ -83,11 +80,7 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
     // code, so each real timer file is now pinned individually: every one
     // of them must compute elapsed time from performance.now() deltas —
     // if any of them regresses to counting ticks, this test fails.
-    const timerFiles = [
-      'Bubble-Breathing/src/components/RetentionScreen.tsx',
-      'Bubble-Breathing/src/hooks/useBreathingTimer.ts',
-      'Hydrocicle/src/contexts/TimerContext.tsx',
-    ];
+    const timerFiles = ['src/components/breathing/useBreathingSession.ts', 'src/components/hydro/useHydroSession.ts'];
 
     for (const file of timerFiles) {
       const src = readProjectFile(file) || '';

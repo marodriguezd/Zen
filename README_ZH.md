@@ -109,7 +109,7 @@
 
 ## 架构与技术栈
 
-- 单体仓库结构：由 PNPM Workspaces 管理。`Bubble-Breathing` 与 `Hydrocicle` 已 vendored 到仓库树内（自 2026 年 12 月起，此前为 git 子模块）：Zen 是唯一的活仓库，模块的独立仓库保留为 legacy。
+- 结构：单个 PNPM 项目。呼吸与冷暴露模块——最初是独立项目 `Bubble-Breathing` 与 `Hydrocicle`——已在 1.2.0 中于 `src/components/` 内原生重建：Zen 是唯一的活仓库，模块的独立仓库保留为 legacy。
 - 一套共享的 React/Vite 层：`src/` 保持与平台无关。所有原生差异都位于小而明确的适配器 `src/platform/` 中（`runtime`、`storage`、`keepAwake`、`haptics`、`lifecycle`）。`src/services/nativeService.ts` 是其上的一层薄的向后兼容门面，没有重复的业务逻辑。
 - Capacitor 9 Android：原生封装，在 `android/` 中生成标准的 Android Gradle 项目（`com.marodriguezd.zen`）。
 - Tauri 桌面端（macOS / Windows / Linux）：围绕同一 Web 包的一层薄 Rust 外壳（`src-tauri/`），不捆绑 Chromium：由操作系统的 webview 渲染应用。安全的默认设置：`tauri.conf.json` 中的严格 CSP（与 Electron 时代的标头相同的策略）、最小能力集（仅 `core:default` + `os:default`）、恰好一个白名单桥接命令（`set_keep_awake`，严格布尔类型，在 `src/platform/tauri.ts` 中适配到相同的 `setKeepAwake` 契约）、导航锁定在捆绑的应用内（外部 `https://` 在操作系统浏览器中打开，其余一律拒绝）、发布构建在编译时不含 devtools，以及用于抑制显示器休眠的 `keepawake` crate（相当于 `powerSaveBlocker`）。由 Tauri 打包器打包为 DMG / MSI / AppImage（+ deb），带原生 `.icns` / `.ico` / PNG 图标。
@@ -208,4 +208,4 @@ pnpm dev
 
 ## 许可证
 
-本项目是自由开源软件，依据 [GNU General Public License v3.0 only](LICENSE)（GPL-3.0-only）发布。vendored 的 Bubble-Breathing 与 Hydrocicle 模块保留其各自的 Apache-2.0 许可证（见 `THIRD-PARTY-NOTICES.md`）。
+本项目是自由开源软件，依据 [GNU General Public License v3.0 only](LICENSE)（GPL-3.0-only）发布。呼吸与冷暴露模块基于 Apache-2.0 项目 Bubble-Breathing 与 Hydrocicle（见 `THIRD-PARTY-NOTICES.md`）。

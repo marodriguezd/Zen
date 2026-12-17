@@ -109,7 +109,7 @@ Pre-compiled native binaries for all major platforms are built and published aut
 
 ## Architecture & Tech Stack
 
-- Monorepo Structure: Managed with PNPM Workspaces. `Bubble-Breathing` and `Hydrocicle` are vendored in-tree (since Dec 2026, formerly git submodules): Zen is the single living repository and the standalone module repos remain as legacy.
+- Structure: a single PNPM project. The breathing and cold-exposure modules — originally the separate `Bubble-Breathing` and `Hydrocicle` projects — were rebuilt natively in `src/components/` for 1.2.0: Zen is the single living repository and the standalone module repos remain as legacy.
 - One shared React/Vite layer: `src/` stays platform-agnostic. All native differences live in the small explicit adapter `src/platform/` (`runtime`, `storage`, `keepAwake`, `haptics`, `lifecycle`). `src/services/nativeService.ts` is a thin backward-compatible facade over it, with no duplicated business logic.
 - Capacitor 9 Android: Native wrapper generating the standard Android Gradle project in `android/` (`com.marodriguezd.zen`).
 - Tauri desktop (macOS / Windows / Linux): A thin Rust shell (`src-tauri/`) around the same web bundle, with no bundled Chromium: the OS webview renders the app. Secure defaults: strict CSP in `tauri.conf.json` (same policy the Electron header used), a minimal capability set (`core:default` + `os:default` only), exactly one allowlisted bridge command (`set_keep_awake`, strictly typed boolean, adapted in `src/platform/tauri.ts` to the same `setKeepAwake` contract), navigation locked to the bundled app (external `https://` opens in the OS browser, everything else denied), release builds compiled without devtools, and the `keepawake` crate for display-sleep inhibition (the `powerSaveBlocker` equivalent). Packaged with the Tauri bundler as DMG / MSI / AppImage (+ deb) with native `.icns` / `.ico` / PNG icons.
@@ -208,4 +208,4 @@ The last command serves the app at http://localhost:5173.
 
 ## License
 
-This project is free and open-source software, available under the [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). The vendored Bubble-Breathing and Hydrocicle modules keep their own Apache-2.0 license (see `THIRD-PARTY-NOTICES.md`).
+This project is free and open-source software, available under the [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). The breathing and cold-exposure modules are based on the Apache-2.0 projects Bubble-Breathing and Hydrocicle (see `THIRD-PARTY-NOTICES.md`).

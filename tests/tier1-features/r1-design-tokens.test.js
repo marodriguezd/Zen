@@ -124,7 +124,7 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   it('T1.R1.5: Breathing sphere geometry must be organic and circular, eliminating sharp polygons', () => {
     // Authoritative source: PROJECT.md lines 51, 98 & ORIGINAL_REQUEST.md line 14
     const breathingSphereComponent = readProjectFile('src/components/BreathingSphere.tsx');
-    const bubbleExerciseScreen = readProjectFile('Bubble-Breathing/src/components/ExerciseScreen.tsx') || '';
+    const bubbleExerciseScreen = readProjectFile('src/components/breathing/BreathingExerciseScreen.tsx') || '';
 
     // If BreathingSphere.tsx exists, verify it uses rounded/spherical styling
     if (breathingSphereComponent) {

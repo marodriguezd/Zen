@@ -11,12 +11,12 @@ Built with React 19, Vite 8, and TypeScript 7. Native shells: Capacitor 9 (Andro
 Zen is organized into five tabs (`src/components/BottomNav.tsx`):
 
 1. **Hub** — the home dashboard: today's state, quick entry into each practice, and the hexagonal vitality summary.
-2. **Breathing** — the vendored Bubble-Breathing module (see below).
-3. **Cold** — the vendored Hydrocicle module (see below).
+2. **Breathing** — the native breathing module, based on Bubble-Breathing (see below).
+3. **Cold** — the native cold-exposure module, based on Hydrocicle (see below).
 4. **Challenges** — the 20-day cold shower challenge, with a safety check before each day's session.
 5. **Progress** — history, the 28-day activity heatmap, badges, and data backup.
 
-## 🌬️ Breathing (Bubble-Breathing, vendored)
+## 🌬️ Breathing (based on Bubble-Breathing)
 
 - Guided rhythmic breathing rounds with concentric hexagonal ripple animation.
 - Open retention stopwatch with personal-best detection and a round-by-round retention bar chart.
@@ -24,7 +24,7 @@ Zen is organized into five tabs (`src/components/BottomNav.tsx`):
 - Post-round somatic sensation check-ins.
 - Soundscapes (ocean, rain, white noise) bundled with the app — they work offline.
 
-## 🧊 Cold exposure (Hydrocicle, vendored)
+## 🧊 Cold exposure (based on Hydrocicle)
 
 - Contrast shower protocols (hot/cold intervals) with guided pacing.
 - Calming breath pacing during cold phases (4 s inhale / 6 s exhale).
@@ -62,5 +62,5 @@ Downloads for the current version are linked from the README; every release ship
 ## 📜 Licensing
 
 - **Zen** — GNU General Public License v3.0 only (GPL-3.0-only; see `LICENSE`).
-- **Bubble-Breathing** and **Hydrocicle** — vendored in-tree since December 2026 under Apache-2.0 (each keeps its own `LICENSE`). Their standalone repositories are legacy; Zen is the single living codebase.
+- **Bubble-Breathing** and **Hydrocicle** — the breathing and cold-exposure modules are Zen's own native code, based on these Apache-2.0 upstream projects (credited in `THIRD-PARTY-NOTICES.md`). Their standalone repositories are legacy; Zen is the single living codebase.
 - Full third-party attribution: `THIRD-PARTY-NOTICES.md`.

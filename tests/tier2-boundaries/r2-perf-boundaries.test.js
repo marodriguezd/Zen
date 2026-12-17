@@ -45,12 +45,7 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     // animations.css was retired in pass 6 of 1.2.0; its surviving
     // keyframes (the Wim Hof halo and ripple) live in tailwind.css now,
     // so the audit covers that sheet in its place.
-    const files = [
-      'src/styles/hub.css',
-      'src/styles/tailwind.css',
-      'Bubble-Breathing/src/style.css',
-      'Hydrocicle/src/index.css',
-    ];
+    const files = ['src/styles/hub.css', 'src/styles/tailwind.css'];
 
     let audited = 0;
     for (const file of files) {
@@ -75,31 +70,33 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     // deltas (a start timestamp plus an accumulated-ms ref), so execution
     // lag can never accumulate into the measured time. Pin the mechanism
     // in the files that implement it.
-    const retention = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    const breathing = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     assert.match(
-      retention,
-      /accumulatedMsRef\.current \+ \(performance\.now\(\) - startTimeRef\.current\)/,
-      'RetentionScreen must compute elapsed time as accumulated + performance.now() delta',
+      breathing,
+      /breathAccumRef\.current \+ \(performance\.now\(\) - breathStartRef\.current\)/,
+      'Breathing timer must compute elapsed time as accumulated + performance.now() delta',
+    );
+    assert.match(
+      breathing,
+      /retAccumRef\.current \+ \(performance\.now\(\) - retStartRef\.current\)/,
+      'Retention timer must compute elapsed time as accumulated + performance.now() delta',
+    );
+    assert.match(
+      breathing,
+      /breathAccumRef/,
+      'Breathing timer must carry an accumulated-ms ref across breath boundaries',
     );
 
-    const timer = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
-    assert.match(timer, /performance\.now\(\)/, 'useBreathingTimer must run on performance.now() timestamps');
-    assert.match(
-      timer,
-      /accumulatedMsRef/,
-      'useBreathingTimer must carry an accumulated-ms ref across breath boundaries',
-    );
-
-    const hydroTimer = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
+    const hydroTimer = readProjectFile('src/components/hydro/useHydroSession.ts') || '';
     assert.match(
       hydroTimer,
-      /accumulatedPhaseMsRef/,
-      'Hydrocicle TimerContext must accumulate phase time in accumulatedPhaseMsRef',
+      /accumulatedMsRef\.current \+ \(now - phaseStartRef\.current\)/,
+      'Hydro timer must compute phase time as accumulated + performance.now() delta',
     );
     assert.match(
       hydroTimer,
-      /phaseStartTimeRef\.current = performance\.now\(\)/,
-      'Hydrocicle TimerContext must stamp phase starts with performance.now()',
+      /phaseStartRef\.current = performance\.now\(\)/,
+      'Hydro timer must stamp phase starts with performance.now()',
     );
   });
 

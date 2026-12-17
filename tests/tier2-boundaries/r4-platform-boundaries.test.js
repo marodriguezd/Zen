@@ -14,8 +14,8 @@ import { readProjectFile } from '../helpers/test-utils.js';
 // code. The surviving tests pin the real platform code or execute it
 // (computeStoreStreak, via the same transpile harness as Tier 5).
 // Deleted: T2.R4.4 — its subject (protected history persistence under
-// quota pressure) is already pinned against the real HistoryContext
-// files in T4.S11 (audit V-02 block: persistHistory, retry, warn, no
+// quota pressure) is already pinned against the real native history
+// modules in T4.S11 (audit V-02 block: persist helpers, retry, warn, no
 // unguarded setItem), so the local simulation only duplicated it.
 
 const require = createRequire(import.meta.url);
@@ -145,24 +145,29 @@ describe('Tier 2: Boundary & Corner Cases - R4 Platform & Service Boundaries', (
   });
 
   it('T2.R4.3: Corrupted LocalStorage JSON configurations must be caught and defaulted safely', () => {
-    // The real protected load lives in both vendored SettingsContext
-    // providers: the persisted config is parsed inside try/catch and any
-    // failure falls back to the built-in defaults instead of crashing
-    // the provider during render. Pin that shape in both copies.
-    for (const file of [
-      'Bubble-Breathing/src/contexts/SettingsContext.tsx',
-      'Hydrocicle/src/contexts/SettingsContext.tsx',
-    ]) {
+    // The real protected load now lives in the storage layer both native
+    // config loaders share: storageGetJson parses inside try/catch and
+    // any failure returns the caller's fallback instead of crashing, and
+    // each loader builds its full defaults field by field from that
+    // fallback. Pin the shared shape and both call sites.
+    const storage = readProjectFile('src/platform/storage.ts') || '';
+    assert.match(
+      storage,
+      /return JSON\.parse\(raw\) as T;\s*\} catch \{\s*return fallback;/,
+      'storageGetJson must catch parse failures and return the fallback',
+    );
+    assert.match(
+      storage,
+      /console\.warn\('Storage quota exceeded for key:', key\)/,
+      'storageSetItem must warn (not throw) when the quota is exceeded',
+    );
+    for (const file of ['src/components/breathing/config.ts', 'src/components/hydro/config.ts']) {
       const src = readProjectFile(file) || '';
       assert.ok(src.length > 0, `${file} must exist`);
-      const parseIdx = src.indexOf('JSON.parse(saved)');
-      assert.ok(parseIdx >= 0, `${file} must parse its persisted config`);
-      const tryIdx = src.lastIndexOf('try {', parseIdx);
-      assert.ok(tryIdx >= 0 && parseIdx - tryIdx < 120, `${file} must parse the persisted config inside a try block`);
       assert.match(
-        src.slice(parseIdx, parseIdx + 1500),
-        /catch \(e\)/,
-        `${file} must catch parse failures and fall back to defaults`,
+        src,
+        /platformStorage\.getJson<Partial<\w+Config>>\(\w+_CONFIG_KEY, \{\}\)/,
+        `${file} must load its persisted config through the protected storageGetJson`,
       );
     }
   });

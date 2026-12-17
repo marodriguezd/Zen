@@ -1,9 +1,9 @@
 // Civil-day streak computation — the ONE streak algorithm for the whole
 // app (audit V-11). It previously existed in three copies: here in spirit
 // inside zenStore's computeStoreStreak, and as two byte-identical files in
-// the vendored submodules' utils/streak.ts. Those two files are now shims
-// re-exporting this module, and computeStoreStreak delegates here, so the
-// streak a submodule displays can never disagree with the one the hub
+// the former vendored modules. The native breathing and hydro modules now
+// import this module directly, and computeStoreStreak delegates here, so
+// the streak a module displays can never disagree with the one the hub
 // uses to evaluate badges.
 //
 // Streaks are counted in *calendar days*, not in 24-hour spans: each date

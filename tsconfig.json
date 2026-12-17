@@ -18,9 +18,7 @@
     "noFallthroughCasesInSwitch": true,
     "allowJs": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@bubble/*": ["./Bubble-Breathing/src/*"],
-      "@hydro/*": ["./Hydrocicle/src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"]

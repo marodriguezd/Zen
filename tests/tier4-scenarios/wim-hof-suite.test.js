@@ -175,19 +175,23 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // M-02 sanitation (14 Dec 2026): the local countdown arithmetic
     // and the copied isMilestone function were removed — they asserted
     // on themselves. Everything below pins the REAL sources (the 60 s
-    // cadence in both copies, the deduped countdown beep, the
-    // soundscape track refs and the protected vendored persistence),
+    // cadence in both implementations, the deduped countdown beep, the
+    // soundscape track guards and the protected native persistence),
     // plus the preparation-buffer pin at the end.
-    // Source pin: BOTH copies of the cadence must implement the same 60 s
-    // cadence and must not keep the old 15 s chain — Hydrocicle's
-    // TimerContext (contrast sessions) and the hub's ChallengesScreen
-    // (20-day challenge shower). PR #37 fixed only TimerContext; the
-    // challenge shower kept beeping at 15 s until its own copy was fixed.
+    // Source pin: BOTH implementations of the cadence must implement the
+    // same 60 s cadence and must not keep the old 15 s chain — the
+    // native hydro session hook (contrast sessions) and the hub's
+    // ChallengesScreen (20-day challenge shower). PR #37 fixed only the
+    // hydro copy; the challenge shower kept beeping at 15 s until its
+    // own copy was fixed.
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const timerSrc = fs.readFileSync(path.resolve(process.cwd(), 'Hydrocicle/src/contexts/TimerContext.tsx'), 'utf8');
-    assert.ok(timerSrc.includes('elapsedSec % 60 === 0'), 'TimerContext must fire cold milestones every 60 s');
-    assert.ok(!timerSrc.includes('elapsedSec === 15 ||'), 'TimerContext must not keep the old 15 s milestone chain');
+    const timerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/hydro/useHydroSession.ts'), 'utf8');
+    assert.ok(timerSrc.includes('elapsedSec % 60 === 0'), 'Hydro session hook must fire cold milestones every 60 s');
+    assert.ok(
+      !timerSrc.includes('elapsedSec === 15 ||'),
+      'Hydro session hook must not keep the old 15 s milestone chain',
+    );
     const challengesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ChallengesScreen.tsx'), 'utf8');
     assert.ok(challengesSrc.includes('elapsedSec % 60 === 0'), 'ChallengesScreen must fire cold milestones every 60 s');
     assert.ok(
@@ -216,101 +220,103 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // the resolved absolute URL, so comparing it against the relative
     // track path is always "different" and every effect run reassigns
     // src — since the effect depends on config.volume, moving the volume
-    // slider restarted the soundscape from zero. All three sites must
-    // remember the assigned track in a ref (the pattern Bubble's
-    // ConfigScreen already used) and never compare against audio.src.
-    const bubbleSoundscapeSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Bubble-Breathing/src/components/SoundscapeManager.tsx'),
+    // slider restarted the soundscape from zero. The native sites must
+    // never compare against audio.src with !==: the session apps gate
+    // the assignment on an endsWith check against the expected track,
+    // and both config screens remember the previewed track in a ref.
+    const bubbleAppSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/breathing/BreathingApp.tsx'),
       'utf8',
     );
-    const hydroSoundscapeSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Hydrocicle/src/components/SoundscapeManager.tsx'),
+    const hydroAppSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/hydro/HydroApp.tsx'), 'utf8');
+    const bubbleConfigSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/breathing/BreathingConfigScreen.tsx'),
       'utf8',
     );
     const hydroConfigSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Hydrocicle/src/components/ConfigScreen.tsx'),
+      path.resolve(process.cwd(), 'src/components/hydro/HydroConfigScreen.tsx'),
       'utf8',
     );
     for (const [name, fileSrc] of [
-      ['Bubble SoundscapeManager', bubbleSoundscapeSrc],
-      ['Hydrocicle SoundscapeManager', hydroSoundscapeSrc],
-      ['Hydrocicle ConfigScreen', hydroConfigSrc],
+      ['BreathingApp', bubbleAppSrc],
+      ['HydroApp', hydroAppSrc],
+      ['BreathingConfigScreen', bubbleConfigSrc],
+      ['HydroConfigScreen', hydroConfigSrc],
     ]) {
       assert.ok(
         !fileSrc.includes('.src !== src'),
         `${name} must not compare audio.src against the relative track path`,
       );
     }
-    assert.ok(
-      bubbleSoundscapeSrc.includes('currentTrackRef.current !== src'),
-      'Bubble SoundscapeManager must gate src assignment on currentTrackRef',
-    );
-    assert.ok(
-      hydroSoundscapeSrc.includes('currentTrackRef.current !== src'),
-      'Hydrocicle SoundscapeManager must gate src assignment on currentTrackRef',
-    );
-    assert.ok(
-      hydroConfigSrc.includes('testTrackRef.current !== src'),
-      'Hydrocicle ConfigScreen must gate preview src assignment on testTrackRef',
-    );
-
-    // Source pin (audit V-02, 14 Dec 2026): both vendored histories grew
-    // without bound and persisted with an unguarded setItem inside the
-    // effect — once the quota fills, that throws QuotaExceededError on
-    // every history change and the loss is silent. Both copies must cap
-    // the history at 500 sessions when adding, persist through the
-    // protected persistHistory helper (one retry with the newest half,
-    // then a console.warn), and the settings persistence must warn
-    // instead of throwing too.
-    const bubbleHistorySrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Bubble-Breathing/src/contexts/HistoryContext.tsx'),
-      'utf8',
-    );
-    const hydroHistorySrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Hydrocicle/src/contexts/HistoryContext.tsx'),
-      'utf8',
-    );
-    for (const [name, fileSrc, bareWrite] of [
-      [
-        'Bubble HistoryContext',
-        bubbleHistorySrc,
-        "localStorage.setItem('bubbleBreathingHistory', JSON.stringify(history))",
-      ],
-      [
-        'Hydrocicle HistoryContext',
-        hydroHistorySrc,
-        "localStorage.setItem('hydrocicleHistory', JSON.stringify(history))",
-      ],
+    for (const [name, fileSrc] of [
+      ['BreathingApp', bubbleAppSrc],
+      ['HydroApp', hydroAppSrc],
     ]) {
       assert.ok(
-        fileSrc.includes('MAX_HISTORY_SESSIONS = 500'),
-        `${name} must cap the vendored history at 500 sessions`,
+        fileSrc.includes('if (!audio.src?.endsWith(expectedSrc))'),
+        `${name} must gate src assignment on the expected track suffix`,
       );
+    }
+    for (const [name, fileSrc] of [
+      ['BreathingConfigScreen', bubbleConfigSrc],
+      ['HydroConfigScreen', hydroConfigSrc],
+    ]) {
+      assert.ok(
+        fileSrc.includes('testTrackRef.current !== src'),
+        `${name} must gate preview src assignment on testTrackRef`,
+      );
+    }
+
+    // Source pin (audit V-02, 14 Dec 2026): both histories once grew
+    // without bound and persisted with an unguarded setItem inside the
+    // effect — once the quota fills, that throws QuotaExceededError on
+    // every history change and the loss is silent. Both native history
+    // modules must cap the history at 500 sessions when adding, persist
+    // through their protected persist helper (one retry with the newest
+    // half, then a console.warn), and the settings persistence must warn
+    // instead of throwing too — that warn now lives in the shared
+    // storage layer both config saves route through.
+    const bubbleHistorySrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/breathing/history.ts'),
+      'utf8',
+    );
+    const hydroHistorySrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/hydro/history.ts'), 'utf8');
+    for (const [name, fileSrc, persistCall, bareWrite] of [
+      [
+        'Breathing history',
+        bubbleHistorySrc,
+        'persistBreathingHistory(sessions)',
+        "localStorage.setItem('bubbleBreathingHistory'",
+      ],
+      ['Hydro history', hydroHistorySrc, 'persistHydroHistory(sessions)', "localStorage.setItem('hydrocicleHistory'"],
+    ]) {
+      assert.ok(fileSrc.includes('MAX_HISTORY_SESSIONS = 500'), `${name} must cap the history at 500 sessions`);
       assert.ok(
         fileSrc.includes('.slice(0, MAX_HISTORY_SESSIONS)'),
         `${name} must apply the history cap when adding a session`,
       );
-      assert.ok(
-        fileSrc.includes('persistHistory(history)'),
-        `${name} must persist through the protected persistHistory helper`,
-      );
+      assert.ok(fileSrc.includes(persistCall), `${name} must persist through its protected persist helper`);
       assert.ok(fileSrc.includes('console.warn'), `${name} must leave a console.warn trace when persistence fails`);
       assert.ok(!fileSrc.includes(bareWrite), `${name} must not persist the history with an unguarded setItem`);
     }
-    const bubbleSettingsSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Bubble-Breathing/src/contexts/SettingsContext.tsx'),
+    const storageSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/platform/storage.ts'), 'utf8');
+    assert.ok(
+      storageSrc.includes("console.warn('Storage quota exceeded for key:', key)"),
+      'The shared storage layer must warn (not throw) when a settings write exceeds the quota',
+    );
+    const bubbleConfigStoreSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/breathing/config.ts'),
       'utf8',
     );
-    const hydroSettingsSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'Hydrocicle/src/contexts/SettingsContext.tsx'),
-      'utf8',
+    assert.ok(
+      bubbleConfigStoreSrc.includes('platformStorage.setJson(BREATHING_CONFIG_KEY, config)'),
+      'Breathing settings must persist through the guarded storage layer',
     );
-    for (const [name, fileSrc] of [
-      ['Bubble SettingsContext', bubbleSettingsSrc],
-      ['Hydrocicle SettingsContext', hydroSettingsSrc],
-    ]) {
-      assert.ok(fileSrc.includes('console.warn'), `${name} must guard its persistence writes and warn on failure`);
-    }
+    const hydroConfigStoreSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/hydro/config.ts'), 'utf8');
+    assert.ok(
+      hydroConfigStoreSrc.includes('platformStorage.setJson(HYDRO_CONFIG_KEY, config)'),
+      'Hydro settings must persist through the guarded storage layer',
+    );
 
     // Preparation buffer pin: the 5 s prep countdown beeps once per
     // second, deduped by lastPrepSecRef like its sibling cues (the
@@ -364,27 +370,33 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   });
 
   it('T4.S14: Target retention open stopwatch verification', () => {
-    // Rewritten in the M-02 sanitation: the stopwatch, the target guard
-    // and the progress formula are RetentionScreen's real code. The
-    // target cue fires exactly once when the running total reaches the
-    // configured target (latched by targetReachedRef) and the stopwatch
-    // stays open — reaching the target plays a cue, it does not stop
-    // the session.
-    const src = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    // Rewritten in the M-02 sanitation: the stopwatch and the target
+    // guard are the native session hook's real code, and the progress
+    // formula is BreathingRetentionScreen's. The target cue fires
+    // exactly once when the running total reaches the configured target
+    // (latched by targetReachedRef) and the stopwatch stays open —
+    // reaching the target plays a cue, it does not stop the session.
+    const src = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     assert.match(
       src,
-      /config\.targetRetentionSec > 0 &&\s*totalSec >= config\.targetRetentionSec &&\s*!targetReachedRef\.current/,
-      'RetentionScreen must fire the target cue when totalSec reaches the configured target, once',
+      /config\.targetRetentionSec > 0 && totalSec >= config\.targetRetentionSec && !targetReachedRef\.current/,
+      'Retention timer must fire the target cue when totalSec reaches the configured target, once',
     );
     assert.match(
       src,
       /targetReachedRef\.current = true;\s*playTargetReachedCue\(config\.volume\);/,
-      'RetentionScreen must latch and play the target cue',
+      'Retention timer must latch and play the target cue',
+    );
+    const screen = readProjectFile('src/components/breathing/BreathingRetentionScreen.tsx') || '';
+    assert.match(
+      screen,
+      /const target = config\.targetRetentionSec;/,
+      'Retention screen must alias the configured target',
     );
     assert.match(
-      src,
-      /Math\.min\(100, Math\.round\(\(retentionTime \/ config\.targetRetentionSec\) \* 100\)\)/,
-      'RetentionScreen target progress must be min(100, round(retention/target * 100))',
+      screen,
+      /Math\.min\(100, Math\.round\(\(retentionTime \/ target\) \* 100\)\)/,
+      'Retention screen target progress must be min(100, round(retention/target * 100))',
     );
   });
 
@@ -417,20 +429,21 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
   it('T4.S16: Cold exposure 4s/6s calm breathing pacing cadence and persistence', () => {
     // Rewritten in the M-02 sanitation: the pacing segmentation and its
-    // persistence are ShowerScreen's real code — a 10-second cycle
+    // persistence are HydroShowerScreen's real code — a 10-second cycle
     // (inhale while cycleSec < 4, exhale for the remaining 6), 4000 /
     // 6000 ms sphere durations, and the toggle persisted under
-    // zen_cold_pacing and restored on mount.
-    const src = readProjectFile('Hydrocicle/src/components/ShowerScreen.tsx') || '';
+    // zen_cold_pacing through platformStorage and restored on mount.
+    const src = readProjectFile('src/components/hydro/HydroShowerScreen.tsx') || '';
+    assert.match(src, /const PACING_KEY = 'zen_cold_pacing';/, 'HydroShowerScreen must name the shared pacing key');
     assert.match(
       src,
-      /localStorage\.getItem\('zen_cold_pacing'\) === 'true'/,
-      'ShowerScreen must restore the pacing toggle from zen_cold_pacing',
+      /platformStorage\.getItem\(PACING_KEY\) === 'true'/,
+      'HydroShowerScreen must restore the pacing toggle from zen_cold_pacing',
     );
     assert.match(
       src,
-      /localStorage\.setItem\('zen_cold_pacing', String\(next\)\)/,
-      'ShowerScreen must persist the pacing toggle under zen_cold_pacing',
+      /platformStorage\.setItem\(PACING_KEY, String\(next\)\)/,
+      'HydroShowerScreen must persist the pacing toggle under zen_cold_pacing',
     );
     assert.match(
       src,
@@ -442,13 +455,13 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   });
 
   it('T4.S17: Recovery breath hold duration customization (10s, 15s, 20s, 30s)', () => {
-    // Rewritten in the M-02 sanitation: the recovery timeline is
-    // RecoveryScreen's real arithmetic — fixed 3s inhale and 3s exhale
-    // around a configurable hold — and the offered hold values are the
-    // real ConfigScreen option list. Pin both.
-    const src = readProjectFile('Bubble-Breathing/src/components/RecoveryScreen.tsx') || '';
-    assert.match(src, /const INHALE_DURATION_MS = 3000;/, 'Recovery inhale must be 3000ms');
-    assert.match(src, /const EXHALE_DURATION_MS = 3000;/, 'Recovery exhale must be 3000ms');
+    // Rewritten in the M-02 sanitation: the recovery timeline is the
+    // native session hook's real arithmetic — fixed 3s inhale and 3s
+    // exhale around a configurable hold — and the offered hold values
+    // are the real config screen option list. Pin both.
+    const src = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
+    assert.match(src, /const RECOVERY_INHALE_MS = 3000;/, 'Recovery inhale must be 3000ms');
+    assert.match(src, /const RECOVERY_EXHALE_MS = 3000;/, 'Recovery exhale must be 3000ms');
     assert.match(
       src,
       /const holdDurationMs = \(config\.recoveryDurationSec \|\| 15\) \* 1000;/,
@@ -456,38 +469,41 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     );
     assert.match(
       src,
-      /const totalRecoveryMs = INHALE_DURATION_MS \+ holdDurationMs \+ EXHALE_DURATION_MS;/,
+      /const totalRecoveryMs = RECOVERY_INHALE_MS \+ holdDurationMs \+ RECOVERY_EXHALE_MS;/,
       'Total recovery must be inhale + hold + exhale',
     );
     assert.match(
       src,
-      /elapsed < INHALE_DURATION_MS \+ holdDurationMs/,
+      /elapsed < RECOVERY_INHALE_MS \+ holdDurationMs/,
       'The holding sub-phase must span until inhale + hold elapses',
     );
-    const configSrc = readProjectFile('Bubble-Breathing/src/components/ConfigScreen.tsx') || '';
+    const configSrc = readProjectFile('src/components/breathing/BreathingConfigScreen.tsx') || '';
     assert.match(
       configSrc,
-      /\[10, 15, 20, 30\]\.map\(\(sec\) =>/,
-      'ConfigScreen must offer recovery holds of 10/15/20/30s',
+      /const RECOVERY_OPTIONS = \[10, 15, 20, 30\];/,
+      'Config screen must offer recovery holds of 10/15/20/30s',
     );
+    assert.match(configSrc, /RECOVERY_OPTIONS\.map\(\(sec\) =>/, 'Config screen must render the recovery options');
   });
 
   it('T4.S18: Real-time Personal Best detection and open-ended celebration during retention', () => {
-    // Rewritten in the M-02 sanitation: PB detection is RetentionScreen's
-    // real code — the historical best is computed from the unified
-    // store's records (best single retention time per session) and the
-    // celebration fires once, live, the first second the running total
-    // passes a best of at least 30s, without closing the stopwatch.
-    const src = readProjectFile('Bubble-Breathing/src/components/RetentionScreen.tsx') || '';
+    // Rewritten in the M-02 sanitation: PB detection is the native
+    // session hook's real code — the historical best is computed by
+    // breathing/history.ts from the unified store's records (best
+    // single retention time per session) and the celebration fires
+    // once, live, the first second the running total passes a best of
+    // at least 30s, without closing the stopwatch.
+    const historySrc = readProjectFile('src/components/breathing/history.ts') || '';
     assert.match(
-      src,
-      /for \(const t of s\.retentionTimes\) \{\s*best = Math\.max\(best, t\);/,
+      historySrc,
+      /for \(const t of s\.retentionTimes\) best = Math\.max\(best, t\);/,
       "PB must consider each session's best retention time (loop, never a spread: audit M-01)",
     );
+    const src = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     assert.match(
       src,
-      /historicalBestRef\.current = best;/,
-      'RetentionScreen must store the historical best in historicalBestRef',
+      /historicalBestRef\.current = historicalBestRetention\(\);/,
+      'Retention timer must store the historical best in historicalBestRef',
     );
     assert.match(
       src,
@@ -503,12 +519,14 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
   it('T4.S19: Clean-room physiological breathing cadence speed calculations (Lenta, Normal, Rápida, Personalizada)', () => {
     // Rewritten in the M-02 sanitation: the cadence table is parsed out
-    // of the REAL speedSettings in useBreathingTimer.ts (the old test
+    // of the REAL SPEED_SETTINGS in breathing/config.ts (the old test
     // asserted on a copy of the table), and the custom-timing split is
     // pinned to the real getBreathTiming.
-    const src = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
-    const tableMatch = src.match(/export const speedSettings[^=]*= \{([\s\S]*?)\};/);
-    assert.ok(tableMatch, 'useBreathingTimer must export the speedSettings table');
+    const src = readProjectFile('src/components/breathing/config.ts') || '';
+    const tableMatch = src.match(
+      /export const SPEED_SETTINGS: Record<string, \{ inhale: number; exhale: number \}> = \{([\s\S]*?)\};/,
+    );
+    assert.ok(tableMatch, 'breathing/config.ts must export the SPEED_SETTINGS table');
     const table = {};
     for (const m of tableMatch[1].matchAll(/(\w+): \{ inhale: (\d+), exhale: (\d+) \}/g)) {
       table[m[1]] = { inhale: Number(m[2]), exhale: Number(m[3]) };
@@ -529,7 +547,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
     // Personalizada: getBreathTiming splits the total 60/40, and the
     // custom speed routes through it.
-    assert.match(src, /const inhale = totalMs \* 0\.60;/, 'getBreathTiming must split custom totals 60/40');
+    assert.match(src, /const inhale = totalMs \* 0\.6;/, 'getBreathTiming must split custom totals 60/40');
     assert.match(
       src,
       /return getBreathTiming\(config\.customTime \* 1000\);/,
@@ -589,25 +607,25 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   });
 
   it('T4.S22: Multi-round Wim Hof breathing cycle resets breath counter between rounds (Breathing -> Retention -> Recovery -> Round 2 Breathing)', () => {
-    // Rewritten in the M-02 sanitation: the reset is useBreathingTimer's
-    // real effect — leaving the breathing phase (or stopping) zeroes
-    // the breath counter and the accumulated time, and completing the
-    // last breath of a round resets the counter before transitioning
-    // to retention. Pin both real reset sites.
-    const src = readProjectFile('Bubble-Breathing/src/hooks/useBreathingTimer.ts') || '';
+    // Rewritten in the M-02 sanitation: the reset is the native session
+    // hook's real effect — leaving the breathing phase (or stopping)
+    // zeroes the breath counter and the accumulated time, and
+    // completing the last breath of a round resets the counter before
+    // transitioning to retention. Pin both real reset sites.
+    const src = readProjectFile('src/components/breathing/useBreathingSession.ts') || '';
     assert.match(
       src,
-      /\/\/ Reset internal breath counters whenever leaving breathing phase, stopping, or starting a new round\s*useEffect\(\(\) => \{\s*if \(!isPlaying \|\| phase !== 'breathing'\) \{\s*breathRef\.current = 0;/,
+      /useEffect\(\(\) => \{\s*if \(!isPlaying \|\| phase !== 'breathing'\) \{\s*breathRef\.current = 0;/,
       'Leaving the breathing phase must reset the breath counter',
     );
     assert.match(
       src,
-      /if \(breathRef\.current >= config\.breaths\) \{\s*stopLoop\(\);\s*breathRef\.current = 0;[\s\S]*?setPhase\('retention'\);/,
+      /if \(breathRef\.current >= config\.breaths\) \{\s*stopBreathLoop\(\);\s*breathRef\.current = 0;[\s\S]*?setPhase\('retention'\);/,
       'Completing the last breath must reset the counter and transition to retention',
     );
   });
 
-  it('T4.S23: Full 6-language translation key parity across Hub, Bubble-Breathing, and HydroCycle (es, en, fr, de, it, zh)', async () => {
+  it('T4.S23: Full 6-language translation key parity across Hub, Breathing, and Hydro (es, en, fr, de, it, zh)', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const langs = ['es', 'en', 'fr', 'de', 'it', 'zh'];
@@ -625,11 +643,11 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       return out;
     };
 
-    for (const file of [
-      'src/translations.ts',
-      'Bubble-Breathing/src/translations.js',
-      'Hydrocicle/src/translations.js',
-    ]) {
+    // Since the native rebuild there is ONE dictionary: the hub's
+    // src/translations.ts serves the hub and both native modules (their
+    // text.ts files are formatting helpers with no dictionary of their
+    // own), so the parity audit runs over that single file.
+    for (const file of ['src/translations.ts']) {
       const dict = parseDict(file);
       const baseKeys = dict.es;
       for (const lang of langs) {
@@ -641,7 +659,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     }
   });
 
-  it('T4.S25: Placeholder parity across the 6 languages in Hub, Bubble-Breathing, and HydroCycle', async () => {
+  it('T4.S25: Placeholder parity across the 6 languages in Hub, Breathing, and Hydro', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const langs = ['es', 'en', 'fr', 'de', 'it', 'zh'];
@@ -667,11 +685,9 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
     const placeholders = (s) => [...new Set([...s.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((x) => x[1]))].sort();
 
-    for (const file of [
-      'src/translations.ts',
-      'Bubble-Breathing/src/translations.js',
-      'Hydrocicle/src/translations.js',
-    ]) {
+    // One dictionary since the native rebuild (see T4.S23): the audit
+    // runs over the hub's src/translations.ts alone.
+    for (const file of ['src/translations.ts']) {
       const dict = parseValues(file);
       for (const key of Object.keys(dict.es)) {
         assert.ok(key in dict.en, `${file}: key "${key}" must have a parseable value in es and en`);
@@ -764,35 +780,35 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
 
   it('T4.S24: Contrast shower 5m hot / 2m cold timer targets, countdown, and duration recording', () => {
     // Rewritten in the M-02 sanitation: phase selection, targets and
-    // duration recording are TimerContext's real code — the session
-    // starts hot when a hot duration is configured (otherwise cold),
-    // each phase target comes from the config durations, and the round
-    // results record the actual per-phase durations. Pin the real
-    // decision points.
-    const src = readProjectFile('Hydrocicle/src/contexts/TimerContext.tsx') || '';
+    // duration recording are the native hydro session hook's real code
+    // — the session starts hot when a hot duration is configured
+    // (otherwise cold), each phase target comes from the config
+    // durations, and the round results record the actual per-phase
+    // durations. Pin the real decision points.
+    const src = readProjectFile('src/components/hydro/useHydroSession.ts') || '';
     assert.match(
       src,
-      /const initialPhase = config\.hotDuration > 0 \? 'hot' : 'cold';/,
+      /const initialPhase = cfg\.hotDuration > 0 \? 'hot' : 'cold';/,
       'Contrast session must start hot when hotDuration > 0, otherwise cold',
     );
     assert.match(
       src,
-      /phaseTargetSecRef\.current = config\.hotDuration;/,
+      /targetSecRef\.current = cfg\.hotDuration;/,
       'The hot phase target must come from config.hotDuration',
     );
     assert.match(
       src,
-      /phaseTargetSecRef\.current = config\.coldDuration;/,
+      /targetSecRef\.current = cfg\.coldDuration;/,
       'The cold phase target must come from config.coldDuration',
     );
     assert.match(
       src,
-      /hotDuration: isHot \? durationLogged : updated\[existIdx\]\.hotDuration/,
+      /hotDuration: isHot \? duration : updated\[idx\]\.hotDuration/,
       'Round results must record the logged hot duration for the hot phase',
     );
     assert.match(
       src,
-      /coldDuration: !isHot \? durationLogged : updated\[existIdx\]\.coldDuration/,
+      /coldDuration: !isHot \? duration : updated\[idx\]\.coldDuration/,
       'Round results must record the logged cold duration for the cold phase',
     );
   });
@@ -800,17 +816,17 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
   it('T4.S27: First inhalation of a round after a full recovery animates — the timer start branch must not set the inhale sub-phase synchronously', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const src = fs.readFileSync(path.resolve(process.cwd(), 'Bubble-Breathing/src/hooks/useBreathingTimer.ts'), 'utf8');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'src/components/breathing/useBreathingSession.ts'), 'utf8');
 
-    // Device QA 1.1.2: after a FULL recovery, ExerciseScreen remounts and the
-    // timer effect runs in the same frame, so a synchronous
+    // Device QA 1.1.2: after a FULL recovery, the exercise screen remounts and
+    // the timer effect runs in the same frame, so a synchronous
     // setBreathSubPhase('inhale') in the start branch made the sphere's
     // first computed style already the inhale target — its CSS transition
     // never fired and the capsule sat frozen at full size for the whole
     // first inhale of rounds 2+. The start branch must only arm the first
     // breath; the inhale itself is delegated to the first tick.
     const startIdx = src.indexOf('if (breathRef.current === 0)');
-    assert.ok(startIdx >= 0, 'useBreathingTimer must keep its first-breath start branch');
+    assert.ok(startIdx >= 0, 'useBreathingSession must keep its first-breath start branch');
     const startBlock = src.slice(startIdx, src.indexOf('\n      }', startIdx));
     assert.ok(startBlock.includes('breathRef.current = 1'), 'start branch must still arm breath 1');
     assert.ok(startBlock.includes('setCurrentBreath(1)'), 'start branch must still publish breath 1');
@@ -824,7 +840,7 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // the same path every subsequent breath takes.
     assert.match(
       src,
-      /currentSubPhaseRef\.current !== 'inhale'\) \{\s*currentSubPhaseRef\.current = 'inhale';\s*setBreathSubPhase\('inhale'\);/,
+      /subPhaseRef\.current !== 'inhale'\) \{\s*subPhaseRef\.current = 'inhale';\s*setBreathSubPhase\('inhale'\);/,
       "the tick must keep its `!== 'inhale'` branch that applies the inhale sub-phase",
     );
   });

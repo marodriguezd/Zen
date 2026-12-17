@@ -67,7 +67,7 @@ describe('Release hardening — metadata, naming and version truth', () => {
     );
   });
 
-  it('R35. third-party license status is documented for both vendored modules', () => {
+  it('R35. third-party license status is documented for both upstream modules', () => {
     const notices = readProjectFile('THIRD-PARTY-NOTICES.md') || '';
     assert.ok(notices.length > 0, 'THIRD-PARTY-NOTICES.md must exist for the public release');
     assert.match(notices, /Bubble-Breathing\/LICENSE/, 'Bubble-Breathing Apache-2.0 evidence must be cited');
@@ -81,6 +81,16 @@ describe('Release hardening — metadata, naming and version truth', () => {
       /OWNER CONFIRMATION REQUIRED/,
       'the Hydrocicle license gap was closed in Block 4; the flag must not return',
     );
+    // Since 1.2.0 the modules are native code based on the two upstream
+    // projects (the vendored trees are gone): each section must carry
+    // the based-on attribution and the exact upstream commit it derives
+    // from, so the credit survives the removal.
+    const bubbleStart = notices.indexOf('## Bubble-Breathing');
+    assert.ok(bubbleStart !== -1, 'Bubble-Breathing section must exist');
+    const bubbleEnd = notices.indexOf('\n## ', bubbleStart + 3);
+    const bubble = bubbleEnd === -1 ? notices.slice(bubbleStart) : notices.slice(bubbleStart, bubbleEnd);
+    assert.match(bubble, /based on/i, 'Bubble-Breathing section must carry the based-on attribution');
+    assert.match(bubble, /76c909e/, 'Bubble-Breathing section must cite the upstream commit');
     const start = notices.indexOf('## Hydrocicle');
     assert.ok(start !== -1, 'Hydrocicle section must exist');
     const next = notices.indexOf('\n## ', start + 3);
@@ -88,6 +98,8 @@ describe('Release hardening — metadata, naming and version truth', () => {
     assert.match(hydro, /Hydrocicle\/LICENSE/, 'must cite the Hydrocicle LICENSE file');
     assert.match(hydro, /Apache License, Version 2\.0/, 'must record the Apache-2.0 license text');
     assert.match(hydro, /"license": "Apache-2\.0"/, 'must record the declared package.json license');
+    assert.match(hydro, /based on/i, 'Hydrocicle section must carry the based-on attribution');
+    assert.match(hydro, /c5f41f1/, 'Hydrocicle section must cite the upstream commit');
   });
 
   it('R31. public download links resolve to the versioned v1.0.0 release asset', () => {

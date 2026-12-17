@@ -116,18 +116,7 @@ body {
   flex-direction: column;
 }
 
-/* Active exercise screens. No native screen renders these ids anymore;
-   the rule stays because T6.6 pins hub.css targeting the vendored
-   exercise screens by their unique ids — it retires with them in
-   pass 7, where the pin is adjusted. */
-.zen-view #bubbleExerciseScreen,
-.zen-view #hydroExerciseScreen,
-.zen-view #retentionScreen,
-.zen-view #recoveryScreen {
-  justify-content: space-evenly !important;
-}
-
-/* Hexagon responsive adaptation (vendored screens and challenges: the
+/* Hexagon responsive adaptation (native hydro screen and challenges: the
    container holds only the sphere, so it is a fixed square box) */
 .zen-view:not(.view-bubble) .breathing-sphere-container,
 .zen-view:not(.view-bubble) .hexagon-container {
