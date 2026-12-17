@@ -1,10 +1,12 @@
 import type React from 'react';
 import { useState, useEffect, useRef } from 'react';
-import { X, Award, ShieldAlert } from 'lucide-react';
+import { Award, ShieldAlert } from 'lucide-react';
 import { recordPushUpSession } from '../services/zenStore';
 import { platformStorage } from '../platform/storage';
 import { playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
+import { Button } from './ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
 interface PushUpModalProps {
   isOpen: boolean;
@@ -90,8 +92,6 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
     };
   }, [phase]);
 
-  if (!isOpen) return null;
-
   const acknowledgeSafety = () => {
     platformStorage.setItem('zen_safety_ack_pushups', 'true');
     setSafetyAcked(true);
@@ -135,126 +135,64 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: fondo del modal — no es un control; el diálogo se opera con sus botones reales
-    // biome-ignore lint/a11y/useKeyWithClickEvents: fondo del modal — el cierre por teclado vive en el botón de cerrar del diálogo
-    <div className="zoom-modal-overlay active" onClick={onClose}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: el contenido solo detiene la propagación del clic del fondo; no es un control */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: el contenido no es un control; el teclado opera los botones reales del diálogo */}
-      <div
-        className="zoom-modal-content glass-card"
-        onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 420, textAlign: 'center', position: 'relative' }}
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className="rounded-3xl bg-popover/80 p-6 text-center backdrop-blur-xl sm:max-w-[420px]"
+        // The legacy modal never closed on Escape (measured: no handler);
+        // only the backdrop area and the close controls did. Radix would
+        // add Escape-to-close, so it is explicitly kept off.
+        onEscapeKeyDown={(e) => e.preventDefault()}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            position: 'absolute',
-            top: 16,
-            right: 16,
-            background: 'none',
-            border: 'none',
-            color: 'var(--color-muted)',
-            cursor: 'pointer',
-          }}
-        >
-          <X size={20} />
-        </button>
-
-        <h3
-          style={{
-            margin: '0 0 0.4rem',
-            fontSize: '1.25rem',
-            color: 'var(--zen-warm-amber, #ff7a00)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '0.4rem',
-          }}
-        >
+        <DialogTitle className="flex items-center justify-center gap-2 text-xl font-semibold text-tertiary">
           <Award size={22} />
           <span>{langDict.pushUpTitle || 'Test de Flexiones en Apnea'}</span>
-        </h3>
+        </DialogTitle>
 
-        <p style={{ fontSize: '0.82rem', color: 'var(--color-muted)', margin: '0 0 1.2rem' }}>
+        <DialogDescription>
           {langDict.pushUpDesc ||
             'Haz 30 respiraciones profundas, suelta el aire por completo y realiza todas las flexiones posibles antes de respirar.'}
-        </p>
+        </DialogDescription>
 
         {!safetyAcked && (
-          <div role="alert" style={{ textAlign: 'left' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginBottom: '0.6rem',
-                color: 'var(--zen-danger-red, #e74c3c)',
-              }}
-            >
-              <ShieldAlert size={20} style={{ flexShrink: 0 }} />
-              <strong style={{ fontSize: '0.95rem' }}>
-                {langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}
-              </strong>
+          <div role="alert" className="text-left">
+            <div className="mb-2.5 flex items-center gap-2 text-destructive">
+              <ShieldAlert size={20} className="shrink-0" />
+              <strong className="text-[0.95rem]">{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
             </div>
-            <p
-              style={{
-                fontSize: '0.84rem',
-                lineHeight: 1.55,
-                color: 'var(--color-text, #e2e8f0)',
-                margin: '0 0 1.1rem',
-              }}
-            >
+            <p className="mb-4 text-[0.84rem] leading-relaxed">
               {langDict.safetyWarningShort ||
                 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
             </p>
-            <button
-              type="button"
-              className="start-button"
-              onClick={acknowledgeSafety}
-              style={{
-                width: '100%',
-                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), #ff9d00)',
-                color: '#0a0e13',
-                fontWeight: 700,
-              }}
-            >
+            <Button type="button" size="lg" className="w-full font-bold" onClick={acknowledgeSafety}>
               {langDict.safetyAckBtn || 'Entendido'}
-            </button>
+            </Button>
           </div>
         )}
 
         {safetyAcked && phase === 'idle' && (
           <div>
-            <div style={{ margin: '2rem 0' }}>
-              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--zen-warm-amber, #ff7a00)' }}>0</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)' }}>
+            <div className="my-8">
+              <div className="text-[3.5rem] leading-none font-extrabold text-tertiary">0</div>
+              <div className="mt-2 text-[0.85rem] text-muted-foreground">
                 {langDict.pushUpCountLabel || 'Flexiones'}
               </div>
             </div>
 
-            <button
-              type="button"
-              className="start-button"
-              onClick={startTest}
-              style={{
-                width: '100%',
-                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), #ff9d00)',
-                color: '#0a0e13',
-                fontWeight: 700,
-              }}
-            >
+            <Button type="button" size="lg" className="w-full font-bold" onClick={startTest}>
               {langDict.startPushUpBtn || 'Comenzar Test en Apnea'}
-            </button>
+            </Button>
           </div>
         )}
 
         {safetyAcked && phase === 'holding' && (
           <div>
-            <div
-              aria-live="polite"
-              style={{ fontSize: '0.9rem', color: 'var(--zen-primary-cyan, #00f0ff)', marginBottom: '0.5rem' }}
-            >
+            <div aria-live="polite" className="mb-2 text-[0.9rem] text-secondary">
               {(langDict.pushUpApneaActive || 'Apnea activa: {time}').replace(
                 '{time}',
                 `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`,
@@ -271,65 +209,31 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
                   handleIncrement();
                 }
               }}
-              style={{
-                width: 180,
-                height: 180,
-                margin: '1rem auto',
-                borderRadius: '50%',
-                background: 'rgba(255, 122, 0, 0.15)',
-                border: '3px solid var(--zen-warm-amber, #ff7a00)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                userSelect: 'none',
-                boxShadow: '0 0 25px rgba(255, 122, 0, 0.35)',
-                transition: 'transform 0.1s ease',
-              }}
+              className="mx-auto my-4 flex size-[180px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-tertiary bg-tertiary/15 shadow-[0_0_25px_color-mix(in_srgb,var(--tertiary)_35%,transparent)] transition-transform duration-100 select-none"
             >
-              <div style={{ fontSize: '3.6rem', fontWeight: 900, color: '#fff' }}>{pushUps}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 600 }}>
+              <div className="text-[3.6rem] leading-none font-black text-white">{pushUps}</div>
+              <div className="text-[0.75rem] font-semibold text-tertiary">
                 {langDict.pushUpTapPerRep || '¡TOCA POR CADA FLEXIÓN!'}
               </div>
             </div>
 
-            <button
-              type="button"
-              className="start-button"
-              onClick={finishTest}
-              style={{
-                width: '100%',
-                marginTop: '1rem',
-                background: 'var(--zen-success-green, #2ecc71)',
-                color: '#fff',
-                fontWeight: 700,
-              }}
-            >
+            <Button type="button" size="lg" className="mt-4 w-full font-bold" onClick={finishTest}>
               {langDict.recordPushUpBtn || 'Terminar y Registrar Récord'}
-            </button>
+            </Button>
           </div>
         )}
 
         {safetyAcked && phase === 'finished' && (
           <div>
-            <div
-              style={{
-                padding: '1.5rem',
-                borderRadius: '16px',
-                background: 'rgba(46, 204, 113, 0.15)',
-                border: '1px solid #2ecc71',
-                margin: '1rem 0',
-              }}
-            >
-              <div style={{ fontSize: '2rem', marginBottom: '0.3rem' }}>🎉</div>
-              <h4 style={{ margin: 0, fontSize: '1.2rem', color: '#2ecc71' }}>
+            <div className="my-4 rounded-2xl border border-primary bg-primary/15 p-6">
+              <div className="mb-1 text-[2rem]">🎉</div>
+              <h4 className="text-[1.2rem] font-semibold text-primary">
                 {langDict.pushUpFinishedTitle || '¡Excelente Trabajo!'}
               </h4>
-              <div style={{ fontSize: '2rem', fontWeight: 800, margin: '0.5rem 0' }}>
+              <div className="my-2 text-[2rem] leading-tight font-extrabold">
                 {(langDict.pushUpResultCount || '{count} flexiones').replace('{count}', String(pushUps))}
               </div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)' }}>
+              <div className="text-[0.85rem] text-muted-foreground">
                 {(langDict.pushUpApneaTime || 'Tiempo en apnea: {seconds} segundos').replace(
                   '{seconds}',
                   String(seconds),
@@ -337,24 +241,18 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
-              className="modal-btn primary"
+              size="lg"
+              className="w-full bg-tertiary font-bold text-tertiary-foreground hover:bg-tertiary/80"
               onClick={onClose}
-              style={{
-                width: '100%',
-                padding: '0.8rem',
-                background: 'var(--zen-warm-amber, #ff7a00)',
-                color: '#0a0e13',
-                fontWeight: 700,
-              }}
             >
               {langDict.pushUpCloseBtn || 'Cerrar y Ver Progreso'}
-            </button>
+            </Button>
           </div>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
