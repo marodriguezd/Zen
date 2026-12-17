@@ -116,7 +116,7 @@ Requisitos de la receta, todos software libre:
 - **Node 24**: el CLI de Capacitor 9 no arranca por debajo (incidente
   documentado de la v1.1.0, cuya APK salió vacía por fijar Node 22).
 - **pnpm**: la versión no está fijada vía campo `packageManager` en
-  `package.json` (la CI usa `pnpm/action-setup@v4`); la receta debe fijar
+  `package.json` (la CI usa `pnpm/action-setup@v6`); la receta debe fijar
   una versión concreta.
 - **JDK 21** y **Android SDK 37** (AGP 9.4.1; `compileSdk` 37 según
   `android/variables.gradle`). Gradle va con wrapper en el repo.
