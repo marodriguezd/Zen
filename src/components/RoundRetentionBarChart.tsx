@@ -49,7 +49,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
           {/* Title and average wrap onto two lines instead of colliding
               when a long localized label («Promedio de apnea») meets the
               narrow results card (device QA, 1.1.2 defect 9). */}
-          <span className="flex items-center gap-[0.35rem] text-[0.88rem] font-bold whitespace-nowrap text-(--zen-primary-cyan)">
+          <span className="flex items-center gap-[0.35rem] text-[0.88rem] font-bold whitespace-nowrap text-primary">
             <TrendingUp size={16} />
             {langDict.retentionGraphTitle || 'Retención por Ronda'}
           </span>
@@ -81,16 +81,17 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                   compact ? 'h-4' : 'h-[22px]'
                 }`}
               >
-                {/* Bar colors stay as-is: the cyan-to-Verdigrís retone of the
-                    retention bar is the visual-close piece (pass 6). */}
+                {/* Bars run on the Verdigrís tokens (visual close, pass 6):
+                    container → primary, with the best round keeping its
+                    warm-amber end as its distinction. */}
                 <div
                   className="h-full w-full rounded-md transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
                   style={{
                     transform: `scaleX(${Math.max(0.08, widthPct / 100)})`,
                     transformOrigin: 'left',
                     background: isBestRound
-                      ? 'linear-gradient(90deg, #00d2ff 0%, #ff7a00 100%)'
-                      : 'linear-gradient(90deg, rgba(0, 210, 255, 0.45) 0%, rgba(0, 240, 255, 0.8) 100%)',
+                      ? 'linear-gradient(90deg, var(--primary) 0%, var(--zen-warm-amber) 100%)'
+                      : 'linear-gradient(90deg, var(--primary-container) 0%, var(--primary) 100%)',
                   }}
                 />
 

@@ -38,7 +38,6 @@ const PHASE_THEMES: Record<
     endColor: string;
     glowColor: string;
     borderColor: string;
-    progressColor: string;
   }
 > = {
   breathing: {
@@ -47,7 +46,6 @@ const PHASE_THEMES: Record<
     endColor: '#ff6b00',
     glowColor: 'rgba(255, 157, 0, 0.45)',
     borderColor: 'rgba(255, 180, 0, 0.75)',
-    progressColor: '#00f0ff',
   },
   retention: {
     gradId: 'wimHofGradRetention',
@@ -55,7 +53,6 @@ const PHASE_THEMES: Record<
     endColor: '#0066cc',
     glowColor: 'rgba(0, 240, 255, 0.5)',
     borderColor: 'rgba(0, 240, 255, 0.9)',
-    progressColor: '#ff7a00',
   },
   recovery: {
     gradId: 'wimHofGradRecovery',
@@ -63,7 +60,6 @@ const PHASE_THEMES: Record<
     endColor: '#107c41',
     glowColor: 'rgba(46, 204, 113, 0.5)',
     borderColor: 'rgba(46, 204, 113, 0.85)',
-    progressColor: '#00f0ff',
   },
   hot: {
     gradId: 'wimHofGradHot',
@@ -71,7 +67,6 @@ const PHASE_THEMES: Record<
     endColor: '#d32f2f',
     glowColor: 'rgba(255, 122, 0, 0.5)',
     borderColor: 'rgba(255, 157, 0, 0.8)',
-    progressColor: '#00f0ff',
   },
   cold: {
     gradId: 'wimHofGradCold',
@@ -79,7 +74,6 @@ const PHASE_THEMES: Record<
     endColor: '#004499',
     glowColor: 'rgba(0, 210, 255, 0.5)',
     borderColor: 'rgba(0, 240, 255, 0.85)',
-    progressColor: '#ff7a00',
   },
   idle: {
     gradId: 'wimHofGradIdle',
@@ -87,7 +81,6 @@ const PHASE_THEMES: Record<
     endColor: '#101720',
     glowColor: 'rgba(76, 161, 175, 0.25)',
     borderColor: 'rgba(255, 255, 255, 0.2)',
-    progressColor: '#4ca1af',
   },
 };
 
@@ -263,18 +256,21 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
                 strokeWidth="4"
                 strokeLinecap="round"
               />
+              {/* The progress arc is the house primary token in every phase
+                  (Verdigrís close, pass 6); the per-phase cyan/orange arc
+                  literals inherited from the vendored apps are gone. */}
               <path
                 d={ROUNDED_HEX_PATH}
                 pathLength="100"
                 fill="none"
-                stroke={theme.progressColor}
                 strokeWidth="4"
                 strokeDasharray="100"
                 strokeDashoffset={100 - clampedProgress}
                 strokeLinecap="round"
                 style={{
+                  stroke: 'var(--primary)',
                   transition: 'stroke-dashoffset 0.25s linear',
-                  filter: `drop-shadow(0 0 6px ${theme.progressColor})`,
+                  filter: 'drop-shadow(0 0 6px var(--primary))',
                 }}
               />
             </>
