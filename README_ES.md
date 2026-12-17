@@ -109,7 +109,7 @@ Los binarios nativos precompilados para las principales plataformas se compilan 
 
 ## Arquitectura y pila tecnológica
 
-- Estructura monorepo: Gestionada con PNPM Workspaces. `Bubble-Breathing` e `Hydrocicle` están vendored dentro del árbol (desde diciembre de 2026; antes eran submódulos git): Zen es el único repositorio vivo y los repositorios independientes de los módulos quedan como legacy.
+- Estructura: un único proyecto PNPM. Los módulos de respiración y frío —originalmente los proyectos separados `Bubble-Breathing` e `Hydrocicle`— se reconstruyeron nativos en `src/components/` para la 1.2.0: Zen es el único repositorio vivo y los repositorios independientes de los módulos quedan como legacy.
 - Una única capa React/Vite compartida: `src/` se mantiene agnóstica de la plataforma. Todas las diferencias nativas viven en el pequeño adaptador explícito `src/platform/` (`runtime`, `storage`, `keepAwake`, `haptics`, `lifecycle`). `src/services/nativeService.ts` es una fina fachada retrocompatible sobre él, sin lógica de negocio duplicada.
 - Capacitor 9 en Android: Envoltorio nativo que genera el proyecto Android Gradle estándar en `android/` (`com.marodriguezd.zen`).
 - Tauri en escritorio (macOS / Windows / Linux): Una fina carcasa Rust (`src-tauri/`) alrededor del mismo paquete web, sin Chromium integrado: la vista web del sistema operativo renderiza la app. Valores seguros por defecto: CSP estricta en `tauri.conf.json` (la misma política que usaba la cabecera de Electron), un conjunto mínimo de capacidades (`core:default` + `os:default` únicamente), exactamente un comando puente en la lista permitida (`set_keep_awake`, booleano estrictamente tipado, adaptado en `src/platform/tauri.ts` al mismo contrato `setKeepAwake`), navegación bloqueada a la app incluida (los `https://` externos se abren en el navegador del sistema operativo y todo lo demás se deniega), builds de release compiladas sin devtools, y el crate `keepawake` para inhibir la suspensión de la pantalla (el equivalente a `powerSaveBlocker`). Empaquetado con el bundler de Tauri como DMG / MSI / AppImage (+ deb) con iconos nativos `.icns` / `.ico` / PNG.
@@ -208,4 +208,4 @@ El último comando sirve la app en http://localhost:5173.
 
 ## Licencia
 
-Este proyecto es software libre y de código abierto, disponible bajo la [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). Los módulos vendored Bubble-Breathing e Hydrocicle conservan su propia licencia Apache-2.0 (ver `THIRD-PARTY-NOTICES.md`).
+Este proyecto es software libre y de código abierto, disponible bajo la [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). Los módulos de respiración y frío están basados en los proyectos Apache-2.0 Bubble-Breathing e Hydrocicle (ver `THIRD-PARTY-NOTICES.md`).

@@ -109,7 +109,7 @@ Vorkompilierte native Binaries für alle wichtigen Plattformen werden automatisc
 
 ## Architektur & Tech-Stack
 
-- Monorepo-Struktur: Verwaltet mit PNPM Workspaces. `Bubble-Breathing` und `Hydrocicle` sind im Baum vendored (seit Dezember 2026, früher Git-Submodule): Zen ist das einzige lebende Repository, und die eigenständigen Modul-Repositories bleiben als Legacy bestehen.
+- Struktur: ein einziges PNPM-Projekt. Die Module für Atmung und Kälte — ursprünglich die separaten Projekte `Bubble-Breathing` und `Hydrocicle` — wurden für 1.2.0 nativ in `src/components/` neu aufgebaut: Zen ist das einzige lebende Repository, und die eigenständigen Modul-Repositories bleiben als Legacy bestehen.
 - Eine gemeinsame React/Vite-Schicht: `src/` bleibt plattformunabhängig. Alle nativen Unterschiede leben im kleinen expliziten Adapter `src/platform/` (`runtime`, `storage`, `keepAwake`, `haptics`, `lifecycle`). `src/services/nativeService.ts` ist eine dünne, rückwärtskompatible Fassade darüber, ohne duplizierte Geschäftslogik.
 - Capacitor 9 Android: Nativer Wrapper, der das Standard-Android-Gradle-Projekt in `android/` erzeugt (`com.marodriguezd.zen`).
 - Tauri Desktop (macOS / Windows / Linux): Eine dünne Rust-Shell (`src-tauri/`) um dasselbe Web-Bundle, ohne gebündeltes Chromium: die Webview des Betriebssystems rendert die App. Sichere Defaults: strenge CSP in `tauri.conf.json` (dieselbe Policy wie der frühere Electron-Header), ein minimales Capability-Set (nur `core:default` + `os:default`), genau ein erlaubter Bridge-Befehl (`set_keep_awake`, strikt typisierter Boolean, in `src/platform/tauri.ts` auf denselben `setKeepAwake`-Vertrag adaptiert), Navigation auf die gebündelte App beschränkt (externe `https://` öffnen sich im Browser des Betriebssystems, alles andere wird verweigert), Release-Builds ohne Devtools kompiliert, und die `keepawake`-Crate zur Unterdrückung des Display-Schlafs (das Äquivalent zu `powerSaveBlocker`). Gepackt mit dem Tauri-Bundler als DMG / MSI / AppImage (+ deb) mit nativen `.icns` / `.ico` / PNG-Icons.
@@ -208,4 +208,4 @@ Der letzte Befehl stellt die App unter http://localhost:5173 bereit.
 
 ## Lizenz
 
-Dieses Projekt ist freie und quelloffene Software, verfügbar unter der [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). Die vendored Module Bubble-Breathing und Hydrocicle behalten ihre eigene Apache-2.0-Lizenz (siehe `THIRD-PARTY-NOTICES.md`).
+Dieses Projekt ist freie und quelloffene Software, verfügbar unter der [GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only). Die Module für Atmung und Kälte basieren auf den Apache-2.0-Projekten Bubble-Breathing und Hydrocicle (siehe `THIRD-PARTY-NOTICES.md`).

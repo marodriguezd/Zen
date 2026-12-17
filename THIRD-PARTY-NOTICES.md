@@ -1,15 +1,18 @@
-# Third-party notices — Zen v1.1.1
+# Third-party notices — Zen
 
 Only factual, directly verifiable information. No legal conclusions are made
 here; the project owner is responsible for license compliance review.
 
 Note on origin: Bubble-Breathing and Hydrocicle were separate
-repositories consumed as git submodules. Since Dec 2026 their code is
-**vendored in-tree** in this repository (Zen is the single living
+repositories consumed as git submodules, and from Dec 2026 their code
+was **vendored in-tree** in this repository (Zen is the single living
 repo; the standalone repos remain as legacy). The vendored trees
-correspond exactly to the last upstream mains at vendoring time —
-Bubble-Breathing `76c909e` and Hydrocicle `c5f41f1`, both 10 Dec 2026 —
-which is the code the hub's integrated verification ran against.
+corresponded exactly to the last upstream mains at vendoring time —
+Bubble-Breathing `76c909e` and Hydrocicle `c5f41f1`, both 10 Dec 2026.
+For 1.2.0 both modules were rewritten natively inside Zen
+(`src/components/breathing/` and `src/components/hydro/`) and the
+vendored trees were removed: Zen's breathing and cold-exposure modules
+are **based on** those two upstream projects, credited below.
 
 ## Project license (Zen's own code)
 
@@ -17,10 +20,10 @@ which is the code the hub's integrated verification ran against.
   licensed under the **GNU General Public License v3.0 only**
   (GPL-3.0-only; full text in the root `LICENSE`). It was relicensed
   from MIT in December 2026.
-- The vendored Bubble-Breathing and Hydrocicle modules are **not**
-  relicensed: they remain Apache-2.0 works under their own `LICENSE`
-  files (sections below), combined into the GPL-3.0 work — Apache-2.0
-  is compatible with GPL-3.0.
+- The breathing and cold-exposure modules are Zen's own native code,
+  **based on** the Apache-2.0 works Bubble-Breathing and Hydrocicle
+  (credited in the sections below). Apache-2.0 is compatible with
+  GPL-3.0.
 - Everything else redistributed with Zen is GPL-3.0 compatible: the
   npm dependencies (MIT, ISC, 0BSD, Apache-2.0/MIT dual), the Android
   native dependencies (Apache-2.0), the Tauri shell crates
@@ -28,33 +31,35 @@ which is the code the hub's integrated verification ran against.
   and the soundscapes (CC0 recordings and project-generated audio).
   The per-layer dependency map is in `fdroid/AUDIT.md`.
 
-## Bubble-Breathing (breathing module source)
+## Bubble-Breathing (breathing module — based on)
 
-- Location: `Bubble-Breathing/`, vendored in-tree since Dec 2026
-  (formerly the `marodriguezd/Bubble-Breathing` repository, at
-  commit `76c909e`, upstream main, Block 4 safety/a11y merge).
-- License file present in the vendored tree: `Bubble-Breathing/LICENSE`,
+- Zen's breathing module (`src/components/breathing/`) is based on the
+  `marodriguezd/Bubble-Breathing` project, at commit `76c909e`
+  (upstream main, 10 Dec 2026, Block 4 safety/a11y merge) — the version
+  vendored in Dec 2026 and rewritten natively for 1.2.0.
+- License file in the upstream repository: `Bubble-Breathing/LICENSE`,
   containing the full text of the **Apache License, Version 2.0
-  (January 2004)** (verified in this checkout).
-- Its README (`Bubble-Breathing/README.md`) states the project is licensed
-  under the Apache 2.0 License.
+  (January 2004)** (verified at that commit).
+- Its README states the project is licensed under the Apache 2.0
+  License.
 - Its `package.json` declares no `license` field.
 - Upstream repository metadata (`marodriguezd/Bubble-Breathing`) declares
   license `apache-2.0` (SPDX `Apache-2.0`), consistent with the file above.
 
-## Hydrocicle (cold-exposure module source)
+## Hydrocicle (cold-exposure module — based on)
 
-- Location: `Hydrocicle/`, vendored in-tree since Dec 2026
-  (formerly the `marodriguezd/Hydrocicle` repository, at
-  commit `c5f41f1`, upstream main, Block 4 safety/license merge).
-- License file present in the vendored tree: `Hydrocicle/LICENSE`,
+- Zen's cold-exposure module (`src/components/hydro/`) is based on the
+  `marodriguezd/Hydrocicle` project, at commit `c5f41f1` (upstream
+  main, 10 Dec 2026, Block 4 safety/license merge) — the version
+  vendored in Dec 2026 and rewritten natively for 1.2.0.
+- License file in the upstream repository: `Hydrocicle/LICENSE`,
   containing the full text of the **Apache License, Version 2.0
   (January 2004)**. It was added upstream in Block 4 of the Zen audit
   (10 Dec 2026), closing the gap recorded in earlier revisions of this
   file, where the README already claimed Apache-2.0 but no `LICENSE`
   file existed.
-- Its README (`Hydrocicle/README.md`) states the project is licensed
-  under the Apache 2.0 License.
+- Its README states the project is licensed under the Apache 2.0
+  License.
 - Its `package.json` declares `"license": "Apache-2.0"`.
 
 ## Outfit typeface (bundled font files)
@@ -69,9 +74,8 @@ which is the code the hub's integrated verification ran against.
 
 ## lucide-react (icon glyphs compiled into the app bundle)
 
-- Delivered via npm (`lucide-react`, `^1.89.0` as pinned by the hub;
-  Bubble-Breathing's own manifest pins `^1.24.0`); icon SVG paths are
-  compiled into the production bundle.
+- Delivered via npm (`lucide-react`, `^1.93.0` as pinned by the hub);
+  icon SVG paths are compiled into the production bundle.
 - Its published `package.json` declares `"license": "ISC"`.
 
 ## Runtime frameworks (not redistributed as source)
@@ -84,8 +88,7 @@ Tauri v2 since the Dec 2026 migration; Electron is no longer used.)
 ## Bundled soundscapes (audio files)
 
 - Files: `public/assets/ocean.mp3`, `public/assets/rain.mp3`,
-  `public/assets/whitenoise.mp3` (identical copies are also carried in
-  `Bubble-Breathing/public/assets/` and `Hydrocicle/public/assets/`).
+  `public/assets/whitenoise.mp3`.
   All three are free content; provenance per file:
 - `ocean.mp3` — "Ocean-waves-binaural" by **L.Finck**, Freesound sound
   #636552, **CC0 1.0**
