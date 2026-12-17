@@ -1,5 +1,6 @@
+import { cn } from 'cn';
+import { Award, Droplets, Home, type LucideIcon, TrendingUp, Wind } from 'lucide-react';
 import type React from 'react';
-import { Home, Wind, Droplets, Award, TrendingUp } from 'lucide-react';
 
 export type TabType = 'hub' | 'breathing' | 'hydro' | 'challenges' | 'progress';
 
@@ -9,68 +10,47 @@ interface BottomNavProps {
   langDict: Record<string, string>;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, langDict }) => {
-  return (
-    <nav className="bottom-nav" aria-label="Navegación móvil principal">
-      <button
-        type="button"
-        className={`nav-tab tab-hub ${activeTab === 'hub' ? 'active' : ''}`}
-        onClick={() => onSelectTab('hub')}
-        aria-label={langDict.tabHub || 'Inicio'}
-        aria-current={activeTab === 'hub' ? 'page' : undefined}
-      >
-        {activeTab === 'hub' && <span className="nav-tab-indicator active" />}
-        <Home size={22} />
-        <span className="nav-tab-label">{langDict.tabHub || 'Inicio'}</span>
-      </button>
+const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string }[] = [
+  { id: 'hub', icon: Home, labelKey: 'tabHub', fallback: 'Inicio' },
+  { id: 'breathing', icon: Wind, labelKey: 'tabBreathing', fallback: 'Respiración' },
+  { id: 'hydro', icon: Droplets, labelKey: 'tabHydro', fallback: 'Frío' },
+  { id: 'challenges', icon: Award, labelKey: 'tabChallenges', fallback: 'Desafíos' },
+  { id: 'progress', icon: TrendingUp, labelKey: 'tabProgress', fallback: 'Progreso' },
+];
 
-      <button
-        type="button"
-        className={`nav-tab tab-breathing ${activeTab === 'breathing' ? 'active' : ''}`}
-        onClick={() => onSelectTab('breathing')}
-        aria-label={langDict.tabBreathing || 'Respiración'}
-        aria-current={activeTab === 'breathing' ? 'page' : undefined}
-      >
-        {activeTab === 'breathing' && <span className="nav-tab-indicator active" />}
-        <Wind size={22} />
-        <span className="nav-tab-label">{langDict.tabBreathing || 'Respiración'}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`nav-tab tab-hydro ${activeTab === 'hydro' ? 'active' : ''}`}
-        onClick={() => onSelectTab('hydro')}
-        aria-label={langDict.tabHydro || 'Frío'}
-        aria-current={activeTab === 'hydro' ? 'page' : undefined}
-      >
-        {activeTab === 'hydro' && <span className="nav-tab-indicator active" />}
-        <Droplets size={22} />
-        <span className="nav-tab-label">{langDict.tabHydro || 'Frío'}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`nav-tab tab-challenges ${activeTab === 'challenges' ? 'active' : ''}`}
-        onClick={() => onSelectTab('challenges')}
-        aria-label={langDict.tabChallenges || 'Desafíos'}
-        aria-current={activeTab === 'challenges' ? 'page' : undefined}
-      >
-        {activeTab === 'challenges' && <span className="nav-tab-indicator active" />}
-        <Award size={22} />
-        <span className="nav-tab-label">{langDict.tabChallenges || 'Desafíos'}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`nav-tab tab-progress ${activeTab === 'progress' ? 'active' : ''}`}
-        onClick={() => onSelectTab('progress')}
-        aria-label={langDict.tabProgress || 'Progreso'}
-        aria-current={activeTab === 'progress' ? 'page' : undefined}
-      >
-        {activeTab === 'progress' && <span className="nav-tab-indicator active" />}
-        <TrendingUp size={22} />
-        <span className="nav-tab-label">{langDict.tabProgress || 'Progreso'}</span>
-      </button>
-    </nav>
-  );
-};
+export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, langDict }) => (
+  <nav
+    className="relative z-[1000] mx-auto flex h-[var(--bottom-nav-height)] min-h-[var(--bottom-nav-height)] w-full max-w-[480px] shrink-0 items-center justify-around border-t border-border bg-surface-container-high/80 pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden dark:shadow-[0_-4px_25px_rgba(0,0,0,0.45)]"
+    aria-label="Navegación móvil principal"
+  >
+    {TABS.map(({ id, icon: Icon, labelKey, fallback }) => {
+      const active = activeTab === id;
+      const label = langDict[labelKey] || fallback;
+      return (
+        <button
+          key={id}
+          type="button"
+          className={cn(
+            'flex h-full min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-[0.15rem] px-0 py-[0.35rem] transition-all duration-200 outline-none focus-visible:outline-2 focus-visible:outline-ring active:scale-92 motion-reduce:transition-none',
+            active ? 'text-foreground' : 'text-muted-foreground',
+          )}
+          onClick={() => onSelectTab(id)}
+          aria-label={label}
+          aria-current={active ? 'page' : undefined}
+        >
+          <span
+            className={cn(
+              'flex items-center justify-center rounded-full px-5 py-1 transition-all duration-200 motion-reduce:transition-none',
+              active && 'bg-secondary-container text-secondary-container-foreground',
+            )}
+          >
+            <Icon size={22} className="h-[clamp(18px,4.5vmin,22px)] w-[clamp(18px,4.5vmin,22px)] shrink-0" />
+          </span>
+          <span className="max-w-[95%] overflow-hidden text-[0.72rem] font-medium text-ellipsis whitespace-nowrap">
+            {label}
+          </span>
+        </button>
+      );
+    })}
+  </nav>
+);
