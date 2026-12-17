@@ -1,5 +1,6 @@
+import { Award, Droplets, Home, type LucideIcon, Moon, Sun, TrendingUp, Wind, ZoomIn } from 'lucide-react';
 import type React from 'react';
-import { Home, Wind, Droplets, Award, TrendingUp, Moon, Sun, ZoomIn } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { TabType } from './BottomNav';
 
 export interface NavigationRailProps {
@@ -11,6 +12,17 @@ export interface NavigationRailProps {
   onZoomClick?: () => void;
 }
 
+const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string }[] = [
+  { id: 'hub', icon: Home, labelKey: 'tabHub', fallback: 'Inicio' },
+  { id: 'breathing', icon: Wind, labelKey: 'tabBreathing', fallback: 'Respiración' },
+  { id: 'hydro', icon: Droplets, labelKey: 'tabHydro', fallback: 'Frío' },
+  { id: 'challenges', icon: Award, labelKey: 'tabChallenges', fallback: 'Desafíos' },
+  { id: 'progress', icon: TrendingUp, labelKey: 'tabProgress', fallback: 'Progreso' },
+];
+
+const actionBtnClass =
+  'flex size-10 cursor-pointer items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95';
+
 export const NavigationRail: React.FC<NavigationRailProps> = ({
   activeTab,
   onSelectTab,
@@ -21,14 +33,15 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 }) => {
   return (
     <aside
-      className="navigation-rail desktop-nav-rail"
+      className="z-[1000] hidden h-full w-20 min-w-20 shrink-0 flex-col items-center justify-between border-r border-border bg-surface-container-high/80 shadow-[4px_0_20px_rgba(0,0,0,0.06)] backdrop-blur-xl pt-[calc(0.85rem+env(safe-area-inset-top,0px))] pr-2 pb-[calc(0.85rem+env(safe-area-inset-bottom,0px))] pl-[calc(0.5rem+env(safe-area-inset-left,0px))] md:flex dark:shadow-[4px_0_24px_rgba(0,0,0,0.35)]"
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
       role="navigation"
     >
-      <div className="rail-top">
+      <div className="mb-5 flex w-full flex-col items-center">
         <div
-          className="rail-logo-badge zen-hex-badge"
+          className="zen-hex-badge cursor-pointer transition-transform duration-200 select-none hover:scale-[1.06]"
+          style={{ width: '44px', height: '44px' }}
           onClick={() => onSelectTab('hub')}
           title="Zen Hub"
           role="button"
@@ -43,93 +56,53 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         </div>
       </div>
 
-      <nav className="rail-nav nav-rail-items" aria-label="Navegación principal">
-        <button
-          type="button"
-          className={`rail-tab nav-rail-item tab-hub ${activeTab === 'hub' ? 'active' : ''}`}
-          onClick={() => onSelectTab('hub')}
-          aria-label={langDict.tabHub || 'Inicio'}
-          title={langDict.tabHub || 'Inicio'}
-          aria-current={activeTab === 'hub' ? 'page' : undefined}
-          data-tab="hub"
-        >
-          {activeTab === 'hub' && <span className="nav-tab-indicator rail-indicator active" />}
-          <div className="nav-rail-icon-wrapper">
-            <Home size={22} />
-          </div>
-          <span className="rail-tab-label nav-rail-label nav-tab-label">{langDict.tabHub || 'Inicio'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`rail-tab nav-rail-item tab-breathing ${activeTab === 'breathing' ? 'active' : ''}`}
-          onClick={() => onSelectTab('breathing')}
-          aria-label={langDict.tabBreathing || 'Respiración'}
-          title={langDict.tabBreathing || 'Respiración'}
-          aria-current={activeTab === 'breathing' ? 'page' : undefined}
-          data-tab="breathing"
-        >
-          {activeTab === 'breathing' && <span className="nav-tab-indicator rail-indicator active" />}
-          <div className="nav-rail-icon-wrapper">
-            <Wind size={22} />
-          </div>
-          <span className="rail-tab-label nav-rail-label nav-tab-label">{langDict.tabBreathing || 'Respiración'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`rail-tab nav-rail-item tab-hydro ${activeTab === 'hydro' ? 'active' : ''}`}
-          onClick={() => onSelectTab('hydro')}
-          aria-label={langDict.tabHydro || 'Frío'}
-          title={langDict.tabHydro || 'Frío'}
-          aria-current={activeTab === 'hydro' ? 'page' : undefined}
-          data-tab="hydro"
-        >
-          {activeTab === 'hydro' && <span className="nav-tab-indicator rail-indicator active" />}
-          <div className="nav-rail-icon-wrapper">
-            <Droplets size={22} />
-          </div>
-          <span className="rail-tab-label nav-rail-label nav-tab-label">{langDict.tabHydro || 'Frío'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`rail-tab nav-rail-item tab-challenges ${activeTab === 'challenges' ? 'active' : ''}`}
-          onClick={() => onSelectTab('challenges')}
-          aria-label={langDict.tabChallenges || 'Desafíos'}
-          title={langDict.tabChallenges || 'Desafíos'}
-          aria-current={activeTab === 'challenges' ? 'page' : undefined}
-          data-tab="challenges"
-        >
-          {activeTab === 'challenges' && <span className="nav-tab-indicator rail-indicator active" />}
-          <div className="nav-rail-icon-wrapper">
-            <Award size={22} />
-          </div>
-          <span className="rail-tab-label nav-rail-label nav-tab-label">{langDict.tabChallenges || 'Desafíos'}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`rail-tab nav-rail-item tab-progress ${activeTab === 'progress' ? 'active' : ''}`}
-          onClick={() => onSelectTab('progress')}
-          aria-label={langDict.tabProgress || 'Progreso'}
-          title={langDict.tabProgress || 'Progreso'}
-          aria-current={activeTab === 'progress' ? 'page' : undefined}
-          data-tab="progress"
-        >
-          {activeTab === 'progress' && <span className="nav-tab-indicator rail-indicator active" />}
-          <div className="nav-rail-icon-wrapper">
-            <TrendingUp size={22} />
-          </div>
-          <span className="rail-tab-label nav-rail-label nav-tab-label">{langDict.tabProgress || 'Progreso'}</span>
-        </button>
+      <nav
+        className="flex w-full flex-1 flex-col items-center justify-center gap-[0.85rem]"
+        aria-label="Navegación principal"
+      >
+        {TABS.map(({ id, icon: Icon, labelKey, fallback }) => {
+          const active = activeTab === id;
+          const label = langDict[labelKey] || fallback;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={cn(
+                'flex min-h-12 w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-[0.45rem] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.92]',
+                active ? 'text-foreground' : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
+              )}
+              onClick={() => onSelectTab(id)}
+              aria-label={label}
+              title={label}
+              aria-current={active ? 'page' : undefined}
+              data-tab={id}
+            >
+              <span
+                className={cn(
+                  'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
+                  active && 'bg-secondary-container text-secondary-container-foreground',
+                )}
+              >
+                <Icon size={22} />
+              </span>
+              <span
+                className={cn(
+                  'max-w-full truncate text-center text-[0.68rem] leading-tight font-medium',
+                  active && 'font-semibold',
+                )}
+              >
+                {label}
+              </span>
+            </button>
+          );
+        })}
       </nav>
 
-      <div className="rail-bottom">
+      <div className="mt-auto flex w-full flex-col items-center gap-[0.6rem]">
         {onZoomClick && (
           <button
             type="button"
-            className="rail-action-btn zoom-btn"
+            className={actionBtnClass}
             onClick={onZoomClick}
             aria-label={langDict.zoomLabel || 'Escala / Zoom'}
             title={langDict.zoomLabel || 'Escala / Zoom'}
@@ -141,7 +114,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         {onThemeToggle && (
           <button
             type="button"
-            className="rail-action-btn theme-toggle-btn"
+            className={actionBtnClass}
             onClick={onThemeToggle}
             aria-label="Cambiar tema"
             title="Cambiar tema"
