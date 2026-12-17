@@ -19,6 +19,9 @@ import {
 import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
 import { platformStorage } from '../platform/storage';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from '../types/events';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Card, CardContent } from './ui/card';
 
 interface ChallengesScreenProps {
   langDict: Record<string, string>;
@@ -345,29 +348,17 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           : `${langDict.coldPhase || 'Agua Fría'} (${targetSec}s)`;
 
     return (
-      <div
-        className="screen active"
-        style={{
-          justifyContent: 'space-evenly',
-          paddingTop: 'calc(1.2rem + env(safe-area-inset-top, 0px))',
-          paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
-          paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))',
-          paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))',
-        }}
-      >
-        <div className="round-info" style={{ color: 'var(--zen-warm-amber, #ff7a00)', fontWeight: 700 }}>
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-col items-center justify-evenly px-[calc(1rem_+_env(safe-area-inset-left,0px))] pt-[calc(1.2rem_+_env(safe-area-inset-top,0px))] pr-[calc(1rem_+_env(safe-area-inset-right,0px))] pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]">
+        <div className="shrink-0 text-base font-bold text-tertiary">
           {langDict.challengeTitle || 'Reto de 20 Días'} •{' '}
           {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))}
         </div>
 
         <div
-          className="instruction"
-          style={{
-            color: sessionStage === 'prep' ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--zen-cold-blue, #00d2ff)',
-            fontSize: '1.3rem',
-            fontWeight: 700,
-            minHeight: '2rem',
-          }}
+          className={`min-h-8 shrink-0 text-center text-[1.3rem] font-bold ${
+            sessionStage === 'prep' ? 'text-tertiary' : 'text-secondary'
+          }`}
+          aria-live="polite"
         >
           {instructionTitle}
         </div>
@@ -376,22 +367,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           <button
             type="button"
             onClick={togglePacing}
-            className={`pacing-toggle-btn ${isPacingActive ? 'active' : ''}`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              backgroundColor: isPacingActive ? 'rgba(0, 210, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${isPacingActive ? 'var(--zen-cold-blue, #00d2ff)' : 'rgba(255, 255, 255, 0.15)'}`,
-              color: isPacingActive ? '#00d2ff' : 'var(--color-muted)',
-              padding: '0.25rem 0.75rem',
-              borderRadius: '9999px',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              margin: '0 auto',
-              transition: 'all 0.2s ease',
-            }}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+              isPacingActive
+                ? 'border-secondary bg-secondary/20 text-secondary'
+                : 'border-foreground/15 bg-foreground/5 text-muted-foreground'
+            }`}
             title={langDict.pacingActiveDesc || 'Ritmo 4s/6s activo para calmar el reflejo de jadeo'}
           >
             <Wind size={13} />
@@ -414,37 +394,28 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         />
 
         <div
-          className="timer-display"
+          className="my-1 shrink-0 text-[3.4rem] leading-none font-extrabold tabular-nums text-foreground"
           aria-live="polite"
-          style={{ margin: '0.4rem 0', color: 'var(--color-text)', fontWeight: 800 }}
         >
           {sessionStage === 'prep' ? `${prepCountdown}s` : `${timeLeft}s`}
         </div>
 
-        <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)', textAlign: 'center' }}>
+        <div className="text-center text-[0.85rem] text-muted-foreground">
           {sessionStage === 'prep'
             ? langDict.prepCountdownSubtitle || 'Deja el móvil en un lugar seco y seguro. El agua fría comienza pronto.'
             : langDict.horseStanceGuide || 'Respira hondo y calmado, relaja los hombros y abraza el frío.'}
         </div>
 
         {sessionStage === 'prep' && (
-          <button
-            type="button"
-            className="start-button"
-            style={{ padding: '0.45rem 1.2rem', fontSize: '0.85rem', maxWidth: '220px', margin: '0 auto' }}
-            onClick={skipPrep}
-          >
+          <Button type="button" className="rounded-full px-5" onClick={skipPrep}>
             {langDict.skipPrepBtn || 'Entrar ya'}
-          </button>
+          </Button>
         )}
 
-        <div
-          className="controls-panel"
-          style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}
-        >
+        <div className="mt-2 flex shrink-0 items-center justify-center gap-4">
           <button
             type="button"
-            className="control-btn"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
             title={langDict.cancelBtn || 'Cancelar'}
             aria-label={langDict.cancelBtn || 'Cancelar'}
             onClick={stopDaySession}
@@ -453,7 +424,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           </button>
           <button
             type="button"
-            className="control-btn primary-btn"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
             onClick={handleTogglePlayPause}
             title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
             aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
@@ -466,244 +437,146 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   }
 
   return (
-    <div
-      className="screen"
-      style={{
-        justifyContent: 'flex-start',
-        overflowY: 'auto',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none',
-        paddingTop: 'calc(0.85rem + env(safe-area-inset-top, 0px))',
-        paddingBottom: '3.5rem',
-        paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))',
-        paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))',
-      }}
-    >
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-col overflow-y-auto px-[calc(1rem_+_env(safe-area-inset-left,0px))] pt-[calc(0.85rem_+_env(safe-area-inset-top,0px))] pr-[calc(1rem_+_env(safe-area-inset-right,0px))] pb-14 [scrollbar-width:none]">
       {pendingSafetyDay && (
-        <div
-          className="glass-card"
+        <Card
           role="alert"
-          style={{
-            width: '100%',
-            marginBottom: '1.2rem',
-            border: '1px solid var(--zen-danger-red, #e74c3c)',
-            boxShadow: '0 4px 20px rgba(231, 76, 60, 0.18)',
-          }}
+          className="mb-5 w-full shrink-0 border-destructive/50 bg-card/80 shadow-[0_4px_20px_rgba(231,76,60,0.18)] backdrop-blur-xl"
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.6rem',
-              color: 'var(--zen-danger-red, #e74c3c)',
-            }}
-          >
-            <ShieldAlert size={20} style={{ flexShrink: 0 }} />
-            <h4 style={{ margin: 0, fontSize: '1rem' }}>
-              {langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}
-            </h4>
-          </div>
-          <p style={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'var(--color-text, #e2e8f0)', margin: '0 0 1rem' }}>
-            {langDict.safetyWarningShort ||
-              'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
-          </p>
-          <div style={{ display: 'flex', gap: '0.6rem' }}>
-            <button
-              type="button"
-              className="start-button"
-              onClick={acknowledgeSafetyAndStart}
-              style={{
-                flex: 1,
-                background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), var(--zen-cold-blue, #00d2ff))',
-                color: '#fff',
-                fontWeight: 700,
-              }}
-            >
-              {langDict.safetyAckBtn || 'Entendido'}
-            </button>
-            <button
-              type="button"
-              className="start-button"
-              onClick={() => setPendingSafetyDay(null)}
-              style={{
-                background: 'rgba(255, 255, 255, 0.06)',
-                color: 'var(--color-muted)',
-                fontWeight: 600,
-              }}
-            >
-              {langDict.cancelBtn || 'Continuar'}
-            </button>
-          </div>
-        </div>
+          <CardContent className="flex flex-col pt-2">
+            <div className="mb-2.5 flex items-center gap-2 text-destructive">
+              <ShieldAlert size={20} className="shrink-0" />
+              <h4 className="text-base font-semibold">{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</h4>
+            </div>
+            <p className="mb-4 text-[0.85rem] leading-[1.55] text-foreground">
+              {langDict.safetyWarningShort ||
+                'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
+            </p>
+            <div className="flex gap-2.5">
+              <Button type="button" className="flex-1 rounded-full font-bold" onClick={acknowledgeSafetyAndStart}>
+                {langDict.safetyAckBtn || 'Entendido'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full font-semibold"
+                onClick={() => setPendingSafetyDay(null)}
+              >
+                {langDict.cancelBtn || 'Continuar'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="glass-card streak-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <div className="streak-info">
-          <div className="streak-flame" style={{ fontSize: '2.4rem' }}>
+      <div className="mb-4 flex w-full shrink-0 items-center justify-between gap-3 rounded-3xl border border-tertiary/30 bg-gradient-to-br from-tertiary/20 to-destructive/10 p-5 backdrop-blur-xl">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="shrink-0 animate-[flameBounce_2s_ease-in-out_infinite] text-[2.4rem] [will-change:transform]">
             ❄️
           </div>
-          <div className="streak-text">
-            <h3 style={{ margin: 0, fontSize: '1.3rem' }}>{langDict.challengeTitle || 'Reto de 20 Días'}</h3>
-            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-muted)' }}>
+          <div className="min-w-0">
+            <h3 className="truncate text-[1.3rem] font-bold">{langDict.challengeTitle || 'Reto de 20 Días'}</h3>
+            <p className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
               {langDict.challengeSubtitle || '4 semanas de adaptación al agua fría'}
             </p>
           </div>
         </div>
-        <div
-          className="routine-badge"
-          style={{ background: 'rgba(0, 240, 255, 0.2)', color: 'var(--zen-primary-cyan, #00f0ff)' }}
-        >
+        <Badge className="h-6 shrink-0 border border-secondary/30 bg-secondary-container px-2.5 text-secondary-container-foreground hover:bg-secondary-container">
           {completedCount}/20 ({progressPercent}%)
-        </div>
+        </Badge>
       </div>
 
-      <div
-        className="glass-card"
-        style={{
-          width: '100%',
-          marginBottom: '1.2rem',
-          border: '1px solid var(--zen-warm-amber, #ff7a00)',
-          boxShadow: '0 4px 20px rgba(255, 122, 0, 0.15)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={20} color="var(--zen-warm-amber, #ff7a00)" />
-            <h4 style={{ margin: 0, fontSize: '1.1rem' }}>
-              {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
-              {currentDayItem.targetSec}s)
-            </h4>
-          </div>
-          <span
-            style={{
-              fontSize: '0.75rem',
-              padding: '0.2rem 0.6rem',
-              borderRadius: '12px',
-              background: currentDayItem.completed ? 'rgba(46, 204, 113, 0.2)' : 'rgba(255, 157, 0, 0.2)',
-              color: currentDayItem.completed ? '#2ecc71' : '#ff9d00',
-              fontWeight: 600,
-            }}
-          >
-            {currentDayItem.completed ? langDict.completedBadge || 'Completado' : langDict.pendingBadge || 'Pendiente'}
-          </span>
-        </div>
-
-        <p style={{ fontSize: '0.85rem', color: 'var(--color-muted)', margin: '0.4rem 0 1rem' }}>
-          {(
-            langDict.challengeDayInstruction ||
-            'Dúchate con agua caliente normalmente. Al terminar, gira al agua fría y mantén la calma durante {seconds} segundos.'
-          ).replace('{seconds}', String(currentDayItem.targetSec))}
-        </p>
-
-        <button
-          type="button"
-          className="start-button"
-          onClick={() => requestStartDaySession(currentDayItem)}
-          style={{
-            width: '100%',
-            background: 'linear-gradient(135deg, var(--zen-warm-amber, #ff7a00), var(--zen-cold-blue, #00d2ff))',
-            color: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '0.5rem',
-          }}
-        >
-          <Play size={18} fill="currentColor" />
-          <span>
-            {(langDict.startChallengeDayLabel || 'Iniciar Día {day}').replace('{day}', String(currentDayItem.day))} (
-            {currentDayItem.targetSec}s)
-          </span>
-        </button>
-      </div>
-
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.5rem' }}>
-        {weeks.map((w) => (
-          <div
-            key={w.number}
-            className="glass-card"
-            style={{ width: '100%', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '0.85rem' }}
-          >
-            <h4
-              style={{
-                margin: '0 0 0.75rem',
-                fontSize: '0.92rem',
-                color: 'var(--zen-teal-primary, #00a896)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-              }}
-            >
-              <Snowflake size={16} />
-              <span>{w.title}</span>
-            </h4>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.45rem' }}>
-              {w.days.map((d) => {
-                const isSelected = d.day === selectedDay;
-                return (
-                  <button
-                    type="button"
-                    key={d.day}
-                    onClick={() => setSelectedDay(d.day)}
-                    style={{
-                      background: d.completed
-                        ? 'linear-gradient(135deg, rgba(46, 204, 113, 0.28), rgba(0, 168, 150, 0.2))'
-                        : isSelected
-                          ? 'rgba(255, 122, 0, 0.22)'
-                          : 'rgba(255, 255, 255, 0.03)',
-                      border: isSelected
-                        ? '2px solid var(--zen-warm-amber, #ff7a00)'
-                        : d.completed
-                          ? '1px solid rgba(46, 204, 113, 0.55)'
-                          : '1px solid rgba(255, 255, 255, 0.06)',
-                      boxShadow: d.completed ? '0 2px 8px rgba(46, 204, 113, 0.15)' : 'none',
-                      borderRadius: 'var(--zen-radius-squircle-sm, 12px)',
-                      padding: '0.55rem 0.2rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.2rem',
-                      cursor: 'pointer',
-                      color: 'var(--color-text)',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>D{d.day}</span>
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        color: d.completed ? 'var(--color-text)' : 'var(--color-muted)',
-                      }}
-                    >
-                      {d.targetSec}s
-                    </span>
-                    {d.completed ? (
-                      <CheckCircle2 size={15} fill="#2ecc71" color="#0a0e13" />
-                    ) : (
-                      <div
-                        style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: '50%',
-                          background: isSelected
-                            ? 'var(--zen-warm-amber, #ff7a00)'
-                            : 'var(--zen-text-tertiary, #55687d)',
-                          margin: '4px 0 5px',
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+      <Card className="mb-5 w-full shrink-0 border-tertiary/50 bg-card/80 shadow-[0_4px_20px_rgba(255,122,0,0.15)] backdrop-blur-xl [--card-spacing:--spacing(5)]">
+        <CardContent>
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles size={20} className="text-tertiary" />
+              <h4 className="text-[1.1rem] font-semibold">
+                {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
+                {currentDayItem.targetSec}s)
+              </h4>
             </div>
+            <Badge
+              className={
+                currentDayItem.completed
+                  ? 'border border-primary/30 bg-primary/20 font-semibold text-primary hover:bg-primary/20'
+                  : 'border border-tertiary/30 bg-tertiary/20 font-semibold text-tertiary hover:bg-tertiary/20'
+              }
+            >
+              {currentDayItem.completed
+                ? langDict.completedBadge || 'Completado'
+                : langDict.pendingBadge || 'Pendiente'}
+            </Badge>
           </div>
+
+          <p className="mt-1.5 mb-4 text-[0.85rem] text-muted-foreground">
+            {(
+              langDict.challengeDayInstruction ||
+              'Dúchate con agua caliente normalmente. Al terminar, gira al agua fría y mantén la calma durante {seconds} segundos.'
+            ).replace('{seconds}', String(currentDayItem.targetSec))}
+          </p>
+
+          <Button
+            type="button"
+            size="lg"
+            className="w-full rounded-full font-bold"
+            onClick={() => requestStartDaySession(currentDayItem)}
+          >
+            <Play size={18} fill="currentColor" />
+            <span>
+              {(langDict.startChallengeDayLabel || 'Iniciar Día {day}').replace('{day}', String(currentDayItem.day))} (
+              {currentDayItem.targetSec}s)
+            </span>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="mb-6 flex w-full flex-col gap-3.5">
+        {weeks.map((w) => (
+          <Card key={w.number} className="w-full bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(3.5)]">
+            <CardContent>
+              <h4 className="mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold text-secondary">
+                <Snowflake size={16} />
+                <span>{w.title}</span>
+              </h4>
+
+              <div className="grid grid-cols-5 gap-[0.45rem]">
+                {w.days.map((d) => {
+                  const isSelected = d.day === selectedDay;
+                  return (
+                    <button
+                      type="button"
+                      key={d.day}
+                      onClick={() => setSelectedDay(d.day)}
+                      className={`flex cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-xl px-0.5 py-[0.55rem] transition-all ${
+                        d.completed
+                          ? 'border border-primary/55 bg-gradient-to-br from-primary/30 to-secondary/20 shadow-[0_2px_8px_rgba(165,212,139,0.15)]'
+                          : isSelected
+                            ? 'border-2 border-tertiary bg-tertiary/20'
+                            : 'border border-foreground/10 bg-foreground/[0.03] hover:bg-foreground/[0.06]'
+                      }`}
+                    >
+                      <span className="text-[0.82rem] font-bold">D{d.day}</span>
+                      <span className={`text-[0.65rem] ${d.completed ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        {d.targetSec}s
+                      </span>
+                      {d.completed ? (
+                        <CheckCircle2 size={15} className="fill-primary text-primary-foreground" />
+                      ) : (
+                        <div
+                          className={`mt-[4px] mb-[5px] size-1.5 rounded-full ${isSelected ? 'bg-tertiary' : 'bg-muted-foreground/50'}`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
-      <div style={{ textAlign: 'center', padding: '0.75rem 0.5rem 1.5rem' }}>
+      <div className="px-2 pt-3 pb-6 text-center">
         <button
           type="button"
           onClick={() => {
@@ -715,21 +588,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               refreshData();
             }
           }}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-            background: 'rgba(231, 76, 60, 0.08)',
-            border: '1px solid rgba(231, 76, 60, 0.35)',
-            color: 'rgba(255, 120, 100, 0.95)',
-            padding: '0.55rem 1.1rem',
-            borderRadius: '0.85rem',
-            fontSize: '0.82rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            textDecoration: 'none',
-          }}
+          className="inline-flex cursor-pointer items-center gap-[0.45rem] rounded-[0.85rem] border border-destructive/35 bg-destructive/10 px-[1.1rem] py-[0.55rem] text-[0.82rem] font-semibold text-destructive transition-all hover:bg-destructive/15"
         >
           <RotateCcw size={15} />
           <span>{langDict.resetChallengeBtn || 'Reiniciar Reto al Día 1'}</span>
