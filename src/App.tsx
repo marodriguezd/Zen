@@ -273,13 +273,17 @@ export function App() {
           aria-hidden={activeTab !== 'breathing'}
         >
           <React.Suspense fallback={null}>
-            <BubbleBreathingApp />
+            <div className="bb-scope">
+              <BubbleBreathingApp />
+            </div>
           </React.Suspense>
         </div>
 
         <div className={viewClassName('view-hydro', activeTab === 'hydro')} aria-hidden={activeTab !== 'hydro'}>
           <React.Suspense fallback={null}>
-            <HydrocicleApp />
+            <div className="hydro-scope">
+              <HydrocicleApp />
+            </div>
           </React.Suspense>
         </div>
 
