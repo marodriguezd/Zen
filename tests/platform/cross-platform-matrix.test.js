@@ -6,7 +6,7 @@ import { setupDOMEnvironment } from '../helpers/dom-shim.js';
 describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   it('P15. Shared React layer has no duplicated business logic per platform', () => {
     const app = readProjectFile('src/App.tsx') || '';
-    assert.match(app, /BubbleBreathingApp|Bubble-Breathing/, 'App must reuse the vendored Bubble module');
+    assert.match(app, /BreathingApp|components\/breathing/, 'App must mount the native breathing module');
     assert.match(app, /HydrocicleApp|Hydrocicle/, 'App must reuse the vendored Hydro module');
   });
 
