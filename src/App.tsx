@@ -29,11 +29,10 @@ import './styles/tailwind.css';
 import './styles/fonts.css';
 import './styles/hub.css';
 import './styles/responsive.css';
-import './styles/animations.css';
 
 // Shell view frame: layout/visibility live here as Tailwind utilities; the
-// `zen-view`/`view-*` classes stay as scoping hooks for the legacy CSS that
-// still dresses the view contents (`.zen-view .screen`, `.zen-view .header`…).
+// `zen-view`/`view-*` classes stay as scoping hooks for the house rules in
+// hub.css that still dress the view contents (`.zen-view .breathing-sphere…`).
 const viewClassName = (view: string, isActive: boolean) =>
   `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] ${
     isActive

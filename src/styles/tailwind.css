@@ -176,3 +176,81 @@ html[data-theme="dark"] {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
     }
 }
+
+/* Wim Hof hexagon halo and ripple (moved from animations.css when that
+   sheet was retired in pass 6 of 1.2.0): the only legacy animation
+   utilities with live consumers — BreathingSphere renders these classes
+   in every session view. */
+@keyframes wimHofHaloPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1.0) translate3d(0, 0, 0);
+    transform-origin: 100px 100px;
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08) translate3d(0, 0, 0);
+    transform-origin: 100px 100px;
+  }
+}
+
+/* Streak flame bounce: the keyframes behind the arbitrary
+   animate-[flameBounce_2s_ease-in-out_infinite] utility used by the
+   streak cards in Dashboard, ChallengesScreen and ProgressScreen.
+   Moved here with the utilities above in pass 6 of 1.2.0 (it lived in
+   both hub.css and animations.css; the copies were identical). */
+@keyframes flameBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wimHofRippleWave {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.96) translate3d(0, 0, 0);
+    transform-origin: 100px 100px;
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.06) translate3d(0, 0, 0);
+    transform-origin: 100px 100px;
+  }
+}
+
+@utility wimhof-halo-ring {
+  animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+
+  .pulsing &,
+  .last-breath & {
+    animation: wimHofHaloPulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform, opacity;
+  }
+}
+
+@utility wimhof-ripple-outer {
+  animation: wimHofRippleWave 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@utility wimhof-ripple-mid {
+  animation: wimHofRippleWave 3s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+  will-change: transform, opacity;
+}
+
+/* Reduced motion, moved with the utilities above: the view frame's own
+   transition and the pulsing hexagon. (The retired block also listed
+   .zen-view .screen and .streak-flame; neither exists anymore.) */
+@media (prefers-reduced-motion: reduce) {
+  .zen-view,
+  .breathing-sphere.pulsing,
+  .hexagon.pulsing {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
