@@ -16,17 +16,17 @@ import { readProjectFile } from '../helpers/test-utils.js';
 describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries', () => {
   it('T2.R3.1: Exact breakpoint boundary evaluation (767px mobile vs 768px desktop)', () => {
     // Authoritative source: ORIGINAL_REQUEST.md lines 21-23
-    // The 768px boundary is a real media query in the shipped CSS, and
-    // the shell mounts both navigation forms, letting the query decide.
-    const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
-    const combinedCss = `${hubCss}\n${responsiveCss}`;
+    // The 768px boundary used to be a media query over the vendored
+    // container in responsive.css; since the shell rebuild the switch is
+    // the Tailwind md: variant (min-width: 768px) on the two mounted
+    // navigation forms, and the shell still mounts both, letting the
+    // breakpoint decide. (The vendored-container rules were retired in
+    // pass 6 of 1.2.0 when their last consumer disappeared.)
+    const bottomNav = readProjectFile('src/components/BottomNav.tsx') || '';
+    const navigationRail = readProjectFile('src/components/NavigationRail.tsx') || '';
 
-    assert.match(
-      combinedCss,
-      /@media[^{]*\(\s*min-width\s*:\s*768px\s*\)/,
-      'The shipped CSS must switch layouts at the exact min-width: 768px boundary',
-    );
+    assert.match(bottomNav, /md:hidden/, 'BottomNav must yield at the exact 768px (md) boundary');
+    assert.match(navigationRail, /md:flex/, 'NavigationRail must take over at the exact 768px (md) boundary');
 
     const appTsx = readProjectFile('src/App.tsx') || '';
     assert.match(appTsx, /<BottomNav/, 'App.tsx must mount BottomNav (mobile form)');
@@ -35,18 +35,12 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
 
   it('T2.R3.2: Ultra-wide display viewports (2560px, 3840px, 7680px) must maintain balanced content width constraints', () => {
     // Authoritative source: PROJECT.md line 23
-    // The real cap: responsive.css bounds the desktop content box at
-    // 1440px, including a dedicated ultra-wide media query, so cards
-    // never stretch indefinitely on 4K/8K displays.
-    const responsiveCss = readProjectFile('src/styles/responsive.css') || '';
-
-    assert.match(
-      responsiveCss,
-      /@media \(min-width: 1440px\) \{[\s\S]*?max-width: 1440px/,
-      'responsive.css must cap the content width at 1440px under the ultra-wide (min-width: 1440px) media query',
-    );
+    // The cap used to be a responsive.css media query bounding the
+    // vendored container at 1440px; that container is gone (retired in
+    // pass 6 of 1.2.0) and the live cap is the dashboard root's own
+    // utility, so cards never stretch indefinitely on 4K/8K displays.
     // Since pass 2 of 1.2.0 the dashboard root lives in Dashboard.tsx; its
-    // md:max-w-[1440px] utility is the same 1440px cap at >=768px.
+    // md:max-w-[1440px] utility is the 1440px cap at >=768px.
     const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
     assert.match(dashboard, /md:max-w-\[1440px\]/, 'The desktop dashboard container must carry the 1440px max-width');
   });
@@ -55,8 +49,10 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
     // The real mechanism is additive CSS: a fixed base padding plus
     // env(safe-area-inset-top, 0px), so a 0px inset (desktop, no notch)
     // leaves exactly the base and any notch adds on top of it. Pin the
-    // real declaration in hub.css (the top bar) and the --safe-area-top
-    // token that feeds the other layouts.
+    // --safe-area-top token in hub.css and the real declaration where
+    // the top bar lives now: the hub header in Dashboard.tsx (the old
+    // `.zen-view .header` rule dressed the retired vendored headers and
+    // was removed in pass 6 of 1.2.0).
     const hubCss = readProjectFile('src/styles/hub.css') || '';
 
     assert.match(
@@ -64,10 +60,11 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
       /--safe-area-top: env\(safe-area-inset-top, 0px\)/,
       'hub.css must define --safe-area-top from env(safe-area-inset-top) with a 0px fallback',
     );
+    const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
     assert.match(
-      hubCss,
-      /padding-top: calc\(0\.5rem \+ env\(safe-area-inset-top, 0px\)\)/,
-      'The top bar padding must be base (0.5rem) + safe-area-inset-top, so the inset adds dynamically',
+      dashboard,
+      /calc\(0\.6rem_\+_env\(safe-area-inset-top,0px\)\)/,
+      'The top bar padding must be base (0.6rem) + safe-area-inset-top, so the inset adds dynamically',
     );
   });
 });

@@ -96,11 +96,16 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   });
 
   it('T1.R1.4: Unified UI controls (buttons, modals, switches) must apply design tokens and glassmorphism', () => {
-    const glassStyle = readProjectFile('src/styles/glassmorphism.css') || '';
-    assert.ok(
-      /backdrop-filter:\s*var\(--zen-glass-blur\)|backdrop-filter:\s*blur\(/i.test(glassStyle),
-      'Frosted glass elements must implement backdrop-filter blur',
-    );
+    // Frosted glass used to live in glassmorphism.css; that sheet was
+    // retired in pass 6 of 1.2.0 when its last class lost its consumer.
+    // The live mechanism is the backdrop-blur utility on the components
+    // that render the glass surfaces (frosted navigation, modal sheets).
+    const glassSurfaces = [
+      readProjectFile('src/components/BottomNav.tsx') || '',
+      readProjectFile('src/components/NavigationRail.tsx') || '',
+      readProjectFile('src/components/ExitConfirmModal.tsx') || '',
+    ].join('\n');
+    assert.ok(/backdrop-blur/.test(glassSurfaces), 'Frosted glass elements must implement backdrop-filter blur');
     assert.ok(
       legacyVars.has('--zen-bg-glass') ||
         /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[3-8]\)/.test(`${tokensCss}\n${hubCss}`),

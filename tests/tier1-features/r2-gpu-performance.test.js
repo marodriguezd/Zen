@@ -6,10 +6,13 @@ describe('Tier 1: Feature Coverage - R2 90Hz/120Hz GPU Performance & Fluidity', 
   it('T1.R2.1: Key animated elements must restrict mutations to GPU-accelerated transform, opacity, and will-change', () => {
     // Authoritative source: ORIGINAL_REQUEST.md lines 18-19
     const hubCss = readProjectFile('src/styles/hub.css') || '';
-    const animationsCss = readProjectFile('src/styles/animations.css') || '';
+    // animations.css was retired in pass 6 of 1.2.0; its surviving
+    // keyframes/utilities (the Wim Hof halo and ripple) live in
+    // tailwind.css now, so the audit reads that sheet instead.
+    const tailwindCss = readProjectFile('src/styles/tailwind.css') || '';
     const bubbleCss = readProjectFile('Bubble-Breathing/src/style.css') || '';
     const hydroCss = readProjectFile('Hydrocicle/src/index.css') || '';
-    const allCss = `${hubCss}\n${animationsCss}\n${bubbleCss}\n${hydroCss}`;
+    const allCss = `${hubCss}\n${tailwindCss}\n${bubbleCss}\n${hydroCss}`;
 
     // Verify presence of will-change transform or opacity for high-frequency elements
     assert.match(
