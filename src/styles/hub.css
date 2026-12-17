@@ -277,7 +277,6 @@ body {
 .zen-view #configScreen,
 .zen-view #statsScreen,
 .zen-view #resultsScreen,
-.zen-view.view-challenges .screen,
 .zen-view.view-progress .screen {
   justify-content: flex-start !important;
   padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
@@ -364,23 +363,6 @@ body {
   font-variant-numeric: tabular-nums !important;
   letter-spacing: -0.02em !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-
-.zen-view .round-info {
-  font-size: 1rem !important;
-  margin-bottom: 0.15rem !important;
-  flex-shrink: 0 !important;
-}
-
-.zen-view .instruction {
-  font-size: 1.2rem !important;
-  margin-bottom: 0.15rem !important;
-  flex-shrink: 0 !important;
-}
-
-.zen-view .timer-display {
-  font-size: 3.4rem !important;
-  flex-shrink: 0 !important;
 }
 
 /* Sub-app footers and buttons */
@@ -602,48 +584,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   font-size: 0.85rem !important;
   padding: 0.45rem 1.3rem !important;
   border-radius: 0.85rem !important;
-}
-
-.zen-view .controls-panel {
-  margin-top: 0.5rem !important;
-  gap: 0.8rem !important;
-  flex-shrink: 0 !important;
-}
-
-/* The buttons' visual styling (glass background, circular shape, centering,
-   hover) came from the vendored Hydrocicle `.control-btn` rules until the
-   native hydro switch (1.2.0 pass 4); adopted here, sizes stay the house
-   ones above the vendored 3.5/4.5rem. */
-.zen-view .control-btn {
-  width: 3.2rem !important;
-  height: 3.2rem !important;
-  background: var(--color-glass-white);
-  border: 1px solid var(--color-glass-border);
-  color: var(--color-text);
-  padding: 0.8rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.zen-view .control-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: scale(1.05);
-}
-
-.zen-view .control-btn.primary-btn {
-  width: 4.2rem !important;
-  height: 4.2rem !important;
-  background: var(--color-text);
-  color: var(--color-bg-start);
-}
-
-.zen-view .control-btn.primary-btn:hover {
-  background: #ffffff;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
 }
 
 /* Tool screens top bar consistency: Hide redundant language & theme toggles in tool screens */
