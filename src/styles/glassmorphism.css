@@ -235,12 +235,6 @@ input[type="range"].zen-slider {
   box-sizing: border-box;
 }
 
-.modal-actions {
-  display: flex;
-  gap: 0.85rem;
-  margin-top: 1.5rem;
-}
-
 .modal-btn {
   flex: 1;
   padding: 0.85rem 1.2rem;
