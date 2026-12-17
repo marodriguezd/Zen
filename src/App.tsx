@@ -6,7 +6,7 @@ import { Dashboard } from './components/Dashboard';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
 import { enableKeepAwake, disableKeepAwake, registerBackButtonHandler } from './services/nativeService';
 import { platformStorage } from './platform/storage';
-import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/events';
+import type { ZenPauseSessionDetail, ZenSessionActiveDetail, ZenSessionStateDetail } from './types/events';
 
 // Per-tab code splitting (Block 4, audit finding 24): the breathing module
 // and the cold module are loaded with React.lazy so the main bundle
@@ -36,9 +36,11 @@ import './styles/responsive.css';
 // The mobile bottom padding is the floating capsule's clearance (1.2.2):
 // the BottomNav overlays the views, so each view's content box ends above
 // the capsule and scrolled content is never hidden behind it. On desktop
-// the rail is in flow and no clearance is needed.
-const viewClassName = (view: string, isActive: boolean) =>
-  `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden pb-[calc(var(--bottom-nav-height)+2rem)] transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] md:pb-0 ${
+// the rail is in flow and no clearance is needed. While a live session
+// runs, the sub-apps raise `zen-session-active`, the shell unmounts both
+// navs and the clearance drops with them (immersive sessions, no bar).
+const viewClassName = (view: string, isActive: boolean, immersive = false) =>
+  `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden ${immersive ? '' : 'pb-[calc(var(--bottom-nav-height)+2rem)]'} transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] md:pb-0 ${
     isActive
       ? 'visible pointer-events-auto z-[2] opacity-100 [transform:scale(1)_translate3d(0,0,0)]'
       : 'invisible pointer-events-none z-[1] opacity-0 [transform:scale(0.985)_translate3d(0,6px,0)]'
@@ -133,6 +135,21 @@ export function App() {
     window.addEventListener('zen-session-state', handleSessionState as EventListener);
     return () => {
       window.removeEventListener('zen-session-state', handleSessionState as EventListener);
+    };
+  }, []);
+
+  // Immersive sessions (1.2.2): a sub-app in a live phase raises
+  // `zen-session-active` and the shell hides the nav capsule and the rail
+  // until the phase leaves the live set (config, results, discard).
+  const [immersiveSession, setImmersiveSession] = useState(false);
+
+  useEffect(() => {
+    const handleSessionActive = (e: CustomEvent<ZenSessionActiveDetail>) => {
+      setImmersiveSession(Boolean(e.detail?.active));
+    };
+    window.addEventListener('zen-session-active', handleSessionActive as EventListener);
+    return () => {
+      window.removeEventListener('zen-session-active', handleSessionActive as EventListener);
     };
   }, []);
 
@@ -250,16 +267,23 @@ export function App() {
 
   return (
     <div className="relative flex h-dvh w-screen flex-col overflow-hidden [background:var(--zen-bg-ambient)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)] md:flex-row">
-      <NavigationRail
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        langDict={langDict}
-        currentTheme={currentTheme}
-        onThemeToggle={toggleTheme}
-      />
+      {!immersiveSession && (
+        <NavigationRail
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          langDict={langDict}
+          currentTheme={currentTheme}
+          onThemeToggle={toggleTheme}
+        />
+      )}
 
-      <main className="relative h-dvh max-h-dvh min-h-0 w-full flex-[1_1_auto] overflow-hidden md:w-[calc(100%-var(--rail-nav-width,80px))]">
-        <div className={viewClassName('view-hub', activeTab === 'hub')} aria-hidden={activeTab !== 'hub'}>
+      <main
+        className={`relative h-dvh max-h-dvh min-h-0 w-full flex-[1_1_auto] overflow-hidden ${immersiveSession ? '' : 'md:w-[calc(100%-var(--rail-nav-width,80px))]'}`}
+      >
+        <div
+          className={viewClassName('view-hub', activeTab === 'hub', immersiveSession)}
+          aria-hidden={activeTab !== 'hub'}
+        >
           <Dashboard
             onNavigate={(tab) => setActiveTab(tab)}
             langDict={langDict}
@@ -273,7 +297,7 @@ export function App() {
         </div>
 
         <div
-          className={viewClassName('view-bubble', activeTab === 'breathing')}
+          className={viewClassName('view-bubble', activeTab === 'breathing', immersiveSession)}
           aria-hidden={activeTab !== 'breathing'}
         >
           <React.Suspense fallback={null}>
@@ -281,28 +305,31 @@ export function App() {
           </React.Suspense>
         </div>
 
-        <div className={viewClassName('view-hydro', activeTab === 'hydro')} aria-hidden={activeTab !== 'hydro'}>
+        <div
+          className={viewClassName('view-hydro', activeTab === 'hydro', immersiveSession)}
+          aria-hidden={activeTab !== 'hydro'}
+        >
           <React.Suspense fallback={null}>
             <HydroApp langDict={langDict} />
           </React.Suspense>
         </div>
 
         <div
-          className={viewClassName('view-challenges', activeTab === 'challenges')}
+          className={viewClassName('view-challenges', activeTab === 'challenges', immersiveSession)}
           aria-hidden={activeTab !== 'challenges'}
         >
           <ChallengesScreen langDict={langDict} />
         </div>
 
         <div
-          className={viewClassName('view-progress', activeTab === 'progress')}
+          className={viewClassName('view-progress', activeTab === 'progress', immersiveSession)}
           aria-hidden={activeTab !== 'progress'}
         >
           <ProgressScreen langDict={langDict} combinedStreak={stats.combinedStreak} currentLang={currentLang} />
         </div>
       </main>
 
-      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} langDict={langDict} />
+      {!immersiveSession && <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} langDict={langDict} />}
 
       <ExitConfirmModal
         isOpen={showExitModal}
