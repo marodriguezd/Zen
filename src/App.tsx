@@ -8,17 +8,18 @@ import { enableKeepAwake, disableKeepAwake, registerBackButtonHandler } from './
 import { platformStorage } from './platform/storage';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/events';
 
-// Per-tab code splitting (Block 4, audit finding 24): the two sub-apps are
-// loaded with React.lazy so the main bundle no longer carries them and the
-// hub shell paints first. Both lazy components are still rendered (mounted)
-// unconditionally on app start below — the views are only hidden with CSS —
-// so their chunks are requested immediately, in parallel, and their
-// `zen-session-state` listeners are attached as soon as each chunk lands,
-// exactly as with the previous static imports. The session guard reads a
-// ref that defaults to "no session", which stays correct during the brief
-// load window: an unmounted sub-app cannot have an active session, and its
-// view cannot be interacted with until it has mounted.
-const BubbleBreathingApp = React.lazy(() => import('../Bubble-Breathing/src/App'));
+// Per-tab code splitting (Block 4, audit finding 24): the breathing module
+// and the Hydrocicle sub-app are loaded with React.lazy so the main bundle
+// no longer carries them and the hub shell paints first. Both lazy
+// components are still rendered (mounted) unconditionally on app start
+// below — the views are only hidden with CSS — so their chunks are
+// requested immediately, in parallel, and their `zen-session-state`
+// listeners are attached as soon as each chunk lands, exactly as with the
+// previous static imports. The session guard reads a ref that defaults to
+// "no session", which stays correct during the brief load window: an
+// unmounted module cannot have an active session, and its view cannot be
+// interacted with until it has mounted.
+const BreathingApp = React.lazy(() => import('./components/breathing/BreathingApp'));
 const HydrocicleApp = React.lazy(() => import('../Hydrocicle/src/App'));
 import { ChallengesScreen } from './components/ChallengesScreen';
 import { ProgressScreen } from './components/ProgressScreen';
@@ -273,9 +274,7 @@ export function App() {
           aria-hidden={activeTab !== 'breathing'}
         >
           <React.Suspense fallback={null}>
-            <div className="bb-scope">
-              <BubbleBreathingApp />
-            </div>
+            <BreathingApp langDict={langDict} />
           </React.Suspense>
         </div>
 
