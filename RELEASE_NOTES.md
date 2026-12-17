@@ -1,3 +1,17 @@
+## Zen v1.2.2
+
+Zen 1.2.2 is a visual release: the whole interface moves to the new Mountain design line, with no changes to behavior, data or settings.
+
+**New**
+
+- The bottom navigation is now a floating frosted-glass capsule, detached from the screen edges, with the current destination in a dark green pill; the desktop rail follows the same line.
+- The hub is rebuilt around a hero card: the amber breathing hexagon, today's breathing summary and a Start pill, with the streak as a pill in the header and filter chips over the module grid.
+- Breathing and cold configuration adopt the new grammar: a session focus card up top, each control in its own rounded card and a solid start pill.
+- Sessions are immersive and hide the navigation: breathing keeps its hexagon with the Verdigrís arc, and HydroCycle gains a giant ring whose arc and glow turn red in the hot phase and blue in the cold phase, while controls stay Verdigrís.
+- Challenges and Progress follow the same grammar, with an active-challenge focus card and a progress summary card.
+
+Everything else — sessions, records, challenges and backups — works exactly as in 1.2.1.
+
 ## Zen v1.2.1
 
 ### Fixed
