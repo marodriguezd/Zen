@@ -23,6 +23,21 @@ export default function HydroApp({
     dispatchHydroSync();
   }, []);
 
+  // Immersive shell signal (1.2.2): while a live phase runs, the shell
+  // hides the nav capsule/rail. Derived from the phase the session hook
+  // already holds; the unmount cleanup guarantees the nav cannot stick
+  // hidden if this module ever unmounts mid-session.
+  useEffect(() => {
+    const active = phase === 'hot' || phase === 'cold';
+    window.dispatchEvent(new CustomEvent('zen-session-active', { detail: { active } }));
+  }, [phase]);
+
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(new CustomEvent('zen-session-active', { detail: { active: false } }));
+    };
+  }, []);
+
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
