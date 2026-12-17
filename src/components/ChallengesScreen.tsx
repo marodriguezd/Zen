@@ -1,6 +1,18 @@
 import type React from 'react';
 import { useState, useEffect, useRef } from 'react';
-import { CheckCircle2, Play, Pause, RotateCcw, Flame, Snowflake, ShieldAlert, Sparkles, Wind } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Play,
+  Pause,
+  RotateCcw,
+  Flame,
+  Mountain,
+  Snowflake,
+  ShieldAlert,
+  Sparkles,
+  Wind,
+} from 'lucide-react';
 import {
   loadWimHofStore,
   type ChallengeDay,
@@ -438,6 +450,13 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-col overflow-y-auto px-[calc(1rem_+_env(safe-area-inset-left,0px))] pt-[calc(0.85rem_+_env(safe-area-inset-top,0px))] pr-[calc(1rem_+_env(safe-area-inset-right,0px))] pb-14 [scrollbar-width:none]">
+      <header className="mb-4 flex w-full shrink-0 items-center gap-2.5">
+        <div className="zen-hex-badge">
+          <img src="/assets/zen-icon.svg" alt="Zen" />
+        </div>
+        <h2 className="truncate text-[1.35rem] font-bold">{langDict.tabChallenges || 'Desafíos'}</h2>
+      </header>
+
       {pendingSafetyDay && (
         <Card
           role="alert"
@@ -469,52 +488,80 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         </Card>
       )}
 
-      <div className="mb-4 flex w-full shrink-0 items-center justify-between gap-3 rounded-3xl border border-tertiary/30 bg-gradient-to-br from-tertiary/20 to-destructive/10 p-5 backdrop-blur-xl">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="shrink-0 animate-[flameBounce_2s_ease-in-out_infinite] text-[2.4rem] [will-change:transform]">
-            ❄️
-          </div>
-          <div className="min-w-0">
-            <h3 className="truncate text-[1.3rem] font-bold">{langDict.challengeTitle || 'Reto de 20 Días'}</h3>
-            <p className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
-              {langDict.challengeSubtitle || '4 semanas de adaptación al agua fría'}
-            </p>
-          </div>
-        </div>
-        <Badge className="h-6 shrink-0 border border-secondary/30 bg-secondary-container px-2.5 text-secondary-container-foreground hover:bg-secondary-container">
-          {completedCount}/20 ({progressPercent}%)
-        </Badge>
-      </div>
-
-      <Card className="mb-5 w-full shrink-0 border-tertiary/50 bg-card/80 shadow-[0_4px_20px_rgba(255,122,0,0.15)] backdrop-blur-xl [--card-spacing:--spacing(5)]">
+      <Card className="mb-5 w-full shrink-0 bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]">
         <CardContent>
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles size={20} className="text-tertiary" />
-              <h4 className="text-[1.1rem] font-semibold">
-                {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
-                {currentDayItem.targetSec}s)
-              </h4>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.16em] text-primary uppercase">
+              <Mountain size={14} className="shrink-0" />
+              {langDict.activeChallengeLabel || 'Desafío activo'}
+            </span>
+            <Badge className="h-6 shrink-0 border border-primary/25 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container">
+              {completedCount}/20 ({progressPercent}%)
+            </Badge>
+          </div>
+
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-foreground/10 bg-foreground/[0.06] text-secondary">
+                <Snowflake size={30} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="truncate text-[1.45rem] leading-tight font-bold">
+                  {langDict.coldPhase || 'Ducha Fría'}
+                </h3>
+                <p className="mt-0.5 truncate text-[0.85rem] text-foreground/85">
+                  {langDict.challengeTitle || 'Reto de 20 Días de Ducha Fría'}
+                </p>
+                <p className="truncate text-[0.82rem] text-muted-foreground">
+                  {langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría'}
+                </p>
+              </div>
             </div>
             <Badge
-              className={
+              className={`mt-1 shrink-0 gap-1 font-semibold ${
                 currentDayItem.completed
-                  ? 'border border-primary/30 bg-primary/20 font-semibold text-primary hover:bg-primary/20'
-                  : 'border border-tertiary/30 bg-tertiary/20 font-semibold text-tertiary hover:bg-tertiary/20'
-              }
+                  ? 'border border-primary/40 bg-primary/10 text-primary hover:bg-primary/10'
+                  : 'border border-tertiary/50 bg-tertiary/10 text-tertiary hover:bg-tertiary/10'
+              }`}
             >
+              {currentDayItem.completed ? <CheckCircle2 size={12} /> : <Clock size={12} />}
               {currentDayItem.completed
                 ? langDict.completedBadge || 'Completado'
                 : langDict.pendingBadge || 'Pendiente'}
             </Badge>
           </div>
 
-          <p className="mt-1.5 mb-4 text-[0.85rem] text-muted-foreground">
+          <div className="mb-1.5 flex items-center gap-2">
+            <Sparkles size={19} className="shrink-0 text-tertiary" />
+            <h4 className="text-[1.08rem] font-bold">
+              {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
+              {currentDayItem.targetSec}s)
+            </h4>
+          </div>
+
+          <p className="mb-4 text-[0.88rem] leading-relaxed text-muted-foreground">
             {(
               langDict.challengeDayInstruction ||
               'Dúchate con agua caliente normalmente. Al terminar, gira al agua fría y mantén la calma durante {seconds} segundos.'
             ).replace('{seconds}', String(currentDayItem.targetSec))}
           </p>
+
+          <div className="mb-2 flex items-center justify-between text-[0.82rem]">
+            <span className="text-muted-foreground">{langDict.challengeProgressLabel || 'Progreso del reto'}</span>
+            <span className="font-semibold text-primary">
+              {completedCount}/20 ({progressPercent}%)
+            </span>
+          </div>
+          <div
+            className="mb-5 h-2.5 w-full overflow-hidden rounded-full bg-foreground/10"
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={langDict.challengeProgressLabel || 'Progreso del reto'}
+          >
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPercent}%` }} />
+          </div>
 
           <Button
             type="button"
@@ -523,10 +570,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
             onClick={() => requestStartDaySession(currentDayItem)}
           >
             <Play size={18} fill="currentColor" />
-            <span>
-              {(langDict.startChallengeDayLabel || 'Iniciar Día {day}').replace('{day}', String(currentDayItem.day))} (
-              {currentDayItem.targetSec}s)
-            </span>
+            <span>{langDict.continueChallengeBtn || 'Continuar'}</span>
           </Button>
         </CardContent>
       </Card>
@@ -535,7 +579,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         {weeks.map((w) => (
           <Card key={w.number} className="w-full bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(3.5)]">
             <CardContent>
-              <h4 className="mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold text-secondary">
+              <h4 className="mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold text-primary">
                 <Snowflake size={16} />
                 <span>{w.title}</span>
               </h4>
@@ -550,9 +594,9 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                       onClick={() => setSelectedDay(d.day)}
                       className={`flex cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-xl px-0.5 py-[0.55rem] transition-all ${
                         d.completed
-                          ? 'border border-primary/55 bg-gradient-to-br from-primary/30 to-secondary/20 shadow-[0_2px_8px_rgba(165,212,139,0.15)]'
+                          ? 'border border-primary/30 bg-primary-container/60'
                           : isSelected
-                            ? 'border-2 border-tertiary bg-tertiary/20'
+                            ? 'border-2 border-tertiary bg-tertiary/10'
                             : 'border border-foreground/10 bg-foreground/[0.03] hover:bg-foreground/[0.06]'
                       }`}
                     >
