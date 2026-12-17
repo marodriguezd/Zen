@@ -234,9 +234,10 @@ body {
   padding-right: 0 !important;
 }
 
-/* Hexagon responsive adaptation */
-.zen-view .breathing-sphere-container,
-.zen-view .hexagon-container {
+/* Hexagon responsive adaptation (vendored screens and challenges: the
+   container holds only the sphere, so it is a fixed square box) */
+.zen-view:not(.view-bubble) .breathing-sphere-container,
+.zen-view:not(.view-bubble) .hexagon-container {
   margin: clamp(0.2rem, 1vh, 0.8rem) auto !important;
   flex-shrink: 1 !important;
   display: flex !important;
@@ -255,8 +256,8 @@ body {
   margin: 0.15rem auto 0.1rem !important;
 }
 
-.zen-view .breathing-sphere,
-.zen-view .hexagon {
+.zen-view:not(.view-bubble) .breathing-sphere,
+.zen-view:not(.view-bubble) .hexagon {
   width: 100% !important;
   height: 100% !important;
   aspect-ratio: 1 / 1 !important;
@@ -272,6 +273,24 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+
+/* Native breathing module (1.2.0): its container stacks the sphere and the
+   phase indicator in a column, so the fixed box above would spill the
+   indicator over the following content. Here the box sizes to its content
+   and the sphere takes the size the component asks for (inline) or the
+   same responsive clamp the adaptation used. */
+.zen-view.view-bubble .breathing-sphere-container {
+  display: flex;
+  align-items: center;
+  width: auto;
+}
+
+.zen-view.view-bubble .breathing-sphere {
+  width: clamp(140px, 28vmin, 180px);
+  height: clamp(140px, 28vmin, 180px);
+  max-width: 90vw;
+  max-height: 40vh;
 }
 
 .zen-view .breathing-sphere::before,
