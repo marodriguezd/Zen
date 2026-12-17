@@ -1,9 +1,8 @@
 import { cn } from 'cn';
-import { ChevronDown, CloudRain, Play, ShieldAlert, Snowflake, Square, VolumeX, Waves, Wind } from 'lucide-react';
+import { ChevronDown, Clock, CloudRain, Mountain, Play, ShieldAlert, Square, VolumeX, Waves, Wind } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../../platform/storage';
-import { BreathingSphere } from '../BreathingSphere';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
@@ -32,12 +31,14 @@ const SOUNDSCAPES = [
   { id: 'wind', icon: Wind, labelKey: 'soundscape_wind' },
 ] as const;
 
+const cardClass = 'w-full rounded-3xl bg-card/70 backdrop-blur-xl';
+
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
     <div className="w-full">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-semibold text-foreground">{value}</span>
+        <span className="text-foreground">{label}</span>
+        <span className="font-semibold text-primary">{value}</span>
       </div>
       {children}
     </div>
@@ -113,132 +114,178 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
     });
   };
 
+  const activePreset = PRESETS.find((p) => p.id === config.preset) ?? PRESETS[0];
+  const presetName = t(activePreset.nameKey);
+  const roundsWord = config.rounds === 1 ? t('hydroRoundSingular') : t('hydroRoundsPlural');
+  const summary = `${formatTimeDigital(config.hotDuration)} ${t('hotPhase')} + ${formatTimeDigital(config.coldDuration)} ${t('coldPhase')} • ${config.rounds} ${roundsWord.charAt(0).toUpperCase()}${roundsWord.slice(1)}`;
+  const activeSoundscape = SOUNDSCAPES.find((s) => s.id === config.soundscape) ?? SOUNDSCAPES[0];
+
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-4 py-6">
-        <div className="flex flex-col items-center gap-2">
-          <BreathingSphere
-            phase="cold"
-            scale={1.1}
-            durationMs={1000}
-            easing="cubic-bezier(0.4, 0, 0.2, 1)"
-            icon={<Snowflake size={48} color="white" />}
-            size={200}
-          />
-          <p className="text-sm text-muted-foreground">{t('hydroPreviewLabel')}</p>
-        </div>
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
+        <header className="flex items-center gap-3">
+          <div className="zen-hex-badge">
+            <img src="/assets/zen-icon.svg" alt="Zen" />
+          </div>
+          <h1 className="text-3xl font-bold text-foreground">{t('tabHydro')}</h1>
+        </header>
 
-        <div className="grid w-full grid-cols-2 gap-2">
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={config.preset === p.id}
-              onClick={() => applyPreset(p.id)}
-              className={cn(
-                'flex flex-col items-center gap-0.5 rounded-3xl px-3 py-3 transition-all active:scale-95',
-                config.preset === p.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
-              )}
-            >
-              <span className="text-sm font-semibold">{t(p.nameKey)}</span>
-              <span
-                className={cn(
-                  'text-xs',
-                  config.preset === p.id ? 'text-primary-foreground/80' : 'text-muted-foreground',
-                )}
-              >
-                {'descKey' in p ? t(p.descKey) : p.desc}
-              </span>
-            </button>
-          ))}
-        </div>
+        <Card className={cardClass}>
+          <CardContent className="flex flex-col gap-1.5 pt-6">
+            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+              <Mountain size={14} />
+              {t('hydroFocusLabel')}
+            </p>
+            <p className="text-2xl font-bold text-foreground">{presetName}</p>
+            <p className="text-sm text-muted-foreground">{summary}</p>
+          </CardContent>
+        </Card>
 
-        {config.preset === 'custom' && (
-          <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
-            <CardContent className="flex flex-col gap-5 pt-6">
-              <SliderGroup label={t('hotDurationLabel')} value={formatTimeDigital(config.hotDuration)}>
-                <Slider
-                  min={0}
-                  max={600}
-                  step={30}
-                  value={[config.hotDuration]}
-                  onValueChange={([v]) => updateConfig({ hotDuration: v, preset: 'custom' })}
-                />
-              </SliderGroup>
-              <SliderGroup label={t('coldDurationLabel')} value={formatTimeDigital(config.coldDuration)}>
-                <Slider
-                  min={15}
-                  max={600}
-                  step={15}
-                  value={[config.coldDuration]}
-                  onValueChange={([v]) => updateConfig({ coldDuration: v, preset: 'custom' })}
-                />
-              </SliderGroup>
-              <SliderGroup label={t('hydroRoundsLabel')} value={String(config.rounds)}>
-                <Slider
-                  min={1}
-                  max={10}
-                  step={1}
-                  value={[config.rounds]}
-                  onValueChange={([v]) => updateConfig({ rounds: v, preset: 'custom' })}
-                />
-              </SliderGroup>
-              <p className="text-sm text-muted-foreground">
-                {t('hydroEstimatedTime')}:{' '}
-                <span className="font-semibold text-foreground">{estimateHydroTime(config)}</span>
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
-          <CardContent className="flex flex-col gap-5 pt-6">
-            <div className="w-full">
-              <p className="mb-2 text-sm text-muted-foreground">{t('hydroSoundscapeLabel')}</p>
-              <div className="grid grid-cols-4 gap-2">
-                {SOUNDSCAPES.map(({ id, icon: Icon, labelKey }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={config.soundscape === id}
-                    onClick={() => {
-                      updateConfig({ soundscape: id });
-                      if (id === 'none') setTestingSoundscape(false);
-                    }}
+        <Card className={cardClass}>
+          <CardContent className="flex flex-col gap-3 pt-6">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-medium text-foreground">{t('hydroModeLabel')}</span>
+              <span className="font-semibold text-primary">{presetName}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={config.preset === p.id}
+                  onClick={() => applyPreset(p.id)}
+                  className={cn(
+                    'flex flex-col items-center gap-0.5 rounded-3xl px-3 py-3 transition-all active:scale-95',
+                    config.preset === p.id
+                      ? 'bg-primary-container text-primary-container-foreground'
+                      : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
+                  )}
+                >
+                  <span className="text-sm font-semibold">{t(p.nameKey)}</span>
+                  <span
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-medium transition-all active:scale-95',
-                      config.soundscape === id
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
+                      'text-xs',
+                      config.preset === p.id ? 'text-primary-container-foreground/80' : 'text-muted-foreground',
                     )}
                   >
-                    <Icon size={20} />
-                    {t(labelKey)}
-                  </button>
-                ))}
-              </div>
-              {config.soundscape !== 'none' && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-3 w-full rounded-full"
-                  onClick={() => setTestingSoundscape((v) => !v)}
-                >
-                  {testingSoundscape ? (
-                    <>
-                      <Square size={16} fill="currentColor" /> {t('stop_preview')}
-                    </>
-                  ) : (
-                    <>
-                      <Play size={16} fill="currentColor" /> {t('hydroTestSoundscape')}
-                    </>
-                  )}
-                </Button>
-              )}
+                    {'descKey' in p ? t(p.descKey) : p.desc}
+                  </span>
+                </button>
+              ))}
             </div>
+          </CardContent>
+        </Card>
 
+        {config.preset === 'custom' && (
+          <>
+            <Card className={cardClass}>
+              <CardContent className="pt-6">
+                <SliderGroup label={t('hotDurationLabel')} value={formatTimeDigital(config.hotDuration)}>
+                  <Slider
+                    min={0}
+                    max={600}
+                    step={30}
+                    value={[config.hotDuration]}
+                    onValueChange={([v]) => updateConfig({ hotDuration: v, preset: 'custom' })}
+                  />
+                </SliderGroup>
+              </CardContent>
+            </Card>
+            <Card className={cardClass}>
+              <CardContent className="pt-6">
+                <SliderGroup label={t('coldDurationLabel')} value={formatTimeDigital(config.coldDuration)}>
+                  <Slider
+                    min={15}
+                    max={600}
+                    step={15}
+                    value={[config.coldDuration]}
+                    onValueChange={([v]) => updateConfig({ coldDuration: v, preset: 'custom' })}
+                  />
+                </SliderGroup>
+              </CardContent>
+            </Card>
+            <Card className={cardClass}>
+              <CardContent className="pt-6">
+                <SliderGroup label={t('hydroRoundsLabel')} value={String(config.rounds)}>
+                  <Slider
+                    min={1}
+                    max={10}
+                    step={1}
+                    value={[config.rounds]}
+                    onValueChange={([v]) => updateConfig({ rounds: v, preset: 'custom' })}
+                  />
+                </SliderGroup>
+                <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
+                  <span>1</span>
+                  <span>5</span>
+                  <span>10</span>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        <Card className={cardClass}>
+          <CardContent className="flex items-center justify-between gap-3 pt-6">
+            <span className="flex items-center gap-2 text-sm text-foreground">
+              <Clock size={16} className="text-primary" />
+              {t('hydroEstimatedTime')}:
+            </span>
+            <span className="text-xl font-bold text-foreground">{estimateHydroTime(config)}</span>
+          </CardContent>
+        </Card>
+
+        <Card className={cardClass}>
+          <CardContent className="flex flex-col gap-3 pt-6">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-medium text-foreground">{t('hydroSoundscapeLabel')}</span>
+              <span className="font-semibold text-primary">{t(activeSoundscape.labelKey)}</span>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {SOUNDSCAPES.map(({ id, icon: Icon, labelKey }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={config.soundscape === id}
+                  onClick={() => {
+                    updateConfig({ soundscape: id });
+                    if (id === 'none') setTestingSoundscape(false);
+                  }}
+                  className={cn(
+                    'flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-medium transition-all active:scale-95',
+                    config.soundscape === id
+                      ? 'bg-primary-container text-primary-container-foreground'
+                      : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
+                  )}
+                >
+                  <Icon size={20} />
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+            {config.soundscape !== 'none' && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full rounded-full"
+                onClick={() => setTestingSoundscape((v) => !v)}
+              >
+                {testingSoundscape ? (
+                  <>
+                    <Square size={16} fill="currentColor" /> {t('stop_preview')}
+                  </>
+                ) : (
+                  <>
+                    <Play size={16} fill="currentColor" /> {t('hydroTestSoundscape')}
+                  </>
+                )}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className={cardClass}>
+          <CardContent className="pt-6">
             <SliderGroup label={t('hydroVolumeLabel')} value={`${Math.round(config.volume * 100)}%`}>
               <Slider
                 min={0}
@@ -248,16 +295,17 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
                 onValueChange={([v]) => updateConfig({ volume: v / 100 })}
               />
             </SliderGroup>
-            <Button
-              type="button"
-              variant="outline"
-              className="self-center rounded-full"
-              onClick={() => playTone(440, 400, config.volume, 'sine')}
-            >
-              {t('test_tone')}
-            </Button>
           </CardContent>
         </Card>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="self-center rounded-full"
+          onClick={() => playTone(440, 400, config.volume, 'sine')}
+        >
+          {t('test_tone')}
+        </Button>
 
         {!safetyAcked && (
           <Card
@@ -277,14 +325,14 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           </Card>
         )}
 
-        <div className="flex w-full items-center gap-2">
-          <Button type="button" variant="outline" className="rounded-full" onClick={handleReset}>
+        <div className="flex w-full gap-2">
+          <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={handleReset}>
             {t('resetConfigBtn')}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="rounded-full"
+            className="flex-1 rounded-full"
             onClick={() => {
               setTestingSoundscape(false);
               onShowStats?.();
@@ -292,10 +340,15 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           >
             {t('hydroStatsBtn')}
           </Button>
-          <Button type="button" className="flex-1 rounded-full" onClick={handleStart} disabled={!safetyAcked}>
-            {t('hydroStartBtn')}
-          </Button>
         </div>
+        <Button
+          type="button"
+          className="h-12 w-full rounded-full text-base font-semibold"
+          onClick={handleStart}
+          disabled={!safetyAcked}
+        >
+          <Play size={18} fill="currentColor" /> {t('hydroStartBtn')}
+        </Button>
 
         <details className={detailsClass}>
           <summary className={summaryClass}>
