@@ -188,73 +188,9 @@
   will-change: opacity, transform;
 }
 
-/* Modal lifecycle transitions */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  z-index: 2000;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1),
-              visibility 200ms cubic-bezier(0.2, 0, 0, 1);
-  will-change: opacity;
-}
-
-.modal-overlay.open,
-.modal-overlay.active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.modal-overlay.closing {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.modal-content {
-  background: var(--color-bg-mid);
-  border: 1px solid var(--color-glass-border);
-  border-radius: 1.5rem;
-  padding: 1.5rem;
-  max-width: 360px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  color: var(--color-text);
-  box-sizing: border-box;
-  opacity: 0;
-  transform: scale(0.92) translate3d(0, 12px, 0);
-  transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1),
-              transform 200ms cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform, opacity;
-}
-
-.modal-overlay.open .modal-content,
-.modal-overlay.active .modal-content {
-  opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
-}
-
-.modal-overlay.closing .modal-content {
-  opacity: 0;
-  transform: scale(0.94) translate3d(0, 8px, 0);
-}
-
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .zen-view,
-  .modal-overlay,
-  .modal-content,
   .zen-view .screen,
   .streak-flame,
   .breathing-sphere.pulsing,
