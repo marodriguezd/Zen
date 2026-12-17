@@ -1,5 +1,5 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { describe, it } from 'node:test';
 import { readProjectFile } from '../helpers/test-utils.js';
 
 // M-02 sanitation (14 Dec 2026): every test in this file previously
@@ -45,11 +45,10 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
       /@media \(min-width: 1440px\) \{[\s\S]*?max-width: 1440px/,
       'responsive.css must cap the content width at 1440px under the ultra-wide (min-width: 1440px) media query',
     );
-    assert.match(
-      responsiveCss,
-      /\.hub-dashboard \{[\s\S]*?max-width: 1440px/,
-      'The desktop dashboard container must carry the 1440px max-width',
-    );
+    // Since pass 2 of 1.2.0 the dashboard root lives in Dashboard.tsx; its
+    // md:max-w-[1440px] utility is the same 1440px cap at >=768px.
+    const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
+    assert.match(dashboard, /md:max-w-\[1440px\]/, 'The desktop dashboard container must carry the 1440px max-width');
   });
 
   it('T2.R3.4: Safe area insets boundary: dynamic calculation with 0px vs 60px notch', () => {

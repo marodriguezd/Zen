@@ -31,7 +31,6 @@ body,
 #root,
 .zen-view,
 .screen,
-.hub-dashboard,
 main,
 * {
   scrollbar-width: none !important;
@@ -43,7 +42,6 @@ body::-webkit-scrollbar,
 #root::-webkit-scrollbar,
 .zen-view::-webkit-scrollbar,
 .screen::-webkit-scrollbar,
-.hub-dashboard::-webkit-scrollbar,
 main::-webkit-scrollbar,
 *::-webkit-scrollbar {
   display: none !important;
@@ -674,58 +672,7 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   transition: transform 0.2s ease !important;
 }
 
-/* Dashboard view */
-.hub-dashboard {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 100%;
-  height: 100%;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  padding: 0.75rem clamp(0.45rem, 2.5vw, 1rem) clamp(1.5rem, 4vh, 2.5rem);
-  color: var(--color-text);
-  box-sizing: border-box;
-}
-
-.hub-dashboard::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.hub-dashboard::-webkit-scrollbar-thumb {
-  display: none !important;
-}
-
-/* Dashboard Header */
-.hub-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  margin-bottom: 1.15rem;
-  gap: clamp(0.25rem, 1vw, 0.5rem);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.hub-brand {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.35rem, 1.5vw, 0.65rem);
-  min-width: 0;
-  flex: 1;
-}
-
-.hub-logo-badge,
+/* Hex badge (hub brand, rail, about, progress) */
 .zen-hex-badge {
   width: clamp(2.1rem, 6vw, 2.35rem);
   height: clamp(2.1rem, 6vw, 2.35rem);
@@ -743,7 +690,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   box-sizing: border-box;
 }
 
-.hub-logo-badge img,
 .zen-hex-badge img {
   width: 100%;
   height: 100%;
@@ -751,100 +697,7 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-.hub-brand-titles {
-  min-width: 0;
-  flex: 1;
-}
-
-.hub-brand-titles h1 {
-  font-size: clamp(1.1rem, 5vw, 1.4rem);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  margin: 0;
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* Gradient title treatment (frontend refresh): teal -> glacier */
-  background: linear-gradient(120deg, var(--zen-teal-accent, #02c39a) 0%, var(--zen-glacier-400, #26c6da) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-.hub-brand-titles p {
-  /* Eyebrow treatment (frontend refresh): uppercase, wide tracking */
-  font-size: var(--zen-text-xs, 0.75rem);
-  font-weight: var(--zen-font-weight-semibold, 600);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--color-muted);
-  margin: 0.15rem 0 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hub-header-actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.25rem, 1vw, 0.5rem);
-  flex-shrink: 0;
-  position: relative;
-  z-index: 50;
-}
-
-.hub-lang-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-/* Header language container fallback */
-.hub-header .lang-container {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  transform: none !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  margin: 0 !important;
-  flex-shrink: 0 !important;
-}
-
-/* Header action buttons layout isolation */
-.hub-header-actions .hub-icon-btn,
-.hub-header-actions .theme-toggle-btn,
-.hub-header-actions .lang-btn,
-.hub-header-actions .zoom-btn,
-.hub-header-actions .about-btn {
-  position: static !important;
-  top: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  transform: none !important;
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-}
-
-.hub-header-actions .hub-icon-btn:active,
-.hub-header-actions .theme-toggle-btn:active,
-.hub-header-actions .lang-btn:active,
-.hub-header-actions .zoom-btn:active,
-.hub-header-actions .about-btn:active {
-  transform: scale(0.92) !important;
-}
-
-.hub-icon-btn,
-.zoom-btn,
-.lang-btn,
+/* Shared header button base for the vendored sub-app headers */
 .theme-toggle-btn {
   background: var(--color-glass-white);
   border: 1px solid var(--color-glass-border);
@@ -866,65 +719,8 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   box-sizing: border-box;
 }
 
-.hub-icon-btn:active,
-.zoom-btn:active,
-.lang-btn:active,
 .theme-toggle-btn:active {
   transform: scale(0.92);
-}
-
-/* Language dropdown alignment */
-.hub-lang-container .lang-dropdown,
-.hub-lang-dropdown {
-  position: absolute !important;
-  top: calc(100% + 8px) !important;
-  right: 0 !important;
-  left: auto !important;
-  transform: none !important;
-  min-width: 140px !important;
-  max-width: calc(100vw - 32px) !important;
-  box-sizing: border-box !important;
-  z-index: 1000 !important;
-  background: var(--color-dropdown-bg, #1a2332) !important;
-  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.15)) !important;
-  border-radius: 0.75rem !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  overflow: hidden !important;
-}
-
-.hub-lang-container .lang-dropdown .lang-option,
-.hub-lang-dropdown .lang-option {
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.6rem !important;
-  padding: 0.65rem 0.9rem !important;
-  color: var(--color-text, #f0f6fc) !important;
-  background: transparent !important;
-  border: none !important;
-  font-size: 0.88rem !important;
-  font-weight: 500 !important;
-  cursor: pointer !important;
-  transition: background 0.15s ease !important;
-  text-align: left !important;
-  white-space: nowrap !important;
-  box-sizing: border-box !important;
-}
-
-.hub-lang-container .lang-dropdown .lang-option:hover,
-.hub-lang-dropdown .lang-option:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-}
-
-.hub-lang-container .lang-dropdown .lang-option.active,
-.hub-lang-dropdown .lang-option.active {
-  background: rgba(52, 152, 219, 0.25) !important;
-  color: #3498db !important;
-  font-weight: 600 !important;
 }
 
 /* Glass card */
@@ -995,18 +791,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   text-overflow: ellipsis;
 }
 
-/* Today's goals — unified section heading on the type scale (refresh) */
-.routine-title {
-  font-size: var(--zen-text-lg, 1.125rem);
-  line-height: var(--zen-leading-lg, 1.4);
-  font-weight: var(--zen-font-weight-semibold, 600);
-  letter-spacing: 0.01em;
-  margin: 0 0 var(--zen-space-3, 0.75rem);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .routine-badge {
   font-size: 0.75rem;
   font-weight: 600;
@@ -1016,169 +800,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   color: #2ecc71;
   border: 1px solid rgba(46, 204, 113, 0.3);
   flex-shrink: 0;
-}
-
-.routine-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 0.85rem;
-  border-radius: 0.85rem;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 0.5rem;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  gap: 0.5rem;
-}
-
-.routine-item:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.16);
-  transform: translateY(-1px);
-}
-
-.routine-item:last-child {
-  margin-bottom: 0;
-}
-
-.routine-item:active {
-  background: rgba(255, 255, 255, 0.1);
-  transform: scale(0.99);
-}
-
-.routine-item-left {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-width: 0;
-  flex: 1;
-}
-
-.routine-icon-box {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.routine-icon-box.breathing {
-  background: rgba(76, 161, 175, 0.2);
-  color: #4ca1af;
-}
-
-.routine-icon-box.hydro {
-  background: rgba(52, 152, 219, 0.2);
-  color: #3498db;
-}
-
-.routine-item-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Quick start cards grid */
-.quick-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px;
-  margin-bottom: 1.15rem;
-}
-
-.quick-card {
-  padding: 0.85rem;
-  border-radius: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  min-height: 8.5rem;
-  box-sizing: border-box;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
-  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.08));
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.quick-card:active {
-  transform: scale(0.98);
-}
-
-.quick-card.breathing-card {
-  background: linear-gradient(145deg, rgba(76, 161, 175, 0.22) 0%, rgba(44, 99, 100, 0.12) 100%);
-  border: 1px solid rgba(76, 161, 175, 0.35);
-  border-top: 1px solid rgba(76, 161, 175, 0.6);
-}
-
-.quick-card.hydro-card {
-  background: linear-gradient(145deg, rgba(52, 152, 219, 0.22) 0%, rgba(41, 128, 185, 0.12) 100%);
-  border: 1px solid rgba(52, 152, 219, 0.35);
-  border-top: 1px solid rgba(52, 152, 219, 0.6);
-}
-
-.quick-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 0.4rem;
-}
-
-.quick-card-icon {
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 0.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.breathing-card .quick-card-icon {
-  background: rgba(76, 161, 175, 0.3);
-  color: #4ca1af;
-}
-
-.hydro-card .quick-card-icon {
-  background: rgba(52, 152, 219, 0.3);
-  color: #3498db;
-}
-
-.quick-card h4 {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.quick-card p {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 0.74rem;
-  color: var(--color-muted);
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.quick-card-action {
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--color-text);
-  margin-top: auto;
 }
 
 /* Stats metrics grid */
@@ -1241,62 +862,6 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   overflow: hidden;
   white-space: normal;
   text-overflow: ellipsis;
-}
-
-/* Recent activity list */
-.activity-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.activity-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem;
-  border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  gap: 0.5rem;
-}
-
-.activity-item-left {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-  flex: 1;
-}
-
-.activity-title {
-  font-size: 0.88rem;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.activity-date {
-  font-size: 0.72rem;
-  color: var(--color-muted);
-  margin-top: 0.1rem;
-}
-
-.activity-item-right {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.activity-detail {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-.activity-summary {
-  font-size: 0.72rem;
-  color: var(--color-muted);
 }
 
 /* Empty state */
@@ -1444,8 +1009,8 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
    transform/opacity, per the repo GPU rule.
    --------------------------------------------------------------------------- */
 
-/* Unified section heading + eyebrow utilities (same treatment the
-   dashboard .routine-title and the brand subtitle now carry) */
+/* Unified section heading + eyebrow utilities (the treatment the
+   dashboard section headings and the brand subtitle carry) */
 .zen-section-title {
   font-size: var(--zen-text-lg, 1.125rem);
   line-height: var(--zen-leading-lg, 1.4);
