@@ -33,8 +33,12 @@ import './styles/responsive.css';
 // Shell view frame: layout/visibility live here as Tailwind utilities; the
 // `zen-view`/`view-*` classes stay as scoping hooks for the house rules in
 // hub.css that still dress the view contents (`.zen-view .breathing-sphere…`).
+// The mobile bottom padding is the floating capsule's clearance (1.2.2):
+// the BottomNav overlays the views, so each view's content box ends above
+// the capsule and scrolled content is never hidden behind it. On desktop
+// the rail is in flow and no clearance is needed.
 const viewClassName = (view: string, isActive: boolean) =>
-  `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] ${
+  `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden pb-[calc(var(--bottom-nav-height)+2rem)] transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] md:pb-0 ${
     isActive
       ? 'visible pointer-events-auto z-[2] opacity-100 [transform:scale(1)_translate3d(0,0,0)]'
       : 'invisible pointer-events-none z-[1] opacity-0 [transform:scale(0.985)_translate3d(0,6px,0)]'
@@ -254,7 +258,7 @@ export function App() {
         onThemeToggle={toggleTheme}
       />
 
-      <main className="relative h-[calc(100dvh-var(--bottom-nav-height))] max-h-[calc(100dvh-var(--bottom-nav-height))] min-h-0 w-full flex-[1_1_auto] overflow-hidden md:h-dvh md:max-h-dvh md:w-[calc(100%-var(--rail-nav-width,80px))]">
+      <main className="relative h-dvh max-h-dvh min-h-0 w-full flex-[1_1_auto] overflow-hidden md:w-[calc(100%-var(--rail-nav-width,80px))]">
         <div className={viewClassName('view-hub', activeTab === 'hub')} aria-hidden={activeTab !== 'hub'}>
           <Dashboard
             onNavigate={(tab) => setActiveTab(tab)}

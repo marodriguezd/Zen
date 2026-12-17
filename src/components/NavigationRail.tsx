@@ -69,7 +69,9 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               type="button"
               className={cn(
                 'flex min-h-12 w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-[0.45rem] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.92]',
-                active ? 'text-foreground' : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
+                active
+                  ? 'bg-primary-container text-primary-container-foreground'
+                  : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground',
               )}
               onClick={() => onSelectTab(id)}
               aria-label={label}
@@ -77,12 +79,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               aria-current={active ? 'page' : undefined}
               data-tab={id}
             >
-              <span
-                className={cn(
-                  'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
-                  active && 'bg-secondary-container text-secondary-container-foreground',
-                )}
-              >
+              <span className="flex h-8 w-14 items-center justify-center rounded-full transition-colors">
                 <Icon size={22} />
               </span>
               <span

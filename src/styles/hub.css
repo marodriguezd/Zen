@@ -6,6 +6,9 @@
 :root {
   --ui-scale: 1;
   --ui-scale-clamped: var(--ui-scale, 1);
+  /* Since the 1.2.2 floating capsule the bottom bar overlays the views
+     instead of sitting in flow; this base is now the clearance the shell
+     reserves under each view (App.tsx adds a gap on top of it). */
   --bottom-nav-base-height: 58px;
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
