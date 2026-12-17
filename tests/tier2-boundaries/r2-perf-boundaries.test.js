@@ -42,9 +42,12 @@ describe('Tier 2: Boundary & Corner Cases - R2 GPU Performance & High-Refresh Bo
     // properties (transform, opacity, transform-origin) plus the one
     // documented exception, background-position for the gradient drift.
     const allowed = new Set(['transform', 'opacity', 'transform-origin', 'background-position']);
+    // animations.css was retired in pass 6 of 1.2.0; its surviving
+    // keyframes (the Wim Hof halo and ripple) live in tailwind.css now,
+    // so the audit covers that sheet in its place.
     const files = [
       'src/styles/hub.css',
-      'src/styles/animations.css',
+      'src/styles/tailwind.css',
       'Bubble-Breathing/src/style.css',
       'Hydrocicle/src/index.css',
     ];
