@@ -16,6 +16,58 @@
   --bottom-nav-height: calc(var(--bottom-nav-base-height) + env(safe-area-inset-bottom, 0px));
 }
 
+/* Legacy `--color-*` tokens. Until the native hydro switch (1.2.0 pass 4)
+   these were defined by the vendored Hydrocicle stylesheet: its chunk
+   loaded after the house CSS and won the cascade over the definitions in
+   tokens.css, in both themes. Legacy screens consume the family
+   throughout, so the house adopts the vendored definitions verbatim —
+   same expressions over the `--zen-*` tokens, same light overrides. */
+:root {
+  --color-bg-start: var(--zen-bg-base, #0f2027);
+  --color-bg-mid: #203a43;
+  --color-bg-end: #2c5364;
+  --color-glass-white: var(--zen-glass-fill-elevated, rgba(255, 255, 255, 0.08));
+  --color-glass-border: var(--zen-glass-border, rgba(255, 255, 255, 0.12));
+  --color-glass-shadow: rgba(0, 0, 0, 0.3);
+
+  --color-primary: var(--zen-primary-water, #3498db);
+  --color-accent: var(--zen-glacier-neon, #00f0ff);
+  --color-success: var(--zen-success-green, #2ecc71);
+  --color-danger: var(--zen-danger-crimson, #e74c3c);
+  --color-text: var(--zen-text-primary, #ffffff);
+  --color-muted: var(--zen-text-muted, rgba(255, 255, 255, 0.6));
+  --color-border: rgba(255, 255, 255, 0.1);
+
+  --color-dropdown-bg: rgba(30, 45, 54, 0.95);
+  --color-dropdown-shadow: rgba(0, 0, 0, 0.4);
+  --color-dropdown-option-hover: rgba(255, 255, 255, 0.1);
+  --color-dropdown-option-active: rgba(255, 255, 255, 0.2);
+  --color-dropdown-scrollbar-track: rgba(255, 255, 255, 0.1);
+  --color-dropdown-scrollbar-thumb: rgba(255, 255, 255, 0.3);
+  --color-dropdown-scrollbar-thumb-hover: rgba(255, 255, 255, 0.5);
+  --color-secondary: var(--zen-glacier-deep, #2980b9);
+}
+
+html[data-theme="light"] {
+  --color-bg-start: var(--zen-bg-base, #e0eafc);
+  --color-bg-mid: #cfdef3;
+  --color-bg-end: #f5f7fa;
+  --color-glass-white: var(--zen-glass-fill-subtle, rgba(255, 255, 255, 0.4));
+  --color-glass-border: rgba(255, 255, 255, 0.5);
+  --color-glass-shadow: rgba(0, 0, 0, 0.1);
+
+  --color-primary: var(--zen-primary-water, #2980b9);
+  --color-accent: var(--zen-fire-gold, #ff9500);
+  --color-text: var(--zen-text-primary, #2c3e50);
+  --color-muted: var(--zen-text-secondary, #5a6a7a);
+  --color-border: rgba(0, 0, 0, 0.05);
+
+  --color-dropdown-bg: rgba(255, 255, 255, 0.9);
+  --color-dropdown-shadow: rgba(0, 0, 0, 0.1);
+  --color-dropdown-option-hover: rgba(0, 0, 0, 0.05);
+  --color-dropdown-option-active: rgba(0, 0, 0, 0.1);
+}
+
 /* Root font-size scaling for rem units */
 html {
   font-size: calc(clamp(13px, 3.2vmin, 16px) * var(--ui-scale-clamped, 1)) !important;
@@ -199,6 +251,12 @@ body {
   gap: clamp(0.25rem, 1.3vh, 0.75rem) !important;
   width: 100% !important;
   box-sizing: border-box !important;
+  /* The centered 28rem column came from the vendored Hydrocicle `.screen`
+     rule until the native hydro switch (1.2.0 pass 4); adopted here so
+     Challenges and Progress keep their layout without the vendored CSS. */
+  max-width: 28rem;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .zen-view .screen::-webkit-scrollbar {
@@ -552,14 +610,40 @@ html[data-theme="light"] .zen-view .advanced-settings-details[open] {
   flex-shrink: 0 !important;
 }
 
+/* The buttons' visual styling (glass background, circular shape, centering,
+   hover) came from the vendored Hydrocicle `.control-btn` rules until the
+   native hydro switch (1.2.0 pass 4); adopted here, sizes stay the house
+   ones above the vendored 3.5/4.5rem. */
 .zen-view .control-btn {
   width: 3.2rem !important;
   height: 3.2rem !important;
+  background: var(--color-glass-white);
+  border: 1px solid var(--color-glass-border);
+  color: var(--color-text);
+  padding: 0.8rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zen-view .control-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.05);
 }
 
 .zen-view .control-btn.primary-btn {
   width: 4.2rem !important;
   height: 4.2rem !important;
+  background: var(--color-text);
+  color: var(--color-bg-start);
+}
+
+.zen-view .control-btn.primary-btn:hover {
+  background: #ffffff;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
 }
 
 /* Tool screens top bar consistency: Hide redundant language & theme toggles in tool screens */
