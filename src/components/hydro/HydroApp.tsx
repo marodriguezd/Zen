@@ -2,12 +2,17 @@ import { useEffect, useRef } from 'react';
 import { dispatchHydroSync } from './history';
 import { HydroConfigScreen } from './HydroConfigScreen';
 import { HydroResultsScreen } from './HydroResultsScreen';
-import { HydroSessionHeader } from './HydroSessionHeader';
 import { HydroShowerScreen } from './HydroShowerScreen';
 import { HydroStatsScreen } from './HydroStatsScreen';
 import { useHydroSession } from './useHydroSession';
 
-export default function HydroApp({ langDict }: { langDict: Record<string, string> }) {
+export default function HydroApp({
+  langDict,
+  onExitRequest,
+}: {
+  langDict: Record<string, string>;
+  onExitRequest: () => void;
+}) {
   const session = useHydroSession();
   const { config, phase, isPlaying } = session;
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -44,12 +49,13 @@ export default function HydroApp({ langDict }: { langDict: Record<string, string
 
   return (
     <div className="flex h-full flex-col">
-      <HydroSessionHeader session={session} langDict={langDict} />
       <div className="min-h-0 flex-1">
         {phase === 'idle' && (
           <HydroConfigScreen langDict={langDict} onStart={session.start} onShowStats={session.showStats} />
         )}
-        {(phase === 'hot' || phase === 'cold') && <HydroShowerScreen session={session} langDict={langDict} />}
+        {(phase === 'hot' || phase === 'cold') && (
+          <HydroShowerScreen session={session} langDict={langDict} onExitRequest={onExitRequest} />
+        )}
         {phase === 'finished' && <HydroResultsScreen session={session} langDict={langDict} />}
         {phase === 'stats' && <HydroStatsScreen session={session} langDict={langDict} />}
       </div>

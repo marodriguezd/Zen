@@ -283,7 +283,7 @@ export function App() {
 
         <div className={viewClassName('view-hydro', activeTab === 'hydro')} aria-hidden={activeTab !== 'hydro'}>
           <React.Suspense fallback={null}>
-            <HydroApp langDict={langDict} />
+            <HydroApp langDict={langDict} onExitRequest={() => handleSelectTab('hub')} />
           </React.Suspense>
         </div>
 
