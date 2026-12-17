@@ -30,6 +30,16 @@ import './styles/hub.css';
 import './styles/responsive.css';
 import './styles/animations.css';
 
+// Shell view frame: layout/visibility live here as Tailwind utilities; the
+// `zen-view`/`view-*` classes stay as scoping hooks for the legacy CSS that
+// still dresses the view contents (`.zen-view .screen`, `.zen-view .header`…).
+const viewClassName = (view: string, isActive: boolean) =>
+  `zen-view ${view} absolute inset-0 flex h-full w-full flex-col overflow-hidden transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform] ${
+    isActive
+      ? 'visible pointer-events-auto z-[2] opacity-100 [transform:scale(1)_translate3d(0,0,0)]'
+      : 'invisible pointer-events-none z-[1] opacity-0 [transform:scale(0.985)_translate3d(0,6px,0)]'
+  }`;
+
 export function App() {
   useState(() => {
     initAllTranslations();
@@ -235,7 +245,7 @@ export function App() {
   const { stats } = useZenStats(langDict);
 
   return (
-    <div className="zen-app">
+    <div className="relative flex h-dvh w-screen flex-col overflow-hidden [background:var(--zen-bg-ambient)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)] md:flex-row">
       <NavigationRail
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -244,11 +254,8 @@ export function App() {
         onThemeToggle={toggleTheme}
       />
 
-      <main className="zen-views-container">
-        <div
-          className={`zen-view view-hub ${activeTab === 'hub' ? 'active' : 'hidden'}`}
-          aria-hidden={activeTab !== 'hub'}
-        >
+      <main className="relative h-[calc(100dvh-var(--bottom-nav-height))] max-h-[calc(100dvh-var(--bottom-nav-height))] min-h-0 w-full flex-[1_1_auto] overflow-hidden md:h-dvh md:max-h-dvh md:w-[calc(100%-var(--rail-nav-width,80px))]">
+        <div className={viewClassName('view-hub', activeTab === 'hub')} aria-hidden={activeTab !== 'hub'}>
           <Dashboard
             onNavigate={(tab) => setActiveTab(tab)}
             langDict={langDict}
@@ -262,7 +269,7 @@ export function App() {
         </div>
 
         <div
-          className={`zen-view view-bubble ${activeTab === 'breathing' ? 'active' : 'hidden'}`}
+          className={viewClassName('view-bubble', activeTab === 'breathing')}
           aria-hidden={activeTab !== 'breathing'}
         >
           <React.Suspense fallback={null}>
@@ -270,24 +277,21 @@ export function App() {
           </React.Suspense>
         </div>
 
-        <div
-          className={`zen-view view-hydro ${activeTab === 'hydro' ? 'active' : 'hidden'}`}
-          aria-hidden={activeTab !== 'hydro'}
-        >
+        <div className={viewClassName('view-hydro', activeTab === 'hydro')} aria-hidden={activeTab !== 'hydro'}>
           <React.Suspense fallback={null}>
             <HydrocicleApp />
           </React.Suspense>
         </div>
 
         <div
-          className={`zen-view view-challenges ${activeTab === 'challenges' ? 'active' : 'hidden'}`}
+          className={viewClassName('view-challenges', activeTab === 'challenges')}
           aria-hidden={activeTab !== 'challenges'}
         >
           <ChallengesScreen langDict={langDict} />
         </div>
 
         <div
-          className={`zen-view view-progress ${activeTab === 'progress' ? 'active' : 'hidden'}`}
+          className={viewClassName('view-progress', activeTab === 'progress')}
           aria-hidden={activeTab !== 'progress'}
         >
           <ProgressScreen langDict={langDict} combinedStreak={stats.combinedStreak} currentLang={currentLang} />
