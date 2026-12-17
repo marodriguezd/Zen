@@ -1,10 +1,6 @@
-packages:
-  - 'Bubble-Breathing'
-  - 'Hydrocicle'
-
-# The app itself is the workspace root package (not listed above); without
-# this, every `pnpm add` at the root — including the ones the shadcn CLI
-# runs — is refused as a probable mistake.
+# The app itself is the workspace root package; without this, every
+# `pnpm add` at the root — including the ones the shadcn CLI runs — is
+# refused as a probable mistake.
 ignoreWorkspaceRootCheck: true
 
 allowBuilds:

@@ -18,9 +18,8 @@
  *                  falla con un mensaje claro (en CI lo instala el
  *                  toolchain de Rust del workflow).
  *
- * Los módulos vendored (Bubble-Breathing/, Hydrocicle/), android/,
- * src-tauri/, dist/ y node_modules/ quedan fuera de formato y lint por
- * la configuración de biome.jsonc, no por este script.
+ * android/, src-tauri/, dist/ y node_modules/ quedan fuera de formato
+ * y lint por la configuración de biome.jsonc, no por este script.
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

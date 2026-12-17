@@ -4,14 +4,6 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Vendored scope wrappers (App.tsx) generate no box: the scoped vendored
-   `body` rule lands on them, and only inherited properties may pass through.
-   The element selector keeps this ahead of that rule (0,1,0) at any order. */
-div.bb-scope,
-div.hydro-scope {
-  display: contents;
-}
-
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

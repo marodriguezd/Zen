@@ -10,8 +10,6 @@
       "**/*.mjs",
       "**/*.json",
       "**/*.jsonc",
-      "!Bubble-Breathing",
-      "!Hydrocicle",
       "!android",
       "!src-tauri",
       "!dist",
