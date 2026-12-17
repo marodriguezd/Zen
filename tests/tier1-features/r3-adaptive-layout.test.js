@@ -1,6 +1,6 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { readProjectFile, fileExists } from '../helpers/test-utils.js';
+import { describe, it } from 'node:test';
+import { fileExists, readProjectFile } from '../helpers/test-utils.js';
 
 describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs >=768px)', () => {
   const hubCss = readProjectFile('src/styles/hub.css') || '';
@@ -44,14 +44,20 @@ describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs 
 
   it('T1.R3.3: Dashboard layout on viewports >=768px must utilize multi-column grid without 480px artificial clamping', () => {
     // Authoritative source: ORIGINAL_REQUEST.md line 23 & Survey 2 lines 24-25
-    // Mobile applies max-width: 480px, but >=768px must expand to fluid/multi-column grid
-    const hasDesktopGrid =
-      /@media[^{]*\(\s*min-width\s*:\s*768px\s*\)[\s\S]*?(?:grid-template-columns|max-width:\s*(?:none|1[0-9]{3}px|100%|1200px))/i.test(
-        combinedCss,
-      );
-    assert.ok(
-      hasDesktopGrid,
-      'Stylesheet must define multi-column dashboard grid or relaxed max-width in >=768px media query',
+    // Mobile applies max-width: 480px, but >=768px must expand to fluid/multi-column grid.
+    // Since pass 2 of 1.2.0 the dashboard layout lives in Dashboard.tsx as
+    // Tailwind utilities (md: variants are the >=768px media query), so the
+    // grid and the relaxed cap are pinned there.
+    const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
+    assert.match(
+      dashboard,
+      /md:grid-cols-\[repeat\(auto-fit,minmax\(320px,1fr\)\)\]/,
+      'Dashboard must switch to a multi-column auto-fit grid at >=768px',
+    );
+    assert.match(
+      dashboard,
+      /max-w-\[480px\][\s\S]*?md:max-w-\[1440px\]/,
+      'Dashboard root must relax the mobile 480px cap to 1440px at >=768px',
     );
   });
 
