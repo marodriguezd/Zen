@@ -1,6 +1,8 @@
-import type React from 'react';
 import { Minus, Plus, RotateCcw, ZoomIn } from 'lucide-react';
-import { useModalAnimation } from '../hooks/useModalAnimation';
+import type React from 'react';
+import { Button } from './ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
+import { Slider } from './ui/slider';
 
 interface ZoomModalProps {
   isOpen: boolean;
@@ -13,10 +15,6 @@ interface ZoomModalProps {
 const PRESETS = [100, 125, 150, 175, 200];
 
 export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoomChange, onClose, langDict }) => {
-  const { mounted, active } = useModalAnimation(isOpen, 200);
-
-  if (!mounted) return null;
-
   const handleDecrement = () => {
     const next = Math.max(80, currentZoom - 10);
     onZoomChange(next);
@@ -28,95 +26,91 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
   };
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: fondo del modal — el cierre por teclado vive en el botón de cerrar del diálogo
-    <div
-      className={`modal-overlay ${active ? 'open active' : 'closing'}`}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="zoom-modal-title"
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: el contenido solo detiene la propagación del clic del fondo; no es un control */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: el contenido no es un control; el teclado opera los botones reales del diálogo */}
-      <div className="modal-content zoom-modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="zoom-modal-header">
-          <div className="zoom-modal-icon-badge">
+      <DialogContent showCloseButton={false} className="rounded-3xl bg-popover/80 p-6 backdrop-blur-xl">
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-container text-primary-container-foreground">
             <ZoomIn size={22} />
           </div>
           <div>
-            <h3 className="modal-title" style={{ margin: 0, fontSize: '1.2rem' }}>
-              {langDict.zoomLabel || 'Escala / Zoom'}
-            </h3>
-            <p className="modal-desc" style={{ margin: '0.25rem 0 0', fontSize: '0.8rem' }}>
+            <DialogTitle className="text-xl font-semibold">{langDict.zoomLabel || 'Escala / Zoom'}</DialogTitle>
+            <DialogDescription className="mt-1 text-[0.8rem]">
               {langDict.zoomDesc || 'Ajusta el tamaño visual de la aplicación.'}
-            </p>
+            </DialogDescription>
           </div>
         </div>
 
-        <div className="zoom-display-badge">
-          <span className="zoom-value">{currentZoom}%</span>
+        <div className="rounded-2xl border border-border bg-muted/50 px-4 py-3 text-center">
+          <span className="text-4xl font-bold tracking-tight text-primary">{currentZoom}%</span>
         </div>
 
-        <div className="zoom-stepper">
-          <button
+        <div className="flex items-center gap-3">
+          <Button
             type="button"
-            className="zoom-step-btn"
+            variant="outline"
+            className="size-11 shrink-0 rounded-xl"
             onClick={handleDecrement}
             disabled={currentZoom <= 80}
             aria-label="Disminuir zoom"
           >
             <Minus size={20} />
-          </button>
+          </Button>
 
-          <input
-            type="range"
-            min="80"
-            max="220"
-            step="5"
-            value={currentZoom}
-            onChange={(e) => onZoomChange(Number(e.target.value))}
-            className="zoom-slider"
+          <Slider
+            value={[currentZoom]}
+            onValueChange={([next]) => onZoomChange(next)}
+            min={80}
+            max={220}
+            step={5}
+            className="flex-1"
           />
 
-          <button
+          <Button
             type="button"
-            className="zoom-step-btn"
+            variant="outline"
+            className="size-11 shrink-0 rounded-xl"
             onClick={handleIncrement}
             disabled={currentZoom >= 220}
             aria-label="Aumentar zoom"
           >
             <Plus size={20} />
-          </button>
+          </Button>
         </div>
 
-        <div className="zoom-presets">
-          {PRESETS.map((preset) => (
-            <button
-              type="button"
-              key={preset}
-              className={`zoom-preset-btn ${currentZoom === preset ? 'active' : ''} ${preset === 150 ? 'recommended' : ''}`}
-              onClick={() => onZoomChange(preset)}
-            >
-              {preset}%{preset === 150 && <span className="zoom-preset-star">★</span>}
-            </button>
-          ))}
+        <div className="grid grid-cols-5 gap-1.5">
+          {PRESETS.map((preset) => {
+            const isActive = currentZoom === preset;
+            return (
+              <Button
+                type="button"
+                key={preset}
+                size="sm"
+                variant={isActive ? 'default' : 'outline'}
+                className={preset === 150 && !isActive ? 'border-tertiary/50 bg-tertiary/10' : undefined}
+                onClick={() => onZoomChange(preset)}
+              >
+                {preset}%
+                {preset === 150 && <span className={isActive ? 'text-primary-foreground' : 'text-tertiary'}>★</span>}
+              </Button>
+            );
+          })}
         </div>
 
-        <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
-          <button
-            type="button"
-            className="modal-btn secondary"
-            onClick={() => onZoomChange(100)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}
-          >
+        <div className="mt-1 flex gap-3">
+          <Button type="button" variant="outline" size="lg" className="flex-1" onClick={() => onZoomChange(100)}>
             <RotateCcw size={16} />
             <span>{langDict.zoomReset || '100%'}</span>
-          </button>
-          <button type="button" className="modal-btn primary" onClick={onClose}>
+          </Button>
+          <Button type="button" size="lg" className="flex-1" onClick={onClose}>
             {langDict.zoomClose || 'Listo'}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

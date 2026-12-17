@@ -1,7 +1,7 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import { describe, it } from 'node:test';
 import { readProjectFile } from './helpers/test-utils.js';
 
 /**
@@ -496,26 +496,34 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
     it('M2.C4.3: ExitConfirmModal component enforces backdrop dismissal and stopPropagation', () => {
       const exitModalCode = readProjectFile('src/components/ExitConfirmModal.tsx') || '';
       assert.ok(exitModalCode, 'ExitConfirmModal.tsx must exist');
+      const dialogCode = readProjectFile('src/components/ui/dialog.tsx') || '';
 
-      // Uses useModalAnimation
+      // Animated mount/unmount now comes from the Radix dialog primitive
+      // (data-state enter/exit animations), replacing useModalAnimation.
       assert.match(
         exitModalCode,
-        /useModalAnimation\(\s*isOpen,\s*200\s*\)/i,
-        'ExitConfirmModal must use useModalAnimation with 200ms duration',
+        /<Dialog\s+open=\{isOpen\}/,
+        'ExitConfirmModal must be a controlled Radix Dialog bound to isOpen',
+      );
+      assert.match(dialogCode, /data-open:animate-in/, 'Dialog must animate on open');
+      assert.match(dialogCode, /data-closed:animate-out/, 'Dialog must animate on close');
+
+      // Dismiss on backdrop click: Radix reports overlay clicks (and
+      // Escape) through onOpenChange, which the modal maps to onCancel.
+      assert.match(
+        exitModalCode,
+        /onOpenChange=\{\(open\) => \{\s*if \(!open\) onCancel\(\);\s*\}\}/,
+        'ExitConfirmModal backdrop dismissal must trigger onCancel',
       );
 
-      // Dismiss on backdrop click
-      assert.match(
+      // Content clicks never dismiss: the content renders in a portal,
+      // separate from the overlay, so no hand-rolled overlay/stopPropagation
+      // dismissal may remain in the component.
+      assert.match(exitModalCode, /<DialogContent/, 'ExitConfirmModal must render its content through DialogContent');
+      assert.doesNotMatch(
         exitModalCode,
-        /<div[^>]*className=\{`modal-overlay[^`]*`\}[^>]*onClick=\{onCancel\}/i,
-        'ExitConfirmModal backdrop must trigger onCancel',
-      );
-
-      // Stop propagation on content click
-      assert.match(
-        exitModalCode,
-        /onClick=\{\s*\(?e\)?\s*=>\s*e\.stopPropagation\(\)\s*\}/i,
-        'ExitConfirmModal content click must stopPropagation',
+        /modal-overlay|stopPropagation/,
+        'ExitConfirmModal must not hand-roll overlay dismissal',
       );
     });
 
@@ -523,11 +531,17 @@ describe('Milestone 2 Challenger: GPU Animation, View Transitions & Layout Thras
       const zoomModalCode = readProjectFile('src/components/ZoomModal.tsx') || '';
       assert.ok(zoomModalCode, 'ZoomModal.tsx must exist');
 
-      // Uses useModalAnimation
+      // Built on the Radix dialog + slider primitives (pass 0 of 1.2.0),
+      // which replaced useModalAnimation and the native range input.
       assert.match(
         zoomModalCode,
-        /useModalAnimation\(\s*isOpen,\s*200\s*\)/i,
-        'ZoomModal must use useModalAnimation with 200ms duration',
+        /<Dialog\s+open=\{isOpen\}/,
+        'ZoomModal must be a controlled Radix Dialog bound to isOpen',
+      );
+      assert.match(
+        zoomModalCode,
+        /<Slider[\s\S]*?min=\{80\}[\s\S]*?max=\{220\}/,
+        'ZoomModal slider must span the 80-220 range',
       );
 
       // Stepper bounds [80, 220]
