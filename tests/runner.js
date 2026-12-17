@@ -56,6 +56,7 @@ const TEST_TIERS = [
     files: [
       path.join(__dirname, 'store/zen-store.test.js'),
       path.join(__dirname, 'store/breathing-config.test.js'),
+      path.join(__dirname, 'store/hydro-config.test.js'),
       path.join(__dirname, 'store/breathing-history.test.js'),
     ],
   },
