@@ -53,7 +53,7 @@ const TEST_TIERS = [
   {
     tier: 'Tier 5: Store Safe Persistence',
     milestones: 'Block 1',
-    files: [path.join(__dirname, 'store/zen-store.test.js')],
+    files: [path.join(__dirname, 'store/zen-store.test.js'), path.join(__dirname, 'store/breathing-config.test.js')],
   },
   {
     tier: 'Tier 6: Session Contract & Streaks',
