@@ -28,12 +28,18 @@ import {
 } from '../services/zenStore';
 import { formatTimeSeconds } from '../hooks/useZenStats';
 import { RoundRetentionBarChart } from './RoundRetentionBarChart';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Card, CardContent } from './ui/card';
+import { Progress } from './ui/progress';
 
 interface ProgressScreenProps {
   langDict: Record<string, string>;
   combinedStreak: number;
   currentLang?: string;
 }
+
+const glassCardClass = 'bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]';
 
 export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combinedStreak, currentLang = 'es' }) => {
   // BCP-47 locale for Intl formatting (month names, weekday initials):
@@ -310,759 +316,471 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     e.target.value = '';
   };
 
+  const metrics = [
+    {
+      icon: Wind,
+      tone: 'bg-secondary-container text-secondary-container-foreground',
+      value: totalBreathing,
+      label: langDict.totalBreathingSessions || 'Sesiones respiración',
+    },
+    {
+      icon: Timer,
+      tone: 'bg-tertiary-container text-tertiary-container-foreground',
+      value: formatTimeSeconds(totalRetentionSec),
+      label: langDict.totalRetentionTime || 'Total apnea',
+    },
+    {
+      icon: Flame,
+      tone: 'bg-tertiary-container text-tertiary-container-foreground',
+      value: formatTimeSeconds(maxRetentionSec),
+      label: langDict.bestRetentionLabel || 'Récord de apnea',
+    },
+    {
+      icon: Snowflake,
+      tone: 'bg-primary-container text-primary-container-foreground',
+      value: formatTimeSeconds(totalColdSec),
+      label: langDict.totalColdTime || 'Total en frío',
+    },
+  ];
+
+  const unlockedBadges = storeData.badges.filter((b) => b.unlocked).length;
+
   return (
-    <div
-      className="screen"
-      style={{
-        justifyContent: 'flex-start',
-        overflowY: 'auto',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none',
-        paddingTop: 'calc(0.85rem + env(safe-area-inset-top, 0px))',
-        paddingBottom: '3.5rem',
-        paddingLeft: 'calc(1rem + env(safe-area-inset-left, 0px))',
-        paddingRight: 'calc(1rem + env(safe-area-inset-right, 0px))',
-      }}
-    >
-      <div className="glass-card streak-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <div className="streak-info">
-          <div className="streak-flame zen-hex-badge">
-            <img src="/assets/zen-icon.svg" alt="Zen" />
+    <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-x-hidden overflow-y-auto pr-[calc(1rem+env(safe-area-inset-right,0px))] pt-[calc(0.85rem+env(safe-area-inset-top,0px))] pb-[3.5rem] pl-[calc(1rem+env(safe-area-inset-left,0px))] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
+      <div className="flex w-full flex-col gap-[1.1rem] md:grid md:grid-cols-2 md:items-start md:gap-6">
+        <div className="flex items-center justify-between gap-3 rounded-3xl border border-tertiary/30 bg-gradient-to-br from-tertiary/20 to-destructive/10 p-5 backdrop-blur-xl md:col-span-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="zen-hex-badge animate-[flameBounce_2s_ease-in-out_infinite] [will-change:transform]">
+              <img src="/assets/zen-icon.svg" alt="Zen" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="truncate text-[1.3rem] font-bold">{langDict.tabProgress || 'Progreso y Vitalidad'}</h3>
+              <p className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
+                {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
+                {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
+              </p>
+            </div>
           </div>
-          <div className="streak-text">
-            <h3 style={{ margin: 0, fontSize: '1.3rem' }}>{langDict.tabProgress || 'Progreso y Vitalidad'}</h3>
-            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-              {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
-              {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
-            </p>
-          </div>
-        </div>
-        <div
-          className="routine-badge"
-          style={{ background: 'rgba(255, 122, 0, 0.2)', color: 'var(--zen-warm-amber, #ff7a00)' }}
-        >
-          {storeData.badges.filter((b) => b.unlocked).length}/{storeData.badges.length}{' '}
-          {langDict.badgesTitle || 'Insignias'}
-        </div>
-      </div>
-
-      <div className="glass-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <h4
-          style={{
-            margin: '0 0 0.85rem',
-            fontSize: '0.95rem',
-            color: 'var(--zen-teal-primary, #00a896)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-          }}
-        >
-          <Calendar size={18} />
-          <span>{langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}</span>
-        </h4>
-
-        {/* Month range and adherence subheader */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            margin: '0 0 0.75rem',
-            padding: '0.45rem 0.75rem',
-            background: 'rgba(255, 255, 255, 0.03)',
-            borderRadius: '0.75rem',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-          }}
-        >
-          <span
-            style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-text)', textTransform: 'capitalize' }}
-          >
-            {monthRangeLabel}
-          </span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--zen-teal-accent, #02c39a)', fontWeight: 600 }}>
-            {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
-            {monthlyAdherence.pct}%)
-          </span>
+          <Badge className="h-6 shrink-0 border border-tertiary/40 bg-tertiary-container px-2.5 text-tertiary-container-foreground hover:bg-tertiary-container">
+            {unlockedBadges}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias'}
+          </Badge>
         </div>
 
-        {/* Week day headers L, M, X, J, V, S, D */}
-        <div
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem', marginBottom: '0.35rem' }}
-        >
-          {weekDayHeaders.map((h) => (
+        <Card className={glassCardClass}>
+          <CardContent>
+            <h4 className="mb-[0.85rem] flex items-center gap-1.5 text-[0.95rem] font-semibold text-secondary">
+              <Calendar size={18} />
+              <span>{langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}</span>
+            </h4>
+
+            <div className="mb-3 flex items-center justify-between rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3 py-[0.45rem]">
+              <span className="text-[0.82rem] font-bold capitalize">{monthRangeLabel}</span>
+              <span className="text-[0.74rem] font-semibold text-secondary">
+                {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
+                {monthlyAdherence.pct}%)
+              </span>
+            </div>
+
+            <div className="mb-[0.35rem] grid grid-cols-7 gap-[0.35rem]">
+              {weekDayHeaders.map((h) => (
+                <div
+                  key={h}
+                  className="py-[0.1rem] text-center text-[0.72rem] font-bold text-muted-foreground opacity-75"
+                >
+                  {h}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-[0.35rem]">
+              {heatmapDays.map((d) => {
+                const tone = d.isFuture
+                  ? 'border-foreground/5 bg-foreground/[0.015] font-semibold text-muted-foreground/60'
+                  : d.level === 2
+                    ? 'border-secondary bg-gradient-to-br from-secondary/50 to-primary/60 font-semibold text-foreground'
+                    : d.level === 1
+                      ? d.hasBreath
+                        ? 'border-secondary/70 bg-secondary/35 font-semibold text-foreground'
+                        : 'border-primary/70 bg-primary/35 font-semibold text-foreground'
+                      : 'border-foreground/10 bg-foreground/[0.04] font-semibold text-muted-foreground';
+
+                return (
+                  <div
+                    key={d.date.toISOString()}
+                    title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
+                    className={`flex aspect-square items-center justify-center rounded-lg border text-[0.72rem] ${tone} ${
+                      d.isToday
+                        ? 'border-2 border-secondary font-extrabold text-foreground shadow-[0_0_10px] shadow-secondary/45'
+                        : ''
+                    }`}
+                  >
+                    {d.dayOfMonth}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-[0.85rem] flex justify-center gap-[1.2rem] text-[0.72rem] text-muted-foreground">
+              <span className="flex items-center gap-[0.3rem]">
+                <span className="size-2.5 rounded-[2px] bg-secondary/60" />
+                {langDict.heatmapBreathLabel || 'Respiración'}
+              </span>
+              <span className="flex items-center gap-[0.3rem]">
+                <span className="size-2.5 rounded-[2px] bg-primary/60" />
+                {langDict.heatmapColdLabel || 'Frío'}
+              </span>
+              <span className="flex items-center gap-[0.3rem]">
+                <span className="size-2.5 rounded-[2px] bg-gradient-to-br from-secondary to-primary" />
+                {langDict.heatmapLegendBothLabel || 'Ambos (100%)'}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-2 gap-3">
+          {metrics.map(({ icon: Icon, tone, value, label }) => (
             <div
-              key={h}
-              style={{
-                textAlign: 'center',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                color: 'var(--color-muted)',
-                opacity: 0.75,
-                padding: '0.1rem 0',
-              }}
+              key={label}
+              className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-foreground/10 bg-card/70 px-3 py-3 backdrop-blur-xl"
             >
-              {h}
+              <div className={`flex size-[2.3rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
+                <Icon size={18} />
+              </div>
+              <div className="min-w-0 flex-1 overflow-hidden">
+                <h5 className="truncate text-[1.15rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
+                <p className="mt-[0.2rem] line-clamp-2 text-[0.73rem] leading-[1.25] text-muted-foreground">{label}</p>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* 28-day numeric grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.35rem' }}>
-          {heatmapDays.map((d) => {
-            let bg = 'rgba(255, 255, 255, 0.04)';
-            let borderColor = 'rgba(255, 255, 255, 0.08)';
-            if (d.level === 2) {
-              bg = 'linear-gradient(135deg, rgba(0, 168, 150, 0.5), rgba(46, 204, 113, 0.6))';
-              borderColor = 'var(--zen-teal-primary, #00a896)';
-            } else if (d.level === 1) {
-              bg = d.hasBreath ? 'rgba(0, 168, 150, 0.35)' : 'rgba(2, 128, 144, 0.35)';
-              borderColor = d.hasBreath ? '#00a896' : '#028090';
-            }
-
-            return (
-              <div
-                key={d.date.toISOString()}
-                title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
-                style={{
-                  aspectRatio: '1 / 1',
-                  borderRadius: 'var(--zen-radius-squircle-sm, 8px)',
-                  background: d.isFuture ? 'rgba(255, 255, 255, 0.015)' : bg,
-                  border: d.isToday
-                    ? '2px solid var(--zen-teal-accent, #02c39a)'
-                    : `1px solid ${d.isFuture ? 'rgba(255, 255, 255, 0.04)' : borderColor}`,
-                  boxShadow: d.isToday ? '0 0 10px rgba(0, 168, 150, 0.45)' : 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.72rem',
-                  fontWeight: d.isToday ? 800 : 600,
-                  color: d.isToday
-                    ? '#fff'
-                    : d.isFuture
-                      ? 'var(--zen-text-tertiary, #55687d)'
-                      : d.level > 0
-                        ? '#fff'
-                        : 'var(--color-muted)',
-                  position: 'relative',
-                }}
-              >
-                {d.dayOfMonth}
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: '1.2rem',
-            marginTop: '0.85rem',
-            fontSize: '0.72rem',
-            color: 'var(--color-muted)',
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: 'rgba(255, 157, 0, 0.6)' }} />
-            {langDict.heatmapBreathLabel || 'Respiración'}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: 'rgba(0, 240, 255, 0.6)' }} />
-            {langDict.heatmapColdLabel || 'Frío'}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: '#2ecc71' }} />
-            {langDict.heatmapLegendBothLabel || 'Ambos (100%)'}
-          </span>
-        </div>
-      </div>
-
-      <div className="metrics-grid" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <div className="metric-box">
-          <div className="metric-icon" style={{ background: 'rgba(255, 122, 0, 0.2)', color: '#ff7a00' }}>
-            <Wind size={18} />
-          </div>
-          <div className="metric-data">
-            <h5>{totalBreathing}</h5>
-            <p>{langDict.totalBreathingSessions || 'Sesiones respiración'}</p>
-          </div>
-        </div>
-
-        <div className="metric-box">
-          <div className="metric-icon" style={{ background: 'rgba(0, 240, 255, 0.2)', color: '#00f0ff' }}>
-            <Timer size={18} />
-          </div>
-          <div className="metric-data">
-            <h5>{formatTimeSeconds(totalRetentionSec)}</h5>
-            <p>{langDict.totalRetentionTime || 'Total apnea'}</p>
-          </div>
-        </div>
-
-        <div className="metric-box">
-          <div className="metric-icon" style={{ background: 'rgba(255, 157, 0, 0.2)', color: '#ff9d00' }}>
-            <Flame size={18} />
-          </div>
-          <div className="metric-data">
-            <h5>{formatTimeSeconds(maxRetentionSec)}</h5>
-            <p>{langDict.bestRetentionLabel || 'Récord de apnea'}</p>
-          </div>
-        </div>
-
-        <div className="metric-box">
-          <div className="metric-icon" style={{ background: 'rgba(0, 210, 255, 0.2)', color: '#00d2ff' }}>
-            <Snowflake size={18} />
-          </div>
-          <div className="metric-data">
-            <h5>{formatTimeSeconds(totalColdSec)}</h5>
-            <p>{langDict.totalColdTime || 'Total en frío'}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4
-          style={{
-            margin: '0 0 0.4rem',
-            fontSize: '1rem',
-            color: 'var(--zen-primary-cyan, #00f0ff)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-          }}
-        >
-          <History size={19} />
-          <span>{langDict.recentBreathingHistory || 'Historial de Respiración'}</span>
-        </h4>
-        <p style={{ margin: '0 0 0.85rem', fontSize: '0.78rem', color: 'var(--color-muted)' }}>
-          {langDict.recentBreathingHistoryDesc || 'Desglose de apnea ronda por ronda estilo Wim Hof'}
-        </p>
-
-        {storeData.breathingHistory.length === 0 ? (
-          <div
-            className="empty-state-card"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '2rem 1rem',
-              borderRadius: 'var(--zen-radius-squircle-sm, 12px)',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px dashed rgba(255, 255, 255, 0.08)',
-              gap: '0.6rem',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                width: '2.8rem',
-                height: '2.8rem',
-                borderRadius: '50%',
-                background: 'rgba(0, 168, 150, 0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--zen-teal-primary, #00a896)',
-                opacity: 0.75,
-              }}
-            >
-              <Wind size={22} />
-            </div>
-            <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: '0.85rem', opacity: 0.8 }}>
-              {langDict.noBreathingHistoryYet || 'No hay sesiones registradas aún.'}
+        <Card className={glassCardClass}>
+          <CardContent>
+            <h4 className="mb-1 flex items-center gap-1.5 text-[1rem] font-semibold text-secondary">
+              <History size={19} />
+              <span>{langDict.recentBreathingHistory || 'Historial de Respiración'}</span>
+            </h4>
+            <p className="mb-[0.85rem] text-[0.78rem] text-muted-foreground">
+              {langDict.recentBreathingHistoryDesc || 'Desglose de apnea ronda por ronda estilo Wim Hof'}
             </p>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {recentBreathingSessions.map((session, sIdx) => {
-              const isExpanded = expandedSessionIds[session.id] ?? sIdx === 0;
-              const sessionDate = new Date(session.date);
-              const dateStr = sessionDate.toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              });
-              const roundCount = session.rounds || (session.retentionTimes ? session.retentionTimes.length : 1);
-              const maxHold =
-                session.retentionTimes && session.retentionTimes.length > 0
-                  ? session.retentionTimes.reduce((m, t) => Math.max(m, t), 0)
-                  : session.totalRetentionTime || 0;
 
-              return (
-                <div
-                  key={session.id || sIdx}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid var(--color-glass-border)',
-                    borderRadius: 'var(--zen-radius-squircle-sm, 10px)',
-                    padding: '0.7rem 0.85rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleSessionExpand(session.id || String(sIdx))}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleSessionExpand(session.id || String(sIdx));
-                      }
-                    }}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-text)' }}>
-                        {dateStr}
-                      </span>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
-                        {roundCount}{' '}
-                        {roundCount === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas'} •{' '}
-                        {langDict.maxLabel || 'Max'}:{' '}
-                        <strong style={{ color: 'var(--zen-warm-amber, #ff7a00)' }}>
-                          {formatTimeSeconds(maxHold)}
-                        </strong>
-                      </span>
-                    </div>
+            {storeData.breathingHistory.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-foreground/10 bg-foreground/[0.02] px-4 py-8 text-center">
+                <div className="flex size-[2.8rem] items-center justify-center rounded-full bg-secondary-container/60 text-secondary opacity-80">
+                  <Wind size={22} />
+                </div>
+                <p className="text-[0.85rem] text-muted-foreground opacity-80">
+                  {langDict.noBreathingHistoryYet || 'No hay sesiones registradas aún.'}
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-[0.65rem]">
+                {recentBreathingSessions.map((session, sIdx) => {
+                  const isExpanded = expandedSessionIds[session.id] ?? sIdx === 0;
+                  const sessionDate = new Date(session.date);
+                  const dateStr = sessionDate.toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+                  const roundCount = session.rounds || (session.retentionTimes ? session.retentionTimes.length : 1);
+                  const maxHold =
+                    session.retentionTimes && session.retentionTimes.length > 0
+                      ? session.retentionTimes.reduce((m, t) => Math.max(m, t), 0)
+                      : session.totalRetentionTime || 0;
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--zen-primary-cyan, #00f0ff)' }}>
-                        {formatTimeSeconds(session.totalRetentionTime || 0)}
-                      </span>
-                      {isExpanded ? (
-                        <ChevronUp size={16} color="var(--color-muted)" />
-                      ) : (
-                        <ChevronDown size={16} color="var(--color-muted)" />
+                  return (
+                    <div
+                      key={session.id || sIdx}
+                      className="flex flex-col rounded-[10px] border border-foreground/10 bg-foreground/[0.03] px-[0.85rem] py-[0.7rem]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSessionExpand(session.id || String(sIdx))}
+                        className="flex w-full cursor-pointer items-center justify-between text-left"
+                      >
+                        <span className="flex flex-col gap-[0.15rem]">
+                          <span className="text-[0.82rem] font-semibold">{dateStr}</span>
+                          <span className="text-[0.72rem] text-muted-foreground">
+                            {roundCount}{' '}
+                            {roundCount === 1 ? langDict.roundUnit || 'ronda' : langDict.roundsUnit || 'rondas'} •{' '}
+                            {langDict.maxLabel || 'Max'}:{' '}
+                            <strong className="text-tertiary">{formatTimeSeconds(maxHold)}</strong>
+                          </span>
+                        </span>
+
+                        <span className="flex items-center gap-2">
+                          <span className="text-[0.75rem] font-bold text-primary">
+                            {formatTimeSeconds(session.totalRetentionTime || 0)}
+                          </span>
+                          {isExpanded ? (
+                            <ChevronUp size={16} className="text-muted-foreground" />
+                          ) : (
+                            <ChevronDown size={16} className="text-muted-foreground" />
+                          )}
+                        </span>
+                      </button>
+
+                      {session.sensations && session.sensations.length > 0 && (
+                        <div className="mt-[0.4rem] flex flex-wrap gap-[0.3rem]">
+                          {session.sensations.map((s) => (
+                            <span
+                              key={s}
+                              className="rounded-lg border border-secondary/25 bg-secondary/10 px-1.5 py-px text-[0.68rem] font-semibold text-secondary"
+                            >
+                              {langDict[`sensation_${s}`] || s}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {isExpanded && session.retentionTimes && session.retentionTimes.length > 0 && (
+                        <div className="mt-2 border-t border-foreground/10 pt-1">
+                          <RoundRetentionBarChart
+                            retentionTimes={session.retentionTimes}
+                            bestRetentionSec={maxRetentionSec}
+                            compact={false}
+                            langDict={langDict}
+                          />
+                        </div>
                       )}
                     </div>
-                  </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-                  {session.sensations && session.sensations.length > 0 && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
-                      {session.sensations.map((s) => (
-                        <span
-                          key={s}
-                          style={{
-                            fontSize: '0.68rem',
-                            padding: '2px 7px',
-                            borderRadius: '9999px',
-                            background: 'rgba(0, 240, 255, 0.12)',
-                            border: '1px solid rgba(0, 240, 255, 0.28)',
-                            color: 'var(--zen-primary-cyan, #00f0ff)',
-                            fontWeight: 600,
-                          }}
-                        >
-                          {langDict[`sensation_${s}`] || s}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+        <Card className={glassCardClass}>
+          <CardContent>
+            <h4 className="mb-4 flex items-center gap-1.5 text-[1rem] font-semibold text-tertiary">
+              <Award size={20} />
+              <span>{langDict.badgesTitle || 'Insignias Hexagonales de Logro'}</span>
+            </h4>
 
-                  {isExpanded && session.retentionTimes && session.retentionTimes.length > 0 && (
+            <div className="grid grid-cols-2 gap-[0.85rem]">
+              {storeData.badges.map((b) => {
+                const title = (langDict[b.titleKey] as string) || b.titleKey;
+                const desc = (langDict[b.descKey] as string) || b.descKey;
+                const prog = getBadgeProgress(b.id);
+
+                return (
+                  <div
+                    key={b.id}
+                    className={`flex min-h-[12rem] flex-col items-center justify-between gap-[0.35rem] rounded-[18px] border p-[0.85rem] text-center ${
+                      b.unlocked
+                        ? 'border-tertiary/60 bg-gradient-to-br from-tertiary/15 to-tertiary/[0.03] shadow-[0_4px_16px] shadow-tertiary/25'
+                        : 'border-foreground/10 bg-gradient-to-br from-foreground/[0.04] to-foreground/[0.01] opacity-85'
+                    }`}
+                  >
                     <div
-                      style={{
-                        marginTop: '0.5rem',
-                        borderTop: '1px solid rgba(255,255,255,0.06)',
-                        paddingTop: '0.4rem',
-                      }}
+                      className={`relative flex size-[52px] items-center justify-center text-[1.6rem] ${
+                        b.unlocked
+                          ? '[filter:drop-shadow(0_0_8px_color-mix(in_srgb,var(--tertiary)_60%,transparent))]'
+                          : 'grayscale-[0.85]'
+                      }`}
                     >
-                      <RoundRetentionBarChart
-                        retentionTimes={session.retentionTimes}
-                        bestRetentionSec={maxRetentionSec}
-                        compact={false}
-                        langDict={langDict}
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 200 200"
+                        className="pointer-events-none absolute inset-0 size-full"
+                      >
+                        <defs>
+                          <linearGradient id={`metallicBevel-${b.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="rgba(255, 255, 255, 0.8)" />
+                            <stop offset="30%" stopColor="rgba(190, 205, 215, 0.45)" />
+                            <stop offset="70%" stopColor="rgba(80, 95, 110, 0.6)" />
+                            <stop offset="100%" stopColor="rgba(255, 255, 255, 0.4)" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M 87.88 21.00 Q 100.00 14.00 112.12 21.00 L 162.35 50.00 Q 174.48 57.00 174.48 71.00 L 174.48 129.00 Q 174.48 143.00 162.35 150.00 L 112.12 179.00 Q 100.00 186.00 87.88 179.00 L 37.65 150.00 Q 25.52 143.00 25.52 129.00 L 25.52 71.00 Q 25.52 57.00 37.65 50.00 Z"
+                          fill={
+                            b.unlocked
+                              ? 'color-mix(in srgb, var(--tertiary) 25%, transparent)'
+                              : 'rgba(255, 255, 255, 0.05)'
+                          }
+                          stroke={b.unlocked ? 'var(--tertiary)' : `url(#metallicBevel-${b.id})`}
+                          strokeWidth="6"
+                        />
+                      </svg>
+                      <span>{b.icon}</span>
+                      {!b.unlocked && (
+                        <div className="absolute -right-0.5 -bottom-0.5 flex size-[18px] items-center justify-center rounded-full border border-foreground/30 bg-surface-container-highest text-foreground/85 shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+                          <Lock size={10} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <div
+                        className={`text-[0.84rem] font-bold ${b.unlocked ? 'text-foreground' : 'text-muted-foreground'}`}
+                      >
+                        {title}
+                      </div>
+                      <div className="mt-[0.2rem] text-[0.69rem] leading-[1.3] text-muted-foreground">{desc}</div>
+                    </div>
+
+                    <div className="mt-auto w-full pt-[0.45rem]">
+                      <div className="mb-[0.25rem] flex justify-between text-[0.66rem] font-semibold">
+                        <span className={b.unlocked ? 'text-primary' : 'text-muted-foreground'}>
+                          {b.unlocked
+                            ? langDict.badgeUnlockedLabel || 'Desbloqueado'
+                            : langDict.badgeProgressLabel || 'Progreso'}
+                        </span>
+                        <span className="text-muted-foreground tabular-nums">{prog.label}</span>
+                      </div>
+                      <Progress
+                        value={b.unlocked ? 100 : prog.pct}
+                        className={`h-1 bg-foreground/10 [&_[data-slot=progress-indicator]]:transition-all ${
+                          b.unlocked
+                            ? '[&_[data-slot=progress-indicator]]:bg-tertiary'
+                            : '[&_[data-slot=progress-indicator]]:bg-secondary'
+                        }`}
                       />
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="glass-card" style={{ width: '100%', marginBottom: '1.2rem' }}>
-        <h4
-          style={{
-            margin: '0 0 1rem',
-            fontSize: '1rem',
-            color: 'var(--zen-warm-amber, #ff7a00)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-          }}
-        >
-          <Award size={20} />
-          <span>{langDict.badgesTitle || 'Insignias Hexagonales de Logro'}</span>
-        </h4>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.85rem' }}>
-          {storeData.badges.map((b) => {
-            const title = (langDict[b.titleKey] as string) || b.titleKey;
-            const desc = (langDict[b.descKey] as string) || b.descKey;
-            const prog = getBadgeProgress(b.id);
-
-            return (
-              <div
-                key={b.id}
-                style={{
-                  background: b.unlocked
-                    ? 'linear-gradient(145deg, rgba(255, 122, 0, 0.16) 0%, rgba(255, 122, 0, 0.04) 100%)'
-                    : 'linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%)',
-                  border: b.unlocked
-                    ? '1.5px solid var(--zen-warm-amber, #ff7a00)'
-                    : '1px solid var(--color-glass-border)',
-                  borderTop: b.unlocked ? '1.5px solid rgba(255, 180, 0, 0.8)' : '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRadius: 'var(--zen-radius-squircle-md, 18px)',
-                  padding: '0.85rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  gap: '0.35rem',
-                  boxShadow: b.unlocked ? '0 4px 16px rgba(255, 122, 0, 0.25)' : 'none',
-                  opacity: b.unlocked ? 1 : 0.85,
-                  minHeight: '12rem',
-                  justifyContent: 'space-between',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div
-                  style={{
-                    width: 52,
-                    height: 52,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.6rem',
-                    position: 'relative',
-                    filter: b.unlocked ? 'drop-shadow(0 0 8px rgba(255, 122, 0, 0.6))' : 'grayscale(0.85)',
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 200 200"
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <defs>
-                      <linearGradient id={`metallicBevel-${b.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="rgba(255, 255, 255, 0.8)" />
-                        <stop offset="30%" stopColor="rgba(190, 205, 215, 0.45)" />
-                        <stop offset="70%" stopColor="rgba(80, 95, 110, 0.6)" />
-                        <stop offset="100%" stopColor="rgba(255, 255, 255, 0.4)" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M 87.88 21.00 Q 100.00 14.00 112.12 21.00 L 162.35 50.00 Q 174.48 57.00 174.48 71.00 L 174.48 129.00 Q 174.48 143.00 162.35 150.00 L 112.12 179.00 Q 100.00 186.00 87.88 179.00 L 37.65 150.00 Q 25.52 143.00 25.52 129.00 L 25.52 71.00 Q 25.52 57.00 37.65 50.00 Z"
-                      fill={b.unlocked ? 'rgba(255, 122, 0, 0.25)' : 'rgba(255, 255, 255, 0.05)'}
-                      stroke={b.unlocked ? 'var(--zen-warm-amber, #ff7a00)' : `url(#metallicBevel-${b.id})`}
-                      strokeWidth="6"
-                    />
-                  </svg>
-                  <span>{b.icon}</span>
-                  {!b.unlocked && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: -2,
-                        right: -2,
-                        background: 'rgba(15, 32, 39, 0.9)',
-                        border: '1px solid rgba(255, 255, 255, 0.3)',
-                        borderRadius: '50%',
-                        width: '18px',
-                        height: '18px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'rgba(255, 255, 255, 0.85)',
-                        boxShadow: '0 2px 5px rgba(0,0,0,0.5)',
-                      }}
-                    >
-                      <Lock size={10} />
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <div
-                    style={{
-                      fontSize: '0.84rem',
-                      fontWeight: 700,
-                      color: b.unlocked ? 'var(--color-text)' : 'var(--color-muted)',
-                    }}
-                  >
-                    {title}
                   </div>
-                  <div
-                    style={{ fontSize: '0.69rem', color: 'var(--color-muted)', lineHeight: 1.3, marginTop: '0.2rem' }}
-                  >
-                    {desc}
-                  </div>
-                </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
-                <div style={{ width: '100%', marginTop: 'auto', paddingTop: '0.45rem' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      fontSize: '0.66rem',
-                      color: b.unlocked ? '#2ecc71' : 'var(--color-muted)',
-                      marginBottom: '0.25rem',
-                    }}
-                  >
-                    <span style={{ fontWeight: 600 }}>
-                      {b.unlocked
-                        ? langDict.badgeUnlockedLabel || 'Desbloqueado'
-                        : langDict.badgeProgressLabel || 'Progreso'}
-                    </span>
-                    <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{prog.label}</span>
-                  </div>
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '4px',
-                      background: 'var(--zen-divider, rgba(255, 255, 255, 0.08))',
-                      borderRadius: '2px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: b.unlocked ? '100%' : `${prog.pct}%`,
-                        height: '100%',
-                        background: b.unlocked
-                          ? 'linear-gradient(90deg, #ff7a00, #ff9d00)'
-                          : 'linear-gradient(90deg, #00a896, #02c39a)',
-                        borderRadius: '2px',
-                        transition: 'width 0.3s ease',
-                      }}
-                    />
-                  </div>
-                </div>
+        <Card className={`${glassCardClass} md:col-span-2`}>
+          <CardContent>
+            <h4 className="mb-2 flex items-center gap-1.5 text-[0.95rem] font-semibold">
+              <ShieldCheck size={18} className="text-primary" />
+              <span>{langDict.backupTitle || 'Privacidad y Copias de Seguridad'}</span>
+            </h4>
+            <p className="mb-[0.8rem] text-[0.8rem] text-muted-foreground">
+              {langDict.backupPrivacyDesc ||
+                'Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu historial cuando quieras.'}
+            </p>
+
+            {importStatus && (
+              <div className="mb-[0.8rem] rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5 text-center text-[0.8rem]">
+                {importStatus}
               </div>
-            );
-          })}
-        </div>
-      </div>
+            )}
 
-      <div className="glass-card" style={{ width: '100%', marginBottom: '1rem' }}>
-        <h4
-          style={{
-            margin: '0 0 0.5rem',
-            fontSize: '0.95rem',
-            color: 'var(--zen-text-primary, #f0f6fc)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-          }}
-        >
-          <ShieldCheck size={18} color="#2ecc71" />
-          <span>{langDict.backupTitle || 'Privacidad y Copias de Seguridad'}</span>
-        </h4>
-        <p style={{ fontSize: '0.8rem', color: 'var(--color-muted)', margin: '0 0 0.8rem' }}>
-          {langDict.backupPrivacyDesc ||
-            'Tus datos se guardan 100% de forma local y privada en tu dispositivo. Puedes exportar, copiar o restaurar tu historial cuando quieras.'}
-        </p>
-
-        {importStatus && (
-          <div
-            style={{
-              padding: '0.6rem',
-              marginBottom: '0.8rem',
-              borderRadius: '8px',
-              background: 'rgba(46, 204, 113, 0.2)',
-              border: '1px solid #2ecc71',
-              fontSize: '0.8rem',
-              color: 'var(--color-text)',
-              textAlign: 'center',
-            }}
-          >
-            {importStatus}
-          </div>
-        )}
-
-        <div
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem', fontSize: '0.78rem' }}
-        >
-          <span style={{ color: 'var(--color-muted)' }}>{langDict.importModeLabel || 'Modo de importación:'}</span>
-          <button
-            type="button"
-            onClick={() => setImportMode('merge')}
-            style={{
-              background: importMode === 'merge' ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border:
-                importMode === 'merge'
-                  ? '1px solid var(--zen-primary-cyan, #00f0ff)'
-                  : '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.1))',
-              color: importMode === 'merge' ? 'var(--zen-primary-cyan, #00f0ff)' : 'var(--color-muted)',
-              borderRadius: '9999px',
-              padding: '0.2rem 0.6rem',
-              fontSize: '0.75rem',
-              cursor: 'pointer',
-            }}
-          >
-            {langDict.mergeOptionLabel || 'Combinar datos'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setImportMode('overwrite')}
-            style={{
-              background: importMode === 'overwrite' ? 'rgba(255, 122, 0, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border:
-                importMode === 'overwrite'
-                  ? '1px solid var(--zen-warm-amber, #ff7a00)'
-                  : '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.1))',
-              color: importMode === 'overwrite' ? 'var(--zen-warm-amber, #ff7a00)' : 'var(--color-muted)',
-              borderRadius: '9999px',
-              padding: '0.2rem 0.6rem',
-              fontSize: '0.75rem',
-              cursor: 'pointer',
-            }}
-          >
-            {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
-          </button>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.6rem' }}>
-          <button
-            type="button"
-            className="modal-btn secondary"
-            onClick={triggerBackupDownload}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              padding: '0.65rem 0.5rem',
-              fontSize: '0.8rem',
-            }}
-          >
-            <Download size={15} />
-            <span>{langDict.exportBackupBtn || 'Descargar (JSON)'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="modal-btn secondary"
-            onClick={handleCopyJson}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              padding: '0.65rem 0.5rem',
-              fontSize: '0.8rem',
-            }}
-          >
-            {copied ? <Check size={15} color="#2ecc71" /> : <Copy size={15} />}
-            <span>{copied ? langDict.copiedLabel || 'Copiado' : langDict.copyBackupBtn || 'Copiar JSON'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="modal-btn secondary"
-            onClick={() => fileInputRef.current?.click()}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              padding: '0.65rem 0.5rem',
-              fontSize: '0.8rem',
-            }}
-          >
-            <Upload size={15} />
-            <span>{langDict.importBackupBtn || 'Restaurar'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="modal-btn secondary"
-            onClick={() => setShowPasteModal((prev) => !prev)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              padding: '0.65rem 0.5rem',
-              fontSize: '0.8rem',
-            }}
-          >
-            <FileCheck size={15} />
-            <span>{langDict.pasteBackupBtn || 'Pegar JSON'}</span>
-          </button>
-
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept=".json,application/json"
-            style={{ display: 'none' }}
-          />
-        </div>
-
-        {showPasteModal && (
-          <div style={{ marginTop: '0.9rem', paddingTop: '0.9rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-            <textarea
-              value={pastedJson}
-              onChange={(e) => setPastedJson(e.target.value)}
-              placeholder={langDict.pasteBackupPlaceholder || 'Pega aquí el contenido JSON de tu copia de seguridad...'}
-              rows={4}
-              style={{
-                width: '100%',
-                background: 'var(--zen-bg-surface-2, rgba(0, 0, 0, 0.35))',
-                border: '1px solid var(--color-glass-border, rgba(255, 255, 255, 0.15))',
-                borderRadius: '8px',
-                color: 'var(--color-text)',
-                fontSize: '0.78rem',
-                fontFamily: 'monospace',
-                padding: '0.5rem',
-                boxSizing: 'border-box',
-                resize: 'vertical',
-              }}
-            />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
+            <div className="mb-[0.9rem] flex items-center gap-2.5 text-[0.78rem]">
+              <span className="text-muted-foreground">{langDict.importModeLabel || 'Modo de importación:'}</span>
               <button
                 type="button"
-                className="modal-btn secondary"
-                onClick={() => {
-                  setShowPasteModal(false);
-                  setPastedJson('');
-                }}
-                style={{ padding: '0.4rem 0.8rem', fontSize: '0.78rem' }}
+                onClick={() => setImportMode('merge')}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
+                  importMode === 'merge'
+                    ? 'border-primary/50 bg-primary-container text-primary-container-foreground'
+                    : 'border-border bg-foreground/5 text-muted-foreground'
+                }`}
               >
-                {langDict.cancelActionLabel || 'Cancelar'}
+                {langDict.mergeOptionLabel || 'Combinar datos'}
               </button>
               <button
                 type="button"
-                className="modal-btn primary"
-                onClick={handleDirectPasteImport}
-                disabled={!pastedJson.trim()}
-                style={{ padding: '0.4rem 0.9rem', fontSize: '0.78rem' }}
+                onClick={() => setImportMode('overwrite')}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
+                  importMode === 'overwrite'
+                    ? 'border-tertiary/50 bg-tertiary-container text-tertiary-container-foreground'
+                    : 'border-border bg-foreground/5 text-muted-foreground'
+                }`}
               >
-                {langDict.importActionBtn || 'Importar'} (
-                {importMode === 'merge'
-                  ? langDict.mergeShortLabel || 'Combinar'
-                  : langDict.overwriteShortLabel || 'Sobrescribir'}
-                )
+                {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
               </button>
             </div>
-          </div>
-        )}
+
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={triggerBackupDownload}
+                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
+              >
+                <Download size={15} />
+                <span>{langDict.exportBackupBtn || 'Descargar (JSON)'}</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopyJson}
+                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
+              >
+                {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
+                <span>{copied ? langDict.copiedLabel || 'Copiado' : langDict.copyBackupBtn || 'Copiar JSON'}</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
+              >
+                <Upload size={15} />
+                <span>{langDict.importBackupBtn || 'Restaurar'}</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowPasteModal((prev) => !prev)}
+                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
+              >
+                <FileCheck size={15} />
+                <span>{langDict.pasteBackupBtn || 'Pegar JSON'}</span>
+              </Button>
+
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept=".json,application/json"
+                hidden
+              />
+            </div>
+
+            {showPasteModal && (
+              <div className="mt-[0.9rem] border-t border-foreground/10 pt-[0.9rem]">
+                <textarea
+                  value={pastedJson}
+                  onChange={(e) => setPastedJson(e.target.value)}
+                  placeholder={
+                    langDict.pasteBackupPlaceholder || 'Pega aquí el contenido JSON de tu copia de seguridad...'
+                  }
+                  rows={4}
+                  className="w-full resize-y rounded-lg border border-border bg-background/60 px-2 py-2 font-mono text-[0.78rem] text-foreground placeholder:text-muted-foreground"
+                />
+                <div className="mt-2 flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowPasteModal(false);
+                      setPastedJson('');
+                    }}
+                    className="h-auto px-3 py-1.5 text-[0.78rem]"
+                  >
+                    {langDict.cancelActionLabel || 'Cancelar'}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleDirectPasteImport}
+                    disabled={!pastedJson.trim()}
+                    className="h-auto px-3.5 py-1.5 text-[0.78rem]"
+                  >
+                    {langDict.importActionBtn || 'Importar'} (
+                    {importMode === 'merge'
+                      ? langDict.mergeShortLabel || 'Combinar'
+                      : langDict.overwriteShortLabel || 'Sobrescribir'}
+                    )
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
