@@ -11,7 +11,7 @@
   [![Tauri](https://img.shields.io/badge/Tauri-Desktop-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
   [![Licencia: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-  [Resumen](#resumen) • [Descargas](#descargas-multiplataforma-v120) • [Características](#características-principales) • [Arquitectura](#arquitectura-y-pila-tecnológica) • [Aviso legal](#aviso-legal-y-descargo-de-marcas) • [Licencia](#licencia)
+  [Resumen](#resumen) • [Descargas](#descargas-multiplataforma-v121) • [Características](#características-principales) • [Arquitectura](#arquitectura-y-pila-tecnológica) • [Aviso legal](#aviso-legal-y-descargo-de-marcas) • [Licencia](#licencia)
 
   [English](README.md) · **Español** · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
@@ -22,7 +22,7 @@
 
 ## Resumen
 
-**Zen v1.2.0** es una aplicación independiente de vitalidad y bienestar, 100 % libre y de código abierto, disponible de forma nativa en **Android**, **Windows**, **macOS** y **Linux**. Inspirada en el Método Wim Hof, la geometría sagrada y la afinación acústica armónica a 432 Hz, Zen ofrece un espacio privado offline-first y sin telemetría que combina:
+**Zen v1.2.1** es una aplicación independiente de vitalidad y bienestar, 100 % libre y de código abierto, disponible de forma nativa en **Android**, **Windows**, **macOS** y **Linux**. Inspirada en el Método Wim Hof, la geometría sagrada y la afinación acústica armónica a 432 Hz, Zen ofrece un espacio privado offline-first y sin telemetría que combina:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Respiración profunda rítmica con hexágonos de ondas concéntricas de varias capas, cronómetro abierto de apnea en retención, registro de marcas personales y respiraciones de recuperación.
 2. 🧊 **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Terapia de contraste (intervalos de calor y frío), registro de duchas frías y registro de la temperatura del agua (°C / °F).
@@ -32,16 +32,16 @@
 
 ---
 
-## Descargas multiplataforma (v1.2.0)
+## Descargas multiplataforma (v1.2.1)
 
 Los binarios nativos precompilados para las principales plataformas se compilan y publican automáticamente mediante GitHub Actions:
 
 | Plataforma | Formato del paquete | Enlace de descarga directa |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.0.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.apk)** |
-| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.0.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.dmg)** |
-| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.0.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.msi)** |
-| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.0.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.AppImage)** |
+| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.1.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.apk)** |
+| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.1.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.dmg)** |
+| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.1.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.msi)** |
+| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.1.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.AppImage)** |
 
 > **Verificación**: Se proporcionan sumas de comprobación para cada artefacto. Verifica las descargas de Android con `sha256sum -c SHA256SUMS-android.txt` y los binarios de escritorio con `sha256sum -c SHA256SUMS-desktop.txt`.
 
@@ -153,7 +153,7 @@ pnpm run android:build # assemble release APK via Gradle
 
 ### Flujo de publicación (etiquetas `v*`)
 
-1. La etiqueta debe coincidir con la versión: `node scripts/release-meta.mjs --tag=v1.2.0` hace fallar la CI en caso contrario (`package.json` es la única fuente de verdad).
+1. La etiqueta debe coincidir con la versión: `node scripts/release-meta.mjs --tag=v1.2.1` hace fallar la CI en caso contrario (`package.json` es la única fuente de verdad).
 2. Cada job ejecuta la puerta completa: `build` → tests funcionales (90) → tests de plataforma (28) → tests de release (51) → `validate`.
 3. `android.yml` (ubuntu): sincroniza Capacitor, ensambla el APK y escribe `Zen.apk` + `Zen-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`. Solo las ejecuciones con etiquetas `v*` publican en GitHub Releases (las etiquetas `v*` requieren el secreto `ANDROID_KEYSTORE_BASE64`); las builds de rama suben el APK como artefacto del workflow de CI para pruebas y nunca tocan una Release.
 4. `desktop.yml`: tres jobs nativos empaquetan DMG / MSI / AppImage, cada uno con su propio artefacto de workflow `SHA256SUMS.txt` + `manifest.json`. En las etiquetas, `release-desktop` se ejecuta cuando los jobs de Windows y Linux tienen éxito: `build-mac` lleva `continue-on-error`, así que un job de macOS que falla o que nunca consigue un runner no bloquea la publicación. El job ensambla una carga útil con lista permitida (`*.msi`, `*.AppImage`, `manifest-*.json`, `SHA256SUMS-desktop.txt`); el `*.dmg` y `manifest-mac.json` se unen solo cuando el artefacto de macOS contiene ambos ficheros, y las notas de la release se generan con `--without=mac` cuando no es así. Ambos workflows comparten una misma estrategia segura ante carreras (reutilizar o crear, con subida con sobrescritura como respaldo, sin borrar nunca), y los nombres de sumas de comprobación y manifiestos con ámbito de plataforma evitan que las publicaciones concurrentes se sobrescriban entre sí.

@@ -1,3 +1,11 @@
+## Zen v1.2.1
+
+### Fixed
+
+- On Android, the first launch after updating the app could still show the previous version. A service worker that only makes sense for the web app was also registering inside the Android shell, because the shell serves the interface over https://localhost, and it kept serving its cached copy of the old interface until the app was closed completely and reopened. Zen 1.2.1 registers the service worker only in the web runtime and removes any worker or cache an earlier build left inside the native shells, so from now on an update is what you see the first time you open the app after installing it. Nothing else changes: your sessions, history, settings and backups are exactly as they were, and no user data was affected by the bug or by this fix.
+
+The packages for this version (Android APK, macOS DMG, Windows MSI and Linux AppImage) are attached to this release.
+
 ## Zen v1.2.0
 
 ### Changed

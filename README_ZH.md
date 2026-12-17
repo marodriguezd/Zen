@@ -11,7 +11,7 @@
   [![Tauri](https://img.shields.io/badge/Tauri-Desktop-24C8D8?logo=tauri&logoColor=white)](https://tauri.app/)
   [![许可证: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-  [概述](#概述) • [下载](#多平台下载-v120) • [功能](#主要功能) • [架构](#架构与技术栈) • [法律声明](#法律声明与商标免责) • [许可证](#许可证)
+  [概述](#概述) • [下载](#多平台下载-v121) • [功能](#主要功能) • [架构](#架构与技术栈) • [法律声明](#法律声明与商标免责) • [许可证](#许可证)
 
   [English](README.md) · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · **中文**
 
@@ -22,7 +22,7 @@
 
 ## 概述
 
-**Zen v1.2.0** 是一款独立的、100% 自由开源的活力与健康应用，原生支持 **Android**、**Windows**、**macOS** 和 **Linux**。受 Wim Hof 方法、神圣几何与 432 Hz 和谐声学调音的启发，Zen 提供一个离线优先、零遥测的私密空间，集成了：
+**Zen v1.2.1** 是一款独立的、100% 自由开源的活力与健康应用，原生支持 **Android**、**Windows**、**macOS** 和 **Linux**。受 Wim Hof 方法、神圣几何与 432 Hz 和谐声学调音的启发，Zen 提供一个离线优先、零遥测的私密空间，集成了：
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**：带有数层同心涟漪六边形的节奏性深呼吸、屏息开放式秒表、个人最佳成绩追踪与恢复呼吸。
 2. 🧊 **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**：冷热对比疗法（冷热交替间隔）、冷水淋浴追踪与水温记录（°C / °F）。
@@ -32,16 +32,16 @@
 
 ---
 
-## 多平台下载 (v1.2.0)
+## 多平台下载 (v1.2.1)
 
 所有主要平台的预编译原生二进制文件均由 GitHub Actions 自动构建并发布：
 
 | 平台 | 软件包格式 | 直接下载链接 |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.0.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.apk)** |
-| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.0.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.dmg)** |
-| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.0.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.msi)** |
-| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.0.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.0/Zen-1.2.0.AppImage)** |
+| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.1.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.apk)** |
+| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.1.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.dmg)** |
+| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.1.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.msi)** |
+| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.1.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.1/Zen-1.2.1.AppImage)** |
 
 > **校验**：每个产物都提供校验和。使用 `sha256sum -c SHA256SUMS-android.txt` 校验 Android 下载，使用 `sha256sum -c SHA256SUMS-desktop.txt` 校验桌面二进制文件。
 
@@ -153,7 +153,7 @@ pnpm run android:build # assemble release APK via Gradle
 
 ### 发布流程（`v*` 标签）
 
-1. 标签必须与版本一致：否则 `node scripts/release-meta.mjs --tag=v1.2.0` 会让 CI 失败（`package.json` 是唯一的事实来源）。
+1. 标签必须与版本一致：否则 `node scripts/release-meta.mjs --tag=v1.2.1` 会让 CI 失败（`package.json` 是唯一的事实来源）。
 2. 每个作业都运行完整的门禁：`build` → 功能测试 (90) → 平台测试 (28) → 发布测试 (51) → `validate`。
 3. `android.yml`（ubuntu）：同步 Capacitor、组装 APK，并写出 `Zen.apk` + `Zen-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`。只有 `v*` 标签的运行会发布到 GitHub Releases（`v*` 标签需要 `ANDROID_KEYSTORE_BASE64` 密钥）；分支构建会将 APK 作为 CI 工作流产物上传用于测试，从不触及 Release。
 4. `desktop.yml`：三个原生作业分别打包 DMG / MSI / AppImage，每个作业都有自己的工作流产物 `SHA256SUMS.txt` + `manifest.json`。在标签上，当 Windows 与 Linux 作业成功时 `release-desktop` 才会运行：`build-mac` 带有 `continue-on-error`，因此失败或始终拿不到运行器的 macOS 作业不会阻塞发布。该作业组装一个白名单载荷（`*.msi`、`*.AppImage`、`manifest-*.json`、`SHA256SUMS-desktop.txt`）；只有当 macOS 产物同时包含这两个文件时，`*.dmg` 与 `manifest-mac.json` 才会加入，否则发布说明会以 `--without=mac` 生成。两个工作流共享同一套防竞态策略（复用或创建，带覆盖上传回退，永不删除），且按平台划分的校验和与清单名称可防止并发发布相互覆盖。

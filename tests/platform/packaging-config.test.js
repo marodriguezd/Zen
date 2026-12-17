@@ -145,4 +145,23 @@ describe('Packaging configuration (Tauri + Capacitor + scripts)', () => {
       }
     }
   });
+
+  it('P27. the service worker registers only on the web runtime; native shells unregister it', () => {
+    // The 1.2.0 device protocol (A059) caught the old protocol gate in
+    // src/main.tsx registering the worker inside the Android shell:
+    // Capacitor serves https://localhost, so after an APK update the first
+    // launch booted the previous version's precached shell. Registration
+    // must be gated on the runtime kind, never on the protocol, and the
+    // native branch must remove any worker an earlier build left behind.
+    const main = readProjectFile('src/main.tsx') || '';
+    assert.match(main, /getRuntimeKind\(\)/, 'main.tsx must detect the runtime kind');
+    assert.match(
+      main,
+      /runtime === 'web'[\s\S]*?import\('virtual:pwa-register'\)/,
+      'the pwa-register import must sit behind the web-runtime branch',
+    );
+    assert.doesNotMatch(main, /location\.protocol/, 'a protocol check is not a native gate');
+    assert.match(main, /getRegistrations\(\)/, 'native shells must enumerate registered service workers');
+    assert.match(main, /\.unregister\(\)/, 'native shells must unregister leftover service workers');
+  });
 });

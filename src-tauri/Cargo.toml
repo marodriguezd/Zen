@@ -1,6 +1,6 @@
 [package]
 name = "zen"
-version = "1.2.0"
+version = "1.2.1"
 description = "Zen — Conscious Breathwork & Cold Adaptation Hub (Tauri desktop shell)"
 authors = ["marodriguezd"]
 license = "GPL-3.0-only"
