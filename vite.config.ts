@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 // The version has ONE source of truth — package.json — and reaches the
 // frontend as the compile-time constant __APP_VERSION__ (consumed via
@@ -17,6 +18,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    tailwindcss(),
     // Real PWA for the web build (Block 4, audit finding 14): precache every
     // built asset (JS/CSS/HTML, fonts, icons and the soundscape MP3s — the
     // size cap is raised to 6 MiB so the 4.8 MiB whitenoise track is not

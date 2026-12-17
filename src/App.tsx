@@ -24,6 +24,7 @@ import { ChallengesScreen } from './components/ChallengesScreen';
 import { ProgressScreen } from './components/ProgressScreen';
 import { useZenStats } from './hooks/useZenStats';
 
+import './styles/tailwind.css';
 import './styles/fonts.css';
 import './styles/hub.css';
 import './styles/responsive.css';
