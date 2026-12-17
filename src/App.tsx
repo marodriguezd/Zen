@@ -9,7 +9,7 @@ import { platformStorage } from './platform/storage';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/events';
 
 // Per-tab code splitting (Block 4, audit finding 24): the breathing module
-// and the Hydrocicle sub-app are loaded with React.lazy so the main bundle
+// and the cold module are loaded with React.lazy so the main bundle
 // no longer carries them and the hub shell paints first. Both lazy
 // components are still rendered (mounted) unconditionally on app start
 // below — the views are only hidden with CSS — so their chunks are
@@ -20,7 +20,7 @@ import type { ZenPauseSessionDetail, ZenSessionStateDetail } from './types/event
 // unmounted module cannot have an active session, and its view cannot be
 // interacted with until it has mounted.
 const BreathingApp = React.lazy(() => import('./components/breathing/BreathingApp'));
-const HydrocicleApp = React.lazy(() => import('../Hydrocicle/src/App'));
+const HydroApp = React.lazy(() => import('./components/hydro/HydroApp'));
 import { ChallengesScreen } from './components/ChallengesScreen';
 import { ProgressScreen } from './components/ProgressScreen';
 import { useZenStats } from './hooks/useZenStats';
@@ -280,9 +280,7 @@ export function App() {
 
         <div className={viewClassName('view-hydro', activeTab === 'hydro')} aria-hidden={activeTab !== 'hydro'}>
           <React.Suspense fallback={null}>
-            <div className="hydro-scope">
-              <HydrocicleApp />
-            </div>
+            <HydroApp langDict={langDict} />
           </React.Suspense>
         </div>
 

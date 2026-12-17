@@ -7,7 +7,7 @@ describe('Cross-platform matrix (Android / macOS / Windows / Linux)', () => {
   it('P15. Shared React layer has no duplicated business logic per platform', () => {
     const app = readProjectFile('src/App.tsx') || '';
     assert.match(app, /BreathingApp|components\/breathing/, 'App must mount the native breathing module');
-    assert.match(app, /HydrocicleApp|Hydrocicle/, 'App must reuse the vendored Hydro module');
+    assert.match(app, /HydroApp|components\/hydro/, 'App must mount the native hydro module');
   });
 
   it('P16. Storage flows through one abstraction on every runtime', () => {
