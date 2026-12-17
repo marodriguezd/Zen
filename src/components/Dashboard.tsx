@@ -1,5 +1,6 @@
 import {
   Activity,
+  ArrowRight,
   Award,
   CheckCircle2,
   ChevronRight,
@@ -15,12 +16,13 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatTimeSeconds, useZenStats } from '../hooks/useZenStats';
 import { AboutModal } from './AboutModal';
 import type { TabType } from './BottomNav';
+import { BreathingSphere } from './BreathingSphere';
+import { type BreathingConfig, loadBreathingConfig } from './breathing/config';
 import { PushUpModal } from './PushUpModal';
-import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
 import { ZoomModal } from './ZoomModal';
 
@@ -47,8 +49,7 @@ const LANGUAGES = [
 const iconBtnClass =
   'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
 
-const streakBadgeClass =
-  'h-6 shrink-0 border border-primary/30 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container';
+type HubFilter = 'today' | 'cold' | 'challenges' | 'tests';
 
 export const Dashboard: React.FC<DashboardProps> = ({
   onNavigate,
@@ -65,50 +66,51 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [isPushUpModalOpen, setIsPushUpModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [hubFilter, setHubFilter] = useState<HubFilter>('today');
+  const [breathingConfig, setBreathingConfig] = useState<BreathingConfig>(loadBreathingConfig);
+
+  // The hero subtitle summarizes the live breathing config; refresh it on
+  // the same sync events the stats hook listens to, so returning from the
+  // breathing tab never shows a stale summary.
+  useEffect(() => {
+    const reload = () => setBreathingConfig(loadBreathingConfig());
+    window.addEventListener('storage', reload);
+    window.addEventListener('zen-sync', reload);
+    window.addEventListener('zen-store-update', reload);
+    window.addEventListener('subapp-sync', reload);
+    return () => {
+      window.removeEventListener('storage', reload);
+      window.removeEventListener('zen-sync', reload);
+      window.removeEventListener('zen-store-update', reload);
+      window.removeEventListener('subapp-sync', reload);
+    };
+  }, []);
 
   const activeLang = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
 
-  const routineItems = [
-    {
-      tab: 'breathing' as TabType,
-      icon: Wind,
-      tone: 'bg-secondary-container text-secondary-container-foreground',
-      label: 'Bubble Breathing',
-      done: stats.isBreathingDoneToday,
-      status: stats.isBreathingDoneToday
-        ? langDict.breathingDone || 'Completado hoy'
-        : langDict.breathingPending || 'Pendiente',
-    },
-    {
-      tab: 'hydro' as TabType,
-      icon: Droplets,
-      tone: 'bg-primary-container text-primary-container-foreground',
-      label: 'HydroCycle',
-      done: stats.isHydroDoneToday,
-      status: stats.isHydroDoneToday ? langDict.hydroDone || 'Completado hoy' : langDict.hydroPending || 'Pendiente',
-    },
+  const heroRetention =
+    breathingConfig.targetRetentionSec > 0
+      ? `${breathingConfig.targetRetentionSec}s`
+      : langDict.phaseRetention || 'Apnea';
+
+  const chips: { id: HubFilter; label: string }[] = [
+    { id: 'today', label: langDict.chipToday || 'Hoy' },
+    { id: 'cold', label: langDict.tabHydro || 'Frío' },
+    { id: 'challenges', label: langDict.tabChallenges || 'Desafíos' },
+    { id: 'tests', label: langDict.chipTests || 'Tests' },
   ];
 
   const quickCards = [
-    {
-      icon: Wind,
-      cardTone: 'border-secondary/35 bg-gradient-to-br from-secondary/20 to-secondary/5',
-      iconTone: 'bg-secondary-container text-secondary-container-foreground',
-      title: 'Bubble Breathing',
-      desc: langDict.bubbleDesc || 'Ciclos de respiración profunda y apnea guiada.',
-      action: langDict.startBreathingBtn || 'Abrir',
-      actionTone: '',
-      onOpen: () => onNavigate('breathing'),
-    },
     {
       icon: Droplets,
       cardTone: 'border-primary/35 bg-gradient-to-br from-primary/20 to-primary/5',
       iconTone: 'bg-primary-container text-primary-container-foreground',
       title: 'HydroCycle',
-      desc: langDict.hydroDesc || 'Duchas de contraste calor-frío y adaptación.',
+      desc: stats.isHydroDoneToday ? langDict.hydroDone || 'Completado hoy' : langDict.hydroPending || 'Pendiente',
       action: langDict.startHydroBtn || 'Abrir',
       actionTone: '',
       onOpen: () => onNavigate('hydro'),
+      filters: ['today', 'cold'] as HubFilter[],
     },
     {
       icon: Award,
@@ -119,6 +121,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       action: langDict.viewChallengeBtn || 'Ver Reto',
       actionTone: 'text-tertiary',
       onOpen: () => onNavigate('challenges'),
+      filters: ['today', 'cold', 'challenges'] as HubFilter[],
     },
     {
       icon: Flame,
@@ -129,6 +132,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       action: langDict.takeTestBtn || 'Hacer Test',
       actionTone: 'text-tertiary',
       onOpen: () => setIsPushUpModalOpen(true),
+      filters: ['today', 'challenges', 'tests'] as HubFilter[],
     },
   ];
 
@@ -177,6 +181,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 py-1.5 pr-3 pl-2.5 backdrop-blur-xl">
+            <span className="animate-[flameBounce_2s_ease-in-out_infinite] text-[1rem] [will-change:transform]">
+              🔥
+            </span>
+            <span className="text-[0.85rem] font-bold whitespace-nowrap">
+              {stats.combinedStreak}{' '}
+              {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
+            </span>
+            <span className="hidden text-[0.72rem] font-medium whitespace-nowrap text-muted-foreground min-[420px]:inline">
+              {stats.habitsCompletedToday}/2 {langDict.habitsCompleted || 'completado'}
+            </span>
+          </div>
+
           <button
             type="button"
             className={iconBtnClass}
@@ -245,68 +262,69 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </header>
 
+      <section className="mb-[1.1rem] flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 bg-card/80 p-[clamp(1rem,4vw,1.75rem)] backdrop-blur-xl">
+        <div className="shrink-0 [&_.sphere-phase-indicator]:[display:none]!">
+          <BreathingSphere phase="breathing" size="clamp(7rem,30vw,10.5rem)" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col items-start">
+          <p className="text-[0.72rem] font-bold tracking-[0.18em] text-primary uppercase">
+            {langDict.todayBreathingLabel || 'Respiración de hoy'}
+          </p>
+          <h2 className="mt-1.5 text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">Bubble Breathing</h2>
+          <p className="mt-2 text-[0.85rem] text-muted-foreground">
+            {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
+          </p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium">
+            {stats.isBreathingDoneToday ? (
+              <>
+                <CheckCircle2 size={15} className="shrink-0 text-primary" />
+                <span>{langDict.breathingDone || 'Respiración completada hoy'}</span>
+              </>
+            ) : (
+              <>
+                <Circle size={15} className="shrink-0 text-muted-foreground" />
+                <span className="text-muted-foreground">{langDict.breathingPending || 'Sesión pendiente'}</span>
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('breathing')}
+            className="mt-4 flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-[0.95rem] font-bold text-primary-foreground shadow-[0_8px_24px_rgba(165,212,139,0.35)] transition-all hover:brightness-105 active:scale-[0.97]"
+          >
+            <span>{langDict.heroStartBtn || 'Empezar'}</span>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </section>
+
+      <div
+        className="mb-[1.1rem] flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={langDict.quickStartTitle || 'Acceso Rápido'}
+      >
+        {chips.map(({ id, label }) => (
+          <button
+            type="button"
+            key={id}
+            onClick={() => setHubFilter(id)}
+            aria-pressed={hubFilter === id}
+            className={`cursor-pointer rounded-full border px-4 py-2 text-[0.85rem] font-semibold transition-all active:scale-[0.97] ${
+              hubFilter === id
+                ? 'border-primary-container bg-primary-container text-primary-container-foreground'
+                : 'border-foreground/15 bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex w-full flex-col md:grid md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] md:items-start md:gap-6">
-        <div className="flex w-full flex-col">
-          <div className="mb-[1.1rem] flex items-center justify-between gap-3 rounded-3xl border border-tertiary/30 bg-gradient-to-br from-tertiary/20 to-destructive/10 p-5 backdrop-blur-xl">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="shrink-0 animate-[flameBounce_2s_ease-in-out_infinite] text-[1.8rem] [will-change:transform]">
-                🔥
-              </div>
-              <div className="min-w-0">
-                <h3 className="truncate text-[1.3rem] font-bold text-tertiary">
-                  {stats.combinedStreak}{' '}
-                  {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
-                </h3>
-                <p className="mt-[0.15rem] truncate text-[0.8rem] text-muted-foreground">
-                  {langDict.combinedStreak || 'Racha Activa'}
-                </p>
-              </div>
-            </div>
-            <Badge className={streakBadgeClass}>
-              {stats.habitsCompletedToday}/2 {langDict.habitsCompleted || 'completado'}
-            </Badge>
-          </div>
-
-          <Card className="mb-[1.1rem] bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]">
-            <CardContent>
-              <h3 className="mb-3 flex items-center justify-between text-lg leading-[1.4] font-semibold tracking-[0.01em]">
-                <span>{langDict.todayGoal || 'Rutina de Hoy'}</span>
-                {stats.habitsCompletedToday === 2 && <Badge className={streakBadgeClass}>100%</Badge>}
-              </h3>
-
-              <div className="flex flex-col gap-2">
-                {routineItems.map(({ tab, icon: Icon, tone, label, done, status }) => (
-                  <button
-                    type="button"
-                    key={tab}
-                    onClick={() => onNavigate(tab)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-foreground/10 bg-foreground/[0.04] px-3.5 py-3 text-left transition-all hover:-translate-y-px hover:border-foreground/15 hover:bg-foreground/[0.07] active:scale-[0.99]"
-                  >
-                    <span className="flex min-w-0 flex-1 items-center gap-[0.7rem]">
-                      <span className={`flex size-9 shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
-                        <Icon size={20} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[0.9rem] font-semibold">{label}</span>
-                        <span className="block text-[0.74rem] text-muted-foreground">{status}</span>
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      {done ? (
-                        <CheckCircle2 size={22} className="text-primary" />
-                      ) : (
-                        <Circle size={22} className="text-muted-foreground" />
-                      )}
-                      <ChevronRight size={16} className="text-muted-foreground" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="mb-[1.15rem] grid grid-cols-2 gap-3">
-            {quickCards.map(({ icon: Icon, cardTone, iconTone, title, desc, action, actionTone, onOpen }) => (
+        <div className="grid w-full grid-cols-2 items-stretch gap-3">
+          {quickCards
+            .filter((card) => card.filters.includes(hubFilter))
+            .map(({ icon: Icon, cardTone, iconTone, title, desc, action, actionTone, onOpen }) => (
               <button
                 type="button"
                 key={title}
@@ -333,30 +351,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </span>
               </button>
             ))}
-          </div>
+
+          {hubFilter === 'today' && (
+            <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 bg-card/80 p-3.5 backdrop-blur-xl">
+              {metrics.map(({ icon: Icon, tone, value, label }) => (
+                <div key={label} className="flex min-w-0 items-center gap-2.5 py-1">
+                  <div className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
+                    <Icon size={18} />
+                  </div>
+                  <div className="min-w-0 flex-1 overflow-hidden">
+                    <h5 className="truncate text-[1.05rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
+                    <p className="truncate text-[0.7rem] leading-[1.25] text-muted-foreground">{label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="flex w-full flex-col">
-          <div className="mb-[1.15rem] grid grid-cols-2 gap-3">
-            {metrics.map(({ icon: Icon, tone, value, label }) => (
-              <div
-                key={label}
-                className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-foreground/10 bg-card/70 px-3 py-3 backdrop-blur-xl"
-              >
-                <div className={`flex size-[2.3rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
-                  <Icon size={18} />
-                </div>
-                <div className="min-w-0 flex-1 overflow-hidden">
-                  <h5 className="truncate text-[1.15rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
-                  <p className="mt-[0.2rem] line-clamp-2 text-[0.73rem] leading-[1.25] text-muted-foreground">
-                    {label}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <Card className="bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]">
+        {hubFilter === 'today' && (
+          <Card className="mt-[1.15rem] w-full bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)] md:mt-0">
             <CardContent>
               <h3 className="mb-3 text-lg leading-[1.4] font-semibold tracking-[0.01em]">
                 {langDict.recentActivityTitle || 'Actividad Reciente'}
@@ -426,7 +440,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               )}
             </CardContent>
           </Card>
-        </div>
+        )}
       </div>
 
       <ZoomModal
