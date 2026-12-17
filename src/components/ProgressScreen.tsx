@@ -1,32 +1,34 @@
-import type React from 'react';
-import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Award,
   Calendar,
-  Download,
-  Upload,
-  Timer,
-  Snowflake,
-  Wind,
-  Flame,
-  ShieldCheck,
-  FileCheck,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Download,
+  FileCheck,
+  Flame,
+  Hexagon,
   History,
   Lock,
-  Copy,
-  Check,
+  Mountain,
+  ShieldCheck,
+  Snowflake,
+  Timer,
+  Upload,
+  Wind,
 } from 'lucide-react';
-import {
-  loadWimHofStore,
-  type WimHofStoreData,
-  evaluateAndPersistBadges,
-  triggerBackupDownload,
-  copyBackupJsonToClipboard,
-  importBackupJson,
-} from '../services/zenStore';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTimeSeconds } from '../hooks/useZenStats';
+import {
+  copyBackupJsonToClipboard,
+  evaluateAndPersistBadges,
+  importBackupJson,
+  loadWimHofStore,
+  triggerBackupDownload,
+  type WimHofStoreData,
+} from '../services/zenStore';
 import { RoundRetentionBarChart } from './RoundRetentionBarChart';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -344,38 +346,78 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
   ];
 
   const unlockedBadges = storeData.badges.filter((b) => b.unlocked).length;
+  const badgesPct = storeData.badges.length > 0 ? Math.round((unlockedBadges / storeData.badges.length) * 100) : 0;
 
   return (
     <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-x-hidden overflow-y-auto pr-[calc(1rem+env(safe-area-inset-right,0px))] pt-[calc(0.85rem+env(safe-area-inset-top,0px))] pb-[3.5rem] pl-[calc(1rem+env(safe-area-inset-left,0px))] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
       <div className="flex w-full flex-col gap-[1.1rem] md:grid md:grid-cols-2 md:items-start md:gap-6">
-        <div className="flex items-center justify-between gap-3 rounded-3xl border border-tertiary/30 bg-gradient-to-br from-tertiary/20 to-destructive/10 p-5 backdrop-blur-xl md:col-span-2">
+        <div className="flex items-center justify-between gap-3 px-1 md:col-span-2">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="zen-hex-badge animate-[flameBounce_2s_ease-in-out_infinite] [will-change:transform]">
+            <div className="zen-hex-badge">
               <img src="/assets/zen-icon.svg" alt="Zen" />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-[1.3rem] font-bold">{langDict.tabProgress || 'Progreso y Vitalidad'}</h3>
+              <h3 className="truncate text-[1.3rem] font-bold">{langDict.tabProgress || 'Progreso'}</h3>
               <p className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
                 {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
                 {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
               </p>
             </div>
           </div>
-          <Badge className="h-6 shrink-0 border border-tertiary/40 bg-tertiary-container px-2.5 text-tertiary-container-foreground hover:bg-tertiary-container">
-            {unlockedBadges}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias'}
+          <Badge
+            variant="outline"
+            className="h-7 shrink-0 gap-1.5 border-primary/50 bg-primary/10 px-3 text-primary hover:bg-primary/10"
+          >
+            <Hexagon size={12} />
+            {unlockedBadges}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias Hexagonales'}
           </Badge>
         </div>
 
+        <Card className={`${glassCardClass} md:col-span-2`}>
+          <CardContent>
+            <p className="mb-3 flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.14em] text-primary uppercase">
+              <Mountain size={13} />
+              <span>{langDict.yourProgressLabel || 'Tu progreso'}</span>
+            </p>
+            <div className="flex items-center gap-4">
+              <span className="text-[2.9rem] leading-none font-extrabold tabular-nums">
+                {unlockedBadges}/{storeData.badges.length}
+              </span>
+              <div className="min-w-0 border-l border-foreground/10 pl-4">
+                <div className="truncate text-[1.02rem] font-semibold">
+                  {langDict.badgesTitle || 'Insignias Hexagonales'}
+                </div>
+                <div className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
+                  {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
+                  {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
+                </div>
+              </div>
+            </div>
+            <Progress value={badgesPct} className="mt-4 h-2 bg-foreground/10" />
+            <p className="mt-2 text-right text-[0.78rem] text-muted-foreground">
+              {badgesPct}% {langDict.progressCompletedLabel || 'completado'}
+            </p>
+          </CardContent>
+        </Card>
+
         <Card className={glassCardClass}>
           <CardContent>
-            <h4 className="mb-[0.85rem] flex items-center gap-1.5 text-[0.95rem] font-semibold text-secondary">
-              <Calendar size={18} />
-              <span>{langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}</span>
+            <h4 className="mb-[0.85rem] flex items-center justify-between gap-2 text-[0.95rem] font-semibold">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Calendar size={18} className="shrink-0 text-primary" />
+                <span className="truncate">
+                  {langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}
+                </span>
+              </span>
+              <span className="shrink-0 text-[0.74rem] font-semibold text-muted-foreground">
+                {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
+                {monthlyAdherence.pct}%)
+              </span>
             </h4>
 
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3 py-[0.45rem]">
+            <div className="mb-3 flex items-center justify-between px-0.5">
               <span className="text-[0.82rem] font-bold capitalize">{monthRangeLabel}</span>
-              <span className="text-[0.74rem] font-semibold text-secondary">
+              <span className="text-[0.74rem] font-semibold text-primary">
                 {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
                 {monthlyAdherence.pct}%)
               </span>
@@ -395,23 +437,21 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             <div className="grid grid-cols-7 gap-[0.35rem]">
               {heatmapDays.map((d) => {
                 const tone = d.isFuture
-                  ? 'border-foreground/5 bg-foreground/[0.015] font-semibold text-muted-foreground/60'
+                  ? 'bg-foreground/[0.015] font-semibold text-muted-foreground/60'
                   : d.level === 2
-                    ? 'border-secondary bg-gradient-to-br from-secondary/50 to-primary/60 font-semibold text-foreground'
+                    ? 'bg-secondary font-semibold text-secondary-foreground'
                     : d.level === 1
                       ? d.hasBreath
-                        ? 'border-secondary/70 bg-secondary/35 font-semibold text-foreground'
-                        : 'border-primary/70 bg-primary/35 font-semibold text-foreground'
-                      : 'border-foreground/10 bg-foreground/[0.04] font-semibold text-muted-foreground';
+                        ? 'bg-primary-container font-semibold text-primary-container-foreground'
+                        : 'bg-primary font-semibold text-primary-foreground'
+                      : 'bg-foreground/[0.04] font-semibold text-muted-foreground';
 
                 return (
                   <div
                     key={d.date.toISOString()}
                     title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
-                    className={`flex aspect-square items-center justify-center rounded-lg border text-[0.72rem] ${tone} ${
-                      d.isToday
-                        ? 'border-2 border-secondary font-extrabold text-foreground shadow-[0_0_10px] shadow-secondary/45'
-                        : ''
+                    className={`flex aspect-square items-center justify-center rounded-full text-[0.72rem] ${tone} ${
+                      d.isToday ? 'font-extrabold shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--primary)]' : ''
                     }`}
                   >
                     {d.dayOfMonth}
@@ -422,15 +462,15 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
             <div className="mt-[0.85rem] flex justify-center gap-[1.2rem] text-[0.72rem] text-muted-foreground">
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-[2px] bg-secondary/60" />
+                <span className="size-2.5 rounded-full bg-primary-container" />
                 {langDict.heatmapBreathLabel || 'Respiración'}
               </span>
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-[2px] bg-primary/60" />
+                <span className="size-2.5 rounded-full bg-primary" />
                 {langDict.heatmapColdLabel || 'Frío'}
               </span>
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-[2px] bg-gradient-to-br from-secondary to-primary" />
+                <span className="size-2.5 rounded-full bg-secondary" />
                 {langDict.heatmapLegendBothLabel || 'Ambos (100%)'}
               </span>
             </div>
@@ -441,13 +481,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           {metrics.map(({ icon: Icon, tone, value, label }) => (
             <div
               key={label}
-              className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-foreground/10 bg-card/70 px-3 py-3 backdrop-blur-xl"
+              className="flex min-w-0 items-center gap-3 rounded-3xl border border-foreground/10 bg-card/80 px-4 py-3.5 backdrop-blur-xl"
             >
-              <div className={`flex size-[2.3rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
+              <div className={`flex size-[2.5rem] shrink-0 items-center justify-center rounded-full ${tone}`}>
                 <Icon size={18} />
               </div>
               <div className="min-w-0 flex-1 overflow-hidden">
-                <h5 className="truncate text-[1.15rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
+                <h5 className="truncate text-[1.3rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
                 <p className="mt-[0.2rem] line-clamp-2 text-[0.73rem] leading-[1.25] text-muted-foreground">{label}</p>
               </div>
             </div>
@@ -456,8 +496,8 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
         <Card className={glassCardClass}>
           <CardContent>
-            <h4 className="mb-1 flex items-center gap-1.5 text-[1rem] font-semibold text-secondary">
-              <History size={19} />
+            <h4 className="mb-1 flex items-center gap-1.5 text-[1rem] font-semibold">
+              <History size={19} className="text-primary" />
               <span>{langDict.recentBreathingHistory || 'Historial de Respiración'}</span>
             </h4>
             <p className="mb-[0.85rem] text-[0.78rem] text-muted-foreground">
@@ -493,7 +533,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                   return (
                     <div
                       key={session.id || sIdx}
-                      className="flex flex-col rounded-[10px] border border-foreground/10 bg-foreground/[0.03] px-[0.85rem] py-[0.7rem]"
+                      className="flex flex-col rounded-2xl border border-foreground/10 bg-foreground/[0.03] px-[0.85rem] py-[0.7rem]"
                     >
                       <button
                         type="button"
@@ -555,12 +595,17 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
         <Card className={glassCardClass}>
           <CardContent>
-            <h4 className="mb-4 flex items-center gap-1.5 text-[1rem] font-semibold text-tertiary">
-              <Award size={20} />
-              <span>{langDict.badgesTitle || 'Insignias Hexagonales de Logro'}</span>
+            <h4 className="mb-4 flex items-center justify-between gap-2 text-[1rem] font-semibold">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Award size={20} className="shrink-0 text-primary" />
+                <span className="truncate">{langDict.badgesTitle || 'Insignias Hexagonales'}</span>
+              </span>
+              <span className="shrink-0 text-[0.8rem] font-semibold text-muted-foreground tabular-nums">
+                {unlockedBadges}/{storeData.badges.length}
+              </span>
             </h4>
 
-            <div className="grid grid-cols-2 gap-[0.85rem]">
+            <div className="grid auto-rows-fr grid-cols-5 gap-2">
               {storeData.badges.map((b) => {
                 const title = (langDict[b.titleKey] as string) || b.titleKey;
                 const desc = (langDict[b.descKey] as string) || b.descKey;
@@ -569,16 +614,17 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 return (
                   <div
                     key={b.id}
-                    className={`flex min-h-[12rem] flex-col items-center justify-between gap-[0.35rem] rounded-[18px] border p-[0.85rem] text-center ${
+                    title={desc}
+                    className={`flex flex-col items-center gap-[0.3rem] rounded-2xl border px-1.5 py-3 text-center ${
                       b.unlocked
-                        ? 'border-tertiary/60 bg-gradient-to-br from-tertiary/15 to-tertiary/[0.03] shadow-[0_4px_16px] shadow-tertiary/25'
-                        : 'border-foreground/10 bg-gradient-to-br from-foreground/[0.04] to-foreground/[0.01] opacity-85'
+                        ? 'border-primary/40 bg-primary/[0.07]'
+                        : 'border-foreground/10 bg-foreground/[0.03] opacity-85'
                     }`}
                   >
                     <div
-                      className={`relative flex size-[52px] items-center justify-center text-[1.6rem] ${
+                      className={`relative flex size-10 items-center justify-center text-[1.15rem] ${
                         b.unlocked
-                          ? '[filter:drop-shadow(0_0_8px_color-mix(in_srgb,var(--tertiary)_60%,transparent))]'
+                          ? '[filter:drop-shadow(0_0_6px_color-mix(in_srgb,var(--primary)_55%,transparent))]'
                           : 'grayscale-[0.85]'
                       }`}
                     >
@@ -599,10 +645,10 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                           d="M 87.88 21.00 Q 100.00 14.00 112.12 21.00 L 162.35 50.00 Q 174.48 57.00 174.48 71.00 L 174.48 129.00 Q 174.48 143.00 162.35 150.00 L 112.12 179.00 Q 100.00 186.00 87.88 179.00 L 37.65 150.00 Q 25.52 143.00 25.52 129.00 L 25.52 71.00 Q 25.52 57.00 37.65 50.00 Z"
                           fill={
                             b.unlocked
-                              ? 'color-mix(in srgb, var(--tertiary) 25%, transparent)'
+                              ? 'color-mix(in srgb, var(--primary) 22%, transparent)'
                               : 'rgba(255, 255, 255, 0.05)'
                           }
-                          stroke={b.unlocked ? 'var(--tertiary)' : `url(#metallicBevel-${b.id})`}
+                          stroke={b.unlocked ? 'var(--primary)' : `url(#metallicBevel-${b.id})`}
                           strokeWidth="6"
                         />
                       </svg>
@@ -614,31 +660,24 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                       )}
                     </div>
 
-                    <div>
-                      <div
-                        className={`text-[0.84rem] font-bold ${b.unlocked ? 'text-foreground' : 'text-muted-foreground'}`}
-                      >
-                        {title}
-                      </div>
-                      <div className="mt-[0.2rem] text-[0.69rem] leading-[1.3] text-muted-foreground">{desc}</div>
+                    <div
+                      className={`text-[0.66rem] leading-[1.15] font-bold ${b.unlocked ? 'text-foreground' : 'text-muted-foreground'}`}
+                    >
+                      {title}
                     </div>
 
-                    <div className="mt-auto w-full pt-[0.45rem]">
-                      <div className="mb-[0.25rem] flex justify-between text-[0.66rem] font-semibold">
+                    <div className="mt-auto w-full pt-[0.3rem]">
+                      <div className="mb-[0.3rem] text-center text-[0.6rem] leading-[1.25] font-semibold">
                         <span className={b.unlocked ? 'text-primary' : 'text-muted-foreground'}>
                           {b.unlocked
                             ? langDict.badgeUnlockedLabel || 'Desbloqueado'
                             : langDict.badgeProgressLabel || 'Progreso'}
-                        </span>
+                        </span>{' '}
                         <span className="text-muted-foreground tabular-nums">{prog.label}</span>
                       </div>
                       <Progress
                         value={b.unlocked ? 100 : prog.pct}
-                        className={`h-1 bg-foreground/10 [&_[data-slot=progress-indicator]]:transition-all ${
-                          b.unlocked
-                            ? '[&_[data-slot=progress-indicator]]:bg-tertiary'
-                            : '[&_[data-slot=progress-indicator]]:bg-secondary'
-                        }`}
+                        className="h-1 bg-foreground/10 [&_[data-slot=progress-indicator]]:bg-primary [&_[data-slot=progress-indicator]]:transition-all"
                       />
                     </div>
                   </div>
@@ -672,7 +711,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={() => setImportMode('merge')}
                 className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
                   importMode === 'merge'
-                    ? 'border-primary/50 bg-primary-container text-primary-container-foreground'
+                    ? 'border-transparent bg-primary font-semibold text-primary-foreground'
                     : 'border-border bg-foreground/5 text-muted-foreground'
                 }`}
               >
@@ -683,7 +722,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={() => setImportMode('overwrite')}
                 className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
                   importMode === 'overwrite'
-                    ? 'border-tertiary/50 bg-tertiary-container text-tertiary-container-foreground'
+                    ? 'border-transparent bg-primary font-semibold text-primary-foreground'
                     : 'border-border bg-foreground/5 text-muted-foreground'
                 }`}
               >
@@ -691,7 +730,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               </button>
             </div>
 
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               <Button
                 type="button"
                 variant="outline"
