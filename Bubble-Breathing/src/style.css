@@ -51,7 +51,8 @@ html[data-theme="light"] {
 
 /* Remove old Dark Theme section as it is merged into the new system */
 
-* {
+.bb-scope,
+.bb-scope * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -61,7 +62,7 @@ html {
   font-size: clamp(11px, 2.5vmin, 16px);
 }
 
-body {
+.bb-scope {
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: linear-gradient(135deg, var(--color-bg-start), var(--color-bg-mid), var(--color-bg-end));
   background-size: 400% 400%;
@@ -1035,7 +1036,7 @@ body {
   background: rgba(20, 35, 45, 0.4);
 }
 
-html[data-theme="light"] .soundscape-details[open] {
+html[data-theme="light"] .bb-scope .soundscape-details[open] {
   background: rgba(255, 255, 255, 0.65);
 }
 
@@ -1188,7 +1189,7 @@ html[data-theme="light"] .soundscape-details[open] {
   background: rgba(20, 35, 45, 0.4);
 }
 
-html[data-theme="light"] .advanced-settings-details[open] {
+html[data-theme="light"] .bb-scope .advanced-settings-details[open] {
   background: rgba(255, 255, 255, 0.65);
 }
 
@@ -1250,7 +1251,7 @@ html[data-theme="light"] .advanced-settings-details[open] {
   }
 }
 /* Accessibility: visible keyboard focus */
-:focus-visible {
+.bb-scope :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

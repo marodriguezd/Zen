@@ -50,7 +50,8 @@ html[data-theme="light"] {
   --color-dropdown-option-active: rgba(0, 0, 0, 0.1);
 }
 
-* {
+.hydro-scope,
+.hydro-scope * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -60,7 +61,7 @@ html {
   font-size: clamp(11px, 2.5vmin, 16px);
 }
 
-body {
+.hydro-scope {
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: linear-gradient(135deg, var(--color-bg-start), var(--color-bg-mid), var(--color-bg-end));
   background-size: 400% 400%;
@@ -1081,7 +1082,7 @@ body {
 }
 
 /* Accessibility: visible keyboard focus */
-:focus-visible {
+.hydro-scope :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
