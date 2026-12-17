@@ -468,9 +468,7 @@ export function normalizeStoreData(raw: unknown, report?: SanitizeReport): WimHo
 // ---------------------------------------------------------------------------
 
 type RawJsonResult =
-  | { status: 'absent' }
-  | { status: 'ok'; value: unknown; raw: string }
-  | { status: 'corrupt'; raw: string };
+  { status: 'absent' } | { status: 'ok'; value: unknown; raw: string } | { status: 'corrupt'; raw: string };
 
 // Move a structurally broken raw payload aside, keeping the first copy.
 function quarantineRaw(key: string, raw: string): void {
