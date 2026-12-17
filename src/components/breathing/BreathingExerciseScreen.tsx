@@ -1,9 +1,19 @@
-import { SkipForward } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { BreathingSphere } from '../BreathingSphere';
 import { BreathingSessionControls } from './BreathingSessionControls';
 import { getConfigTimings } from './config';
 import { tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
+
+// Phase pills (1.2.2 design line): the hexagon's built-in text indicator
+// restyled as pills. The active phase keeps today's treatment — its phase
+// color at full weight with a filled dot; the others stay muted with a
+// hollow dot. Colors are the same tokens the indicator uses today.
+const PHASE_PILLS = [
+  { key: 'phaseBreathing', color: 'var(--zen-warm-amber)' },
+  { key: 'phaseRetention', color: 'var(--zen-primary-cyan)' },
+  { key: 'phaseRecovery', color: 'var(--zen-success-green)' },
+] as const;
 
 export function BreathingExerciseScreen({
   session,
@@ -55,42 +65,66 @@ export function BreathingExerciseScreen({
         {instruction}
       </div>
 
-      <BreathingSphere
-        phase="breathing"
-        scale={scale}
-        durationMs={duration}
-        easing={easing}
-        progress={progressPercent}
-        isLastBreath={isLastBreath}
-        counter={currentBreath}
-        id="exerciseHexagon"
-        onClick={session.togglePause}
-      />
-
-      <div className="flex items-center justify-center gap-4">
-        <BreathingSessionControls
-          isPaused={isPaused}
-          onTogglePause={session.togglePause}
-          onReset={session.resetSession}
-          langDict={langDict}
+      {/* The hexagon component is untouched; its text phase indicator is
+          hidden here (same scoped suppression the hub hero uses) because
+          the pills row below replaces it in this chrome. */}
+      <div className="[&_.sphere-phase-indicator]:[display:none]!">
+        <BreathingSphere
+          phase="breathing"
+          scale={scale}
+          durationMs={duration}
+          easing={easing}
+          progress={progressPercent}
+          isLastBreath={isLastBreath}
+          counter={currentBreath}
+          id="exerciseHexagon"
+          onClick={session.togglePause}
         />
-        <button
-          type="button"
-          title={tr(langDict, 'skipToRetentionBtn')}
-          aria-label={tr(langDict, 'skipToRetentionBtn')}
-          onClick={session.skipToRetention}
-          className="rounded-full border border-foreground/15 bg-foreground/5 p-3 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-        >
-          <SkipForward size={22} />
-        </button>
       </div>
+
+      <div className="flex items-center justify-center gap-2">
+        {PHASE_PILLS.map((pill) => {
+          const active = pill.key === 'phaseBreathing';
+          return (
+            <span
+              key={pill.key}
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.72rem] uppercase tracking-[0.09em]"
+              style={
+                active
+                  ? { borderColor: pill.color, color: pill.color, fontWeight: 800 }
+                  : {
+                      borderColor: 'var(--zen-text-tertiary)',
+                      color: 'var(--zen-text-tertiary)',
+                      fontWeight: 500,
+                      opacity: 0.75,
+                    }
+              }
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={active ? { backgroundColor: pill.color } : { border: '1.5px solid var(--zen-text-tertiary)' }}
+              />
+              {tr(langDict, pill.key)}
+            </span>
+          );
+        })}
+      </div>
+
+      <BreathingSessionControls
+        isPaused={isPaused}
+        onTogglePause={session.togglePause}
+        onReset={session.resetSession}
+        onFinish={session.finishEarly}
+        langDict={langDict}
+      />
 
       <button
         type="button"
         onClick={session.skipToRetention}
-        className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
       >
         {tr(langDict, 'skipToRetentionBtn')}
+        <ArrowRight size={20} />
       </button>
     </div>
   );

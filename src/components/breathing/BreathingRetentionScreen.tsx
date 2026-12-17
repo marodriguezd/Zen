@@ -61,6 +61,7 @@ export function BreathingRetentionScreen({
           isPaused={isPaused}
           onTogglePause={session.togglePause}
           onReset={session.resetSession}
+          onFinish={session.finishEarly}
           langDict={langDict}
         />
       </div>

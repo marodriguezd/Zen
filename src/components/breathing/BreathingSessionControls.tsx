@@ -5,34 +5,53 @@ export function BreathingSessionControls({
   isPaused,
   onTogglePause,
   onReset,
+  onFinish,
   langDict,
 }: {
   isPaused: boolean;
   onTogglePause: () => void;
   onReset: () => void;
+  onFinish?: () => void;
   langDict: Record<string, string>;
 }) {
   const pauseLabel = tr(langDict, isPaused ? 'resumeLabel' : 'pauseLabel');
   return (
-    <>
-      <button
-        type="button"
-        title={tr(langDict, 'resetSessionLabel')}
-        aria-label={tr(langDict, 'resetSessionLabel')}
-        onClick={onReset}
-        className="rounded-full border border-foreground/15 bg-foreground/5 p-3 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-      >
-        <RotateCcw size={22} />
-      </button>
-      <button
-        type="button"
-        title={pauseLabel}
-        aria-label={pauseLabel}
-        onClick={onTogglePause}
-        className="rounded-full bg-primary p-4 text-primary-foreground transition-all hover:opacity-90 active:scale-95"
-      >
-        {isPaused ? <Play size={28} fill="currentColor" /> : <Pause size={28} fill="currentColor" />}
-      </button>
-    </>
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-center justify-center gap-4">
+        <button
+          type="button"
+          title={tr(langDict, 'resetSessionLabel')}
+          aria-label={tr(langDict, 'resetSessionLabel')}
+          onClick={onReset}
+          className="rounded-full border border-foreground/15 bg-foreground/5 p-3 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+        >
+          <RotateCcw size={22} />
+        </button>
+        {/* 1.2.2 design line: pause/resume is the big solid light-green pill
+            (icon + label); reset stays as the discreet round outline button. */}
+        <button
+          type="button"
+          title={pauseLabel}
+          aria-label={pauseLabel}
+          onClick={onTogglePause}
+          className="inline-flex items-center gap-2.5 rounded-full bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+        >
+          {isPaused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}
+          {pauseLabel}
+        </button>
+      </div>
+      {/* Finalizar (finishEarly: records the partial session and goes to
+          Results) lived in the old header band; in the immersive chrome it
+          sits discreetly under the pause pill so no session phase loses it. */}
+      {onFinish && (
+        <button
+          type="button"
+          onClick={onFinish}
+          className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          {tr(langDict, 'finishBtn')}
+        </button>
+      )}
+    </div>
   );
 }
