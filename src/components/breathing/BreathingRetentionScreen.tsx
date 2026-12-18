@@ -1,5 +1,6 @@
-import { Trophy } from 'lucide-react';
+import { ArrowRight, Trophy } from 'lucide-react';
 import { BreathingSphere } from '../BreathingSphere';
+import { BreathingPhasePills } from './BreathingPhasePills';
 import { BreathingSessionControls } from './BreathingSessionControls';
 import { formatTimeDigital, tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
@@ -42,7 +43,10 @@ export function BreathingRetentionScreen({
         </div>
       )}
 
-      <div aria-live="polite">
+      {/* The hexagon component is untouched; its text phase indicator is
+          hidden here (same scoped suppression the exercise screen uses)
+          because the pills row below replaces it in this chrome. */}
+      <div aria-live="polite" className="[&_.sphere-phase-indicator]:[display:none]!">
         <BreathingSphere
           phase="retention"
           scale={isPaused ? 1.0 : 1.05}
@@ -53,6 +57,8 @@ export function BreathingRetentionScreen({
           counter={formatTimeDigital(retentionTime)}
         />
       </div>
+
+      <BreathingPhasePills active="phaseRetention" langDict={langDict} />
 
       <div className="text-center text-sm text-muted-foreground">{tr(langDict, 'tapInstruction')}</div>
 
@@ -69,9 +75,10 @@ export function BreathingRetentionScreen({
       <button
         type="button"
         onClick={session.finishRetention}
-        className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
       >
         {tr(langDict, 'inhaleAndRecoverBtn')}
+        <ArrowRight size={20} />
       </button>
     </div>
   );
