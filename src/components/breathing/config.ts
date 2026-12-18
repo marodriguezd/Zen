@@ -1,3 +1,4 @@
+import { formatEstimatedDuration } from '../../lib/format';
 import { platformStorage } from '../../platform/storage';
 import { normalizeLanguage } from '../../translations';
 
@@ -75,5 +76,5 @@ export function estimateSessionTime(config: BreathingConfig): string {
   if (config.rounds === 11) return '∞';
   const { inhale, exhale } = getConfigTimings(config);
   const totalSeconds = config.rounds * (config.breaths * ((inhale + exhale) / 1000) + 90);
-  return `~${Math.floor(totalSeconds / 60)}m ${Math.round(totalSeconds % 60)}s`;
+  return formatEstimatedDuration(totalSeconds);
 }

@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { ChevronDown, Clock, CloudRain, Mountain, Play, ShieldAlert, Square, VolumeX, Waves, Wind } from 'lucide-react';
+import { ChevronDown, CloudRain, Mountain, Play, ShieldAlert, Square, VolumeX, Waves, Wind } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../../platform/storage';
@@ -226,16 +226,6 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         )}
 
         <Card className={cardClass}>
-          <CardContent className="flex items-center justify-between gap-3 pt-6">
-            <span className="flex items-center gap-2 text-sm text-foreground">
-              <Clock size={16} className="text-primary" />
-              {t('hydroEstimatedTime')}:
-            </span>
-            <span className="text-xl font-bold text-foreground">{estimateHydroTime(config)}</span>
-          </CardContent>
-        </Card>
-
-        <Card className={cardClass}>
           <CardContent className="flex flex-col gap-3 pt-6">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium text-foreground">{t('hydroSoundscapeLabel')}</span>
@@ -306,6 +296,10 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         >
           {t('test_tone')}
         </Button>
+
+        <p className="self-center text-sm text-muted-foreground">
+          {t('estimated_time')}: <span className="font-semibold text-foreground">{estimateHydroTime(config)}</span>
+        </p>
 
         {!safetyAcked && (
           <Card
