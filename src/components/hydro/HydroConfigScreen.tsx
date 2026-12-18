@@ -183,7 +183,6 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           </>
         )}
 
-
         <Card className={cardClass}>
           <CardContent className="pt-6">
             <SliderGroup label={t('hydroVolumeLabel')} value={`${Math.round(config.volume * 100)}%`}>
