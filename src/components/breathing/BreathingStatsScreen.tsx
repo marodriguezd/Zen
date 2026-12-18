@@ -55,7 +55,7 @@ export function BreathingStatsScreen({
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-2.5 py-6">
         <h2 className="text-center text-2xl font-bold text-foreground">{tr(langDict, 'statsTitle')}</h2>
 
         <div className="grid grid-cols-2 gap-3">

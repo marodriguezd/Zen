@@ -122,7 +122,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-2.5 py-6">
         <header className="flex items-center gap-3">
           <div className="zen-hex-badge">
             <img src="/assets/zen-icon.svg" alt="Zen" />

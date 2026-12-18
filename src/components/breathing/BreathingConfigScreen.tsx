@@ -170,7 +170,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-2.5 py-6">
         <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
           <CardContent className="flex flex-col gap-2 pt-6">
             <div className="flex items-center justify-between gap-3">
