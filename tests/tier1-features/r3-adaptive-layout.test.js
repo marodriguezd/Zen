@@ -42,9 +42,11 @@ describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs 
     assert.ok(mountsRail, 'App.tsx shell must import and render NavigationRail for desktop viewports');
   });
 
-  it('T1.R3.3: Dashboard layout on viewports >=768px must utilize multi-column grid without 480px artificial clamping', () => {
+  it('T1.R3.3: Dashboard layout on viewports >=768px must utilize multi-column grid without the mobile cap clamping it', () => {
     // Authoritative source: ORIGINAL_REQUEST.md line 23 & Survey 2 lines 24-25
-    // Mobile applies max-width: 480px, but >=768px must expand to fluid/multi-column grid.
+    // Mobile applies the fleet-wide unified content cap (max-w-xl, 576px —
+    // Zen 1.2.3 P4: every content screen shares max-w-xl + 10px horizontal
+    // padding), but >=768px must expand to fluid/multi-column grid.
     // Since pass 2 of 1.2.0 the dashboard layout lives in Dashboard.tsx as
     // Tailwind utilities (md: variants are the >=768px media query), so the
     // grid and the relaxed cap are pinned there.
@@ -56,8 +58,8 @@ describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs 
     );
     assert.match(
       dashboard,
-      /max-w-\[480px\][\s\S]*?md:max-w-\[1440px\]/,
-      'Dashboard root must relax the mobile 480px cap to 1440px at >=768px',
+      /max-w-xl[\s\S]*?md:max-w-\[1440px\]/,
+      'Dashboard root must relax the mobile max-w-xl cap to 1440px at >=768px',
     );
   });
 
