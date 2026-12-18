@@ -22,7 +22,7 @@
 
 ## Overview
 
-**Zen v1.2.3** is an independent, 100% Free and Open Source production-grade vitality and wellness application available natively across **Android**, **Windows**, **macOS**, and **Linux**. Inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic tuning, Zen delivers an offline-first, zero-telemetry private sanctuary combining:
+**Zen v1.2.4** is an independent, 100% Free and Open Source production-grade vitality and wellness application available natively across **Android**, **Windows**, **macOS**, and **Linux**. Inspired by the Wim Hof Method, sacred geometry, and 432Hz harmonic acoustic tuning, Zen delivers an offline-first, zero-telemetry private sanctuary combining:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Rhythmic deep breathing with multi-layer concentric ripple hexagons, retention apnea open stopwatch, personal best tracking, and recovery breath holds.
 2. 🧊 **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Contrast therapy (hot/cold intervals), cold shower tracking, and water temperature logging (°C / °F).
@@ -32,16 +32,16 @@
 
 ---
 
-## Multiplatform Downloads (v1.2.3)
+## Multiplatform Downloads (v1.2.4)
 
 Pre-compiled native binaries for all major platforms are built and published automatically via GitHub Actions:
 
 | Platform | Package Format | Direct Download Link |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.3.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.apk)** |
-| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.3.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.dmg)** |
-| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.3.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.msi)** |
-| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.3.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.AppImage)** |
+| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.4.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.4/Zen-1.2.4.apk)** |
+| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.4.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.4/Zen-1.2.4.dmg)** |
+| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.4.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.4/Zen-1.2.4.msi)** |
+| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.4.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.4/Zen-1.2.4.AppImage)** |
 
 > **Verification**: Checksums are provided for every artifact. Verify Android downloads with `sha256sum -c SHA256SUMS-android.txt` and desktop binaries with `sha256sum -c SHA256SUMS-desktop.txt`.
 
@@ -153,7 +153,7 @@ pnpm run android:build # assemble release APK via Gradle
 
 ### Release flow (`v*` tags)
 
-1. Tag must match the version: `node scripts/release-meta.mjs --tag=v1.2.3` fails CI otherwise (`package.json` is the single source of truth).
+1. Tag must match the version: `node scripts/release-meta.mjs --tag=v1.2.4` fails CI otherwise (`package.json` is the single source of truth).
 2. Each job runs the full gate: `build` → functional tests (90) → platform tests (28) → release tests (51) → `validate`.
 3. `android.yml` (ubuntu): syncs Capacitor, assembles the APK, writes `Zen.apk` + `Zen-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`. Only `v*` tag runs publish to GitHub Releases (`v*` tags require the `ANDROID_KEYSTORE_BASE64` secret); branch builds upload the APK as a CI workflow artifact for testing and never touch a Release.
 4. `desktop.yml`: three native jobs package DMG / MSI / AppImage, each with its own `SHA256SUMS.txt` + `manifest.json` workflow artifact. On tags, `release-desktop` runs when the Windows and Linux jobs succeed: `build-mac` is `continue-on-error`, so a macOS job that fails or never gets a runner does not block publication. The job assembles an allowlisted payload (`*.msi`, `*.AppImage`, `manifest-*.json`, `SHA256SUMS-desktop.txt`); the `*.dmg` and `manifest-mac.json` join only when the macOS artifact carries both files, and the release notes are generated with `--without=mac` when it does not. Both workflows share one race-safe strategy (reuse-or-create with clobber-upload fallback, never delete), and platform-scoped checksum/manifest names keep concurrent publishes from overwriting each other.
