@@ -1,3 +1,15 @@
+## Zen v1.2.3
+
+Zen 1.2.3 is a polish release shaped by daily use of the new design.
+
+The estimated session time now reads the same in Breathing and Cold: one format, in the same place — a single line below the settings, right above the start actions, in both modules.
+
+The cold shower loses its ambient sound. The soundscape selector and its rain, ocean and wind tracks are gone from HydroCycle: background music belongs in your own player. The beeps stay, and the volume slider stays with them, because it drives every session cue, from the phase transitions to the final fanfare.
+
+Every screen now shares the same wide layout. Cards run closer to the edges with a small, uniform margin on all five tabs; Challenges, which used to sit noticeably narrower, now spans the same width as the rest.
+
+No behavior, data or settings change beyond the removed soundscape option: configurations saved by earlier versions load as before.
+
 ## Zen v1.2.2
 
 Zen 1.2.2 is a visual release: the whole interface moves to the new Mountain design line, with no changes to behavior, data or settings.

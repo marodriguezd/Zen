@@ -22,7 +22,7 @@
 
 ## Panoramica
 
-**Zen v1.2.2** è un'applicazione indipendente di vitalità e benessere, 100% libera e open source, disponibile in modo nativo su **Android**, **Windows**, **macOS** e **Linux**. Ispirata al Metodo Wim Hof, alla geometria sacra e all'accordatura acustica armonica a 432 Hz, Zen offre uno spazio privato offline-first e senza telemetria che combina:
+**Zen v1.2.3** è un'applicazione indipendente di vitalità e benessere, 100% libera e open source, disponibile in modo nativo su **Android**, **Windows**, **macOS** e **Linux**. Ispirata al Metodo Wim Hof, alla geometria sacra e all'accordatura acustica armonica a 432 Hz, Zen offre uno spazio privato offline-first e senza telemetria che combina:
 
 1. 🌬️ **[Bubble Breathing](https://github.com/marodriguezd/Bubble-Breathing)**: Respirazione profonda ritmica con esagoni a increspatura concentrici multistrato, cronometro aperto di apnea in ritenzione, tracciamento dei record personali e respiri di recupero.
 2. 🧊 **[HydroCycle](https://github.com/marodriguezd/Hydrocicle)**: Terapia di contrasto (intervalli caldo/freddo), tracciamento delle docce fredde e registrazione della temperatura dell'acqua (°C / °F).
@@ -32,16 +32,16 @@
 
 ---
 
-## Download multipiattaforma (v1.2.2)
+## Download multipiattaforma (v1.2.3)
 
 I binari nativi precompilati per le principali piattaforme vengono compilati e pubblicati automaticamente tramite GitHub Actions:
 
 | Piattaforma | Formato del pacchetto | Link di download diretto |
 | :--- | :--- | :--- |
-| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.2.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.2/Zen-1.2.2.apk)** |
-| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.2.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.2/Zen-1.2.2.dmg)** |
-| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.2.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.2/Zen-1.2.2.msi)** |
-| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.2.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.2/Zen-1.2.2.AppImage)** |
+| **Android** | APK (Capacitor 9) | 👉 **[Download Zen-1.2.3.apk](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.apk)** |
+| **macOS** | DMG (Apple Silicon & Intel) | 👉 **[Download Zen-1.2.3.dmg](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.dmg)** |
+| **Windows** | MSI Installer | 👉 **[Download Zen-1.2.3.msi](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.msi)** |
+| **Linux** | Universal AppImage | 👉 **[Download Zen-1.2.3.AppImage](https://github.com/marodriguezd/Zen/releases/download/v1.2.3/Zen-1.2.3.AppImage)** |
 
 > **Verifica**: Per ogni artefatto sono forniti i checksum. Verifica i download Android con `sha256sum -c SHA256SUMS-android.txt` e i binari desktop con `sha256sum -c SHA256SUMS-desktop.txt`.
 
@@ -153,7 +153,7 @@ pnpm run android:build # assemble release APK via Gradle
 
 ### Flusso di rilascio (tag `v*`)
 
-1. Il tag deve corrispondere alla versione: `node scripts/release-meta.mjs --tag=v1.2.2` fa fallire la CI in caso contrario (`package.json` è l'unica fonte di verità).
+1. Il tag deve corrispondere alla versione: `node scripts/release-meta.mjs --tag=v1.2.3` fa fallire la CI in caso contrario (`package.json` è l'unica fonte di verità).
 2. Ogni job esegue la porta completa: `build` → test funzionali (90) → test di piattaforma (28) → test di rilascio (51) → `validate`.
 3. `android.yml` (ubuntu): sincronizza Capacitor, assembla l'APK e scrive `Zen.apk` + `Zen-<version>.apk` + `SHA256SUMS-android.txt` + `manifest-android.json`. Solo le esecuzioni con tag `v*` pubblicano su GitHub Releases (i tag `v*` richiedono il segreto `ANDROID_KEYSTORE_BASE64`); le build dei branch caricano l'APK come artefatto del workflow CI per i test e non toccano mai una Release.
 4. `desktop.yml`: tre job nativi impacchettano DMG / MSI / AppImage, ciascuno con il proprio artefatto di workflow `SHA256SUMS.txt` + `manifest.json`. Sui tag, `release-desktop` viene eseguito quando i job Windows e Linux hanno successo: `build-mac` reca `continue-on-error`, quindi un job macOS che fallisce o che non ottiene mai un runner non blocca la pubblicazione. Il job assembla un payload con lista di consentiti (`*.msi`, `*.AppImage`, `manifest-*.json`, `SHA256SUMS-desktop.txt`); `*.dmg` e `manifest-mac.json` si uniscono solo quando l'artefatto macOS contiene entrambi i file, e le note di rilascio vengono generate con `--without=mac` quando ciò non avviene. Entrambi i workflow condividono la stessa strategia sicura rispetto alle race (riutilizzare o creare, con caricamento con sovrascrittura come ripiego, senza mai eliminare), e i nomi di checksum e manifesti con ambito di piattaforma impediscono che le pubblicazioni concorrenti si sovrascrivano a vicenda.
