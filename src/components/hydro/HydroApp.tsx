@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { dispatchHydroSync } from './history';
 import { HydroConfigScreen } from './HydroConfigScreen';
 import { HydroResultsScreen } from './HydroResultsScreen';
@@ -14,8 +14,7 @@ export default function HydroApp({
   onExitRequest: () => void;
 }) {
   const session = useHydroSession();
-  const { config, phase, isPlaying } = session;
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { phase } = session;
 
   // Mirror of the vendored HistoryProvider mount sync: announce the legacy
   // history once so the hub store absorbs anything not yet reconciled.
@@ -37,30 +36,6 @@ export default function HydroApp({
       window.dispatchEvent(new CustomEvent('zen-session-active', { detail: { active: false } }));
     };
   }, []);
-
-  useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio();
-      audioRef.current.loop = true;
-    }
-    const audio = audioRef.current;
-
-    if (isPlaying && config.soundscape && config.soundscape !== 'none') {
-      const trackFile = config.soundscape === 'wind' ? 'whitenoise' : config.soundscape;
-      const expectedSrc = `${import.meta.env.BASE_URL || '/'}assets/${trackFile}.mp3`;
-      if (!audio.src?.endsWith(expectedSrc)) {
-        audio.src = expectedSrc;
-      }
-      audio.volume = config.volume;
-      audio.play().catch(() => {});
-    } else {
-      audio.pause();
-    }
-
-    return () => {
-      audio.pause();
-    };
-  }, [isPlaying, config.soundscape, config.volume]);
 
   return (
     <div className="flex h-full flex-col">

@@ -91,7 +91,9 @@ function freshStorage() {
 const CONFIG_KEY = 'hydrocicleConfig';
 
 // The exact object the vendored SettingsContext persists for a user who
-// changed every field away from the defaults.
+// changed every field away from the defaults. It still carries the
+// soundscape field the cold module retired in 1.2.3 (Miguel's call: no
+// ambient track there); the native loader ignores it on load.
 const VENDORED_SAVED = {
   hotDuration: 300,
   coldDuration: 90,
@@ -103,20 +105,32 @@ const VENDORED_SAVED = {
   preset: 'custom',
 };
 
+// The native shape since 1.2.3: every field of VENDORED_SAVED except
+// the retired soundscape.
+const NATIVE_SAVED = {
+  hotDuration: 300,
+  coldDuration: 90,
+  rounds: 4,
+  volume: 0.8,
+  language: 'de',
+  theme: 'light',
+  preset: 'custom',
+};
+
 describe('Tier 5: hydro config parity (vendored <-> native)', () => {
   beforeEach(() => freshStorage());
 
-  it('T5.Y1: a config persisted by the vendored app loads field-for-field in the native loader', () => {
+  it('T5.Y1: a config persisted by the vendored app loads field-for-field in the native loader, minus the retired soundscape', () => {
     mock.setItem(CONFIG_KEY, JSON.stringify(VENDORED_SAVED));
-    assert.deepStrictEqual(hydro.loadHydroConfig(), VENDORED_SAVED);
+    assert.deepStrictEqual(hydro.loadHydroConfig(), NATIVE_SAVED);
   });
 
-  it('T5.Y2: the native save writes the same key and the same JSON shape the vendored app writes', () => {
-    hydro.saveHydroConfig(VENDORED_SAVED);
+  it('T5.Y2: the native save writes the same key and the current JSON shape (no retired soundscape)', () => {
+    hydro.saveHydroConfig(NATIVE_SAVED);
     const raw = mock.getItem(CONFIG_KEY);
     assert.ok(raw, 'config key must be written');
-    assert.deepStrictEqual(JSON.parse(raw), VENDORED_SAVED);
-    assert.deepStrictEqual(hydro.loadHydroConfig(), VENDORED_SAVED);
+    assert.deepStrictEqual(JSON.parse(raw), NATIVE_SAVED);
+    assert.deepStrictEqual(hydro.loadHydroConfig(), NATIVE_SAVED);
   });
 
   it('T5.Y3: empty storage yields the vendored defaults, with language/theme from the shell keys', () => {
