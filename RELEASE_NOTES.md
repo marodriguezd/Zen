@@ -1,3 +1,11 @@
+## Zen v1.2.4
+
+Zen 1.2.4 fixes a visual defect in the breathing session, spotted on a real device.
+
+In the breathing phase, the phase indicator is a row of bordered pills and the shortcut action is an outlined capsule button. The apnea and recovery phases never received that treatment in the new design line: their indicator fell back to plain text separated by dots, and their actions — Inhale and Recover, Skip Recovery — were plain text too.
+
+All three phases now share the same pill component, with the active phase lit in its own color, and the same capsule button, so the indicator cannot drift apart again. Nothing else changes: session behavior, timings and data are untouched, and configurations and histories from earlier versions carry over as they are.
+
 ## Zen v1.2.3
 
 Zen 1.2.3 is a polish release shaped by daily use of the new design.
