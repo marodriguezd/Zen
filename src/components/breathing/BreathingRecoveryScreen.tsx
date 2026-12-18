@@ -1,4 +1,6 @@
+import { ArrowRight } from 'lucide-react';
 import { BreathingSphere } from '../BreathingSphere';
+import { BreathingPhasePills } from './BreathingPhasePills';
 import { BreathingSessionControls } from './BreathingSessionControls';
 import { tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
@@ -50,15 +52,22 @@ export function BreathingRecoveryScreen({
         {instruction}
       </div>
 
-      <BreathingSphere
-        phase="recovery"
-        scale={sphereScale}
-        durationMs={duration}
-        easing={easing}
-        progress={recoveryProgress}
-        counter={recoveryDisplay}
-        isPulsing={recoverySubPhase === 'holding' && !isPaused}
-      />
+      {/* The hexagon component is untouched; its text phase indicator is
+          hidden here (same scoped suppression the exercise screen uses)
+          because the pills row below replaces it in this chrome. */}
+      <div className="[&_.sphere-phase-indicator]:[display:none]!">
+        <BreathingSphere
+          phase="recovery"
+          scale={sphereScale}
+          durationMs={duration}
+          easing={easing}
+          progress={recoveryProgress}
+          counter={recoveryDisplay}
+          isPulsing={recoverySubPhase === 'holding' && !isPaused}
+        />
+      </div>
+
+      <BreathingPhasePills active="phaseRecovery" langDict={langDict} />
 
       <div className="flex items-center justify-center gap-4">
         <BreathingSessionControls
@@ -73,9 +82,10 @@ export function BreathingRecoveryScreen({
       <button
         type="button"
         onClick={session.finishRecovery}
-        className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
       >
         {tr(langDict, 'skipRecoveryBtn')}
+        <ArrowRight size={20} />
       </button>
     </div>
   );
