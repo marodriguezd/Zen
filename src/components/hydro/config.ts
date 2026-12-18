@@ -7,7 +7,6 @@ export interface HydroConfig {
   coldDuration: number;
   rounds: number;
   volume: number;
-  soundscape: string;
   language: string;
   theme: string;
   preset: string;
@@ -21,7 +20,6 @@ export const DEFAULT_HYDRO_CONFIG: HydroConfig = {
   coldDuration: 60,
   rounds: 1,
   volume: 0.5,
-  soundscape: 'none',
   language: 'es',
   theme: 'dark',
   preset: 'standard',
@@ -29,6 +27,8 @@ export const DEFAULT_HYDRO_CONFIG: HydroConfig = {
 
 // Same defaulting semantics the vendored SettingsContext applied, so a
 // config persisted by either implementation loads identically in both.
+// Retired fields persisted by older versions (soundscape, removed in
+// 1.2.3) are ignored: the loader picks the fields it knows, one by one.
 export function loadHydroConfig(): HydroConfig {
   const raw = platformStorage.getJson<Partial<HydroConfig>>(HYDRO_CONFIG_KEY, {});
   const zenLang = platformStorage.getItem('zen_language');
@@ -39,7 +39,6 @@ export function loadHydroConfig(): HydroConfig {
     coldDuration: raw.coldDuration !== undefined ? raw.coldDuration : 60,
     rounds: raw.rounds || 1,
     volume: raw.volume !== undefined ? raw.volume : 0.5,
-    soundscape: raw.soundscape || 'none',
     language: language ? normalizeLanguage(language) : 'es',
     theme: raw.theme || zenTheme || 'dark',
     preset: raw.preset || 'standard',

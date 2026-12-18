@@ -224,6 +224,10 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // never compare against audio.src with !==: the session apps gate
     // the assignment on an endsWith check against the expected track,
     // and both config screens remember the previewed track in a ref.
+    // Since 1.2.3 the cold module has no soundscape at all (Miguel's
+    // call: no ambient track there), so the positive gates below pin
+    // only the breathing sites that still play one; the negative pin
+    // keeps covering all four files.
     const bubbleAppSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/breathing/BreathingApp.tsx'),
       'utf8',
@@ -248,19 +252,13 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
         `${name} must not compare audio.src against the relative track path`,
       );
     }
-    for (const [name, fileSrc] of [
-      ['BreathingApp', bubbleAppSrc],
-      ['HydroApp', hydroAppSrc],
-    ]) {
+    for (const [name, fileSrc] of [['BreathingApp', bubbleAppSrc]]) {
       assert.ok(
         fileSrc.includes('if (!audio.src?.endsWith(expectedSrc))'),
         `${name} must gate src assignment on the expected track suffix`,
       );
     }
-    for (const [name, fileSrc] of [
-      ['BreathingConfigScreen', bubbleConfigSrc],
-      ['HydroConfigScreen', hydroConfigSrc],
-    ]) {
+    for (const [name, fileSrc] of [['BreathingConfigScreen', bubbleConfigSrc]]) {
       assert.ok(
         fileSrc.includes('testTrackRef.current !== src'),
         `${name} must gate preview src assignment on testTrackRef`,

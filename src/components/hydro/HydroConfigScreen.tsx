@@ -1,7 +1,7 @@
 import { cn } from 'cn';
-import { ChevronDown, CloudRain, Mountain, Play, ShieldAlert, Square, VolumeX, Waves, Wind } from 'lucide-react';
+import { ChevronDown, Mountain, Play, ShieldAlert } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { platformStorage } from '../../platform/storage';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
@@ -22,13 +22,6 @@ const PRESETS = [
   { id: 'extended', nameKey: 'presetExtended', desc: '5m / 2m' },
   { id: 'coldshock', nameKey: 'presetColdShock', descKey: 'presetColdShockDesc' },
   { id: 'custom', nameKey: 'presetCustom', descKey: 'presetCustomDesc' },
-] as const;
-
-const SOUNDSCAPES = [
-  { id: 'none', icon: VolumeX, labelKey: 'hydroSoundscapeNone' },
-  { id: 'rain', icon: CloudRain, labelKey: 'soundscape_rain' },
-  { id: 'ocean', icon: Waves, labelKey: 'hydroSoundscapeOcean' },
-  { id: 'wind', icon: Wind, labelKey: 'soundscape_wind' },
 ] as const;
 
 const cardClass = 'w-full rounded-3xl bg-card/70 backdrop-blur-xl';
@@ -53,38 +46,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
   const { config, updateConfig } = useHydroConfig();
   const t = (key: string) => langDict[key] ?? key;
 
-  const [testingSoundscape, setTestingSoundscape] = useState(false);
   const [safetyAcked, setSafetyAcked] = useState(() => platformStorage.getItem(SAFETY_ACK_KEY) === 'true');
-  const testAudioRef = useRef<HTMLAudioElement | null>(null);
-  const testTrackRef = useRef('');
-
-  useEffect(() => {
-    if (testingSoundscape && config.soundscape !== 'none') {
-      if (!testAudioRef.current) {
-        testAudioRef.current = new Audio();
-        testAudioRef.current.loop = true;
-      }
-      const baseUrl = (import.meta.env.BASE_URL || './').replace(/\/?$/, '/');
-      const trackFile = config.soundscape === 'wind' ? 'whitenoise' : config.soundscape;
-      const src = `${baseUrl}assets/${trackFile}.mp3`;
-      if (testTrackRef.current !== src) {
-        testTrackRef.current = src;
-        testAudioRef.current.src = src;
-      }
-      testAudioRef.current.volume = config.volume;
-      testAudioRef.current.play().catch((e) => console.warn('Preview playback failed:', e));
-    } else {
-      testAudioRef.current?.pause();
-    }
-  }, [testingSoundscape, config.soundscape, config.volume]);
-
-  useEffect(
-    () => () => {
-      testAudioRef.current?.pause();
-      testAudioRef.current = null;
-    },
-    [],
-  );
 
   const applyPreset = (preset: string) => {
     const values = HYDRO_PRESETS[preset];
@@ -98,18 +60,15 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
 
   const handleStart = () => {
     if (!safetyAcked) return;
-    setTestingSoundscape(false);
     onStart?.();
   };
 
   const handleReset = () => {
-    setTestingSoundscape(false);
     updateConfig({
       hotDuration: 120,
       coldDuration: 60,
       rounds: 1,
       volume: 0.5,
-      soundscape: 'none',
       preset: 'standard',
     });
   };
@@ -118,7 +77,6 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
   const presetName = t(activePreset.nameKey);
   const roundsWord = config.rounds === 1 ? t('hydroRoundSingular') : t('hydroRoundsPlural');
   const summary = `${formatTimeDigital(config.hotDuration)} ${t('hotPhase')} + ${formatTimeDigital(config.coldDuration)} ${t('coldPhase')} • ${config.rounds} ${roundsWord.charAt(0).toUpperCase()}${roundsWord.slice(1)}`;
-  const activeSoundscape = SOUNDSCAPES.find((s) => s.id === config.soundscape) ?? SOUNDSCAPES[0];
 
   return (
     <div className="h-full overflow-y-auto">
@@ -225,54 +183,6 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           </>
         )}
 
-        <Card className={cardClass}>
-          <CardContent className="flex flex-col gap-3 pt-6">
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium text-foreground">{t('hydroSoundscapeLabel')}</span>
-              <span className="font-semibold text-primary">{t(activeSoundscape.labelKey)}</span>
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {SOUNDSCAPES.map(({ id, icon: Icon, labelKey }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={config.soundscape === id}
-                  onClick={() => {
-                    updateConfig({ soundscape: id });
-                    if (id === 'none') setTestingSoundscape(false);
-                  }}
-                  className={cn(
-                    'flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-medium transition-all active:scale-95',
-                    config.soundscape === id
-                      ? 'bg-primary-container text-primary-container-foreground'
-                      : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
-                  )}
-                >
-                  <Icon size={20} />
-                  {t(labelKey)}
-                </button>
-              ))}
-            </div>
-            {config.soundscape !== 'none' && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full rounded-full"
-                onClick={() => setTestingSoundscape((v) => !v)}
-              >
-                {testingSoundscape ? (
-                  <>
-                    <Square size={16} fill="currentColor" /> {t('stop_preview')}
-                  </>
-                ) : (
-                  <>
-                    <Play size={16} fill="currentColor" /> {t('hydroTestSoundscape')}
-                  </>
-                )}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
 
         <Card className={cardClass}>
           <CardContent className="pt-6">
@@ -328,7 +238,6 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
             variant="outline"
             className="flex-1 rounded-full"
             onClick={() => {
-              setTestingSoundscape(false);
               onShowStats?.();
             }}
           >
