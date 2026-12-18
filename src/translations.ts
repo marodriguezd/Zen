@@ -288,7 +288,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       'La exposición al frío intenso produce efectos fisiológicos potentes y puede provocar mareos o desmayos. Nunca practiques inmersión en frío en solitario en aguas abiertas y no permanezcas en el agua fría si te sientes mal: sal del frío y respira con normalidad si sientes mareo, entumecimiento o malestar. No practiques conduciendo ni en situaciones donde un mareo pueda ponerte en peligro. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás embarazada. Estas técnicas no son un tratamiento médico.',
     hydroRoundsLabel: 'Rondas:',
-    hydroEstimatedTime: 'Tiempo estimado',
     hydroSoundscapeNone: 'Ninguno',
     hydroSoundscapeOcean: 'Océano',
     hydroTestSoundscape: 'Probar Ambiente',
@@ -613,7 +612,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       'Intense cold exposure produces powerful physiological effects and can cause dizziness or fainting. Never practice cold immersion alone in open water, and do not stay in cold water if you feel unwell: exit the cold and breathe normally if you feel dizzy, numb, or unwell. Do not practice while driving or anywhere a faint could put you in danger. Consult a physician before practicing if you have cardiovascular conditions, epilepsy, or are pregnant. These techniques are not medical treatment.',
     hydroRoundsLabel: 'Rounds:',
-    hydroEstimatedTime: 'Estimated time',
     hydroSoundscapeNone: 'None',
     hydroSoundscapeOcean: 'Ocean',
     hydroTestSoundscape: 'Test Ambient',
@@ -937,7 +935,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       "L'exposition intense au froid produit des effets physiologiques puissants et peut provoquer des vertiges ou un évanouissement. Ne pratiquez jamais l'immersion en eau froide seul en eau libre et ne restez pas dans l'eau froide si vous vous sentez mal : sortez du froid et respirez normalement en cas de vertiges, d'engourdissement ou de malaise. Ne pratiquez pas au volant ni dans toute situation où un malaise pourrait vous mettre en danger. Consultez un médecin avant de pratiquer si vous avez des problèmes cardiovasculaires, de l'épilepsie ou si vous êtes enceinte. Ces techniques ne constituent pas un traitement médical.",
     hydroRoundsLabel: 'Cycles:',
-    hydroEstimatedTime: 'Temps estimé',
     hydroSoundscapeNone: 'Aucun',
     hydroSoundscapeOcean: 'Océan',
     hydroTestSoundscape: "Tester l'ambiance",
@@ -1261,7 +1258,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       'Intensive Kälteexposition hat starke physiologische Wirkungen und kann Schwindel oder Ohnmacht verursachen. Übe Kälteimmersion niemals allein in offenen Gewässern und bleibe nicht im kalten Wasser, wenn dir unwohl wird: Verlasse die Kälte und atme normal weiter, wenn dir schwindelig wird, du Taubheit spürst oder dir unwohl ist. Übe nicht beim Autofahren oder in Situationen, in denen eine Ohnmacht dich gefährden könnte. Sprich vor dem Üben mit einem Arzt, wenn du Herz-Kreislauf-Probleme oder Epilepsie hast oder schwanger bist. Diese Techniken sind keine medizinische Behandlung.',
     hydroRoundsLabel: 'Runden:',
-    hydroEstimatedTime: 'Geschätzte Zeit',
     hydroSoundscapeNone: 'Keine',
     hydroSoundscapeOcean: 'Ozean',
     hydroTestSoundscape: 'Hintergrund testen',
@@ -1584,7 +1580,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       "L'esposizione intensa al freddo produce effetti fisiologici potenti e può causare vertigini o svenimenti. Non praticare mai l'immersione in acqua fredda da solo in acque libere e non restare nell'acqua fredda se ti senti male: esci dal freddo e respira normalmente se avverti vertigini, intorpidimento o malessere. Non praticare alla guida né in situazioni in cui uno svenimento potrebbe metterti in pericolo. Consulta un medico prima di praticare se hai problemi cardiovascolari, epilessia o sei in gravidanza. Queste tecniche non sono un trattamento medico.",
     hydroRoundsLabel: 'Giri:',
-    hydroEstimatedTime: 'Tempo stimato',
     hydroSoundscapeNone: 'Nessuno',
     hydroSoundscapeOcean: 'Oceano',
     hydroTestSoundscape: 'Prova ambiente',
@@ -1904,7 +1899,6 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     hydroSafetyText:
       '强烈的冷水暴露会产生强烈的生理反应，可能导致头晕或晕厥。切勿独自在开放水域进行冷水浸泡；如感到不适，不要继续待在冷水中：如感到头晕、麻木或不适，请离开寒冷环境并正常呼吸。切勿在驾驶时或在晕厥可能带来危险的场合练习。如患有心血管疾病、癫痫或怀孕，请在练习前咨询医生。这些技巧不能替代医疗治疗。',
     hydroRoundsLabel: '循环轮数:',
-    hydroEstimatedTime: '预计总用时',
     hydroSoundscapeNone: '无背景音',
     hydroSoundscapeOcean: '海浪声',
     hydroTestSoundscape: '测试背景音',

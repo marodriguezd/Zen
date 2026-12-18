@@ -1,3 +1,4 @@
+import { formatEstimatedDuration } from '../../lib/format';
 import { platformStorage } from '../../platform/storage';
 import { normalizeLanguage } from '../../translations';
 
@@ -56,8 +57,5 @@ export const HYDRO_PRESETS: Record<string, Pick<HydroConfig, 'hotDuration' | 'co
 };
 
 export function estimateHydroTime(config: HydroConfig): string {
-  const totalSeconds = config.rounds * (config.hotDuration + config.coldDuration);
-  const m = Math.floor(totalSeconds / 60);
-  const s = totalSeconds % 60;
-  return s > 0 ? `~${m}m ${s}s` : `~${m}m`;
+  return formatEstimatedDuration(config.rounds * (config.hotDuration + config.coldDuration));
 }
