@@ -78,7 +78,10 @@ describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs 
 
   it('T1.R3.5: Navigation items must expose active tab indicators and accessible labels across layouts', () => {
     // Authoritative source: PROJECT.md lines 14-26 & BottomNav.tsx
-    const bottomNav = readProjectFile('src/components/BottomNav.tsx') || '';
+    // Since the fleet modularization (19 Dec 2026) the items render in the
+    // shared FleetNavBar module behind the BottomNav adapter; the pin
+    // reads the composed navigation.
+    const bottomNav = `${readProjectFile('src/components/BottomNav.tsx') || ''}\n${readProjectFile('src/components/nav/FleetNavBar.tsx') || ''}`;
 
     // Verify aria-label support
     assert.match(bottomNav, /aria-label=/i, 'Navigation items must provide aria-label for accessibility');
