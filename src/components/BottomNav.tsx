@@ -47,6 +47,7 @@ export function BottomNav({ activeTab, onSelectTab, langDict }: BottomNavProps):
         activeId={activeTab}
         onSelect={(id) => onSelectTab(id as TabType)}
         ariaLabel="Navegación móvil principal"
+        hideFromMd
       />
     </div>
   );

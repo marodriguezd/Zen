@@ -26,8 +26,13 @@ import type { ComponentType } from 'react';
 // radius (1.5rem, always less than half the bar height; NEVER an oval) —
 // with equal segments; the selected destination fills its whole segment
 // with a squircle block (radius 1rem ≈ 30% of the block height, never
-// semicircular) carrying its icon and label inside. Hidden from the md
-// breakpoint up, where the host app shows its desktop navigation.
+// semicircular) carrying its icon and label inside.
+//
+// Visibility is a per-app parameter, never a variant of this file:
+// `hideFromMd` hides the bar from the md breakpoint up for apps that have
+// their own desktop navigation there (Zen); apps where this bar is the
+// only navigation (youtube-summarizer) leave it off and the bar never
+// hides. Default: never hide.
 
 export interface FleetNavIconProps {
   size?: number | string;
@@ -47,12 +52,20 @@ export interface FleetNavBarProps {
   activeId: string;
   onSelect: (id: string) => void;
   ariaLabel?: string;
+  /** Hide the bar from the md breakpoint up (apps with desktop navigation). Default: never hide. */
+  hideFromMd?: boolean;
 }
 
-export function FleetNavBar({ items, activeId, onSelect, ariaLabel = 'Main navigation' }: FleetNavBarProps) {
+export function FleetNavBar({
+  items,
+  activeId,
+  onSelect,
+  ariaLabel = 'Main navigation',
+  hideFromMd = false,
+}: FleetNavBarProps) {
   return (
     <nav
-      className="fixed right-[calc(0.75rem+env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-[calc(0.75rem+env(safe-area-inset-left,0px))] z-[1000] mx-auto flex max-w-[480px] items-center gap-1 rounded-[1.5rem] border p-1 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl md:hidden"
+      className={`fixed right-[calc(0.75rem+env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-[calc(0.75rem+env(safe-area-inset-left,0px))] z-[1000] mx-auto flex max-w-[480px] items-center gap-1 rounded-[1.5rem] border p-1 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl${hideFromMd ? ' md:hidden' : ''}`}
       style={{
         backgroundColor: 'var(--fleetnav-surface, rgb(36 40 43 / 0.8))',
         borderColor: 'var(--fleetnav-border, #33343D)',
