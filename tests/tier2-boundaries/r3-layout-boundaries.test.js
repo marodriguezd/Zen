@@ -22,7 +22,10 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
     // navigation forms, and the shell still mounts both, letting the
     // breakpoint decide. (The vendored-container rules were retired in
     // pass 6 of 1.2.0 when their last consumer disappeared.)
-    const bottomNav = readProjectFile('src/components/BottomNav.tsx') || '';
+    // Since the fleet modularization (19 Dec 2026) BottomNav.tsx is a thin
+    // adapter; the bar itself — and its md: yield — lives in the shared
+    // module, so the boundary pin reads the composed navigation.
+    const bottomNav = `${readProjectFile('src/components/BottomNav.tsx') || ''}\n${readProjectFile('src/components/nav/FleetNavBar.tsx') || ''}`;
     const navigationRail = readProjectFile('src/components/NavigationRail.tsx') || '';
 
     assert.match(bottomNav, /md:hidden/, 'BottomNav must yield at the exact 768px (md) boundary');
