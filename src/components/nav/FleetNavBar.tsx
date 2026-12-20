@@ -92,9 +92,7 @@ export function FleetNavBar({
             aria-current={active ? 'page' : undefined}
           >
             <Icon size={22} className="h-[clamp(18px,4.5vmin,22px)] w-[clamp(18px,4.5vmin,22px)] shrink-0" />
-            <span className="max-w-[95%] overflow-hidden text-[0.72rem] font-medium text-ellipsis whitespace-nowrap">
-              {label}
-            </span>
+            <span className="max-w-[95%] truncate text-[0.72rem] font-medium">{label}</span>
           </button>
         );
       })}

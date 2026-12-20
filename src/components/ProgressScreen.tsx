@@ -737,7 +737,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={triggerBackupDownload}
                 className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
               >
-                <Download size={15} />
+                <Download data-icon="inline-start" />
                 <span>{langDict.exportBackupBtn || 'Descargar (JSON)'}</span>
               </Button>
 
@@ -747,7 +747,11 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={handleCopyJson}
                 className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
               >
-                {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
+                {copied ? (
+                  <Check data-icon="inline-start" className="text-primary" />
+                ) : (
+                  <Copy data-icon="inline-start" />
+                )}
                 <span>{copied ? langDict.copiedLabel || 'Copiado' : langDict.copyBackupBtn || 'Copiar JSON'}</span>
               </Button>
 
@@ -757,7 +761,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={() => fileInputRef.current?.click()}
                 className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
               >
-                <Upload size={15} />
+                <Upload data-icon="inline-start" />
                 <span>{langDict.importBackupBtn || 'Restaurar'}</span>
               </Button>
 
@@ -767,7 +771,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 onClick={() => setShowPasteModal((prev) => !prev)}
                 className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
               >
-                <FileCheck size={15} />
+                <FileCheck data-icon="inline-start" />
                 <span>{langDict.pasteBackupBtn || 'Pegar JSON'}</span>
               </Button>
 
