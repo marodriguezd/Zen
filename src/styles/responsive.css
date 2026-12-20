@@ -1,14 +1,17 @@
 /* Responsive layout */
 
 :root {
-  --safe-area-inset-top: env(safe-area-inset-top, 0px);
-  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-inset-left: env(safe-area-inset-left, 0px);
-  --safe-area-inset-right: env(safe-area-inset-right, 0px);
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
+  /* The --safe-area-inset-* namespace belongs to Capacitor's injected
+     variables: this file must NOT redefine it (a local definition would
+     shadow the injected value). Every use site carries the canonical
+     form var(--safe-area-inset-*, env(safe-area-inset-*, 0px)) instead,
+     so the injected variable wins where it exists and env() is the
+     fallback everywhere else. The house aliases below resolve through
+     that same form. */
+  --safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --desktop-breakpoint: 768px;
   --rail-nav-width: 80px;
 }

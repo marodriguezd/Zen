@@ -65,7 +65,7 @@ export function FleetNavBar({
 }: FleetNavBarProps) {
   return (
     <nav
-      className={`fixed right-[calc(0.75rem+env(safe-area-inset-right,0px))] bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-[calc(0.75rem+env(safe-area-inset-left,0px))] z-[1000] mx-auto flex max-w-[480px] items-center gap-1 rounded-[1.5rem] border p-1 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl${hideFromMd ? ' md:hidden' : ''}`}
+      className={`fixed right-[calc(0.75rem+var(--safe-area-inset-right,env(safe-area-inset-right,0px)))] bottom-[calc(0.75rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] left-[calc(0.75rem+var(--safe-area-inset-left,env(safe-area-inset-left,0px)))] z-[1000] mx-auto flex max-w-[480px] items-center gap-1 rounded-[1.5rem] border p-1 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl${hideFromMd ? ' md:hidden' : ''}`}
       style={{
         backgroundColor: 'var(--fleetnav-surface, rgb(36 40 43 / 0.8))',
         borderColor: 'var(--fleetnav-border, #33343D)',

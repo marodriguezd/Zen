@@ -360,7 +360,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           : `${langDict.coldPhase || 'Agua Fría'} (${targetSec}s)`;
 
     return (
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col items-center justify-evenly px-[calc(0.625rem_+_env(safe-area-inset-left,0px))] pt-[calc(1.2rem_+_env(safe-area-inset-top,0px))] pr-[calc(0.625rem_+_env(safe-area-inset-right,0px))] pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col items-center justify-evenly px-[calc(0.625rem_+_var(--safe-area-inset-left,_env(safe-area-inset-left,0px)))] pt-[calc(1.2rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[calc(0.625rem_+_var(--safe-area-inset-right,_env(safe-area-inset-right,0px)))] pb-[calc(1.5rem_+_var(--safe-area-inset-bottom,_env(safe-area-inset-bottom,0px)))]">
         <div className="shrink-0 text-base font-bold text-tertiary">
           {langDict.challengeTitle || 'Reto de 20 Días'} •{' '}
           {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))}
@@ -449,7 +449,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   }
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col overflow-y-auto px-[calc(0.625rem_+_env(safe-area-inset-left,0px))] pt-[calc(0.85rem_+_env(safe-area-inset-top,0px))] pr-[calc(0.625rem_+_env(safe-area-inset-right,0px))] pb-14 [scrollbar-width:none]">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col overflow-y-auto px-[calc(0.625rem_+_var(--safe-area-inset-left,_env(safe-area-inset-left,0px)))] pt-[calc(0.85rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[calc(0.625rem_+_var(--safe-area-inset-right,_env(safe-area-inset-right,0px)))] pb-14 [scrollbar-width:none]">
       <header className="mb-4 flex w-full shrink-0 items-center gap-2.5">
         <div className="zen-hex-badge">
           <img src="/assets/zen-icon.svg" alt="Zen" />

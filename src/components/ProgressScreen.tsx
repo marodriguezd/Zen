@@ -350,7 +350,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
   const badgesPct = storeData.badges.length > 0 ? Math.round((unlockedBadges / storeData.badges.length) * 100) : 0;
 
   return (
-    <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-hidden overflow-y-auto pr-[calc(0.625rem+env(safe-area-inset-right,0px))] pt-[calc(0.85rem+env(safe-area-inset-top,0px))] pb-[3.5rem] pl-[calc(0.625rem+env(safe-area-inset-left,0px))] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
+    <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-hidden overflow-y-auto pr-[calc(0.625rem+var(--safe-area-inset-right,env(safe-area-inset-right,0px)))] pt-[calc(0.85rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pb-[3.5rem] pl-[calc(0.625rem+var(--safe-area-inset-left,env(safe-area-inset-left,0px)))] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
       <div className="flex w-full flex-col gap-[1.1rem] md:grid md:grid-cols-2 md:items-start md:gap-6">
         <div className="flex items-center justify-between gap-3 px-1 md:col-span-2">
           <div className="flex min-w-0 items-center gap-3">
