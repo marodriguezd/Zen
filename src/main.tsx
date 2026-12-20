@@ -3,12 +3,22 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { getRuntimeKind } from './platform/runtime';
+import { initStorage } from './platform/storage';
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// Hydrate the storage layer (Capacitor Preferences -> in-memory cache,
+// with the localStorage migration) before the first render: every
+// storage read during startup must already see the persisted data.
+// initStorage never rejects — every failure degrades to the sync
+// localStorage layer — but render on either outcome so a storage
+// surprise can never block the app from starting.
+const renderApp = (): void => {
+  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+};
+initStorage().then(renderApp, renderApp);
 
 // Service worker: web runtime only. A protocol check is not a native gate —
 // Capacitor serves its bundle over https://localhost, so the worker also

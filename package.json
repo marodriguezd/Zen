@@ -49,6 +49,7 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-os": "^2.4.0",
     "class-variance-authority": "^0.7.1",

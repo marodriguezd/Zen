@@ -1,4 +1,5 @@
 // Multilingual dictionary and sub-app translation merger.
+import { storageGetItem } from './platform/storage';
 
 export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
   es: {
@@ -1950,10 +1951,10 @@ export function initAllTranslations() {
 
 export function getActiveTranslation(key: string, defaultVal: string): string {
   if (typeof window === 'undefined') return defaultVal;
-  let lang = localStorage.getItem('zen_language');
+  let lang = storageGetItem('zen_language');
   if (!lang) {
     try {
-      lang = JSON.parse(localStorage.getItem('bubbleBreathingConfig') || '{}').language;
+      lang = JSON.parse(storageGetItem('bubbleBreathingConfig') || '{}').language;
     } catch (_) {}
   }
   const activeLang = lang ? normalizeLanguage(lang) : 'es';
