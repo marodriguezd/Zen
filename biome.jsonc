@@ -2,6 +2,9 @@
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
     "ignoreUnknown": true,
+    // skills/ queda fuera: es código vendado de terceros, íntegro y fijado por pin
+    // (skills/PROVENANCE.md); no se edita in situ, así que tampoco lo formatea ni
+    // lo lintea la casa — mismo criterio que android/ y src-tauri/.
     "includes": [
       "**/*.ts",
       "**/*.tsx",
@@ -13,6 +16,7 @@
       "!android",
       "!src-tauri",
       "!dist",
+      "!skills",
       "!**/node_modules"
     ]
   },
