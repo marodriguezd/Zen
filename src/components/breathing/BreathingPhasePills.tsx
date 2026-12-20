@@ -36,7 +36,6 @@ export function BreathingPhasePills({
                     borderColor: 'var(--zen-text-tertiary)',
                     color: 'var(--zen-text-tertiary)',
                     fontWeight: 500,
-                    opacity: 0.75,
                   }
             }
           >

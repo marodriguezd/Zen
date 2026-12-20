@@ -13,7 +13,7 @@ const darkSurfaces = {
 const darkTexts = {
   'text-primary': '#f0f6fc',
   'text-secondary': '#8b9bb4',
-  'text-tertiary': '#55687d',
+  'text-tertiary': '#70869e',
   'primary-cyan': '#00f0ff',
   'cold-blue': '#00d2ff',
   'warm-amber': '#ff7a00',
@@ -49,7 +49,7 @@ const lightSurfaces = {
 const lightTexts = {
   'text-primary': '#0d1821',
   'text-secondary': '#455a6a',
-  'text-tertiary': '#758a99',
+  'text-tertiary': '#586a77',
   'primary-cyan': '#008cb0',
   'primary-water': '#0070d6',
   'cold-blue': '#0099ff',
