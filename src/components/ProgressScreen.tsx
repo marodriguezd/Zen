@@ -35,6 +35,7 @@ import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import { Progress } from './ui/progress';
 import { Separator } from './ui/separator';
+import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 
 interface ProgressScreenProps {
   langDict: Record<string, string>;
@@ -707,28 +708,29 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
             <div className="mb-[0.9rem] flex items-center gap-2.5 text-[0.78rem]">
               <span className="text-muted-foreground">{langDict.importModeLabel || 'Modo de importación:'}</span>
-              <button
-                type="button"
-                onClick={() => setImportMode('merge')}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
-                  importMode === 'merge'
-                    ? 'border-transparent bg-primary font-semibold text-primary-foreground'
-                    : 'border-border bg-foreground/5 text-muted-foreground'
-                }`}
+              <ToggleGroup
+                type="single"
+                spacing={2}
+                value={importMode}
+                onValueChange={(v) => {
+                  if (v) setImportMode(v as 'merge' | 'overwrite');
+                }}
+                aria-label={langDict.importModeLabel || 'Modo de importación:'}
+                className="flex items-center gap-2.5"
               >
-                {langDict.mergeOptionLabel || 'Combinar datos'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setImportMode('overwrite')}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] transition-colors ${
-                  importMode === 'overwrite'
-                    ? 'border-transparent bg-primary font-semibold text-primary-foreground'
-                    : 'border-border bg-foreground/5 text-muted-foreground'
-                }`}
-              >
-                {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
-              </button>
+                <ToggleGroupItem
+                  value="merge"
+                  className="h-auto cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                >
+                  {langDict.mergeOptionLabel || 'Combinar datos'}
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="overwrite"
+                  className="h-auto cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                >
+                  {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
+                </ToggleGroupItem>
+              </ToggleGroup>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

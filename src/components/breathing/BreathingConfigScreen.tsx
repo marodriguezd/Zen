@@ -1,4 +1,3 @@
-import { cn } from 'cn';
 import {
   ChevronDown,
   CloudRain,
@@ -18,6 +17,7 @@ import { platformStorage } from '../../platform/storage';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { estimateSessionTime, SAFETY_ACK_KEY } from './config';
 import { useBreathingConfig } from './useBreathingConfig';
 
@@ -43,34 +43,15 @@ const SOUNDSCAPES = [
   { id: 'ocean', icon: Waves },
 ] as const;
 
-function Chip({
-  active,
-  onClick,
-  className,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'rounded-full px-3 py-2 text-sm font-medium transition-all active:scale-95',
-        active
-          ? 'bg-primary text-primary-foreground'
-          : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+// Shared ToggleGroupItem theming for the pill option sets (speed, retention
+// target, recovery): reproduces the house pill grammar — primary fill when
+// on, translucent bordered pill when off — over the shadcn primitive.
+const chipItemClass =
+  'h-auto rounded-full border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
+
+// Soundscape cards: same grammar, larger radius with icon over label.
+const soundscapeItemClass =
+  'flex h-auto flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -192,13 +173,22 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </CardContent>
         </Card>
 
-        <div className="flex w-full gap-2" role="group" aria-label={t('speedCustom')}>
+        <ToggleGroup
+          type="single"
+          spacing={2}
+          value={config.speed}
+          onValueChange={(v) => {
+            if (v) updateConfig({ speed: v });
+          }}
+          aria-label={t('speedCustom')}
+          className="grid w-full grid-cols-4 gap-2"
+        >
           {SPEEDS.map((s) => (
-            <Chip key={s} className="flex-1" active={config.speed === s} onClick={() => updateConfig({ speed: s })}>
+            <ToggleGroupItem key={s} value={s} className={chipItemClass}>
               {t(SPEED_KEYS[s])}
-            </Chip>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
 
         {config.speed === 'custom' && (
           <SliderCard label={t('customSpeedLabel')} value={`${config.customTime.toFixed(1)}s`}>
@@ -238,17 +228,22 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
               label={t('targetRetentionLabel')}
               value={config.targetRetentionSec === 0 ? t('targetRetentionFree') : `${config.targetRetentionSec}s`}
             >
-              <div className="grid grid-cols-5 gap-2">
+              <ToggleGroup
+                type="single"
+                spacing={2}
+                value={String(config.targetRetentionSec)}
+                onValueChange={(v) => {
+                  if (v) updateConfig({ targetRetentionSec: Number(v) });
+                }}
+                aria-label={t('targetRetentionLabel')}
+                className="grid w-full grid-cols-5 gap-2"
+              >
                 {RETENTION_OPTIONS.map((sec) => (
-                  <Chip
-                    key={sec}
-                    active={config.targetRetentionSec === sec}
-                    onClick={() => updateConfig({ targetRetentionSec: sec })}
-                  >
+                  <ToggleGroupItem key={sec} value={String(sec)} className={chipItemClass}>
                     {sec === 0 ? t('targetRetentionFree') : `${sec}s`}
-                  </Chip>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </SliderGroup>
           </CardContent>
         </Card>
@@ -263,17 +258,22 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </summary>
           <div className="flex flex-col gap-5 px-4 pb-5">
             <SliderGroup label={t('recoveryDurationLabel')} value={`${config.recoveryDurationSec || 15}s`}>
-              <div className="grid grid-cols-4 gap-2">
+              <ToggleGroup
+                type="single"
+                spacing={2}
+                value={String(config.recoveryDurationSec || 15)}
+                onValueChange={(v) => {
+                  if (v) updateConfig({ recoveryDurationSec: Number(v) });
+                }}
+                aria-label={t('recoveryDurationLabel')}
+                className="grid w-full grid-cols-4 gap-2"
+              >
                 {RECOVERY_OPTIONS.map((sec) => (
-                  <Chip
-                    key={sec}
-                    active={(config.recoveryDurationSec || 15) === sec}
-                    onClick={() => updateConfig({ recoveryDurationSec: sec })}
-                  >
+                  <ToggleGroupItem key={sec} value={String(sec)} className={chipItemClass}>
                     {`${sec}s`}
-                  </Chip>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </SliderGroup>
 
             <details className="group/sound w-full rounded-2xl border border-foreground/10 bg-foreground/[0.03]">
@@ -285,28 +285,25 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
                 <ChevronDown size={16} className="transition-transform group-open/sound:rotate-180" />
               </summary>
               <div className="flex flex-col gap-3 px-3 pb-4">
-                <div className="grid grid-cols-4 gap-2">
+                <ToggleGroup
+                  type="single"
+                  spacing={2}
+                  value={config.soundscape}
+                  onValueChange={(v) => {
+                    if (!v) return;
+                    updateConfig({ soundscape: v });
+                    if (v === 'none') setTestingSoundscape(false);
+                  }}
+                  aria-label={t('soundscapeLabel')}
+                  className="grid w-full grid-cols-4 gap-2"
+                >
                   {SOUNDSCAPES.map(({ id, icon: Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={config.soundscape === id}
-                      onClick={() => {
-                        updateConfig({ soundscape: id });
-                        if (id === 'none') setTestingSoundscape(false);
-                      }}
-                      className={cn(
-                        'flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-xs font-medium transition-all active:scale-95',
-                        config.soundscape === id
-                          ? 'bg-primary text-primary-foreground'
-                          : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
-                      )}
-                    >
-                      <Icon size={20} />
+                    <ToggleGroupItem key={id} value={id} className={soundscapeItemClass}>
+                      <Icon size={20} style={{ width: 20, height: 20 }} />
                       {t(`soundscape_${id}`)}
-                    </button>
+                    </ToggleGroupItem>
                   ))}
-                </div>
+                </ToggleGroup>
                 {config.soundscape !== 'none' && (
                   <Button
                     type="button"
