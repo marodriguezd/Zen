@@ -91,6 +91,8 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', currentTheme);
+    // WCAG 3.1.1: the document language follows the UI language.
+    document.documentElement.lang = currentLang;
     platformStorage.setItem('zen_theme', currentTheme);
 
     const bCfg = platformStorage.getJson<Record<string, unknown>>('bubbleBreathingConfig', {});
@@ -102,7 +104,7 @@ export function App() {
     platformStorage.setJson('hydrocicleConfig', hCfg);
 
     window.dispatchEvent(new CustomEvent('zen-sync'));
-  }, [currentTheme]);
+  }, [currentTheme, currentLang]);
 
   const handleLanguageChange = useCallback((lang: string) => {
     setCurrentLang(lang);
@@ -267,6 +269,14 @@ export function App() {
 
   return (
     <div className="relative flex h-dvh w-screen flex-col overflow-hidden [background:var(--zen-bg-ambient)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)] md:flex-row">
+      {/* WCAG 2.4.1: skip link, visually hidden until it receives keyboard focus. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[1001] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-[0.85rem] focus:font-semibold focus:text-primary-foreground"
+      >
+        {langDict.skipToContent || 'Saltar al contenido'}
+      </a>
+
       {!immersiveSession && (
         <NavigationRail
           activeTab={activeTab}
@@ -278,6 +288,7 @@ export function App() {
       )}
 
       <main
+        id="main"
         className={`relative h-dvh max-h-dvh min-h-0 w-full flex-[1_1_auto] overflow-hidden ${immersiveSession ? '' : 'md:w-[calc(100%-var(--rail-nav-width,80px))]'}`}
       >
         <div

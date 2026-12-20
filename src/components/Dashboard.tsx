@@ -199,6 +199,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className={iconBtnClass}
             onClick={() => setIsZoomModalOpen(true)}
             title={langDict.zoomLabel || 'Escala / Zoom'}
+            aria-label={langDict.zoomLabel || 'Escala / Zoom'}
           >
             <ZoomIn size={18} />
           </button>
@@ -208,6 +209,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className={iconBtnClass}
             onClick={() => setIsAboutModalOpen(true)}
             title={langDict.aboutBtnTitle || 'Acerca de Zen'}
+            aria-label={langDict.aboutBtnTitle || 'Acerca de Zen'}
           >
             <Info size={18} />
           </button>
@@ -218,6 +220,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className={iconBtnClass}
               onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
               title={langDict.langIndicator || 'Idioma'}
+              aria-haspopup="true"
+              aria-expanded={isLangDropdownOpen}
             >
               <span>{activeLang.flag}</span>
             </button>
