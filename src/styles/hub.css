@@ -10,11 +10,11 @@
      instead of sitting in flow; this base is now the clearance the shell
      reserves under each view (App.tsx adds a gap on top of it). */
   --bottom-nav-base-height: 58px;
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
-  --bottom-nav-height: calc(var(--bottom-nav-base-height) + env(safe-area-inset-bottom, 0px));
+  --safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --bottom-nav-height: calc(var(--bottom-nav-base-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 /* Legacy `--color-*` tokens. Until the native hydro switch (1.2.0 pass 4)

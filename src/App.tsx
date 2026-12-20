@@ -268,7 +268,7 @@ export function App() {
   const { stats } = useZenStats(langDict);
 
   return (
-    <div className="relative flex h-dvh w-screen flex-col overflow-hidden [background:var(--zen-bg-ambient)] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)] md:flex-row">
+    <div className="relative flex h-dvh w-screen flex-col overflow-hidden [background:var(--zen-bg-ambient)] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))] md:flex-row">
       {/* WCAG 2.4.1: skip link, visually hidden until it receives keyboard focus. */}
       <a
         href="#main"

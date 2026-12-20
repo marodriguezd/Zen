@@ -255,7 +255,7 @@ html[data-theme="light"],
   --zen-app-max-width-mobile: 480px;
   --zen-app-max-width-desktop: 1200px;
   --bottom-nav-base-height: 58px;
-  --bottom-nav-height: calc(var(--bottom-nav-base-height) + env(safe-area-inset-bottom, 0px));
+  --bottom-nav-height: calc(var(--bottom-nav-base-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   --rail-nav-width: 80px;
 
   /* Motion and timing tokens */

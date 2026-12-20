@@ -49,24 +49,29 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
   });
 
   it('T2.R3.4: Safe area insets boundary: dynamic calculation with 0px vs 60px notch', () => {
-    // The real mechanism is additive CSS: a fixed base padding plus
-    // env(safe-area-inset-top, 0px), so a 0px inset (desktop, no notch)
-    // leaves exactly the base and any notch adds on top of it. Pin the
-    // --safe-area-top token in hub.css and the real declaration where
-    // the top bar lives now: the hub header in Dashboard.tsx (the old
-    // `.zen-view .header` rule dressed the retired vendored headers and
-    // was removed in pass 6 of 1.2.0).
+    // The real mechanism is additive CSS: a fixed base padding plus the
+    // safe-area inset, so a 0px inset (desktop, no notch) leaves exactly
+    // the base and any notch adds on top of it. Since the safe-area form
+    // piece (20 Dec 2026, Miguel's decision on the vendored Capacitor
+    // skill's prescription) every inset is read through
+    // var(--safe-area-inset-*, env(safe-area-inset-*, 0px)): the variable
+    // Capacitor injects wins where it exists and env() is the fallback,
+    // and no house stylesheet redefines the --safe-area-inset-*
+    // namespace. Pin the --safe-area-top token in hub.css and the real
+    // declaration where the top bar lives now: the hub header in
+    // Dashboard.tsx (the old `.zen-view .header` rule dressed the
+    // retired vendored headers and was removed in pass 6 of 1.2.0).
     const hubCss = readProjectFile('src/styles/hub.css') || '';
 
     assert.match(
       hubCss,
-      /--safe-area-top: env\(safe-area-inset-top, 0px\)/,
-      'hub.css must define --safe-area-top from env(safe-area-inset-top) with a 0px fallback',
+      /--safe-area-top: var\(--safe-area-inset-top, env\(safe-area-inset-top, 0px\)\)/,
+      'hub.css must define --safe-area-top through var(--safe-area-inset-top) with the env() 0px fallback',
     );
     const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
     assert.match(
       dashboard,
-      /calc\(0\.6rem_\+_env\(safe-area-inset-top,0px\)\)/,
+      /calc\(0\.6rem_\+_var\(--safe-area-inset-top,_env\(safe-area-inset-top,0px\)\)\)/,
       'The top bar padding must be base (0.6rem) + safe-area-inset-top, so the inset adds dynamically',
     );
   });

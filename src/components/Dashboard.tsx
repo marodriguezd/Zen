@@ -165,7 +165,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-[clamp(1.5rem,4vh,2.5rem)] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
-      <header className="mb-[1.15rem] flex w-full items-center justify-between gap-[clamp(0.25rem,1vw,0.5rem)] pt-[calc(0.6rem_+_env(safe-area-inset-top,0px))] pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+      <header className="mb-[1.15rem] flex w-full items-center justify-between gap-[clamp(0.25rem,1vw,0.5rem)] pt-[calc(0.6rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]">
         <div className="flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
           <div className="zen-hex-badge">
             <img src="/assets/zen-icon.svg" alt="Zen" />

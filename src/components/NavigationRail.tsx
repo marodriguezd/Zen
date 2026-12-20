@@ -33,7 +33,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 }) => {
   return (
     <aside
-      className="z-[1000] hidden h-full w-20 min-w-20 shrink-0 flex-col items-center justify-between border-r border-border bg-surface-container-high/80 shadow-[4px_0_20px_rgba(0,0,0,0.06)] backdrop-blur-xl pt-[calc(0.85rem+env(safe-area-inset-top,0px))] pr-2 pb-[calc(0.85rem+env(safe-area-inset-bottom,0px))] pl-[calc(0.5rem+env(safe-area-inset-left,0px))] md:flex dark:shadow-[4px_0_24px_rgba(0,0,0,0.35)]"
+      className="z-[1000] hidden h-full w-20 min-w-20 shrink-0 flex-col items-center justify-between border-r border-border bg-surface-container-high/80 shadow-[4px_0_20px_rgba(0,0,0,0.06)] backdrop-blur-xl pt-[calc(0.85rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pr-2 pb-[calc(0.85rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] pl-[calc(0.5rem+var(--safe-area-inset-left,env(safe-area-inset-left,0px)))] md:flex dark:shadow-[4px_0_24px_rgba(0,0,0,0.35)]"
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
       role="navigation"
