@@ -51,7 +51,7 @@ html[data-theme="light"],
   /* Typography */
   --zen-text-primary: #0d1821;
   --zen-text-secondary: #455a6a;
-  --zen-text-tertiary: #758a99;
+  --zen-text-tertiary: #586a77;
   --zen-text-muted: rgba(13, 24, 33, 0.55);
   --zen-divider: rgba(10, 30, 50, 0.08);
 
@@ -166,7 +166,7 @@ html[data-theme="light"],
   /* Typography and separators */
   --zen-text-primary: #f0f6fc;
   --zen-text-secondary: #8b9bb4;
-  --zen-text-tertiary: #55687d;
+  --zen-text-tertiary: #70869e;
   --zen-text-muted: rgba(240, 246, 252, 0.55);
   --zen-divider: rgba(255, 255, 255, 0.08);
 
