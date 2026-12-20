@@ -24,6 +24,7 @@ import { BreathingSphere } from './BreathingSphere';
 import { type BreathingConfig, loadBreathingConfig } from './breathing/config';
 import { PushUpModal } from './PushUpModal';
 import { Card, CardContent } from './ui/card';
+import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { ZoomModal } from './ZoomModal';
 
 interface DashboardProps {
@@ -302,27 +303,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
-      <div
-        className="mb-[1.1rem] flex flex-wrap items-center gap-2"
-        role="group"
+      <ToggleGroup
+        type="single"
+        spacing={2}
+        value={hubFilter}
+        onValueChange={(v) => {
+          if (v) setHubFilter(v as HubFilter);
+        }}
         aria-label={langDict.quickStartTitle || 'Acceso Rápido'}
+        className="mb-[1.1rem] flex flex-wrap items-center gap-2"
       >
         {chips.map(({ id, label }) => (
-          <button
-            type="button"
+          <ToggleGroupItem
             key={id}
-            onClick={() => setHubFilter(id)}
-            aria-pressed={hubFilter === id}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-[0.85rem] font-semibold transition-all active:scale-[0.97] ${
-              hubFilter === id
-                ? 'border-primary-container bg-primary-container text-primary-container-foreground'
-                : 'border-foreground/15 bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground'
-            }`}
+            value={id}
+            className="h-auto cursor-pointer rounded-full border px-4 py-2 text-[0.85rem] font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
           >
             {label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
 
       <div className="flex w-full flex-col md:grid md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] md:items-start md:gap-6">
         <div className="grid w-full grid-cols-2 items-stretch gap-3">

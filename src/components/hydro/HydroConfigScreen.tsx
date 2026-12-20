@@ -1,4 +1,3 @@
-import { cn } from 'cn';
 import { ChevronDown, Mountain, Play, ShieldAlert } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
@@ -6,6 +5,7 @@ import { platformStorage } from '../../platform/storage';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { estimateHydroTime, HYDRO_PRESETS, SAFETY_ACK_KEY } from './config';
 import { formatTimeDigital } from './text';
 import { playTone } from './tone';
@@ -105,32 +105,29 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
               <span className="font-medium text-foreground">{t('hydroModeLabel')}</span>
               <span className="font-semibold text-primary">{presetName}</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <ToggleGroup
+              type="single"
+              spacing={2}
+              value={config.preset}
+              onValueChange={(v) => {
+                if (v) applyPreset(v);
+              }}
+              aria-label={t('hydroModeLabel')}
+              className="grid w-full grid-cols-2 gap-2"
+            >
               {PRESETS.map((p) => (
-                <button
+                <ToggleGroupItem
                   key={p.id}
-                  type="button"
-                  aria-pressed={config.preset === p.id}
-                  onClick={() => applyPreset(p.id)}
-                  className={cn(
-                    'flex flex-col items-center gap-0.5 rounded-3xl px-3 py-3 transition-all active:scale-95',
-                    config.preset === p.id
-                      ? 'bg-primary-container text-primary-container-foreground'
-                      : 'border border-foreground/15 bg-foreground/5 text-foreground hover:bg-foreground/10',
-                  )}
+                  value={p.id}
+                  className="flex h-auto w-full flex-col items-center gap-0.5 rounded-3xl border px-3 py-3 font-normal transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
                 >
                   <span className="text-sm font-semibold">{t(p.nameKey)}</span>
-                  <span
-                    className={cn(
-                      'text-xs',
-                      config.preset === p.id ? 'text-primary-container-foreground/80' : 'text-muted-foreground',
-                    )}
-                  >
+                  <span className="text-xs text-muted-foreground group-data-[state=on]/toggle:text-primary-container-foreground/80">
                     {'descKey' in p ? t(p.descKey) : p.desc}
                   </span>
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </CardContent>
         </Card>
 
