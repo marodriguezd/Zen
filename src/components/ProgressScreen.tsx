@@ -34,6 +34,7 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import { Progress } from './ui/progress';
+import { Separator } from './ui/separator';
 
 interface ProgressScreenProps {
   langDict: Record<string, string>;
@@ -785,40 +786,44 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             </div>
 
             {showPasteModal && (
-              <div className="mt-[0.9rem] border-t border-foreground/10 pt-[0.9rem]">
-                <textarea
-                  value={pastedJson}
-                  onChange={(e) => setPastedJson(e.target.value)}
-                  placeholder={
-                    langDict.pasteBackupPlaceholder || 'Pega aquí el contenido JSON de tu copia de seguridad...'
-                  }
-                  rows={4}
-                  className="w-full resize-y rounded-lg border border-border bg-background/60 px-2 py-2 font-mono text-[0.78rem] text-foreground placeholder:text-muted-foreground"
-                />
-                <div className="mt-2 flex justify-end gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setShowPasteModal(false);
-                      setPastedJson('');
-                    }}
-                    className="h-auto px-3 py-1.5 text-[0.78rem]"
-                  >
-                    {langDict.cancelActionLabel || 'Cancelar'}
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={handleDirectPasteImport}
-                    disabled={!pastedJson.trim()}
-                    className="h-auto px-3.5 py-1.5 text-[0.78rem]"
-                  >
-                    {langDict.importActionBtn || 'Importar'} (
-                    {importMode === 'merge'
-                      ? langDict.mergeShortLabel || 'Combinar'
-                      : langDict.overwriteShortLabel || 'Sobrescribir'}
-                    )
-                  </Button>
+              <div className="mt-[0.9rem]">
+                <Separator className="bg-foreground/10" />
+                <div className="pt-[0.9rem]">
+                  <textarea
+                    value={pastedJson}
+                    onChange={(e) => setPastedJson(e.target.value)}
+                    aria-label={langDict.pasteBackupBtn || 'Pegar JSON'}
+                    placeholder={
+                      langDict.pasteBackupPlaceholder || 'Pega aquí el contenido JSON de tu copia de seguridad...'
+                    }
+                    rows={4}
+                    className="w-full resize-y rounded-lg border border-border bg-background/60 px-2 py-2 font-mono text-[0.78rem] text-foreground placeholder:text-muted-foreground"
+                  />
+                  <div className="mt-2 flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowPasteModal(false);
+                        setPastedJson('');
+                      }}
+                      className="h-auto px-3 py-1.5 text-[0.78rem]"
+                    >
+                      {langDict.cancelActionLabel || 'Cancelar'}
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleDirectPasteImport}
+                      disabled={!pastedJson.trim()}
+                      className="h-auto px-3.5 py-1.5 text-[0.78rem]"
+                    >
+                      {langDict.importActionBtn || 'Importar'} (
+                      {importMode === 'merge'
+                        ? langDict.mergeShortLabel || 'Combinar'
+                        : langDict.overwriteShortLabel || 'Sobrescribir'}
+                      )
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
