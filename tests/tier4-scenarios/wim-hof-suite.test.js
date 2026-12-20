@@ -716,10 +716,18 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-i18n-'));
     const inFile = path.join(dir, 'translations.ts');
     fs.writeFileSync(inFile, fs.readFileSync(path.join(root, 'src/translations.ts'), 'utf8'));
+    // translations.ts reads the persisted language through the storage
+    // facade (src/platform/storage.ts) since the Preferences migration;
+    // the facade has no static imports, so it transpiles alongside into
+    // the mirrored platform/ layout the compiled output requires.
+    fs.mkdirSync(path.join(dir, 'platform'));
+    const storageFile = path.join(dir, 'platform', 'storage.ts');
+    fs.writeFileSync(storageFile, fs.readFileSync(path.join(root, 'src/platform/storage.ts'), 'utf8'));
     execFileSync(
       path.join(root, 'node_modules', '.bin', 'tsc'),
       [
         inFile,
+        storageFile,
         '--module',
         'commonjs',
         '--target',
@@ -750,6 +758,11 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
       setItem: (k, v) => store.set(k, String(v)),
       removeItem: (k) => store.delete(k),
     };
+    // The storage facade probed for a backend when the module graph was
+    // required above (no localStorage existed yet, so it cached the
+    // memory fallback); reset it so it re-probes and sees this stub —
+    // the facade's own test hook, on the same module instance.
+    require2(path.join(dir, 'platform', 'storage.js')).__resetStorageBackend();
     try {
       store.set('zen_language', 'pt');
       assert.strictEqual(

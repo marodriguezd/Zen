@@ -16,6 +16,7 @@ export {
   storageRemoveItem,
   storageGetJson,
   storageSetJson,
+  initStorage,
   __resetStorageBackend,
 } from './storage';
 export {
