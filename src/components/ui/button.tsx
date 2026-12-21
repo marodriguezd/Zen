@@ -20,15 +20,18 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: 'h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        icon: 'size-8',
+        // Partial-radius sizes carry the house squircle curve
+        // (corner-squircle, see styles/tailwind.css); the pill sizes
+        // below are rounded-full and exempt — the pill is its shape.
+        default: 'h-8 gap-1.5 px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: 'h-9 gap-1.5 px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        icon: 'size-8 corner-squircle',
         'icon-xs':
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
-        'icon-lg': 'size-9',
+          "size-6 rounded-[min(var(--radius-md),10px)] corner-squircle in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-7 rounded-[min(var(--radius-md),12px)] corner-squircle in-data-[slot=button-group]:rounded-lg',
+        'icon-lg': 'size-9 corner-squircle',
         // House sizes (regularization, 21 Dec 2026): the size/typography
         // archetypes the app's call sites used to pass through className
         // since the 1.2.0 rebuild, measured one by one so each size
@@ -41,18 +44,16 @@ const buttonVariants = cva(
         'pill-semibold':
           'h-8 gap-1.5 rounded-full px-2.5 font-semibold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'pill-wide': 'h-8 gap-1.5 rounded-full px-5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        'lg-bold': 'h-9 gap-1.5 px-2.5 font-bold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        'lg-bold':
+          'h-9 gap-1.5 px-2.5 font-bold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'lg-pill-bold':
           'h-9 gap-1.5 rounded-full px-2.5 font-bold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         cta: 'h-12 gap-1.5 rounded-full px-2.5 text-base has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'cta-semibold':
           'h-12 gap-1.5 rounded-full px-2.5 font-semibold text-base has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        tile: 'h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        compact: 'h-auto gap-1.5 px-3 py-1.5 text-[0.78rem]',
-        'compact-wide': 'h-auto gap-1.5 px-3.5 py-1.5 text-[0.78rem]',
-        // Keeps the px-2.5 and gap-1.5 the default size contributed at
-        // its old call sites, so the computed box is unchanged.
-        'icon-xl': 'size-11 gap-1.5 rounded-xl px-2.5',
+        tile: 'h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem] corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        compact: 'h-auto gap-1.5 px-3 py-1.5 text-[0.78rem] corner-squircle',
+        'compact-wide': 'h-auto gap-1.5 px-3.5 py-1.5 text-[0.78rem] corner-squircle',
       },
     },
     defaultVariants: {

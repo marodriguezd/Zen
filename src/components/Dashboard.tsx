@@ -48,7 +48,7 @@ const LANGUAGES = [
 ];
 
 const iconBtnClass =
-  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
+  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg corner-squircle border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
 
 type HubFilter = 'today' | 'cold' | 'challenges' | 'tests';
 
@@ -295,7 +295,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('breathing')}
-            className="mt-4 flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-[0.95rem] font-bold text-primary-foreground shadow-[0_8px_24px_rgba(165,212,139,0.35)] transition-all hover:brightness-105 active:scale-[0.97]"
+            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(165,212,139,0.35)] transition-all hover:brightness-105 active:scale-[0.97]"
           >
             <span>{langDict.heroStartBtn || 'Empezar'}</span>
             <ArrowRight size={18} />
@@ -317,7 +317,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ToggleGroupItem
             key={id}
             value={id}
-            className="h-auto cursor-pointer rounded-full border px-4 py-2 text-[0.85rem] font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
+            className="h-auto cursor-pointer rounded-full border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
           >
             {label}
           </ToggleGroupItem>
@@ -333,7 +333,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="button"
                 key={title}
                 onClick={onOpen}
-                className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
+                className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-3xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
               >
                 <span className="mb-1.5 flex items-start justify-between">
                   <span

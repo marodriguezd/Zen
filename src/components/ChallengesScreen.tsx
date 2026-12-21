@@ -1,36 +1,36 @@
-import type React from 'react';
-import { useState, useEffect, useRef } from 'react';
 import {
   CheckCircle2,
   Clock,
-  Play,
-  Pause,
-  RotateCcw,
   Flame,
   Mountain,
-  Snowflake,
+  Pause,
+  Play,
+  RotateCcw,
   ShieldAlert,
+  Snowflake,
   Sparkles,
   Wind,
 } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { platformStorage } from '../platform/storage';
+import { disableKeepAwake, enableKeepAwake, triggerHaptic } from '../services/nativeService';
 import {
-  loadWimHofStore,
-  type ChallengeDay,
-  updateChallengeDay,
-  resetChallenge,
-  recordColdSession,
-} from '../services/zenStore';
-import { BreathingSphere } from './BreathingSphere';
-import {
-  playTransitionCue,
   playCompletionFanfare,
   playCountdownBeep,
-  playWaterMilestoneCue,
   playPrepCountdownCue,
+  playTransitionCue,
+  playWaterMilestoneCue,
 } from '../services/zenAudioService';
-import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
-import { platformStorage } from '../platform/storage';
+import {
+  type ChallengeDay,
+  loadWimHofStore,
+  recordColdSession,
+  resetChallenge,
+  updateChallengeDay,
+} from '../services/zenStore';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from '../types/events';
+import { BreathingSphere } from './BreathingSphere';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -587,7 +587,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                       type="button"
                       key={d.day}
                       onClick={() => setSelectedDay(d.day)}
-                      className={`flex cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-xl px-0.5 py-[0.55rem] transition-all ${
+                      className={`flex h-20 cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-xl corner-squircle px-0.5 py-[0.55rem] transition-all ${
                         d.completed
                           ? 'border border-primary/30 bg-primary-container/60'
                           : isSelected
@@ -627,7 +627,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               refreshData();
             }
           }}
-          className="inline-flex cursor-pointer items-center gap-[0.45rem] rounded-[0.85rem] border border-destructive/35 bg-destructive/10 px-[1.1rem] py-[0.55rem] text-[0.82rem] font-semibold text-destructive transition-all hover:bg-destructive/15"
+          className="inline-flex h-8 cursor-pointer items-center gap-[0.45rem] rounded-[0.85rem] corner-squircle border border-destructive/35 bg-destructive/10 px-[1.1rem] text-sm font-semibold text-destructive transition-all hover:bg-destructive/15"
         >
           <RotateCcw size={15} />
           <span>{langDict.resetChallengeBtn || 'Reiniciar Reto al Día 1'}</span>

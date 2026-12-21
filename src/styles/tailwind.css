@@ -213,6 +213,17 @@ html[data-theme="dark"] {
   }
 }
 
+/* House squircle (scale/squircle pass, 21 Dec 2026): the M3 Expressive
+   corner curve for clickables with a partial radius — cards, cells, chips,
+   icon buttons, the nav blocks. It only reshapes the corner curve; the
+   border-radius value (and therefore the box) is untouched. Engines
+   without corner-shape support (WebKit in the Tauri shell) drop the
+   declaration and keep today's round corners — graceful by construction.
+   Full pills (rounded-full) are exempt: the pill is already its shape. */
+@utility corner-squircle {
+  corner-shape: squircle;
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;

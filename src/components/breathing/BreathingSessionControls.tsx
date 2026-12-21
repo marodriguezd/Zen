@@ -23,7 +23,7 @@ export function BreathingSessionControls({
           title={tr(langDict, 'resetSessionLabel')}
           aria-label={tr(langDict, 'resetSessionLabel')}
           onClick={onReset}
-          className="rounded-full border border-foreground/15 bg-foreground/5 p-3 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
         >
           <RotateCcw size={22} />
         </button>

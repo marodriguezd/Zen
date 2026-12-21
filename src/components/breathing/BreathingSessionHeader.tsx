@@ -66,7 +66,7 @@ export function BreathingSessionHeader({
             title={tr(langDict, 'confirmExitTitle')}
             aria-label={tr(langDict, 'confirmExitTitle')}
             onClick={requestExit}
-            className="rounded-full border border-foreground/15 bg-foreground/5 p-2 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
           >
             <X size={20} />
           </button>

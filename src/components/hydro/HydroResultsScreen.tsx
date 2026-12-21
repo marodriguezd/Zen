@@ -162,7 +162,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
                 <button
                   type="button"
                   onClick={handleToggleUnit}
-                  className="rounded-md border border-foreground/20 bg-foreground/10 px-1.5 py-0.5 text-xs font-bold text-secondary"
+                  className="rounded-md corner-squircle border border-foreground/20 bg-foreground/10 px-1.5 py-1 text-xs font-bold text-secondary"
                 >
                   °{tempUnit}
                 </button>
