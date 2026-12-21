@@ -419,7 +419,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         </div>
 
         {sessionStage === 'prep' && (
-          <Button type="button" className="rounded-full px-5" onClick={skipPrep}>
+          <Button type="button" size="pill-wide" onClick={skipPrep}>
             {langDict.skipPrepBtn || 'Entrar ya'}
           </Button>
         )}
@@ -472,15 +472,10 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
             </p>
             <div className="flex gap-2.5">
-              <Button type="button" className="flex-1 rounded-full font-bold" onClick={acknowledgeSafetyAndStart}>
+              <Button type="button" size="pill-bold" className="flex-1" onClick={acknowledgeSafetyAndStart}>
                 {langDict.safetyAckBtn || 'Entendido'}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full font-semibold"
-                onClick={() => setPendingSafetyDay(null)}
-              >
+              <Button type="button" variant="outline" size="pill-semibold" onClick={() => setPendingSafetyDay(null)}>
                 {langDict.cancelBtn || 'Continuar'}
               </Button>
             </div>
@@ -565,8 +560,8 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
           <Button
             type="button"
-            size="lg"
-            className="w-full rounded-full font-bold"
+            size="lg-pill-bold"
+            className="w-full"
             onClick={() => requestStartDaySession(currentDayItem)}
           >
             <Play size={18} fill="currentColor" />

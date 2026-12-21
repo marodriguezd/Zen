@@ -308,7 +308,8 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full rounded-full"
+                    size="pill"
+                    className="w-full"
                     onClick={() => setTestingSoundscape((v) => !v)}
                   >
                     {testingSoundscape ? (
@@ -352,7 +353,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
                 {t('safetyTitle')}
               </p>
               <p className="text-sm leading-relaxed text-foreground/85">{t('safetyText')}</p>
-              <Button type="button" className="rounded-full" onClick={handleSafetyAck}>
+              <Button type="button" size="pill" onClick={handleSafetyAck}>
                 {t('safetyAckBtn')}
               </Button>
             </CardContent>
@@ -360,13 +361,14 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
         )}
 
         <div className="flex w-full items-center gap-2">
-          <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={handleReset}>
+          <Button type="button" variant="outline" size="pill" className="flex-1" onClick={handleReset}>
             {t('resetConfigBtn')}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-full"
+            size="pill"
+            className="flex-1"
             onClick={() => {
               setTestingSoundscape(false);
               onShowStats?.();
@@ -376,12 +378,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </Button>
         </div>
 
-        <Button
-          type="button"
-          className="h-12 w-full rounded-full text-base"
-          onClick={handleStart}
-          disabled={!safetyAcked}
-        >
+        <Button type="button" size="cta" className="w-full" onClick={handleStart} disabled={!safetyAcked}>
           <Play size={18} fill="currentColor" /> {t('startBtn')}
         </Button>
 

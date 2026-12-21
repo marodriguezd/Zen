@@ -113,7 +113,7 @@ export function BreathingResultsScreen({
           </p>
         </div>
 
-        <Button type="button" className="rounded-full" onClick={session.resetSession}>
+        <Button type="button" size="pill" onClick={session.resetSession}>
           {tr(langDict, 'newSessionBtn')}
         </Button>
       </div>
