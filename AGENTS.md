@@ -12,7 +12,7 @@ pnpm run gauntlet
 
 Etapas, en orden y fail-fast (`scripts/gauntlet.mjs`): **1** formato (Biome en modo check) · **2** lint (Biome, avisos = errores) · **3** tipos (`tsc -b` + `pnpm run typecheck:strict`) · **4** las tres suites · **5** `pnpm run validate` · **6** Rust en `src-tauri/` (`cargo fmt --check` + `cargo clippy -- -D warnings`; sin cargo en el PATH, la etapa falla con mensaje claro).
 
-Suites vigentes: funcional **112** · plataforma **29** · release **51**.
+Suites vigentes: funcional **112** · plataforma **29** · release **52**.
 
 CI (`.github/workflows/ci.yml`) ejecuta exactamente `pnpm run gauntlet` en cada PR y cada push a `main`, con permisos `contents: read`, Node 24 e instalación `pnpm install --frozen-lockfile`. Nada está hecho hasta que el guantelete pasa entero. Al extender las suites: la funcional se registra a mano en `TEST_TIERS` (`tests/runner.js`, nombres `^T[1-6]\.`); plataforma y release se auto-descubren en sus carpetas (nombres `^P\d+\.` / `^R\d+\.`).
 
@@ -25,6 +25,10 @@ CI (`.github/workflows/ci.yml`) ejecuta exactamente `pnpm run gauntlet` en cada 
 - **Plataforma**: una sola capa React; las diferencias viven tras `src/platform/` con detección centralizada en `runtime.ts` (**P1–P7**, **P15–P19**). Persistencia solo vía `src/platform/storage.ts` → `src/services/zenStore.ts`; la importación de backups es validada y atómica (**P2**, tiers **T5** y **T6**). CSP estricta en web y en el shell (**P22**, **P23**). Shell Tauri cerrado: una ventana, navegación bloqueada, un único comando puente validado (**P8–P10**, **R5–R8**, **P24**). Android offline por construcción: sin permiso `INTERNET` y `allowBackup=false` (**P20**, **P21**). Sin credenciales en el repo: **R17**, **R18**, **R40**, **R19**.
 - **Código de la app**: los temporizadores calculan por marcas monotónicas (`performance.now()`), nunca contando ticks (**T1.R2.5**, **T2.R2.2**, **T6.5**). Las animaciones solo mutan `transform`, `opacity` y `will-change` (**T1.R2.1–R2.4**, **T2.R2.1**). Los tokens de `src/styles/` son la única fuente de estilo y las fuentes van empaquetadas (**T1.R1**, **T2.R1**, **R12**, **T2.R2.5**). TypeScript estricto global (`strict: true` en `tsconfig.json`, todo el proyecto; el antiguo régimen incremental de frontera quedó sustituido el 20 dic 2026 por decisión del mantenedor) en la etapa 3 del guantelete; que la cadena CI → guantelete → estricto no se descuelgue lo fija **R48**.
 - **Este manual dice la verdad o salta un test**: los conteos de suites de arriba los verifica **R49** contra los runners; si una suite crece, el manual se actualiza en el mismo cambio.
+
+## Storybook — previews con renders reales (pasada @PREVIEW)
+
+Estándar de flota (21 dic 2026): los prototipos visuales son renders reales del código, nunca imágenes generadas; en web eso es Storybook. El catálogo cubre el **100 % de las pantallas** para poder verlas todas sin compilar la app: se lanza con `pnpm run storybook` (dev, puerto 6006) o se construye estático con `pnpm run build-storybook` (salida `storybook-static/`, fuera de Git). Las stories viven colocadas junto a cada pantalla (`src/**/*.stories.tsx`), con el diccionario real en español, el tema oscuro de la app y — donde la pantalla lee datos — un perfil demo sembrado en el almacén real (`src/stories/support.tsx`). La cobertura es mecanismo, no disciplina: el test **R52** deriva la lista de pantallas escaneando `src/components/` (raíz, `breathing/`, `hydro/`, más el hub `Dashboard` y los modales `*Modal.tsx`) y rompe si alguna carece de su `.stories.tsx` — toda pantalla nueva nace con su story en el mismo cambio. Storybook es herramienta de desarrollo: sus dependencias son devDependencies (MIT, verificadas en OSV al adoptarlas) y las stories no son alcanzables desde `main.tsx`, así que el bundle de la app no las contiene.
 
 ## El set de skills del proyecto
 
