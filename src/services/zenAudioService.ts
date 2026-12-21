@@ -144,6 +144,18 @@ export function playLastBreathCue(volume: number) {
   triggerHaptic('heavy', [100, 60, 180]);
 }
 
+// Last-breath warning beep (21 Dec 2026): sounded at the START of a
+// round's final breath, so the last breath is known by ear before the
+// retention begins — eyes closed or half asleep, like the cold shower
+// warns before the cold starts. It reuses that warning's own recipe:
+// the countdown beep at its final pitch (playCountdownBeep with one
+// second left — the short 576Hz single-partial strike), a different
+// family from the inhale/exhale chimes and from the retention chord
+// above, which still marks the retention's start as before.
+export function playLastBreathWarningCue(volume: number) {
+  playCountdownBeep(volume, 1);
+}
+
 // Apnea retention minute chime.
 export function playRetentionMinuteCue(volume: number, _minuteCount: number = 1) {
   playSingingBowl(432, 2.5, volume, [

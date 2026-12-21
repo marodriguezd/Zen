@@ -856,6 +856,91 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     );
   });
 
+  it('T4.S29: The last breath of a round carries a warning beep at its inhale onset (cold-shower countdown recipe)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const audio = fs.readFileSync(path.resolve(process.cwd(), 'src/services/zenAudioService.ts'), 'utf8');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'src/components/breathing/useBreathingSession.ts'), 'utf8');
+
+    // Miguel's ask (21 Dec 2026): using Zen eyes-closed or half asleep,
+    // the last breath before the retention must be KNOWN as the last —
+    // like the cold shower warns before the cold starts. The warning is
+    // a cue of its own in the audio service, and it reuses that shower
+    // warning's exact recipe: the countdown beep at its final pitch.
+    assert.match(
+      audio,
+      /export function playLastBreathWarningCue\(volume: number\) \{\s*playCountdownBeep\(volume, 1\);\s*\}/,
+      'the warning cue must be the countdown beep at its final second (playCountdownBeep(volume, 1))',
+    );
+    assert.match(
+      audio,
+      /secondsRemaining === 1 \? 576 : 432/,
+      'the countdown recipe must keep its final-pitch rule (576Hz on the last second)',
+    );
+    assert.match(
+      audio,
+      /playSingingBowl\(pitch, 0\.4, volume \* 0\.7, \[\{ ratio: 1\.0, gain: 1\.0 \}\]\)/,
+      'the countdown recipe must keep its short single-partial strike (0.4s bowl hit)',
+    );
+    // The old transition chord is a different moment and stays: it marks
+    // the retention's start once the last exhale has completed.
+    assert.match(
+      src,
+      /setPhase\('retention'\);\s*playLastBreathCue\(config\.volume\);/,
+      'playLastBreathCue must still sound at the retention transition',
+    );
+
+    // The trigger lives in the breathing loop and is guarded to fire
+    // exactly once, only on the round's final breath.
+    const loopStart = src.indexOf('// --- Breathing phase timer');
+    const loopEnd = src.indexOf('const skipToRetention', loopStart);
+    assert.ok(loopStart >= 0 && loopEnd > loopStart, 'the breathing loop section must exist');
+    const loop = src.slice(loopStart, loopEnd);
+    assert.match(
+      loop,
+      /if \(breathRef\.current !== config\.breaths\) return;/,
+      'the warning must be gated on the current breath being the configured last one',
+    );
+    assert.match(
+      loop,
+      /const key = `\$\{currentRound\}:\$\{breathRef\.current\}`;/,
+      'the once-only guard must be keyed by round and breath',
+    );
+    assert.match(
+      loop,
+      /if \(lastBreathWarnedRef\.current === key\) return;\s*lastBreathWarnedRef\.current = key;\s*playLastBreathWarningCue\(config\.volume\);/,
+      'the warning must record its key before sounding, so no path can fire it twice',
+    );
+    assert.match(
+      src,
+      /lastBreathWarnedRef\.current = null;/,
+      'the warned key must reset when the breathing phase resets, so a new session warns again',
+    );
+
+    // It is called at BOTH inhale onsets of the loop — the first tick's
+    // branch (breath 1, also the last when config.breaths === 1) and the
+    // loop advance (every later breath) — and always alongside the
+    // breath's own inhale chime: added, never a substitute.
+    assert.strictEqual(
+      (loop.match(/warnIfLastBreath\(\);/g) || []).length,
+      2,
+      'warnIfLastBreath must be called at exactly the two inhale onsets of the breathing loop',
+    );
+    assert.strictEqual(
+      (loop.match(/playInhaleCue\(config\.volume, timings\.inhale\);/g) || []).length,
+      2,
+      'both inhale onsets must keep their inhale chime (the warning is added, not a substitute)',
+    );
+
+    // Skipping to retention is a deliberate jump, not a natural last
+    // breath: it must not warn.
+    const skipBlock = src.slice(loopEnd, src.indexOf('// --- Retention phase timer', loopEnd));
+    assert.ok(
+      !skipBlock.includes('playLastBreathWarningCue') && !skipBlock.includes('warnIfLastBreath'),
+      'skipToRetention must not fire the last-breath warning',
+    );
+  });
+
   it('T4.S28: Progress screen strings come from the language dictionary, not hard-coded Spanish (audit M-05)', () => {
     // The Progress screen used to hard-code ~15 user-facing strings in
     // Spanish (backup paragraph, import errors and modal buttons,

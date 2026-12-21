@@ -3,6 +3,7 @@ import {
   playExhaleCue,
   playInhaleCue,
   playLastBreathCue,
+  playLastBreathWarningCue,
   playPersonalBestCue,
   playRecoveryCue,
   playRetentionMinuteCue,
@@ -124,6 +125,7 @@ export function useBreathingSession() {
   const breathAccumRef = useRef(0);
   const breathFrameRef = useRef<number | null>(null);
   const subPhaseRef = useRef<BreathSubPhase>('idle');
+  const lastBreathWarnedRef = useRef<string | null>(null);
 
   const stopBreathLoop = useCallback(() => {
     if (breathFrameRef.current !== null) {
@@ -139,11 +141,14 @@ export function useBreathingSession() {
       breathAccumRef.current = 0;
       breathStartRef.current = null;
       subPhaseRef.current = 'idle';
+      lastBreathWarnedRef.current = null;
       setBreathSubPhase('idle');
     }
   }, [isPlaying, phase, currentRound]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: currentRound rearma el bucle al cambiar de ronda, como en el temporizador vendored
+  // currentRound is a real dependency of this effect: changing round
+  // re-arms the loop, as in the vendored timer, and the last-breath
+  // warning key is built from it.
   useEffect(() => {
     if (!isPlaying || phase !== 'breathing') {
       stopBreathLoop();
@@ -159,6 +164,24 @@ export function useBreathingSession() {
     }
 
     const totalBreathMs = timings.inhale + timings.exhale;
+
+    // Last-breath warning (21 Dec 2026): exactly once per round, at the
+    // inhale onset of breath number config.breaths, so the final breath
+    // is known by ear before the retention — the inhale/exhale chimes of
+    // that breath still play; the warning is added, not a substitute.
+    // Keyed by round+breath because the inhale onset is reached through
+    // two paths (the first tick's `!== 'inhale'` branch for breath 1 —
+    // which is also the last when config.breaths === 1 — and the loop
+    // advance for every later breath) and a pause/resume mid-breath
+    // must never repeat it. Skipping to retention creates no natural
+    // last breath, so it never warns.
+    const warnIfLastBreath = () => {
+      if (breathRef.current !== config.breaths) return;
+      const key = `${currentRound}:${breathRef.current}`;
+      if (lastBreathWarnedRef.current === key) return;
+      lastBreathWarnedRef.current = key;
+      playLastBreathWarningCue(config.volume);
+    };
 
     if (breathStartRef.current === null) {
       breathStartRef.current = performance.now();
@@ -185,6 +208,7 @@ export function useBreathingSession() {
           subPhaseRef.current = 'inhale';
           setBreathSubPhase('inhale');
           playInhaleCue(config.volume, timings.inhale);
+          warnIfLastBreath();
         }
       } else if (elapsed < totalBreathMs) {
         if (subPhaseRef.current !== 'exhale') {
@@ -212,6 +236,7 @@ export function useBreathingSession() {
         subPhaseRef.current = 'inhale';
         setBreathSubPhase('inhale');
         playInhaleCue(config.volume, timings.inhale);
+        warnIfLastBreath();
       }
 
       breathFrameRef.current = requestAnimationFrame(tick);
