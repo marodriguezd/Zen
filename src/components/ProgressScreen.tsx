@@ -734,22 +734,12 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={triggerBackupDownload}
-                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
-              >
+              <Button type="button" variant="outline" onClick={triggerBackupDownload} size="tile">
                 <Download data-icon="inline-start" />
                 <span>{langDict.exportBackupBtn || 'Descargar (JSON)'}</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleCopyJson}
-                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
-              >
+              <Button type="button" variant="outline" onClick={handleCopyJson} size="tile">
                 {copied ? (
                   <Check data-icon="inline-start" className="text-primary" />
                 ) : (
@@ -758,22 +748,12 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 <span>{copied ? langDict.copiedLabel || 'Copiado' : langDict.copyBackupBtn || 'Copiar JSON'}</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
-              >
+              <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} size="tile">
                 <Upload data-icon="inline-start" />
                 <span>{langDict.importBackupBtn || 'Restaurar'}</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowPasteModal((prev) => !prev)}
-                className="h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem]"
-              >
+              <Button type="button" variant="outline" onClick={() => setShowPasteModal((prev) => !prev)} size="tile">
                 <FileCheck data-icon="inline-start" />
                 <span>{langDict.pasteBackupBtn || 'Pegar JSON'}</span>
               </Button>
@@ -809,7 +789,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                         setShowPasteModal(false);
                         setPastedJson('');
                       }}
-                      className="h-auto px-3 py-1.5 text-[0.78rem]"
+                      size="compact"
                     >
                       {langDict.cancelActionLabel || 'Cancelar'}
                     </Button>
@@ -817,7 +797,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                       type="button"
                       onClick={handleDirectPasteImport}
                       disabled={!pastedJson.trim()}
-                      className="h-auto px-3.5 py-1.5 text-[0.78rem]"
+                      size="compact-wide"
                     >
                       {langDict.importActionBtn || 'Importar'} (
                       {importMode === 'merge'

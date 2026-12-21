@@ -114,13 +114,14 @@ export function HydroStatsScreen({ session, langDict }: { session: HydroSession;
           <Button
             type="button"
             variant="outline"
-            className="rounded-full border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
+            size="pill"
+            className="border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
             onClick={handleClearHistory}
             disabled={history.length === 0}
           >
             {tr(langDict, 'clear_history_button')}
           </Button>
-          <Button type="button" variant="outline" className="rounded-full" onClick={session.hideStats}>
+          <Button type="button" variant="outline" size="pill" onClick={session.hideStats}>
             {tr(langDict, 'backBtn')}
           </Button>
         </div>

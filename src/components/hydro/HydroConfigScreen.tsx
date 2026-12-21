@@ -197,7 +197,8 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         <Button
           type="button"
           variant="outline"
-          className="self-center rounded-full"
+          size="pill"
+          className="self-center"
           onClick={() => playTone(440, 400, config.volume, 'sine')}
         >
           {t('test_tone')}
@@ -218,7 +219,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
                 {t('safetyTitle')}
               </p>
               <p className="text-sm leading-relaxed text-foreground/85">{t('hydroSafetyText')}</p>
-              <Button type="button" className="rounded-full" onClick={handleSafetyAck}>
+              <Button type="button" size="pill" onClick={handleSafetyAck}>
                 {t('hydroSafetyAckBtn')}
               </Button>
             </CardContent>
@@ -226,13 +227,14 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         )}
 
         <div className="flex w-full gap-2">
-          <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={handleReset}>
+          <Button type="button" variant="outline" size="pill" className="flex-1" onClick={handleReset}>
             {t('resetConfigBtn')}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-full"
+            size="pill"
+            className="flex-1"
             onClick={() => {
               onShowStats?.();
             }}
@@ -240,12 +242,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
             {t('hydroStatsBtn')}
           </Button>
         </div>
-        <Button
-          type="button"
-          className="h-12 w-full rounded-full text-base font-semibold"
-          onClick={handleStart}
-          disabled={!safetyAcked}
-        >
+        <Button type="button" size="cta-semibold" className="w-full" onClick={handleStart} disabled={!safetyAcked}>
           <Play size={18} fill="currentColor" /> {t('hydroStartBtn')}
         </Button>
 

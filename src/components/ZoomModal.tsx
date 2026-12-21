@@ -53,7 +53,8 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
           <Button
             type="button"
             variant="outline"
-            className="size-11 shrink-0 rounded-xl"
+            size="icon-xl"
+            className="shrink-0"
             onClick={handleDecrement}
             disabled={currentZoom <= 80}
             aria-label="Disminuir zoom"
@@ -73,7 +74,8 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
           <Button
             type="button"
             variant="outline"
-            className="size-11 shrink-0 rounded-xl"
+            size="icon-xl"
+            className="shrink-0"
             onClick={handleIncrement}
             disabled={currentZoom >= 220}
             aria-label="Aumentar zoom"

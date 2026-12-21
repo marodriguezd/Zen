@@ -169,7 +169,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               {langDict.safetyWarningShort ||
                 'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
             </p>
-            <Button type="button" size="lg" className="w-full font-bold" onClick={acknowledgeSafety}>
+            <Button type="button" size="lg-bold" className="w-full" onClick={acknowledgeSafety}>
               {langDict.safetyAckBtn || 'Entendido'}
             </Button>
           </div>
@@ -184,7 +184,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               </div>
             </div>
 
-            <Button type="button" size="lg" className="w-full font-bold" onClick={startTest}>
+            <Button type="button" size="lg-bold" className="w-full" onClick={startTest}>
               {langDict.startPushUpBtn || 'Comenzar Test en Apnea'}
             </Button>
           </div>
@@ -217,7 +217,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               </div>
             </div>
 
-            <Button type="button" size="lg" className="mt-4 w-full font-bold" onClick={finishTest}>
+            <Button type="button" size="lg-bold" className="mt-4 w-full" onClick={finishTest}>
               {langDict.recordPushUpBtn || 'Terminar y Registrar Récord'}
             </Button>
           </div>
@@ -243,8 +243,8 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
 
             <Button
               type="button"
-              size="lg"
-              className="w-full bg-tertiary font-bold text-tertiary-foreground hover:bg-tertiary/80"
+              size="lg-bold"
+              className="w-full bg-tertiary text-tertiary-foreground hover:bg-tertiary/80"
               onClick={onClose}
             >
               {langDict.pushUpCloseBtn || 'Cerrar y Ver Progreso'}
