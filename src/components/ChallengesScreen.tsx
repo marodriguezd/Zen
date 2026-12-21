@@ -379,7 +379,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           <button
             type="button"
             onClick={togglePacing}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle border px-3 py-1 text-xs font-semibold transition-all ${
               isPacingActive
                 ? 'border-secondary bg-secondary/20 text-secondary'
                 : 'border-foreground/15 bg-foreground/5 text-muted-foreground'
@@ -427,7 +427,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         <div className="mt-2 flex shrink-0 items-center justify-center gap-4">
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
             title={langDict.cancelBtn || 'Cancelar'}
             aria-label={langDict.cancelBtn || 'Cancelar'}
             onClick={stopDaySession}
@@ -436,7 +436,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           </button>
           <button
             type="button"
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-primary text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
             onClick={handleTogglePlayPause}
             title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
             aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
@@ -627,7 +627,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               refreshData();
             }
           }}
-          className="inline-flex h-8 cursor-pointer items-center gap-[0.45rem] rounded-[1rem] corner-squircle border border-destructive/35 bg-destructive/10 px-[1.1rem] text-sm font-semibold text-destructive transition-all hover:bg-destructive/15"
+          className="inline-flex h-8 cursor-pointer items-center gap-[0.45rem] rounded-[0.75rem] corner-squircle border border-destructive/35 bg-destructive/10 px-[1.1rem] text-sm font-semibold text-destructive transition-all hover:bg-destructive/15"
         >
           <RotateCcw size={15} />
           <span>{langDict.resetChallengeBtn || 'Reiniciar Reto al Día 1'}</span>

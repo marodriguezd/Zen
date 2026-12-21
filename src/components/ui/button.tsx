@@ -20,17 +20,23 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        // Partial-radius sizes carry the house squircle curve
-        // (corner-squircle, see styles/tailwind.css); the pill sizes
-        // below are rounded-full and exempt — the pill is its shape.
-        // Radius step (21 Dec 2026, maintainer: the squircle must read
-        // at a glance): the base radius stepped lg -> xl; short sizes
-        // clamp at half their height by geometry, so they land on the
-        // full-corner squircle cap without changing any box.
-        default: 'h-8 gap-1.5 px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-lg),12px)] px-2.5 text-[0.8rem] corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: 'h-9 gap-1.5 px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        // Every size carries the house squircle curve (corner-squircle,
+        // see styles/tailwind.css). Capsule exemption REVOKED (maintainer,
+        // 21 Dec 2026): clickables are squircle; capsules survive only as
+        // singular non-button visuals (the FleetNavBar travelling pill,
+        // non-clickable indicators). Radius proportion, uniform across
+        // sizes: radius ≈ 1/3 of the size's height (h-8/h-9 -> 0.75rem,
+        // h-12 -> 1.15rem, h-7 -> 0.6rem, h-6 -> 0.5rem; the h-auto text
+        // sizes take their measured archetype's third: tile 0.85rem,
+        // compact 0.7rem) — always below half the height, so no wide
+        // button renders capsule ends. The square icon sizes are the one
+        // exception: their radius clamps at half the side and renders the
+        // full-corner app-icon squircle, a square blob, never a capsule.
+        default:
+          'h-8 gap-1.5 rounded-[0.75rem] px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        xs: "h-6 gap-1 rounded-[0.5rem] px-2 text-xs corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[0.6rem] px-2.5 text-[0.8rem] corner-squircle in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: 'h-9 gap-1.5 rounded-[0.75rem] px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         icon: 'size-8 corner-squircle',
         'icon-xs':
           "size-6 rounded-[min(var(--radius-md),10px)] corner-squircle in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
@@ -39,25 +45,27 @@ const buttonVariants = cva(
         // House sizes (regularization, 21 Dec 2026): the size/typography
         // archetypes the app's call sites used to pass through className
         // since the 1.2.0 rebuild, measured one by one so each size
-        // reproduces its archetype's computed styles exactly. The pill
-        // radius is part of these sizes: shape and size are one identity
-        // in Zen's action buttons.
-        pill: 'h-8 gap-1.5 rounded-full px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        // reproduces its archetype's computed styles exactly. They were
+        // born as full pills; the capsule revocation above converted
+        // them to squircles at the same 1/3-of-height proportion (the
+        // names stay: they are the archetypes' identities, now squircle).
+        pill: 'h-8 gap-1.5 rounded-[0.75rem] px-2.5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'pill-bold':
-          'h-8 gap-1.5 rounded-full px-2.5 font-bold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+          'h-8 gap-1.5 rounded-[0.75rem] px-2.5 font-bold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'pill-semibold':
-          'h-8 gap-1.5 rounded-full px-2.5 font-semibold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        'pill-wide': 'h-8 gap-1.5 rounded-full px-5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+          'h-8 gap-1.5 rounded-[0.75rem] px-2.5 font-semibold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        'pill-wide':
+          'h-8 gap-1.5 rounded-[0.75rem] px-5 corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'lg-bold':
-          'h-9 gap-1.5 px-2.5 font-bold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+          'h-9 gap-1.5 rounded-[0.75rem] px-2.5 font-bold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'lg-pill-bold':
-          'h-9 gap-1.5 rounded-full px-2.5 font-bold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        cta: 'h-12 gap-1.5 rounded-full px-2.5 text-base has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+          'h-9 gap-1.5 rounded-[0.75rem] px-2.5 font-bold corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        cta: 'h-12 gap-1.5 rounded-[1.15rem] px-2.5 text-base corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'cta-semibold':
-          'h-12 gap-1.5 rounded-full px-2.5 font-semibold text-base has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        tile: 'h-auto gap-1.5 px-2 py-[0.65rem] text-[0.8rem] corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        compact: 'h-auto gap-1.5 px-3 py-1.5 text-[0.78rem] corner-squircle',
-        'compact-wide': 'h-auto gap-1.5 px-3.5 py-1.5 text-[0.78rem] corner-squircle',
+          'h-12 gap-1.5 rounded-[1.15rem] px-2.5 font-semibold text-base corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        tile: 'h-auto gap-1.5 rounded-[0.85rem] px-2 py-[0.65rem] text-[0.8rem] corner-squircle has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        compact: 'h-auto gap-1.5 rounded-[0.7rem] px-3 py-1.5 text-[0.78rem] corner-squircle',
+        'compact-wide': 'h-auto gap-1.5 rounded-[0.7rem] px-3.5 py-1.5 text-[0.78rem] corner-squircle',
       },
     },
     defaultVariants: {

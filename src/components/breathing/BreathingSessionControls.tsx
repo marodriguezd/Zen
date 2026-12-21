@@ -23,18 +23,20 @@ export function BreathingSessionControls({
           title={tr(langDict, 'resetSessionLabel')}
           aria-label={tr(langDict, 'resetSessionLabel')}
           onClick={onReset}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+          className="flex size-12 shrink-0 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
         >
           <RotateCcw size={22} />
         </button>
-        {/* 1.2.2 design line: pause/resume is the big solid light-green pill
-            (icon + label); reset stays as the discreet round outline button. */}
+        {/* 1.2.2 design line: pause/resume is the big solid light-green
+            primary (icon + label); reset stays as the discreet outline
+            button. Both were full pills until the capsule revocation
+            (21 Dec 2026): now squircles at 1/3-of-height radius. */}
         <button
           type="button"
           title={pauseLabel}
           aria-label={pauseLabel}
           onClick={onTogglePause}
-          className="inline-flex items-center gap-2.5 rounded-full bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+          className="inline-flex items-center gap-2.5 rounded-[1.1rem] corner-squircle bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
         >
           {isPaused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}
           {pauseLabel}

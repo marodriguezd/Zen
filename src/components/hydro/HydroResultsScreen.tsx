@@ -130,7 +130,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
                     key={opt.id}
                     type="button"
                     onClick={() => toggleSensation(opt.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle px-2.5 py-1 text-xs transition-all ${
                       active
                         ? 'border border-secondary bg-secondary/20 font-bold text-secondary'
                         : 'border border-foreground/10 bg-foreground/5 font-medium text-muted-foreground'
@@ -152,7 +152,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
             <div className="mt-1 flex items-center justify-center gap-3">
               <button
                 type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+                className="flex h-9 w-9 items-center justify-center rounded-[0.75rem] corner-squircle border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
                 onClick={handleDecreaseTemp}
               >
                 -
@@ -169,7 +169,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
               </div>
               <button
                 type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+                className="flex h-9 w-9 items-center justify-center rounded-[0.75rem] corner-squircle border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
                 onClick={handleIncreaseTemp}
               >
                 +

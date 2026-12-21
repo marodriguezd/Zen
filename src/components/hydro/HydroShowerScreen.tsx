@@ -92,7 +92,7 @@ export function HydroShowerScreen({
           onClick={onExitRequest}
           aria-label={tr(langDict, 'confirmExitBtn')}
           title={tr(langDict, 'confirmExitBtn')}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+          className="flex h-11 w-11 items-center justify-center rounded-[0.9rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
         >
           <X size={20} />
         </button>
@@ -169,7 +169,7 @@ export function HydroShowerScreen({
             type="button"
             onClick={togglePacing}
             title={tr(langDict, 'pacingActiveDesc')}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold backdrop-blur-xl transition-all ${
+            className={`flex items-center gap-2 rounded-[0.8rem] corner-squircle border px-4 py-2 text-sm font-semibold backdrop-blur-xl transition-all ${
               isPacingActive
                 ? 'border-secondary bg-secondary/20 text-secondary'
                 : 'border-foreground/10 bg-card/70 text-muted-foreground'
@@ -185,7 +185,7 @@ export function HydroShowerScreen({
         <div className="flex items-center justify-center gap-4">
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
             title={tr(langDict, 'resetSessionLabel')}
             onClick={session.stopSession}
             aria-label={tr(langDict, 'resetSessionLabel')}
@@ -194,7 +194,7 @@ export function HydroShowerScreen({
           </button>
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
             title={tr(langDict, 'hydroSkipPhaseLabel')}
             onClick={session.skipPhase}
             aria-label={tr(langDict, 'hydroSkipPhaseLabel')}
@@ -205,7 +205,7 @@ export function HydroShowerScreen({
 
         <button
           type="button"
-          className="flex w-full max-w-sm items-center justify-center gap-2 rounded-full bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+          className="flex w-full max-w-sm items-center justify-center gap-2 rounded-[1.25rem] corner-squircle bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
           onClick={session.togglePlaying}
           title={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
           aria-label={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
@@ -216,7 +216,7 @@ export function HydroShowerScreen({
 
         <button
           type="button"
-          className="w-full max-w-sm rounded-full border border-foreground/20 py-3.5 text-base font-semibold text-foreground transition-all hover:bg-foreground/5 active:scale-95"
+          className="w-full max-w-sm rounded-[1.1rem] corner-squircle border border-foreground/20 py-3.5 text-base font-semibold text-foreground transition-all hover:bg-foreground/5 active:scale-95"
           onClick={session.finishEarly}
         >
           {tr(langDict, 'hydroFinishBtn')}

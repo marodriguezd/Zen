@@ -209,7 +209,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
                   handleIncrement();
                 }
               }}
-              className="mx-auto my-4 flex size-[180px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-tertiary bg-tertiary/15 shadow-[0_0_25px_color-mix(in_srgb,var(--tertiary)_35%,transparent)] transition-transform duration-100 select-none"
+              className="mx-auto my-4 flex size-[180px] cursor-pointer flex-col items-center justify-center rounded-[60px] corner-squircle border-[3px] border-tertiary bg-tertiary/15 shadow-[0_0_25px_color-mix(in_srgb,var(--tertiary)_35%,transparent)] transition-transform duration-100 select-none"
             >
               <div className="text-[3.6rem] leading-none font-black text-white">{pushUps}</div>
               <div className="text-[0.75rem] font-semibold text-tertiary">

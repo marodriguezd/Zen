@@ -295,7 +295,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('breathing')}
-            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-primary px-6 text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(165,212,139,0.35)] transition-all hover:brightness-105 active:scale-[0.97]"
+            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-primary px-6 text-base font-bold text-primary-foreground shadow-[0_8px_24px_rgba(165,212,139,0.35)] transition-all hover:brightness-105 active:scale-[0.97]"
           >
             <span>{langDict.heroStartBtn || 'Empezar'}</span>
             <ArrowRight size={18} />
@@ -317,7 +317,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ToggleGroupItem
             key={id}
             value={id}
-            className="h-auto cursor-pointer rounded-full border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
+            className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
           >
             {label}
           </ToggleGroupItem>

@@ -43,15 +43,18 @@ const SOUNDSCAPES = [
   { id: 'ocean', icon: Waves },
 ] as const;
 
-// Shared ToggleGroupItem theming for the pill option sets (speed, retention
-// target, recovery): reproduces the house pill grammar — primary fill when
-// on, translucent bordered pill when off — over the shadcn primitive.
+// Shared ToggleGroupItem theming for the option sets (speed, retention
+// target, recovery): reproduces the house chip grammar — primary fill when
+// on, translucent bordered squircle when off — over the shadcn primitive.
+// Radius 0.8rem ≈ 1/3 of the chip's height (capsule revocation, 21 Dec 2026).
 const chipItemClass =
-  'h-auto rounded-full border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
+  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
 
-// Soundscape cards: same grammar, larger radius with icon over label.
+// Soundscape cards: same grammar, icon over label. Radius 1.6rem ≈ 1/3 of
+// the card's height — at the previous 4xl step the used radius clamped to
+// half the height and the ends rendered as a capsule (revocation, 21 Dec).
 const soundscapeItemClass =
-  'flex h-auto flex-col items-center gap-1.5 rounded-4xl corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
+  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
