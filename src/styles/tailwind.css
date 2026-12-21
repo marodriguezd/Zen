@@ -219,7 +219,13 @@ html[data-theme="dark"] {
    border-radius value (and therefore the box) is untouched. Engines
    without corner-shape support (WebKit in the Tauri shell) drop the
    declaration and keep today's round corners — graceful by construction.
-   Full pills (rounded-full) are exempt: the pill is already its shape. */
+   Full pills (rounded-full) are exempt: the pill is already its shape.
+   Radius step (same day, maintainer verdict: the curve alone did not
+   read at a glance): each archetype's radius stepped one rung up the
+   house ladder (cards 3xl -> 4xl, cells xl -> 2xl, chrome icons and the
+   Button base lg -> xl, FleetNavBar block 1rem -> 1.25rem) so the
+   squircle silhouette is visible; boxes unchanged, and short elements
+   clamp at half their height — the full-corner squircle cap. */
 @utility corner-squircle {
   corner-shape: squircle;
 }

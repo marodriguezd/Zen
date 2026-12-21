@@ -48,7 +48,7 @@ const LANGUAGES = [
 ];
 
 const iconBtnClass =
-  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg corner-squircle border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
+  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl corner-squircle border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
 
 type HubFilter = 'today' | 'cold' | 'challenges' | 'tests';
 
@@ -333,7 +333,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="button"
                 key={title}
                 onClick={onOpen}
-                className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-3xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
+                className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-4xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
               >
                 <span className="mb-1.5 flex items-start justify-between">
                   <span

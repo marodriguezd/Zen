@@ -587,7 +587,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                       type="button"
                       key={d.day}
                       onClick={() => setSelectedDay(d.day)}
-                      className={`flex h-20 cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-xl corner-squircle px-0.5 py-[0.55rem] transition-all ${
+                      className={`flex h-20 cursor-pointer flex-col items-center justify-center gap-[0.2rem] rounded-2xl corner-squircle px-0.5 py-[0.55rem] transition-all ${
                         d.completed
                           ? 'border border-primary/30 bg-primary-container/60'
                           : isSelected
@@ -627,7 +627,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               refreshData();
             }
           }}
-          className="inline-flex h-8 cursor-pointer items-center gap-[0.45rem] rounded-[0.85rem] corner-squircle border border-destructive/35 bg-destructive/10 px-[1.1rem] text-sm font-semibold text-destructive transition-all hover:bg-destructive/15"
+          className="inline-flex h-8 cursor-pointer items-center gap-[0.45rem] rounded-[1rem] corner-squircle border border-destructive/35 bg-destructive/10 px-[1.1rem] text-sm font-semibold text-destructive transition-all hover:bg-destructive/15"
         >
           <RotateCcw size={15} />
           <span>{langDict.resetChallengeBtn || 'Reiniciar Reto al Día 1'}</span>

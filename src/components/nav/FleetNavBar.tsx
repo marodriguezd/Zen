@@ -25,11 +25,11 @@ import type { ComponentType } from 'react';
 // frosted rectangle floating detached from every edge — moderate corner
 // radius (1.5rem, always less than half the bar height; NEVER an oval) —
 // with equal segments; the selected destination fills its whole segment
-// with a squircle block (radius 1rem ≈ 30% of the block height, never
+// with a squircle block (radius 1.25rem ≈ 37% of the block height, never
 // semicircular) carrying its icon and label inside. The block's corner
 // curve is a true squircle via the inline `cornerShape: 'squircle'`
 // style: engines without corner-shape support drop the declaration and
-// keep the same 1rem round corners, so the module renders identically
+// keep the same 1.25rem round corners, so the module renders identically
 // in shape metrics everywhere and gains the curve where supported.
 //
 // Visibility is a per-app parameter, never a variant of this file:
@@ -82,7 +82,7 @@ export function FleetNavBar({
           <button
             key={id}
             type="button"
-            className="flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-[0.15rem] rounded-[1rem] px-1 py-[0.4rem] transition-all duration-200 outline-none focus-visible:outline-2 focus-visible:[outline-color:var(--fleetnav-selected-bg,#295017)] active:scale-92 motion-reduce:transition-none"
+            className="flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-[0.15rem] rounded-[1.25rem] px-1 py-[0.4rem] transition-all duration-200 outline-none focus-visible:outline-2 focus-visible:[outline-color:var(--fleetnav-selected-bg,#295017)] active:scale-92 motion-reduce:transition-none"
             style={{
               cornerShape: 'squircle',
               ...(active
