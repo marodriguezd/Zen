@@ -720,13 +720,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               >
                 <ToggleGroupItem
                   value="merge"
-                  className="h-auto cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  className="h-auto cursor-pointer rounded-[0.55rem] corner-squircle border px-2.5 py-1 text-xs font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 >
                   {langDict.mergeOptionLabel || 'Combinar datos'}
                 </ToggleGroupItem>
                 <ToggleGroupItem
                   value="overwrite"
-                  className="h-auto cursor-pointer rounded-full border px-2.5 py-1 text-[0.75rem] font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  className="h-auto cursor-pointer rounded-[0.55rem] corner-squircle border px-2.5 py-1 text-xs font-normal transition-colors data-[state=off]:border-border data-[state=off]:bg-foreground/5 data-[state=off]:text-muted-foreground data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 >
                   {langDict.overwriteOptionLabel || 'Sobrescribir todo'}
                 </ToggleGroupItem>

@@ -21,7 +21,7 @@ const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string 
 ];
 
 const actionBtnClass =
-  'flex size-10 cursor-pointer items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95';
+  'flex size-10 cursor-pointer items-center justify-center rounded-xl corner-squircle border border-foreground/10 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95';
 
 export const NavigationRail: React.FC<NavigationRailProps> = ({
   activeTab,
@@ -68,7 +68,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               key={id}
               type="button"
               className={cn(
-                'flex min-h-12 w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-[0.45rem] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.92]',
+                'flex min-h-12 w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl corner-squircle px-1 py-[0.45rem] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.92]',
                 active
                   ? 'bg-primary-container text-primary-container-foreground'
                   : 'text-muted-foreground hover:bg-foreground/10 hover:text-foreground',

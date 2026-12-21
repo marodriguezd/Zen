@@ -272,7 +272,7 @@ export function App() {
       {/* WCAG 2.4.1: skip link, visually hidden until it receives keyboard focus. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[1001] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-[0.85rem] focus:font-semibold focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[1001] focus:rounded-[0.75rem] focus:corner-squircle focus:bg-primary focus:px-4 focus:py-2 focus:text-[0.85rem] focus:font-semibold focus:text-primary-foreground"
       >
         {langDict.skipToContent || 'Saltar al contenido'}
       </a>

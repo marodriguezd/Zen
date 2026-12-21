@@ -44,53 +44,65 @@ export function BreathingExerciseScreen({
         : tr(langDict, 'exerciseInstruction', { count: config.breaths });
 
   return (
-    <div className="flex h-full flex-col items-center justify-evenly px-4 py-6">
-      <div className="text-sm font-semibold tracking-wide text-muted-foreground">
-        {tr(langDict, 'roundInfo', { current: currentRound, total: config.rounds === 11 ? '∞' : config.rounds })}
+    // Ritmo vertical de sesión (escala de espaciado de la casa, compartida
+    // por las tres pantallas de respiración): la pantalla se compone en
+    // dos grupos, nunca en un reparto del alto disponible (fuera
+    // justify-evenly). Grupo central — ronda, instrucción, visual y chips
+    // de fase — centrado en el espacio flexible con huecos internos de
+    // 1rem; grupo de controles — controles y botón de salto, 1rem entre
+    // ellos — anclado abajo con 1,5rem de aire inferior. El sobrante lo
+    // absorbe el flex-1 del grupo central, no se reparte entre secciones.
+    <div className="flex h-full flex-col items-center px-4 pt-2 pb-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
+        <div className="text-sm font-semibold tracking-wide text-muted-foreground">
+          {tr(langDict, 'roundInfo', { current: currentRound, total: config.rounds === 11 ? '∞' : config.rounds })}
+        </div>
+
+        <div
+          aria-live="polite"
+          className="flex min-h-12 items-center justify-center text-center text-lg font-medium text-foreground"
+        >
+          {instruction}
+        </div>
+
+        {/* The hexagon component is untouched; its text phase indicator is
+            hidden here (same scoped suppression the hub hero uses) because
+            the pills row below replaces it in this chrome. */}
+        <div className="[&_.sphere-phase-indicator]:[display:none]!">
+          <BreathingSphere
+            phase="breathing"
+            scale={scale}
+            durationMs={duration}
+            easing={easing}
+            progress={progressPercent}
+            isLastBreath={isLastBreath}
+            counter={currentBreath}
+            id="exerciseHexagon"
+            onClick={session.togglePause}
+          />
+        </div>
+
+        <BreathingPhasePills active="phaseBreathing" langDict={langDict} />
       </div>
 
-      <div
-        aria-live="polite"
-        className="flex min-h-12 items-center justify-center text-center text-lg font-medium text-foreground"
-      >
-        {instruction}
-      </div>
-
-      {/* The hexagon component is untouched; its text phase indicator is
-          hidden here (same scoped suppression the hub hero uses) because
-          the pills row below replaces it in this chrome. */}
-      <div className="[&_.sphere-phase-indicator]:[display:none]!">
-        <BreathingSphere
-          phase="breathing"
-          scale={scale}
-          durationMs={duration}
-          easing={easing}
-          progress={progressPercent}
-          isLastBreath={isLastBreath}
-          counter={currentBreath}
-          id="exerciseHexagon"
-          onClick={session.togglePause}
+      <div className="flex flex-col items-center gap-4">
+        <BreathingSessionControls
+          isPaused={isPaused}
+          onTogglePause={session.togglePause}
+          onReset={session.resetSession}
+          onFinish={session.finishEarly}
+          langDict={langDict}
         />
+
+        <button
+          type="button"
+          onClick={session.skipToRetention}
+          className="inline-flex items-center gap-2 rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+        >
+          {tr(langDict, 'skipToRetentionBtn')}
+          <ArrowRight size={20} />
+        </button>
       </div>
-
-      <BreathingPhasePills active="phaseBreathing" langDict={langDict} />
-
-      <BreathingSessionControls
-        isPaused={isPaused}
-        onTogglePause={session.togglePause}
-        onReset={session.resetSession}
-        onFinish={session.finishEarly}
-        langDict={langDict}
-      />
-
-      <button
-        type="button"
-        onClick={session.skipToRetention}
-        className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-      >
-        {tr(langDict, 'skipToRetentionBtn')}
-        <ArrowRight size={20} />
-      </button>
     </div>
   );
 }

@@ -91,7 +91,7 @@ export function BreathingResultsScreen({
                     key={opt.id}
                     type="button"
                     onClick={() => toggleSensation(opt.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle px-2.5 py-1 text-xs transition-all ${
                       active
                         ? 'border border-primary bg-primary/20 font-bold text-primary'
                         : 'border border-foreground/10 bg-foreground/5 font-medium text-muted-foreground'

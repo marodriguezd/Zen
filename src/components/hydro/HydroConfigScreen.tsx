@@ -119,7 +119,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
                 <ToggleGroupItem
                   key={p.id}
                   value={p.id}
-                  className="flex h-auto w-full flex-col items-center gap-0.5 rounded-3xl border px-3 py-3 font-normal transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
+                  className="flex h-auto w-full flex-col items-center gap-0.5 rounded-[1.35rem] corner-squircle border px-3 py-3 font-normal transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
                 >
                   <span className="text-sm font-semibold">{t(p.nameKey)}</span>
                   <span className="text-xs text-muted-foreground group-data-[state=on]/toggle:text-primary-container-foreground/80">

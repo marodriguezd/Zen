@@ -213,6 +213,32 @@ html[data-theme="dark"] {
   }
 }
 
+/* House squircle (scale/squircle pass, 21 Dec 2026): the M3 Expressive
+   corner curve for clickables — cards, cells, chips, buttons, icon
+   buttons, the nav blocks. It only reshapes the corner curve; the
+   border-radius value (and therefore the box) is untouched. Engines
+   without corner-shape support (WebKit in the Tauri shell) drop the
+   declaration and keep today's round corners — graceful by construction.
+   Radius step (same day, maintainer verdict: the curve alone did not
+   read at a glance): each archetype's radius stepped one rung up the
+   house ladder (cards 3xl -> 4xl, cells xl -> 2xl, FleetNavBar block
+   1rem -> 1.25rem) so the squircle silhouette is visible; boxes
+   unchanged, and square elements clamp at half their side — the
+   full-corner app-icon squircle.
+   Capsule revocation (same day, maintainer, looking at the renders):
+   clickables are squircle, full stop — the pill exemption is revoked.
+   Every former rounded-full button/chip/control now carries a finite
+   radius at the uniform proportion of ≈1/3 of its height (declared per
+   archetype in ui/button.tsx and at each raw-button call site), always
+   below half the height so no elongated box renders capsule ends.
+   Capsules survive ONLY as singular non-button visuals: the FleetNavBar
+   travelling pill and its NavigationRail indicator counterpart, and
+   non-clickable indicators (phase pills, the streak badge, dots,
+   decorative icon discs, the breathing sphere, progress tracks). */
+@utility corner-squircle {
+  corner-shape: squircle;
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
