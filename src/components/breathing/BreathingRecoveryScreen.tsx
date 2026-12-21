@@ -43,33 +43,40 @@ export function BreathingRecoveryScreen({
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-evenly px-4 py-6">
-      <div className="text-sm font-semibold tracking-wide text-muted-foreground">
-        {tr(langDict, 'roundInfo', { current: currentRound, total: config.rounds === 11 ? '∞' : config.rounds })}
+    // Ritmo vertical de sesión (la misma escala declarada en
+    // BreathingExerciseScreen): grupo central centrado en el espacio
+    // flexible con huecos internos de 1rem y grupo de controles anclado
+    // abajo (1rem entre controles y botón de salto, 1,5rem de aire
+    // inferior). Fuera justify-evenly.
+    <div className="flex h-full flex-col items-center px-4 pt-2 pb-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
+        <div className="text-sm font-semibold tracking-wide text-muted-foreground">
+          {tr(langDict, 'roundInfo', { current: currentRound, total: config.rounds === 11 ? '∞' : config.rounds })}
+        </div>
+
+        <div className="flex min-h-12 items-center justify-center text-center text-lg font-medium text-primary">
+          {instruction}
+        </div>
+
+        {/* The hexagon component is untouched; its text phase indicator is
+            hidden here (same scoped suppression the exercise screen uses)
+            because the pills row below replaces it in this chrome. */}
+        <div className="[&_.sphere-phase-indicator]:[display:none]!">
+          <BreathingSphere
+            phase="recovery"
+            scale={sphereScale}
+            durationMs={duration}
+            easing={easing}
+            progress={recoveryProgress}
+            counter={recoveryDisplay}
+            isPulsing={recoverySubPhase === 'holding' && !isPaused}
+          />
+        </div>
+
+        <BreathingPhasePills active="phaseRecovery" langDict={langDict} />
       </div>
 
-      <div className="flex min-h-12 items-center justify-center text-center text-lg font-medium text-primary">
-        {instruction}
-      </div>
-
-      {/* The hexagon component is untouched; its text phase indicator is
-          hidden here (same scoped suppression the exercise screen uses)
-          because the pills row below replaces it in this chrome. */}
-      <div className="[&_.sphere-phase-indicator]:[display:none]!">
-        <BreathingSphere
-          phase="recovery"
-          scale={sphereScale}
-          durationMs={duration}
-          easing={easing}
-          progress={recoveryProgress}
-          counter={recoveryDisplay}
-          isPulsing={recoverySubPhase === 'holding' && !isPaused}
-        />
-      </div>
-
-      <BreathingPhasePills active="phaseRecovery" langDict={langDict} />
-
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex flex-col items-center gap-4">
         <BreathingSessionControls
           isPaused={isPaused}
           onTogglePause={session.togglePause}
@@ -77,16 +84,16 @@ export function BreathingRecoveryScreen({
           onFinish={session.finishEarly}
           langDict={langDict}
         />
-      </div>
 
-      <button
-        type="button"
-        onClick={session.finishRecovery}
-        className="inline-flex items-center gap-2 rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-      >
-        {tr(langDict, 'skipRecoveryBtn')}
-        <ArrowRight size={20} />
-      </button>
+        <button
+          type="button"
+          onClick={session.finishRecovery}
+          className="inline-flex items-center gap-2 rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+        >
+          {tr(langDict, 'skipRecoveryBtn')}
+          <ArrowRight size={20} />
+        </button>
+      </div>
     </div>
   );
 }
