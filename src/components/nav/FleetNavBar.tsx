@@ -93,7 +93,7 @@ export function FleetNavBar({
   variant = 'bar',
 }: FleetNavBarProps) {
   const found = items.findIndex((item) => item.id === activeId);
-  const activeIndex = found >= 0 ? found : 0;
+  const activeIndex = Math.max(found, 0);
   const rail = variant === 'rail';
 
   const pill = (
