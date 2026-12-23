@@ -55,7 +55,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
   >
     <DialogContent
       showCloseButton={false}
-      className="flex max-h-[85vh] flex-col rounded-3xl bg-popover/80 p-6 backdrop-blur-xl sm:max-w-[440px]"
+      className="flex max-h-[85vh] flex-col rounded-3xl glass-overlay p-6 sm:max-w-[440px]"
     >
       <div className="flex items-center gap-3.5">
         <div className="zen-hex-badge" style={{ width: '46px', height: '46px' }}>

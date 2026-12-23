@@ -93,7 +93,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
           </p>
 
           {roundResults.length > 0 && (
-            <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 bg-card/70 p-4 text-left backdrop-blur-xl">
+            <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 glass p-4 text-left">
               {roundResults.map((r) => (
                 <div
                   key={r.round}
@@ -117,7 +117,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
             </div>
           )}
 
-          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 bg-card/70 p-3.5 text-center backdrop-blur-xl">
+          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
             <div className="mb-2.5 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
               <Sparkles size={16} />
               <span>{tr(langDict, 'coldSensationTitle')}</span>
@@ -144,7 +144,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
             </div>
           </div>
 
-          <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 bg-card/70 p-3.5 text-center backdrop-blur-xl">
+          <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
             <div className="mb-2 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
               <Thermometer size={16} />
               <span>{tr(langDict, 'waterTempOptional')}</span>

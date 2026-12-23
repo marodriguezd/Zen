@@ -32,7 +32,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
         if (!open) onClose();
       }}
     >
-      <DialogContent showCloseButton={false} className="rounded-3xl bg-popover/80 p-6 backdrop-blur-xl">
+      <DialogContent showCloseButton={false} className="rounded-3xl glass-overlay p-6">
         <div className="flex items-center gap-3.5">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-container text-primary-container-foreground">
             <ZoomIn size={22} />

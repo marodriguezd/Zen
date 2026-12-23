@@ -460,7 +460,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
       {pendingSafetyDay && (
         <Card
           role="alert"
-          className="mb-5 w-full shrink-0 border-destructive/50 bg-card/80 shadow-[0_4px_20px_rgba(231,76,60,0.18)] backdrop-blur-xl"
+          className="mb-5 w-full shrink-0 border-destructive/50 glass-elevated shadow-[0_4px_20px_rgba(231,76,60,0.18)]"
         >
           <CardContent className="flex flex-col pt-2">
             <div className="mb-2.5 flex items-center gap-2 text-destructive">
@@ -483,7 +483,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         </Card>
       )}
 
-      <Card className="mb-5 w-full shrink-0 bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]">
+      <Card className="mb-5 w-full shrink-0 glass-elevated [--card-spacing:--spacing(5)]">
         <CardContent>
           <div className="mb-4 flex items-center justify-between gap-3">
             <span className="flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.16em] text-primary uppercase">
@@ -572,7 +572,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
       <div className="mb-6 flex w-full flex-col gap-3.5">
         {weeks.map((w) => (
-          <Card key={w.number} className="w-full bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(3.5)]">
+          <Card key={w.number} className="w-full glass-elevated [--card-spacing:--spacing(3.5)]">
             <CardContent>
               <h4 className="mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold text-primary">
                 <Snowflake size={16} />

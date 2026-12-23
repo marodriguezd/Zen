@@ -143,7 +143,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
     >
       <DialogContent
         showCloseButton={false}
-        className="rounded-3xl bg-popover/80 p-6 text-center backdrop-blur-xl sm:max-w-[420px]"
+        className="rounded-3xl glass-overlay p-6 text-center sm:max-w-[420px]"
         // The legacy modal never closed on Escape (measured: no handler);
         // only the backdrop area and the close controls did. Radix would
         // add Escape-to-close, so it is explicitly kept off.

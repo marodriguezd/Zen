@@ -16,7 +16,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({ isOpen, onCo
       if (!open) onCancel();
     }}
   >
-    <DialogContent showCloseButton={false} className="rounded-3xl bg-popover/80 p-6 text-center backdrop-blur-xl">
+    <DialogContent showCloseButton={false} className="rounded-3xl glass-overlay p-6 text-center">
       <DialogTitle className="text-xl font-semibold">{langDict.confirmExitTitle || '¿Salir de la sesión?'}</DialogTitle>
       <DialogDescription>
         {langDict.confirmExitMsg || 'Tienes un ejercicio en curso. Si sales ahora, se cancelará el progreso actual.'}

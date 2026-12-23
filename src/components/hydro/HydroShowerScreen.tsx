@@ -161,7 +161,7 @@ export function HydroShowerScreen({
 
       <div className="flex flex-col items-center gap-4">
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <span className="flex items-center gap-2 rounded-full border border-foreground/10 bg-card/70 px-4 py-2 text-sm font-semibold text-foreground backdrop-blur-xl">
+          <span className="flex items-center gap-2 rounded-full border border-foreground/10 glass px-4 py-2 text-sm font-semibold text-foreground">
             <RefreshCw size={15} className="text-primary" />
             {tr(langDict, 'hydroRoundInfo', { current: currentRound, total: config.rounds })}
           </span>

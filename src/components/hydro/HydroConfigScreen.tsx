@@ -24,7 +24,7 @@ const PRESETS = [
   { id: 'custom', nameKey: 'presetCustom', descKey: 'presetCustomDesc' },
 ] as const;
 
-const cardClass = 'w-full rounded-3xl bg-card/70 backdrop-blur-xl';
+const cardClass = 'w-full rounded-3xl glass';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -38,7 +38,7 @@ function SliderGroup({ label, value, children }: { label: string; value: string;
   );
 }
 
-const detailsClass = 'group w-full rounded-3xl border border-foreground/10 bg-card/70 backdrop-blur-xl';
+const detailsClass = 'group w-full rounded-3xl border border-foreground/10 glass';
 const summaryClass =
   'flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden';
 
@@ -211,7 +211,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         {!safetyAcked && (
           <Card
             role="alert"
-            className="w-full rounded-3xl border-tertiary/40 bg-tertiary-container/40 backdrop-blur-xl"
+            className="w-full rounded-3xl border-tertiary/40 glass-tertiary"
           >
             <CardContent className="flex flex-col gap-3 pt-6">
               <p className="flex items-center gap-2 font-semibold text-tertiary-container-foreground">
