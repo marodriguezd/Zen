@@ -7,7 +7,7 @@ import type React from 'react';
 // strings live only here — both screens used to duplicate them verbatim.
 // The summary class is also exported for nested <details> with their own
 // surface and named group (the soundscape picker inside advanced settings).
-export const configDetailsClass = 'group w-full rounded-3xl border border-foreground/10 bg-card/70 backdrop-blur-xl';
+export const configDetailsClass = 'group w-full rounded-3xl border border-foreground/10 glass';
 export const configSummaryClass =
   'flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden';
 

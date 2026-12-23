@@ -25,7 +25,7 @@ const PRESETS = [
   { id: 'custom', nameKey: 'presetCustom', descKey: 'presetCustomDesc' },
 ] as const;
 
-const cardClass = 'w-full rounded-3xl bg-card/70 backdrop-blur-xl';
+const cardClass = 'w-full rounded-3xl glass';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -206,10 +206,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         </p>
 
         {!safetyAcked && (
-          <Card
-            role="alert"
-            className="w-full rounded-3xl border-tertiary/40 bg-tertiary-container/40 backdrop-blur-xl"
-          >
+          <Card role="alert" className="w-full rounded-3xl border-tertiary/40 glass-tertiary">
             <CardContent className="flex flex-col gap-3 pt-6">
               <p className="flex items-center gap-2 font-semibold text-tertiary-container-foreground">
                 <ShieldAlert size={20} />

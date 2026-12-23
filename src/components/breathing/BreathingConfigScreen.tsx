@@ -71,7 +71,7 @@ function SliderGroup({ label, value, children }: { label: string; value: string;
 
 function SliderCard({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
-    <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
+    <Card className="w-full rounded-3xl glass">
       <CardContent className="pt-6">
         <SliderGroup label={label} value={value}>
           {children}
@@ -152,7 +152,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-2.5 py-6">
-        <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
+        <Card className="w-full rounded-3xl glass">
           <CardContent className="flex flex-col gap-2 pt-6">
             <div className="flex items-center justify-between gap-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
@@ -222,7 +222,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           />
         </SliderCard>
 
-        <Card className="w-full rounded-3xl bg-card/70 backdrop-blur-xl">
+        <Card className="w-full rounded-3xl glass">
           <CardContent className="pt-6">
             <SliderGroup
               label={t('targetRetentionLabel')}
@@ -343,10 +343,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
         </p>
 
         {!safetyAcked && (
-          <Card
-            role="alert"
-            className="w-full rounded-3xl border-tertiary/40 bg-tertiary-container/40 backdrop-blur-xl"
-          >
+          <Card role="alert" className="w-full rounded-3xl border-tertiary/40 glass-tertiary">
             <CardContent className="flex flex-col gap-3 pt-6">
               <p className="flex items-center gap-2 font-semibold text-tertiary-container-foreground">
                 <ShieldAlert size={20} />

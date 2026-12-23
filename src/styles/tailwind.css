@@ -239,6 +239,59 @@ html[data-theme="dark"] {
   corner-shape: squircle;
 }
 
+/* Frosted Glass — the house glass primitive (finura visual phase 2, P2).
+   One recipe per elevation level; every glass surface in the app uses one
+   of these instead of hand-mixing a translucent background + backdrop blur.
+   The fills consume the Verdigrís color tokens with the alphas the screens
+   already used, so adopting the primitive changes no rendered pixel:
+     glass          = card at 70% (content surfaces)
+     glass-elevated = card at 80% (hub / progress / challenges surfaces)
+     glass-overlay  = popover at 80% (modal surfaces)
+     glass-subtle   = foreground at 5% (chrome chips and icon buttons)
+     glass-tertiary = tertiary-container at 40% (semantic notice surfaces)
+   Borders stay with the element (they vary by state); the blur is the
+   house blur-xl (24px) everywhere.
+   The background is !important on purpose: a glass surface is usually
+   applied over a component base that paints its own solid background
+   (ui/card's bg-card, ui/dialog's bg-popover), and those core utilities
+   are emitted after these in the cascade — without the flag the solid
+   base silently wins and the surface renders opaque (probed on the hub's
+   Card, 23 dic 2026). Assigning a glass level is a surface decision, not
+   a suggestion. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--color-card) 70%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+@utility glass-elevated {
+  background-color: color-mix(in oklab, var(--color-card) 80%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+@utility glass-overlay {
+  background-color: color-mix(in oklab, var(--color-popover) 80%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+@utility glass-subtle {
+  background-color: color-mix(in oklab, var(--color-foreground) 5%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+@utility glass-tertiary {
+  background-color: color-mix(
+    in oklab,
+    var(--color-tertiary-container) 40%,
+    transparent
+  ) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;

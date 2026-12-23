@@ -78,7 +78,7 @@ export function BreathingResultsScreen({
             </div>
           )}
 
-          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 bg-card/70 p-3.5 text-center backdrop-blur-xl">
+          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
             <div className="mb-2.5 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
               <Sparkles size={16} />
               <span>{tr(langDict, 'sensationTitle')}</span>

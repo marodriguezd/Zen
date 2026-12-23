@@ -49,7 +49,7 @@ const LANGUAGES = [
 ];
 
 const iconBtnClass =
-  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl corner-squircle border border-foreground/10 bg-foreground/5 p-[clamp(0.2rem,1vw,0.35rem)] text-foreground backdrop-blur-xl transition-all hover:bg-foreground/10 active:scale-92';
+  'flex size-[clamp(2rem,6vw,2.25rem)] min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl corner-squircle border border-foreground/10 glass-subtle p-[clamp(0.2rem,1vw,0.35rem)] text-foreground transition-all hover:bg-foreground/10 active:scale-92';
 
 type HubFilter = 'today' | 'cold' | 'challenges' | 'tests';
 
@@ -182,7 +182,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 py-1.5 pr-3 pl-2.5 backdrop-blur-xl">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 glass-subtle py-1.5 pr-3 pl-2.5">
             <span className="animate-[flameBounce_2s_ease-in-out_infinite] text-[1rem] [will-change:transform]">
               🔥
             </span>
@@ -254,7 +254,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </header>
 
-      <section className="mb-[1.1rem] flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 bg-card/80 p-[clamp(1rem,4vw,1.75rem)] backdrop-blur-xl">
+      <section className="mb-[1.1rem] flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-elevated p-[clamp(1rem,4vw,1.75rem)]">
         <div className="shrink-0 [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere phase="breathing" size="clamp(7rem,30vw,10.5rem)" />
         </div>
@@ -344,7 +344,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             ))}
 
           {hubFilter === 'today' && (
-            <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 bg-card/80 p-3.5 backdrop-blur-xl">
+            <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 glass-elevated p-3.5">
               {metrics.map(({ icon: Icon, tone, value, label }) => (
                 <div key={label} className="flex min-w-0 items-center gap-2.5 py-1">
                   <div className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
@@ -361,7 +361,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {hubFilter === 'today' && (
-          <Card className="mt-[1.15rem] w-full bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)] md:mt-0">
+          <Card className="mt-[1.15rem] w-full glass-elevated [--card-spacing:--spacing(5)] md:mt-0">
             <CardContent>
               <h3 className="mb-3 text-lg leading-[1.4] font-semibold tracking-[0.01em]">
                 {langDict.recentActivityTitle || 'Actividad Reciente'}

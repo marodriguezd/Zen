@@ -43,7 +43,7 @@ interface ProgressScreenProps {
   currentLang?: string;
 }
 
-const glassCardClass = 'bg-card/80 backdrop-blur-xl [--card-spacing:--spacing(5)]';
+const glassCardClass = 'glass-elevated [--card-spacing:--spacing(5)]';
 
 export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combinedStreak, currentLang = 'es' }) => {
   // BCP-47 locale for Intl formatting (month names, weekday initials):
@@ -483,7 +483,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           {metrics.map(({ icon: Icon, tone, value, label }) => (
             <div
               key={label}
-              className="flex min-w-0 items-center gap-3 rounded-3xl border border-foreground/10 bg-card/80 px-4 py-3.5 backdrop-blur-xl"
+              className="flex min-w-0 items-center gap-3 rounded-3xl border border-foreground/10 glass-elevated px-4 py-3.5"
             >
               <div className={`flex size-[2.5rem] shrink-0 items-center justify-center rounded-full ${tone}`}>
                 <Icon size={18} />

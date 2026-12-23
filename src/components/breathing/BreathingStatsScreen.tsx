@@ -60,7 +60,7 @@ export function BreathingStatsScreen({
 
         <div className="grid grid-cols-2 gap-3">
           {statCards.map((card) => (
-            <Card key={card.label} className="rounded-3xl bg-card/70 backdrop-blur-xl">
+            <Card key={card.label} className="rounded-3xl glass">
               <CardContent className="flex flex-col items-center gap-1 pt-6">
                 <span className="text-3xl font-bold text-primary">{card.value}</span>
                 <span className="text-sm text-muted-foreground">{card.label}</span>
