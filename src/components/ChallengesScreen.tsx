@@ -34,6 +34,7 @@ import { BreathingSphere } from './BreathingSphere';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
+import { Progress } from './ui/progress';
 
 interface ChallengesScreenProps {
   langDict: Record<string, string>;
@@ -547,16 +548,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               {completedCount}/20 ({progressPercent}%)
             </span>
           </div>
-          <div
-            className="mb-5 h-2.5 w-full overflow-hidden rounded-full bg-foreground/10"
-            role="progressbar"
-            aria-valuenow={progressPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
+          <Progress
+            value={progressPercent}
+            className="mb-5 h-2.5 bg-foreground/10"
             aria-label={langDict.challengeProgressLabel || 'Progreso del reto'}
-          >
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPercent}%` }} />
-          </div>
+          />
 
           <Button
             type="button"

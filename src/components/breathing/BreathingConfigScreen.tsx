@@ -14,6 +14,7 @@ import {
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../../platform/storage';
+import { ConfigDetails, configSummaryClass } from '../ConfigDetails';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
@@ -79,10 +80,6 @@ function SliderCard({ label, value, children }: { label: string; value: string; 
     </Card>
   );
 }
-
-const detailsClass = 'group w-full rounded-3xl border border-foreground/10 bg-card/70 backdrop-blur-xl';
-const summaryClass =
-  'flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden';
 
 export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ langDict, onStart, onShowStats }) => {
   const { config, updateConfig } = useBreathingConfig();
@@ -251,14 +248,14 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </CardContent>
         </Card>
 
-        <details className={detailsClass}>
-          <summary className={summaryClass}>
+        <ConfigDetails
+          summary={
             <span className="flex items-center gap-2">
               <Settings2 size={16} />
               {t('advancedSettingsLabel')}
             </span>
-            <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-          </summary>
+          }
+        >
           <div className="flex flex-col gap-5 px-4 pb-5">
             <SliderGroup label={t('recoveryDurationLabel')} value={`${config.recoveryDurationSec || 15}s`}>
               <ToggleGroup
@@ -280,7 +277,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
             </SliderGroup>
 
             <details className="group/sound w-full rounded-2xl border border-foreground/10 bg-foreground/[0.03]">
-              <summary className={summaryClass}>
+              <summary className={configSummaryClass}>
                 <span>
                   <span className="text-muted-foreground">{t('soundscapeLabel')}</span>{' '}
                   <span className="text-foreground">{t(`soundscape_${config.soundscape}`)}</span>
@@ -339,7 +336,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
               />
             </SliderGroup>
           </div>
-        </details>
+        </ConfigDetails>
 
         <p className="text-sm text-muted-foreground">
           {t('estimated_time')}: <span className="font-semibold text-foreground">{estimateSessionTime(config)}</span>
@@ -385,16 +382,16 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           <Play size={18} fill="currentColor" /> {t('startBtn')}
         </Button>
 
-        <details className={detailsClass}>
-          <summary className={summaryClass}>
+        <ConfigDetails
+          summary={
             <span className="flex items-center gap-2">
               <ShieldAlert size={16} />
               {t('safetyTitle')}
             </span>
-            <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-          </summary>
+          }
+        >
           <p className="px-4 pb-5 text-sm leading-relaxed text-foreground/85">{t('safetyText')}</p>
-        </details>
+        </ConfigDetails>
       </div>
     </div>
   );
