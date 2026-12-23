@@ -209,10 +209,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
         </p>
 
         {!safetyAcked && (
-          <Card
-            role="alert"
-            className="w-full rounded-3xl border-tertiary/40 glass-tertiary"
-          >
+          <Card role="alert" className="w-full rounded-3xl border-tertiary/40 glass-tertiary">
             <CardContent className="flex flex-col gap-3 pt-6">
               <p className="flex items-center gap-2 font-semibold text-tertiary-container-foreground">
                 <ShieldAlert size={20} />
