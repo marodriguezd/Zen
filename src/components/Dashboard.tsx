@@ -24,6 +24,7 @@ import { BreathingSphere } from './BreathingSphere';
 import { type BreathingConfig, loadBreathingConfig } from './breathing/config';
 import { PushUpModal } from './PushUpModal';
 import { Card, CardContent } from './ui/card';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 import { ZoomModal } from './ZoomModal';
 
@@ -63,7 +64,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onZoomChange,
 }) => {
   const { stats } = useZenStats(langDict);
-  const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [isPushUpModalOpen, setIsPushUpModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
@@ -215,46 +215,33 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <Info size={18} />
           </button>
 
-          <div className="relative flex shrink-0 items-center justify-center">
-            <button
-              type="button"
-              className={iconBtnClass}
-              onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
-              title={langDict.langIndicator || 'Idioma'}
-              aria-haspopup="true"
-              aria-expanded={isLangDropdownOpen}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={iconBtnClass} title={langDict.langIndicator || 'Idioma'}>
+                <span>{activeLang.flag}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              sideOffset={8}
+              className="min-w-[140px] max-w-[calc(100vw_-_32px)] rounded-xl bg-popover/90 shadow-xl backdrop-blur-2xl"
             >
-              <span>{activeLang.flag}</span>
-            </button>
-
-            {isLangDropdownOpen && (
-              <>
-                {/* biome-ignore lint/a11y/noStaticElementInteractions: velo del desplegable — no es un control; el idioma se elige con los botones de la lista */}
-                {/* biome-ignore lint/a11y/useKeyWithClickEvents: velo del desplegable — el cierre por teclado vive en el propio botón de idioma */}
-                <div className="fixed inset-0 z-[999]" onClick={() => setIsLangDropdownOpen(false)} />
-                <div className="absolute top-[calc(100%_+_8px)] right-0 z-[1000] min-w-[140px] max-w-[calc(100vw_-_32px)] overflow-hidden rounded-xl border border-border bg-popover/90 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
-                  {LANGUAGES.map((lang) => (
-                    <button
-                      type="button"
-                      key={lang.code}
-                      className={`flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left text-[0.88rem] font-medium whitespace-nowrap transition-colors hover:bg-foreground/10 ${
-                        currentLang === lang.code
-                          ? 'bg-primary-container font-semibold text-primary-container-foreground'
-                          : ''
-                      }`}
-                      onClick={() => {
-                        onLanguageChange(lang.code);
-                        setIsLangDropdownOpen(false);
-                      }}
-                    >
-                      <span>{lang.flag}</span>
-                      <span>{lang.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+              {LANGUAGES.map((lang) => (
+                <DropdownMenuItem
+                  key={lang.code}
+                  className={`cursor-pointer gap-2.5 px-3.5 py-2.5 text-[0.88rem] font-medium whitespace-nowrap transition-colors hover:bg-foreground/10 focus:bg-foreground/10 ${
+                    currentLang === lang.code
+                      ? 'bg-primary-container font-semibold text-primary-container-foreground focus:bg-primary-container focus:text-primary-container-foreground'
+                      : ''
+                  }`}
+                  onSelect={() => onLanguageChange(lang.code)}
+                >
+                  <span>{lang.flag}</span>
+                  <span>{lang.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <button
             type="button"
