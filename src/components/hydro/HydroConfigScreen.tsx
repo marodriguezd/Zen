@@ -1,7 +1,8 @@
-import { ChevronDown, Mountain, Play, ShieldAlert } from 'lucide-react';
+import { Mountain, Play, ShieldAlert } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import { platformStorage } from '../../platform/storage';
+import { ConfigDetails } from '../ConfigDetails';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
@@ -37,10 +38,6 @@ function SliderGroup({ label, value, children }: { label: string; value: string;
     </div>
   );
 }
-
-const detailsClass = 'group w-full rounded-3xl border border-foreground/10 bg-card/70 backdrop-blur-xl';
-const summaryClass =
-  'flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden';
 
 export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, onStart, onShowStats }) => {
   const { config, updateConfig } = useHydroConfig();
@@ -246,16 +243,16 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           <Play size={18} fill="currentColor" /> {t('hydroStartBtn')}
         </Button>
 
-        <details className={detailsClass}>
-          <summary className={summaryClass}>
+        <ConfigDetails
+          summary={
             <span className="flex items-center gap-2">
               <ShieldAlert size={16} />
               {t('safetyTitle')}
             </span>
-            <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-          </summary>
+          }
+        >
           <p className="px-4 pb-5 text-sm leading-relaxed text-foreground/85">{t('hydroSafetyText')}</p>
-        </details>
+        </ConfigDetails>
       </div>
     </div>
   );
