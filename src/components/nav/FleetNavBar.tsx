@@ -138,9 +138,7 @@ export function FleetNavBar({
             : 'relative z-10 flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-[0.15rem] rounded-[1.25rem] px-1 py-[0.4rem] transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:[outline-color:var(--fleetnav-ring,var(--ring,_#295017))] active:scale-92 motion-reduce:transition-none'
         }
         style={{
-          color: active
-            ? 'var(--fleetnav-selected-fg, #C0F0A5)'
-            : 'var(--fleetnav-fg, #C4C5D6)',
+          color: active ? 'var(--fleetnav-selected-fg, #C0F0A5)' : 'var(--fleetnav-fg, #C4C5D6)',
         }}
         onClick={() => onSelect(id)}
         aria-label={label}
@@ -148,11 +146,7 @@ export function FleetNavBar({
       >
         <Icon
           size={22}
-          className={
-            rail
-              ? 'shrink-0'
-              : 'h-[clamp(18px,4.5vmin,22px)] w-[clamp(18px,4.5vmin,22px)] shrink-0'
-          }
+          className={rail ? 'shrink-0' : 'h-[clamp(18px,4.5vmin,22px)] w-[clamp(18px,4.5vmin,22px)] shrink-0'}
         />
         <span
           className={
@@ -169,10 +163,7 @@ export function FleetNavBar({
 
   if (rail) {
     return (
-      <nav
-        className="relative flex flex-col items-center gap-[0.85rem]"
-        aria-label={ariaLabel}
-      >
+      <nav className="relative flex flex-col items-center gap-[0.85rem]" aria-label={ariaLabel}>
         {pill}
         {buttons}
       </nav>
