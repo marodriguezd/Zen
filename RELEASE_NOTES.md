@@ -1,3 +1,11 @@
+## Zen v1.3.1
+
+Zen 1.3.1 is a one-detail visual fix on the 1.3.0 finura release, spotted in daily use on a real device.
+
+In the breathing session screens, the hexagon breathes with you: at the top of each inhale it swells to 1.35 times its resting size. That growth used to eat into the instruction above it and the phase pills below — Respiration, Apnea, Recovery — because the swell had no room of its own. The hexagon now carries a little more air above and below it in all three session screens (exercise, retention and recovery), sized to the swell itself, so the animated hexagon never touches its neighbours at peak inhale.
+
+Nothing else changes: no behavior, timing, setting or data is touched, and configurations and histories from earlier versions carry over as they are.
+
 ## Zen v1.3.0
 
 Zen 1.3.0 is the visual finura release: the interface completes its move to the fleet's Verdigrís line, and the details that used to drift apart become single shared pieces.
