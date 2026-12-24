@@ -1,3 +1,13 @@
+## Zen v1.3.0
+
+Zen 1.3.0 is the visual finura release: the interface completes its move to the fleet's Verdigrís line, and the details that used to drift apart become single shared pieces.
+
+The frosted glass is now one recipe everywhere — hub cards, dialogs and menus share the same blur and tint instead of hand-mixed variants. The language menu is the system's dropdown component, the challenge progress bar is the shared progress component, and the bottom navigation bar and the desktop rail are one module, with a spring-animated traveling pill that follows the current destination in both layouts.
+
+Breathing gains a cue shaped by daily practice: a short beep marks the start of the last breath before each apnea, so a round can be followed with your eyes closed. Underneath, settings and history move to the platform's preferences store, and every screen respects the device's safe areas.
+
+Nothing about sessions, timings or data changes: configurations and histories from earlier versions carry over as they are.
+
 ## Zen v1.2.4
 
 Zen 1.2.4 fixes a visual defect in the breathing session, spotted on a real device.
