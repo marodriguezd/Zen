@@ -49,9 +49,14 @@ export function BreathingExerciseScreen({
     // dos grupos, nunca en un reparto del alto disponible (fuera
     // justify-evenly). Grupo central — ronda, instrucción, visual y chips
     // de fase — centrado en el espacio flexible con huecos internos de
-    // 1rem; grupo de controles — controles y botón de salto, 1rem entre
-    // ellos — anclado abajo con 1,5rem de aire inferior. El sobrante lo
-    // absorbe el flex-1 del grupo central, no se reparte entre secciones.
+    // 1rem; la visual lleva además 1rem de margen vertical propio (my-4):
+    // el hexágono se hincha hasta ×1,35 al inspirar y el transform no
+    // reserva sitio, así que ese margen es el colchón que impide que el
+    // hinchado se coma la instrucción o las cápsulas de fase (petición de
+    // Miguel sobre la 1.3.0, 24 dic 2026). Grupo de controles — controles
+    // y botón de salto, 1rem entre ellos — anclado abajo con 1,5rem de
+    // aire inferior. El sobrante lo absorbe el flex-1 del grupo central,
+    // no se reparte entre secciones.
     <div className="flex h-full flex-col items-center px-4 pt-2 pb-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <div className="text-sm font-semibold tracking-wide text-muted-foreground">
@@ -68,7 +73,7 @@ export function BreathingExerciseScreen({
         {/* The hexagon component is untouched; its text phase indicator is
             hidden here (same scoped suppression the hub hero uses) because
             the pills row below replaces it in this chrome. */}
-        <div className="[&_.sphere-phase-indicator]:[display:none]!">
+        <div className="my-4 [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="breathing"
             scale={scale}
