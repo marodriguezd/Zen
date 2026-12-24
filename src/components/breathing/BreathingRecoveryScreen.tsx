@@ -61,7 +61,7 @@ export function BreathingRecoveryScreen({
         {/* The hexagon component is untouched; its text phase indicator is
             hidden here (same scoped suppression the exercise screen uses)
             because the pills row below replaces it in this chrome. */}
-        <div className="[&_.sphere-phase-indicator]:[display:none]!">
+        <div className="my-4 [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="recovery"
             scale={sphereScale}

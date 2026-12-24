@@ -53,7 +53,7 @@ export function BreathingRetentionScreen({
         {/* The hexagon component is untouched; its text phase indicator is
             hidden here (same scoped suppression the exercise screen uses)
             because the pills row below replaces it in this chrome. */}
-        <div aria-live="polite" className="[&_.sphere-phase-indicator]:[display:none]!">
+        <div aria-live="polite" className="my-4 [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="retention"
             scale={isPaused ? 1.0 : 1.05}
