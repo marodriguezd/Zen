@@ -54,3 +54,15 @@ jobs:
 
       - name: Run the Gauntlet
         run: pnpm run gauntlet
+
+      # The gauntlet's timestamped phase log (scripts/gauntlet.mjs writes
+      # gauntlet.log in the worktree root). Uploaded ALWAYS — also when the
+      # gauntlet step fails — so no red run is a black box. This step only
+      # publishes the log; it does not change what runs.
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gauntlet-log
+          path: gauntlet.log
+          if-no-files-found: ignore
