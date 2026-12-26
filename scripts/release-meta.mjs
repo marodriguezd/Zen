@@ -20,6 +20,12 @@
  * note text embedded in the workflow YAML, which had drifted and linked
  * artifacts that do not exist (audit finding 9): every name and link here
  * is derived from the same `artifacts` map the builds publish.
+ *
+ * The "What's new" section is NOT written here: it is read from
+ * RELEASE_NOTES.md, the entry headed `## Zen v<version>` (escoba D1,
+ * Miguel's verdict 25 Dec 2026 — no template disguised as notes). The
+ * script fails loudly when the file or the version's entry is missing:
+ * a release without real notes must not publish at all.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,8 +82,29 @@ if (tagArg) {
   log(`Tag ${tag} matches package.json version ${version}.`);
 }
 
+// The version's own words, from RELEASE_NOTES.md: the body under the
+// `## Zen v<version>` heading, up to the next `## ` heading. Throws when
+// the file or the entry is missing — publishing a release whose notes
+// are a generic template is exactly the fossil this replaces.
+function readVersionNotes(forVersion = version) {
+  const notesPath = path.join(ROOT, 'RELEASE_NOTES.md');
+  if (!fs.existsSync(notesPath)) {
+    throw new Error('RELEASE_NOTES.md is missing: release notes are read from it, not generated from a template.');
+  }
+  const text = fs.readFileSync(notesPath, 'utf8');
+  const heading = `## Zen v${forVersion}`;
+  const start = text.indexOf(heading);
+  if (start === -1) {
+    throw new Error(`RELEASE_NOTES.md has no "${heading}" entry: add the version's notes before cutting the release.`);
+  }
+  const body = text.slice(start + heading.length);
+  const next = body.indexOf('\n## ');
+  return (next === -1 ? body : body.slice(0, next)).trim();
+}
+
 function buildReleaseNotes(platform, tag = releaseTag, { withoutMac = false } = {}) {
   const download = (name) => `https://github.com/${repoSlug}/releases/download/${tag}/${name}`;
+  const whatsNew = readVersionNotes();
   if (platform === 'desktop') {
     // --without=mac (desktop.yml, when the best-effort macOS build did
     // not produce a DMG): the notes must only announce artifacts that
@@ -97,6 +124,9 @@ ${macDownload}- Windows: **[${artifacts.msi}](${download(artifacts.msi)})**
 
 Verify downloads against \`SHA256SUMS-desktop.txt\`, attached to this release.
 
+### ✨ What's new in ${tag}
+${whatsNew}
+
 ### ⚠️ Upgrading from a 1.0.x desktop build?
 The 1.0.x desktop app was built on Electron; this version is built on Tauri and **cannot read the old app's locally stored data**. Before upgrading, open your current app and export a JSON backup (Settings → Backup), then import that file in this version. Android and web versions are not affected.`;
   }
@@ -114,12 +144,8 @@ Download the attached pre-compiled APK directly:
 2. Tap the downloaded file to install (enable "Allow from this source" if prompted).
 3. Open Zen and experience the full Wim Hof breathwork, cold exposure, and progress tracking!
 
-### ✨ What's New in ${tag}
-- 🖥️ **New desktop shell (Tauri)**: the desktop app is rebuilt on Tauri — a ~19 MB binary instead of the old Electron runtime, same features, lighter footprint. Desktop downloads are attached to this same release; upgraders should read the migration note in the desktop section.
-- 📱 **Android modernized**: Capacitor 9, Android 16 (SDK 37) support and an optimized (R8) release build.
-- 🎨 **Refreshed interface**: the same glass aesthetic, with a new type and spacing scale, an ambient background and one unified palette across Hub, Breathing and Cold.
-- 🧩 **One repository**: the Breathing and Cold modules now live inside Zen itself — one codebase, one release.
-- 🧊 **Still here**: the 20-Day Cold Shower Challenge, the Apnea Push-Up Test, the 28-day Vitality heatmap with 10 badges, the 432Hz audio engine and full JSON backup/restore — 100% offline and free, as always.`;
+### ✨ What's new in ${tag}
+${whatsNew}`;
 }
 
 if (notesArg) {
@@ -128,7 +154,12 @@ if (notesArg) {
     console.error(`FATAL: --notes platform "${platform}" is not one of: android, desktop`);
     process.exit(1);
   }
-  console.log(buildReleaseNotes(platform, releaseTag, { withoutMac: args.includes('--without=mac') }));
+  try {
+    console.log(buildReleaseNotes(platform, releaseTag, { withoutMac: args.includes('--without=mac') }));
+  } catch (e) {
+    console.error(`FATAL: ${e.message}`);
+    process.exit(1);
+  }
 } else if (args.includes('--json')) {
   console.log(JSON.stringify({ version, appId: tauriConf?.identifier ?? null, artifacts }, null, 2));
 } else {
@@ -138,4 +169,4 @@ if (notesArg) {
   }
 }
 
-export { version, artifacts, buildReleaseNotes };
+export { version, artifacts, buildReleaseNotes, readVersionNotes };

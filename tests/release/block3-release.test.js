@@ -137,5 +137,20 @@ describe('Release hardening — block 3: signing guard, generated notes, no tele
       /Command failed/,
       'notes mode must keep the tag/version gate',
     );
+    // Escoba D1 (25 Dec 2026): the "What's new" section is read from
+    // RELEASE_NOTES.md — the current version's own entry — never from a
+    // template baked into the script. The probe line is taken from the
+    // file itself, so this test tracks whatever the current entry says.
+    const notesFile = readProjectFile('RELEASE_NOTES.md') || '';
+    const entryStart = notesFile.indexOf(`## Zen v${v}`);
+    assert.ok(entryStart !== -1, `RELEASE_NOTES.md must carry an entry for the current version (v${v})`);
+    const entryBody = notesFile.slice(entryStart).split('\n').slice(1).join('\n').split('\n## ')[0];
+    const probeLine = entryBody
+      .split('\n')
+      .map((l) => l.trim())
+      .find((l) => l.length > 40);
+    assert.ok(probeLine, 'the current RELEASE_NOTES.md entry must have a substantive line to probe');
+    assert.ok(notes.includes(probeLine), 'android notes must embed the current RELEASE_NOTES.md entry verbatim');
+    assert.ok(desk.includes(probeLine), 'desktop notes must embed the current RELEASE_NOTES.md entry verbatim');
   });
 });
