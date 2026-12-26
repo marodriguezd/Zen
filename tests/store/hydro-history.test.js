@@ -47,6 +47,7 @@ function transpileToCjs(source, fileName) {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-hydro-history-test-'));
 for (const rel of [
   'src/platform/storage.ts',
+  'src/platform/historyStore.ts',
   'src/translations.ts',
   'src/services/streak.ts',
   'src/components/hydro/history.ts',

@@ -172,6 +172,7 @@ describe('Tier 6: Sessions, event contract and streak unification (Block 2)', ()
     // and each native module's history -> ../../services/streak (the
     // canonical implementation, audit V-11).
     transpile(path.join(PROJECT_ROOT, 'src/platform/storage.ts'), 'src/platform/storage.js');
+    transpile(path.join(PROJECT_ROOT, 'src/platform/historyStore.ts'), 'src/platform/historyStore.js');
     transpile(path.join(PROJECT_ROOT, 'src/services/zenStore.ts'), 'src/services/zenStore.js');
     transpile(path.join(PROJECT_ROOT, 'src/services/streak.ts'), 'src/services/streak.js');
     transpile(path.join(PROJECT_ROOT, 'src/components/breathing/history.ts'), 'src/components/breathing/history.js');

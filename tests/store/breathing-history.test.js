@@ -48,6 +48,7 @@ function transpileToCjs(source, fileName) {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zen-bb-history-test-'));
 for (const rel of [
   'src/platform/storage.ts',
+  'src/platform/historyStore.ts',
   'src/services/streak.ts',
   'src/services/zenStore.ts',
   'src/components/breathing/history.ts',

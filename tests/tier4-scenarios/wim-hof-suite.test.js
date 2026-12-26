@@ -274,28 +274,51 @@ describe('Tier 4: Wim Hof Method Suite End-to-End Tests', () => {
     // half, then a console.warn), and the settings persistence must warn
     // instead of throwing too — that warn now lives in the shared
     // storage layer both config saves route through.
+    // Escoba piece 3 (25 Dec 2026): the two implementations became one —
+    // the pinned shape now lives in the shared helper
+    // (src/platform/historyStore.ts) and each module file only binds
+    // its key and app name to the factory. The pin follows the code:
+    // same properties, asserted once on the helper, plus the binding
+    // asserted on both modules.
+    const helperSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/platform/historyStore.ts'), 'utf8');
+    assert.ok(
+      helperSrc.includes('MAX_HISTORY_SESSIONS = 500'),
+      'Shared history helper must cap the history at 500 sessions',
+    );
+    assert.ok(
+      helperSrc.includes('.slice(0, MAX_HISTORY_SESSIONS)'),
+      'Shared history helper must apply the history cap when adding a session',
+    );
+    assert.ok(
+      helperSrc.includes('persist(sessions);'),
+      'Shared history helper must persist through its protected persist helper',
+    );
+    assert.ok(
+      helperSrc.includes('console.warn'),
+      'Shared history helper must leave a console.warn trace when persistence fails',
+    );
+    assert.ok(
+      !helperSrc.includes('localStorage.setItem'),
+      'Shared history helper must not persist with an unguarded setItem',
+    );
     const bubbleHistorySrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/breathing/history.ts'),
       'utf8',
     );
     const hydroHistorySrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/hydro/history.ts'), 'utf8');
-    for (const [name, fileSrc, persistCall, bareWrite] of [
+    for (const [name, fileSrc, binding] of [
       [
         'Breathing history',
         bubbleHistorySrc,
-        'persistBreathingHistory(sessions)',
-        "localStorage.setItem('bubbleBreathingHistory'",
+        "createModuleHistory<BreathingHistoryEntry>(BREATHING_HISTORY_KEY, 'bubble')",
       ],
-      ['Hydro history', hydroHistorySrc, 'persistHydroHistory(sessions)', "localStorage.setItem('hydrocicleHistory'"],
+      ['Hydro history', hydroHistorySrc, "createModuleHistory<HydroHistoryEntry>(HYDRO_HISTORY_KEY, 'hydro')"],
     ]) {
-      assert.ok(fileSrc.includes('MAX_HISTORY_SESSIONS = 500'), `${name} must cap the history at 500 sessions`);
+      assert.ok(fileSrc.includes(binding), `${name} must bind its key and app name to the shared history helper`);
       assert.ok(
-        fileSrc.includes('.slice(0, MAX_HISTORY_SESSIONS)'),
-        `${name} must apply the history cap when adding a session`,
+        !fileSrc.includes('localStorage.setItem'),
+        `${name} must not persist the history with an unguarded setItem`,
       );
-      assert.ok(fileSrc.includes(persistCall), `${name} must persist through its protected persist helper`);
-      assert.ok(fileSrc.includes('console.warn'), `${name} must leave a console.warn trace when persistence fails`);
-      assert.ok(!fileSrc.includes(bareWrite), `${name} must not persist the history with an unguarded setItem`);
     }
     const storageSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/platform/storage.ts'), 'utf8');
     assert.ok(
