@@ -86,17 +86,24 @@ describe('Tier 3: Cross-Feature Combinations (Pairwise Coverage)', () => {
       assert.ok(src.includes(`platformStorage.getItem('${key}')`), `${file} must fall back to the shared ${key}`);
     }
 
-    const bubbleHistory = readProjectFile('src/components/breathing/history.ts') || '';
+    // Escoba piece 3 (25 Dec 2026): the dispatch lives in the shared
+    // history helper, parameterized by the module's app name; each
+    // module's history.ts binds its own name into the factory.
+    const historyStore = readProjectFile('src/platform/historyStore.ts') || '';
     assert.match(
-      bubbleHistory,
-      /new CustomEvent\('subapp-sync', \{ detail: \{ type: 'history', app: 'bubble' \} \}\)/,
-      'Breathing module must report history changes over subapp-sync',
+      historyStore,
+      /new CustomEvent\('subapp-sync', \{ detail: \{ type: 'history', app \} \}\)/,
+      'The shared history helper must report history changes over subapp-sync',
+    );
+    const bubbleHistory = readProjectFile('src/components/breathing/history.ts') || '';
+    assert.ok(
+      bubbleHistory.includes("createModuleHistory<BreathingHistoryEntry>(BREATHING_HISTORY_KEY, 'bubble')"),
+      'Breathing module must bind its history to the shared helper with app bubble',
     );
     const hydroHistory = readProjectFile('src/components/hydro/history.ts') || '';
-    assert.match(
-      hydroHistory,
-      /new CustomEvent\('subapp-sync', \{ detail: \{ type: 'history', app: 'hydro' \} \}\)/,
-      'Hydro module must report history changes over subapp-sync',
+    assert.ok(
+      hydroHistory.includes("createModuleHistory<HydroHistoryEntry>(HYDRO_HISTORY_KEY, 'hydro')"),
+      'Hydro module must bind its history to the shared helper with app hydro',
     );
   });
 
