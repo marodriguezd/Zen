@@ -166,92 +166,98 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-[clamp(1.5rem,4vh,2.5rem)] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
-      <header className="mb-[1.15rem] flex w-full items-center justify-between gap-[clamp(0.25rem,1vw,0.5rem)] pt-[calc(0.6rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]">
-        <div className="flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
-          <div className="zen-hex-badge">
-            <img src="/assets/zen-icon.svg" alt="Zen" />
-          </div>
-          <div className="min-w-0 flex-1">
+      <header className="mb-[1.15rem] flex w-full flex-col gap-[0.3rem] pt-[calc(0.6rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]">
+        <div className="flex w-full items-center justify-between gap-[clamp(0.25rem,1vw,0.5rem)]">
+          <div className="flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
+            <div className="zen-hex-badge">
+              <img src="/assets/zen-icon.svg" alt="Zen" />
+            </div>
             <h1 className="truncate bg-gradient-to-r from-secondary to-primary bg-clip-text text-[clamp(1.1rem,5vw,1.4rem)] leading-[1.1] font-bold tracking-[0.03em] text-transparent">
               {langDict.zenTitle || 'Zen'}
             </h1>
-            <p className="mt-[0.15rem] truncate text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-              {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 glass-subtle py-1.5 pr-3 pl-2.5">
-            <span className="animate-[flameBounce_2s_ease-in-out_infinite] text-[1rem] [will-change:transform]">
-              🔥
-            </span>
-            <span className="text-[0.85rem] font-bold whitespace-nowrap">
-              {stats.combinedStreak}{' '}
-              {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
-            </span>
-            <span className="hidden text-[0.72rem] font-medium whitespace-nowrap text-muted-foreground min-[420px]:inline">
-              {stats.habitsCompletedToday}/2 {langDict.habitsCompleted || 'completado'}
-            </span>
           </div>
 
-          <button
-            type="button"
-            className={iconBtnClass}
-            onClick={() => setIsZoomModalOpen(true)}
-            title={langDict.zoomLabel || 'Escala / Zoom'}
-            aria-label={langDict.zoomLabel || 'Escala / Zoom'}
-          >
-            <ZoomIn size={18} />
-          </button>
+          <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 glass-subtle py-1.5 pr-3 pl-2.5">
+              <span className="animate-[flameBounce_2s_ease-in-out_infinite] text-[1rem] [will-change:transform]">
+                🔥
+              </span>
+              <span className="text-[0.85rem] font-bold whitespace-nowrap">
+                {stats.combinedStreak}{' '}
+                {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
+              </span>
+              <span className="hidden text-[0.72rem] font-medium whitespace-nowrap text-muted-foreground min-[420px]:inline">
+                {stats.habitsCompletedToday}/2 {langDict.habitsCompleted || 'completado'}
+              </span>
+            </div>
 
-          <button
-            type="button"
-            className={iconBtnClass}
-            onClick={() => setIsAboutModalOpen(true)}
-            title={langDict.aboutBtnTitle || 'Acerca de Zen'}
-            aria-label={langDict.aboutBtnTitle || 'Acerca de Zen'}
-          >
-            <Info size={18} />
-          </button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className={iconBtnClass} title={langDict.langIndicator || 'Idioma'}>
-                <span>{activeLang.flag}</span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              sideOffset={8}
-              className="min-w-[140px] max-w-[calc(100vw_-_32px)] rounded-xl bg-popover/90 shadow-xl backdrop-blur-2xl"
+            <button
+              type="button"
+              className={iconBtnClass}
+              onClick={() => setIsZoomModalOpen(true)}
+              title={langDict.zoomLabel || 'Escala / Zoom'}
+              aria-label={langDict.zoomLabel || 'Escala / Zoom'}
             >
-              {LANGUAGES.map((lang) => (
-                <DropdownMenuItem
-                  key={lang.code}
-                  className={`cursor-pointer gap-2.5 px-3.5 py-2.5 text-[0.88rem] font-medium whitespace-nowrap transition-colors hover:bg-foreground/10 focus:bg-foreground/10 ${
-                    currentLang === lang.code
-                      ? 'bg-primary-container font-semibold text-primary-container-foreground focus:bg-primary-container focus:text-primary-container-foreground'
-                      : ''
-                  }`}
-                  onSelect={() => onLanguageChange(lang.code)}
-                >
-                  <span>{lang.flag}</span>
-                  <span>{lang.name}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+              <ZoomIn size={18} />
+            </button>
 
-          <button
-            type="button"
-            className={iconBtnClass}
-            onClick={onThemeToggle}
-            title={langDict.toggleThemeLabel || 'Cambiar tema'}
-          >
-            {currentTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+            <button
+              type="button"
+              className={iconBtnClass}
+              onClick={() => setIsAboutModalOpen(true)}
+              title={langDict.aboutBtnTitle || 'Acerca de Zen'}
+              aria-label={langDict.aboutBtnTitle || 'Acerca de Zen'}
+            >
+              <Info size={18} />
+            </button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className={iconBtnClass} title={langDict.langIndicator || 'Idioma'}>
+                  <span>{activeLang.flag}</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="min-w-[140px] max-w-[calc(100vw_-_32px)] rounded-xl bg-popover/90 shadow-xl backdrop-blur-2xl"
+              >
+                {LANGUAGES.map((lang) => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    className={`cursor-pointer gap-2.5 px-3.5 py-2.5 text-[0.88rem] font-medium whitespace-nowrap transition-colors hover:bg-foreground/10 focus:bg-foreground/10 ${
+                      currentLang === lang.code
+                        ? 'bg-primary-container font-semibold text-primary-container-foreground focus:bg-primary-container focus:text-primary-container-foreground'
+                        : ''
+                    }`}
+                    onSelect={() => onLanguageChange(lang.code)}
+                  >
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <button
+              type="button"
+              className={iconBtnClass}
+              onClick={onThemeToggle}
+              title={langDict.toggleThemeLabel || 'Cambiar tema'}
+            >
+              {currentTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
         </div>
+
+        {/* El subtítulo va en su propia fila a todo ancho (escoba D4,
+            veredicto de Miguel 25 dic 2026): compartiendo fila con la
+            píldora de racha y los cuatro botones se elipsaba en el
+            móvil («HUB DE BIENESTA…»). A fila completa cabe entero en
+            los seis idiomas (el más largo es el ES, 28 caracteres). */}
+        <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+          {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
+        </p>
       </header>
 
       <section className="mb-[1.1rem] flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-elevated p-[clamp(1rem,4vw,1.75rem)]">
