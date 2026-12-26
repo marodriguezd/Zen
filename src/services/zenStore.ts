@@ -1239,8 +1239,7 @@ function importBackupJsonInternal(rawJson: string, mode: 'merge' | 'overwrite'):
     // Anything other than the exact 'true' is ignored, and a backup
     // without the keys leaves the device's own acks untouched — an old
     // backup must never revoke a safety ack given on this device.
-    if (configs.zen_safety_ack_breathing === 'true')
-      entries.push({ key: 'zen_safety_ack_breathing', value: 'true' });
+    if (configs.zen_safety_ack_breathing === 'true') entries.push({ key: 'zen_safety_ack_breathing', value: 'true' });
     if (configs.zen_safety_ack_cold === 'true') entries.push({ key: 'zen_safety_ack_cold', value: 'true' });
   }
 
