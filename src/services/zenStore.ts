@@ -15,7 +15,7 @@
 //   them automatically at startup (copy + delete), so no user history is
 //   lost. The sanitizers below are prefix-agnostic.
 
-export interface BreathingSessionRecord {
+interface BreathingSessionRecord {
   id: string;
   date: number;
   rounds: number;
@@ -26,7 +26,7 @@ export interface BreathingSessionRecord {
   sensations?: string[];
 }
 
-export interface ColdSessionRecord {
+interface ColdSessionRecord {
   id: string;
   date: number;
   type: 'free_shower' | 'contrast' | 'ice_bath' | 'challenge';
@@ -40,7 +40,7 @@ export interface ColdSessionRecord {
   sensations?: string[];
 }
 
-export interface PushUpRecord {
+interface PushUpRecord {
   id: string;
   date: number;
   pushUps: number;
@@ -55,7 +55,7 @@ export interface ChallengeDay {
   actualSec?: number;
 }
 
-export interface BadgeDefinition {
+interface BadgeDefinition {
   id: string;
   titleKey: string;
   descKey: string;
@@ -92,7 +92,7 @@ export const INITIAL_CHALLENGE_DAYS: ChallengeDay[] = [
   { day: 20, targetSec: 60, completed: false },
 ];
 
-export const INITIAL_BADGES: BadgeDefinition[] = [
+const INITIAL_BADGES: BadgeDefinition[] = [
   {
     id: 'first_breath',
     titleKey: 'badgeFirstBreath',
@@ -311,7 +311,7 @@ function sanitizeId(value: unknown, fallback: string): string {
 // of persisting raw or NaN-poisoned data.
 // ---------------------------------------------------------------------------
 
-export interface SanitizeReport {
+interface SanitizeReport {
   breathingDropped: number;
   coldDropped: number;
   pushUpsDropped: number;
@@ -860,7 +860,7 @@ export function resetChallenge(): boolean {
 }
 
 // Dispatch cross-view sync events.
-export function broadcastStoreUpdate(): void {
+function broadcastStoreUpdate(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent('zen-sync'));
   window.dispatchEvent(new CustomEvent('zen-store-update'));
@@ -966,7 +966,7 @@ export function triggerBackupDownload(): boolean {
   }
 }
 
-export interface ImportBackupResult {
+interface ImportBackupResult {
   success: boolean;
   message?: string;
   dropped?: SanitizeReport;

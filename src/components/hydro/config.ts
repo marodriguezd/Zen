@@ -12,7 +12,7 @@ export interface HydroConfig {
   preset: string;
 }
 
-export const HYDRO_CONFIG_KEY = 'hydrocicleConfig';
+const HYDRO_CONFIG_KEY = 'hydrocicleConfig';
 export const SAFETY_ACK_KEY = 'zen_safety_ack_cold';
 
 export const DEFAULT_HYDRO_CONFIG: HydroConfig = {

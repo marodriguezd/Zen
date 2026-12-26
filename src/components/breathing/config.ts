@@ -15,7 +15,7 @@ export interface BreathingConfig {
   recoveryDurationSec: number;
 }
 
-export const BREATHING_CONFIG_KEY = 'bubbleBreathingConfig';
+const BREATHING_CONFIG_KEY = 'bubbleBreathingConfig';
 export const SAFETY_ACK_KEY = 'zen_safety_ack_breathing';
 
 export const DEFAULT_BREATHING_CONFIG: BreathingConfig = {
@@ -62,7 +62,7 @@ export const SPEED_SETTINGS: Record<string, { inhale: number; exhale: number }> 
   fast: { inhale: 1350, exhale: 950 },
 };
 
-export function getBreathTiming(totalMs: number): { inhale: number; exhale: number } {
+function getBreathTiming(totalMs: number): { inhale: number; exhale: number } {
   const inhale = totalMs * 0.6;
   return { inhale: Math.round(inhale), exhale: Math.round(totalMs - inhale) };
 }
