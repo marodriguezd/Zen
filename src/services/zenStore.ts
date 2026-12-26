@@ -880,6 +880,13 @@ export function exportBackupJson(): string {
       zen_zoom: storageGetItem('zen_zoom') || '100',
       bubbleBreathingConfig: safeGetJson('bubbleBreathingConfig', {}),
       hydrocicleConfig: safeGetJson('hydrocicleConfig', {}),
+      // Safety acknowledgements (escoba D2): the keys are the modules'
+      // SAFETY_ACK_KEY constants (breathing/config.ts, hydro/config.ts).
+      // Only a given ack travels — the stored value is exactly 'true';
+      // an absent key in the backup means "not acked there" and must
+      // never revoke an ack already given on the importing device.
+      ...(storageGetItem('zen_safety_ack_breathing') === 'true' ? { zen_safety_ack_breathing: 'true' } : {}),
+      ...(storageGetItem('zen_safety_ack_cold') === 'true' ? { zen_safety_ack_cold: 'true' } : {}),
     },
   };
   return JSON.stringify(exportPayload, null, 2);
@@ -1228,6 +1235,12 @@ function importBackupJsonInternal(rawJson: string, mode: 'merge' | 'overwrite'):
       entries.push({ key: 'bubbleBreathingConfig', value: configs.bubbleBreathingConfig });
     if (isPlainObject(configs.hydrocicleConfig))
       entries.push({ key: 'hydrocicleConfig', value: configs.hydrocicleConfig });
+    // Safety acknowledgements (escoba D2): restore only a given ack.
+    // Anything other than the exact 'true' is ignored, and a backup
+    // without the keys leaves the device's own acks untouched — an old
+    // backup must never revoke a safety ack given on this device.
+    if (configs.zen_safety_ack_breathing === 'true') entries.push({ key: 'zen_safety_ack_breathing', value: 'true' });
+    if (configs.zen_safety_ack_cold === 'true') entries.push({ key: 'zen_safety_ack_cold', value: 'true' });
   }
 
   // Config values are plain strings, not JSON: write them through setItem

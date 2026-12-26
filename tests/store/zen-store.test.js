@@ -737,4 +737,59 @@ describe('Tier 5: Omega -> Zen key migration and legacy backups', () => {
     assert.strictEqual(parsed.configs.zen_language, 'de');
     assert.strictEqual(parsed.configs.omega_language, undefined);
   });
+
+  it('T5.M6: module configs and safety acks round-trip through export/import (escoba D2)', () => {
+    storage.storageSetJson('bubbleBreathingConfig', { speed: 'slow', rounds: 7, breaths: 33, volume: 0.9 });
+    storage.storageSetJson('hydrocicleConfig', { hotDuration: 300, coldDuration: 120, rounds: 2 });
+    mock.setItem('zen_safety_ack_breathing', 'true');
+    mock.setItem('zen_safety_ack_cold', 'true');
+
+    const exported = store.exportBackupJson();
+    const payload = JSON.parse(exported);
+    assert.strictEqual(payload.configs.zen_safety_ack_breathing, 'true');
+    assert.strictEqual(payload.configs.zen_safety_ack_cold, 'true');
+    assert.strictEqual(payload.configs.bubbleBreathingConfig.rounds, 7);
+    assert.strictEqual(payload.configs.hydrocicleConfig.coldDuration, 120);
+
+    // A different device: nothing stored, then the backup is imported.
+    mock.clear();
+    storage.__resetStorageBackend();
+    const result = store.importBackupJson(exported, 'overwrite');
+    assert.strictEqual(result.success, true);
+    assert.deepStrictEqual(storage.storageGetJson('bubbleBreathingConfig', {}), {
+      speed: 'slow',
+      rounds: 7,
+      breaths: 33,
+      volume: 0.9,
+    });
+    assert.deepStrictEqual(storage.storageGetJson('hydrocicleConfig', {}), {
+      hotDuration: 300,
+      coldDuration: 120,
+      rounds: 2,
+    });
+    assert.strictEqual(mock.getItem('zen_safety_ack_breathing'), 'true');
+    assert.strictEqual(mock.getItem('zen_safety_ack_cold'), 'true');
+  });
+
+  it('T5.M7: a backup without ack keys never revokes acks given on this device (escoba D2)', () => {
+    mock.setItem('zen_safety_ack_breathing', 'true');
+    const oldShapeBackup = JSON.stringify({
+      appName: 'Zen Wim Hof Method Suite',
+      exportedAt: '2024-03-01T00:00:00.000Z',
+      version: 1,
+      data: { version: 1, breathingHistory: [], coldHistory: [], pushUpHistory: [], challengeDays: [], badges: [] },
+      configs: { zen_language: 'en' },
+    });
+    const result = store.importBackupJson(oldShapeBackup, 'overwrite');
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(mock.getItem('zen_safety_ack_breathing'), 'true', 'an old backup must not revoke a local ack');
+    assert.strictEqual(mock.getItem('zen_safety_ack_cold'), null, 'an ack never given stays absent');
+
+    // A forged non-'true' ack value in a backup is ignored, not restored.
+    const forged = JSON.parse(oldShapeBackup);
+    forged.configs.zen_safety_ack_cold = 'yes';
+    const forgedResult = store.importBackupJson(JSON.stringify(forged), 'overwrite');
+    assert.strictEqual(forgedResult.success, true);
+    assert.strictEqual(mock.getItem('zen_safety_ack_cold'), null, "only the exact 'true' restores an ack");
+  });
 });
