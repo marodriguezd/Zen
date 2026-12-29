@@ -42,8 +42,11 @@ import type { ComponentType } from 'react';
 // with equal segments; the traveling pill fills the active segment: a
 // squircle block (radius 1.25rem ≈ 37% of the block height, never
 // semicircular) carrying its icon and label inside. The pill's corner
-// curve is a true squircle via the inline `cornerShape: 'squircle'`
-// style: engines without corner-shape support drop the declaration and
+// curve is a true squircle, applied twice over: the house
+// `corner-squircle` utility class on the element and the inline
+// `cornerShape: 'squircle'` style (maintainer correction, 29 Dec 2026:
+// the selector must read as a squircle, never as a square block).
+// Engines without corner-shape support drop both declarations and
 // keep the same 1.25rem round corners, so the module renders identically
 // in shape metrics everywhere and gains the curve where supported. The
 // rail form stacks the same segments vertically (4rem-tall blocks, radius
@@ -99,7 +102,7 @@ export function FleetNavBar({
   const pill = (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute motion-reduce:transition-none"
+      className="corner-squircle pointer-events-none absolute motion-reduce:transition-none"
       style={{
         cornerShape: 'squircle',
         backgroundColor: 'var(--fleetnav-selected-bg, #295017)',
