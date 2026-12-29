@@ -24,7 +24,12 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({ isOpen, onCo
         {langDict.confirmExitMsg || 'Tienes un ejercicio en curso. Si sales ahora, se cancelará el progreso actual.'}
       </DialogDescription>
       <div className="flex gap-3">
-        <Button type="button" variant="outline" size="lg" className="flex-1" onClick={onCancel}>
+        <Button
+          type="button"
+          size="lg"
+          className="flex-1 bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={onCancel}
+        >
           {langDict.cancelBtn || 'Continuar'}
         </Button>
         <Button type="button" variant="destructive" size="lg" className="flex-1" onClick={onConfirm}>

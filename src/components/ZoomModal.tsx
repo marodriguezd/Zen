@@ -95,11 +95,19 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
                 key={preset}
                 size="sm"
                 variant={isActive ? 'default' : 'outline'}
-                className={preset === 150 && !isActive ? 'border-tertiary/50 bg-tertiary/10' : undefined}
+                className={
+                  isActive
+                    ? 'bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]'
+                    : preset === 150
+                      ? 'border-tertiary/50 bg-tertiary/10'
+                      : undefined
+                }
                 onClick={() => onZoomChange(preset)}
               >
                 {preset}%
-                {preset === 150 && <span className={isActive ? 'text-primary-foreground' : 'text-tertiary'}>★</span>}
+                {preset === 150 && (
+                  <span className={isActive ? 'text-primary-container-foreground' : 'text-tertiary'}>★</span>
+                )}
               </Button>
             );
           })}
@@ -110,7 +118,12 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
             <RotateCcw size={16} />
             <span>{langDict.zoomReset || '100%'}</span>
           </Button>
-          <Button type="button" size="lg" className="flex-1" onClick={onClose}>
+          <Button
+            type="button"
+            size="lg"
+            className="flex-1 bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+            onClick={onClose}
+          >
             {langDict.zoomClose || 'Listo'}
           </Button>
         </div>

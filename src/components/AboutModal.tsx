@@ -125,7 +125,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
       </div>
 
       <div className="flex justify-end">
-        <Button type="button" size="lg" onClick={onClose}>
+        <Button
+          type="button"
+          size="lg"
+          className="bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={onClose}
+        >
           {langDict.zoomClose || 'Listo'}
         </Button>
       </div>
