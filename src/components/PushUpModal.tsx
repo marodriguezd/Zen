@@ -259,7 +259,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             <Button
               type="button"
               size="lg-bold"
-              className="w-full bg-tertiary text-tertiary-foreground hover:bg-tertiary/80"
+              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
               onClick={onClose}
             >
               {langDict.pushUpCloseBtn || 'Cerrar y Ver Progreso'}
