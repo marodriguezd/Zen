@@ -57,8 +57,10 @@ describe('Release hardening — native icons and offline fonts', () => {
     const fontsCss = readProjectFile('src/styles/fonts.css') || '';
     assert.match(fontsCss, /@font-face/, 'bundled @font-face declarations required');
     assert.match(fontsCss, /font-display:\s*swap/, 'font-display: swap required for deterministic fallback');
-    assert.ok(fileExists('src/assets/fonts/outfit-latin.woff2'), 'latin woff2 must be bundled');
-    assert.ok(fileExists('src/assets/fonts/outfit-latin-ext.woff2'), 'latin-ext woff2 must be bundled');
+    assert.ok(fileExists('src/assets/fonts/syne-latin.woff2'), 'Syne latin woff2 must be bundled');
+    assert.ok(fileExists('src/assets/fonts/syne-latin-ext.woff2'), 'Syne latin-ext woff2 must be bundled');
+    assert.ok(fileExists('src/assets/fonts/inter-latin.woff2'), 'Inter latin woff2 must be bundled');
+    assert.ok(fileExists('src/assets/fonts/inter-latin-ext.woff2'), 'Inter latin-ext woff2 must be bundled');
     const app = readProjectFile('src/App.tsx') || '';
     assert.match(app, /styles\/fonts\.css/, 'App must import the bundled fonts stylesheet');
     // Deterministic fallback stack survives even if woff2 files are blocked.

@@ -19,13 +19,13 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
     // (zen-120/verdigris-sample.md); the rendered UI outranks the file.
     const requiredDark = {
       '--background': '#11131a',
-      '--foreground': '#ffffff',
+      '--foreground': '#edf2e9',
       '--card': '#1a1b23',
       '--primary': '#a5d48b',
       '--primary-foreground': '#123802',
       '--secondary': '#85d7ae',
       '--tertiary': '#ffb86a',
-      '--accent': '#295017',
+      '--accent': '#224434',
       '--ring': '#a5d48b',
     };
     for (const [token, expected] of Object.entries(requiredDark)) {
@@ -36,15 +36,15 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
       );
     }
 
-    // PROVISIONAL: no real light render of Mountain exists in the fleet's
-    // captures, so the light pins come from Mountain's palette file and
-    // must be re-sampled against the app before being treated as final.
+    // Light «Verdigrís Mineral»: defined by the approved Neon preview
+    // (zen-neon-2026-12-29/preview.html), which closed the provisional
+    // status of the old pins — these are the house light values now.
     const requiredLight = {
-      '--background': '#f2f4f7',
-      '--foreground': '#111827',
-      '--primary': '#374151',
-      '--secondary': '#0d9488',
-      '--tertiary': '#6366f1',
+      '--background': '#f2f5f0',
+      '--foreground': '#15201b',
+      '--primary': '#26593c',
+      '--secondary': '#156b57',
+      '--tertiary': '#9a5510',
     };
     for (const [token, expected] of Object.entries(requiredLight)) {
       assert.strictEqual(
@@ -73,25 +73,26 @@ describe('Tier 1: Feature Coverage - R1 Unified Design System & Tokens', () => {
   });
 
   it('T1.R1.3: Frosted glassmorphism tokens and luminous borders must be declared', () => {
-    // New system: the glass surfaces are the sampled Mountain values —
-    // the frosted sheet (popover) and the frosted navigation bar (high).
+    // New system: the glass surfaces sit on the approved preview's
+    // elevation ladder — the frosted sheet (popover) and the frosted
+    // navigation bar (high) are both the elev step #22242F.
     assert.strictEqual(
       darkVars.get('--popover')?.toLowerCase(),
-      '#232629',
-      'Glass sheet token must be the sampled #232629',
+      '#22242f',
+      'Glass sheet token must be the elev #22242F',
     );
     assert.strictEqual(
       darkVars.get('--surface-container-high')?.toLowerCase(),
-      '#24282b',
-      'Glass navigation token must be the sampled #24282B',
+      '#22242f',
+      'Glass navigation token must be the elev #22242F',
     );
 
     // Legacy screens keep the original glass tokens until they migrate.
     assert.strictEqual(legacyVars.get('--zen-glass-blur'), 'blur(16px)', 'Glass blur must specify blur(16px)');
     assert.match(
       legacyVars.get('--zen-border-luminous') || '',
-      /rgba\(\s*0\s*,\s*240\s*,\s*255/i,
-      'Luminous border must use glacier cyan tint rgba(0, 240, 255, ...)',
+      /rgba\(\s*165\s*,\s*212\s*,\s*139/i,
+      'Luminous border must use the Verdigrís tint rgba(165, 212, 139, ...)',
     );
   });
 

@@ -1,85 +1,122 @@
-/* Zen design tokens */
+/* Zen design tokens — Verdigrís, the house system (Neon pass, 29 Dec 2026).
+   Canonical values come from the approved preview
+   (zen-neon-2026-12-29/preview.html): dark «Verdigrís Nocturno», light
+   «Verdigrís Mineral», and the six M3E tonal phase palettes. The legacy
+   `--zen-*` names are kept and re-valued onto the house system so every
+   existing consumer lands on the new language; new work consumes the
+   canonical `--zen-verdigris-*` / `--zen-phase-*` tokens directly. */
 
-/* Light theme adaptation; higher specificity overrides :root default */
+/* Light theme «Verdigrís Mineral»; higher specificity overrides :root */
 html[data-theme="light"],
 [data-theme="light"] {
   /* Surfaces */
-  --zen-bg-base: #edf4f9;
-  --zen-bg-surface: rgba(255, 255, 255, 0.85);
-  --zen-bg-surface-1: #ffffff;
-  --zen-bg-surface-2: #f4f8fb;
-  --zen-bg-surface-3: #e5edf3;
-  --zen-bg-surface-translucent: rgba(255, 255, 255, 0.78);
+  --zen-bg-base: #f2f5f0;
+  --zen-bg-surface: rgba(249, 251, 248, 0.85);
+  --zen-bg-surface-1: #f9fbf8;
+  --zen-bg-surface-2: #ffffff;
+  --zen-bg-surface-3: #ebf1ec;
+  --zen-bg-surface-translucent: rgba(249, 251, 248, 0.78);
   --zen-bg-surface-elevated: rgba(255, 255, 255, 0.92);
 
-  /* Chromatic accents */
-  --zen-teal-primary: #008080;
-  --zen-teal-accent: #00a896;
-  --zen-teal-mid: #028090;
-  --zen-teal-deep: #05668d;
-  --zen-teal-glow: rgba(0, 128, 128, 0.25);
-  --zen-teal-gradient: linear-gradient(135deg, #008080, #028090);
-  --zen-primary-cyan: #008cb0;
-  --zen-glacier-neon: #008cb0;
-  --zen-glacier-300: #0099b8;
-  --zen-glacier-400: #007a99;
-  --zen-glacier-500: #00607a;
-  --zen-glacier-deep: #0066cc;
-  --zen-glacier-glow: rgba(0, 140, 176, 0.20);
+  /* House primary family (legacy teal names, Verdigrís values) */
+  --zen-teal-primary: #26593c;
+  --zen-teal-accent: #156b57;
+  --zen-teal-mid: #224434;
+  --zen-teal-deep: #153827;
+  --zen-teal-glow: rgba(38, 89, 60, 0.25);
+  --zen-teal-gradient: linear-gradient(135deg, #26593c, #224434);
 
-  --zen-primary-water: #0070d6;
-  --zen-water-pure: #0070d6;
-  --zen-cold-blue: #0099ff;
-  --zen-water-light: #0099ff;
-  --zen-water-abyss: #004499;
-  --zen-water-glow: rgba(0, 112, 214, 0.20);
+  /* Apnea (retention) — tonal cyan, same hues as dark */
+  --zen-primary-cyan: #1b72b4;
+  --zen-glacier-neon: #1b72b4;
+  --zen-glacier-300: #76e1f2;
+  --zen-glacier-400: #3bc8df;
+  --zen-glacier-500: #1b72b4;
+  --zen-glacier-deep: #14557f;
+  --zen-glacier-glow: rgba(27, 114, 180, 0.2);
 
-  --zen-warm-amber: #e66a00;
-  --zen-fire-amber: #e66a00;
-  --zen-fire-gold: #f57c00;
-  --zen-fire-crimson: #d32f2f;
-  --zen-fire-glow: rgba(230, 106, 0, 0.20);
+  /* Cold (hydro) — tonal blue */
+  --zen-primary-water: #2d6cb8;
+  --zen-water-pure: #2d6cb8;
+  --zen-cold-blue: #6caef2;
+  --zen-water-light: #9ac9fa;
+  --zen-water-abyss: #2d6cb8;
+  --zen-water-glow: rgba(45, 108, 184, 0.2);
 
-  --zen-success-green: #1b8744;
-  --zen-success-emerald: #107c41;
-  --zen-success-glow: rgba(27, 135, 68, 0.20);
+  /* Breathing — tonal amber */
+  --zen-warm-amber: #d46c22;
+  --zen-fire-amber: #f2a541;
+  --zen-fire-gold: #f4ba3b;
+  --zen-fire-crimson: #dc5828;
+  --zen-fire-glow: rgba(212, 108, 34, 0.2);
 
-  --zen-danger-red: #d32f2f;
-  --zen-danger-crimson: #c62828;
-  --zen-danger-glow: rgba(211, 47, 47, 0.20);
+  /* Recovery — tonal green */
+  --zen-success-green: #1d7e4a;
+  --zen-success-emerald: #1d7e4a;
+  --zen-success-glow: rgba(29, 126, 74, 0.2);
+
+  /* Hot / danger — tonal red */
+  --zen-danger-red: #b2352e;
+  --zen-danger-crimson: #b93b31;
+  --zen-danger-glow: rgba(178, 53, 46, 0.2);
 
   /* Typography */
-  --zen-text-primary: #0d1821;
-  --zen-text-secondary: #455a6a;
-  --zen-text-tertiary: #586a77;
-  --zen-text-muted: rgba(13, 24, 33, 0.55);
-  --zen-divider: rgba(10, 30, 50, 0.08);
+  --zen-text-primary: #15201b;
+  --zen-text-secondary: #32423a;
+  --zen-text-tertiary: #586960;
+  --zen-text-muted: rgba(21, 32, 27, 0.55);
+  --zen-divider: rgba(21, 32, 27, 0.08);
 
-  /* Glassmorphism */
+  /* Glassmorphism (daylight glass over Mineral) */
   --zen-bg-glass: rgba(255, 255, 255, 0.65);
   --zen-glass-fill: rgba(255, 255, 255, 0.65);
   --zen-glass-fill-elevated: rgba(255, 255, 255, 0.88);
-  --zen-glass-fill-subtle: rgba(255, 255, 255, 0.40);
+  --zen-glass-fill-subtle: rgba(255, 255, 255, 0.4);
 
-  --zen-border-glass: rgba(10, 30, 50, 0.08);
-  --zen-glass-border: rgba(10, 30, 50, 0.08);
-  --zen-glass-border-subtle: rgba(10, 30, 50, 0.04);
+  --zen-border-glass: rgba(21, 32, 27, 0.08);
+  --zen-glass-border: rgba(21, 32, 27, 0.08);
+  --zen-glass-border-subtle: rgba(21, 32, 27, 0.04);
   --zen-glass-border-top: rgba(255, 255, 255, 0.95);
 
-  --zen-border-luminous: rgba(0, 140, 176, 0.30);
-  --zen-border-luminous-cyan: rgba(0, 140, 176, 0.30);
-  --zen-border-luminous-amber: rgba(230, 106, 0, 0.30);
-  --zen-border-luminous-green: rgba(27, 135, 68, 0.30);
+  --zen-border-luminous: rgba(38, 89, 60, 0.3);
+  --zen-border-luminous-cyan: rgba(27, 114, 180, 0.3);
+  --zen-border-luminous-amber: rgba(212, 108, 34, 0.3);
+  --zen-border-luminous-green: rgba(29, 126, 74, 0.3);
 
   --zen-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
-  --zen-glass-shadow: 0 8px 24px 0 rgba(10, 30, 50, 0.06);
-  --zen-glass-shadow-elevated: 0 16px 36px -6px rgba(10, 30, 50, 0.12);
+  --zen-glass-shadow: 0 8px 24px 0 rgba(21, 32, 27, 0.06);
+  --zen-glass-shadow-elevated: 0 16px 36px -6px rgba(21, 32, 27, 0.12);
 
-  /* Ambient backdrop (frontend refresh, light theme) */
+  /* Ambient backdrop: Verdigrís washes over the Mineral canvas */
   --zen-bg-ambient:
-    radial-gradient(120% 90% at 85% -10%, rgba(0, 140, 176, 0.09) 0%, rgba(0, 140, 176, 0) 55%),
-    radial-gradient(110% 85% at -10% 105%, rgba(0, 128, 128, 0.08) 0%, rgba(0, 128, 128, 0) 55%),
-    linear-gradient(180deg, var(--zen-bg-base, #edf4f9), var(--zen-bg-base, #edf4f9));
+    radial-gradient(120% 90% at 85% -10%, rgba(38, 89, 60, 0.07) 0%, rgba(38, 89, 60, 0) 55%),
+    radial-gradient(110% 85% at -10% 105%, rgba(21, 107, 87, 0.06) 0%, rgba(21, 107, 87, 0) 55%),
+    linear-gradient(180deg, var(--zen-bg-base, #f2f5f0), var(--zen-bg-base, #f2f5f0));
+
+  /* Canonical house tokens (light) */
+  --zen-verdigris: #26593c;
+  --zen-verdigris-deep: #224434;
+  --zen-verdigris-on: #e6f8de;
+  --zen-verdigris-hover: #2a523f;
+  --zen-verdigris-soft: #d7ecdf;
+  --zen-verdigris-on-soft: #153827;
+  --zen-mint: #156b57;
+  --zen-mint-bg: #d5efe4;
+  --zen-amber: #9a5510;
+  --zen-amber-bg: #f7e8d4;
+  --zen-amber-fg: #4f2a04;
+  --zen-error: #b2352e;
+  --zen-error-bg: #f9dfdd;
+  --zen-error-fg: #8c2b25;
+
+  /* Phase containers (light): the phase gradients are theme-invariant;
+     only their tonal containers lighten. */
+  --zen-phase-breath-bg: #f7e8d4;
+  --zen-phase-last-bg: #f9eeda;
+  --zen-phase-apnea-bg: #e1f0f5;
+  --zen-phase-rec-bg: #d5efe4;
+  --zen-phase-hot-bg: #f9dfdd;
+  --zen-phase-cold-bg: #e3eefb;
 
   /* Backward compatibility aliases */
   --color-primary: var(--zen-primary-cyan);
@@ -95,104 +132,149 @@ html[data-theme="light"],
   --color-glass-border: var(--zen-border-glass);
   --color-glass-shadow: var(--zen-glass-shadow);
 
-  --color-bg-start: #edf4f9;
+  --color-bg-start: #f2f5f0;
   --color-bg-mid: #ffffff;
-  --color-bg-end: #f4f8fb;
+  --color-bg-end: #f9fbf8;
 
   --color-dropdown-bg: rgba(255, 255, 255, 0.98);
   --color-dropdown-shadow: var(--zen-glass-shadow-elevated);
-  --color-dropdown-option-hover: rgba(0, 140, 176, 0.08);
-  --color-dropdown-option-active: rgba(0, 140, 176, 0.15);
+  --color-dropdown-option-hover: rgba(38, 89, 60, 0.08);
+  --color-dropdown-option-active: rgba(38, 89, 60, 0.15);
   --color-dropdown-scrollbar-track: rgba(0, 0, 0, 0.05);
   --color-dropdown-scrollbar-thumb: rgba(0, 0, 0, 0.2);
-  --color-dropdown-scrollbar-thumb-hover: rgba(0, 140, 176, 0.5);
+  --color-dropdown-scrollbar-thumb-hover: rgba(38, 89, 60, 0.5);
 }
 
-/* Base tokens (:root dark default) */
+/* Base tokens (:root dark default) — «Verdigrís Nocturno» */
 :root {
-  /* Wim Hof chromatic spectrum */
-
-  /* Zen Teal brand identity */
-  --zen-teal-primary: #00a896;
-  --zen-teal-accent: #02c39a;
-  --zen-teal-mid: #028090;
-  --zen-teal-deep: #05668d;
-  --zen-teal-glow: rgba(0, 168, 150, 0.40);
-  --zen-teal-gradient: linear-gradient(135deg, #00a896, #028090);
+  /* House primary family (legacy teal names, Verdigrís values) */
+  --zen-teal-primary: #a5d48b;
+  --zen-teal-accent: #85d7ae;
+  --zen-teal-mid: #224434;
+  --zen-teal-deep: #295017;
+  --zen-teal-glow: rgba(165, 212, 139, 0.35);
+  --zen-teal-gradient: linear-gradient(135deg, #a5d48b, #85d7ae);
 
   /* Structural backgrounds */
-  --zen-bg-base: #0a0e13;
-  --zen-bg-surface: rgba(16, 26, 38, 0.72);
-  --zen-bg-surface-1: #101720;
-  --zen-bg-surface-2: #16222f;
-  --zen-bg-surface-3: #1e2e3e;
-  --zen-bg-surface-translucent: rgba(16, 26, 38, 0.72);
-  --zen-bg-surface-elevated: rgba(22, 34, 50, 0.82);
+  --zen-bg-base: #11131a;
+  --zen-bg-surface: rgba(26, 27, 35, 0.72);
+  --zen-bg-surface-1: #1a1b23;
+  --zen-bg-surface-2: #22242f;
+  --zen-bg-surface-3: #282b38;
+  --zen-bg-surface-translucent: rgba(26, 27, 35, 0.72);
+  --zen-bg-surface-elevated: rgba(34, 36, 47, 0.82);
 
-  /* Glacier cyan palette */
-  --zen-primary-cyan: #00f0ff;
-  --zen-glacier-neon: #00f0ff;
-  --zen-glacier-300: #80deea;
-  --zen-glacier-400: #26c6da;
-  --zen-glacier-500: #00bcd4;
-  --zen-glacier-deep: #0088ff;
-  --zen-glacier-glow: rgba(0, 240, 255, 0.35);
+  /* Apnea (retention) — tonal cyan */
+  --zen-primary-cyan: #3bc8df;
+  --zen-glacier-neon: #3bc8df;
+  --zen-glacier-300: #76e1f2;
+  --zen-glacier-400: #3bc8df;
+  --zen-glacier-500: #1b72b4;
+  --zen-glacier-deep: #1b72b4;
+  --zen-glacier-glow: rgba(59, 200, 223, 0.3);
 
-  /* Water palette */
-  --zen-primary-water: #0088ff;
-  --zen-water-pure: #0088ff;
-  --zen-cold-blue: #00d2ff;
-  --zen-water-light: #00d2ff;
-  --zen-water-abyss: #004499;
-  --zen-water-glow: rgba(0, 136, 255, 0.30);
+  /* Cold (hydro) — tonal blue */
+  --zen-primary-water: #6caef2;
+  --zen-water-pure: #6caef2;
+  --zen-cold-blue: #6caef2;
+  --zen-water-light: #9ac9fa;
+  --zen-water-abyss: #2d6cb8;
+  --zen-water-glow: rgba(108, 174, 242, 0.3);
 
-  /* Warm fire palette */
-  --zen-warm-amber: #ff7a00;
-  --zen-fire-amber: #ff7a00;
-  --zen-fire-gold: #ff9d00;
-  --zen-fire-crimson: #ff5722;
-  --zen-fire-glow: rgba(255, 122, 0, 0.35);
+  /* Breathing — tonal amber */
+  --zen-warm-amber: #f2a541;
+  --zen-fire-amber: #f2a541;
+  --zen-fire-gold: #f4ba3b;
+  --zen-fire-crimson: #dc5828;
+  --zen-fire-glow: rgba(242, 165, 65, 0.32);
 
-  /* Recovery green palette */
-  --zen-success-green: #2ecc71;
-  --zen-success-emerald: #00e676;
-  --zen-success-glow: rgba(46, 204, 113, 0.30);
+  /* Recovery — tonal green */
+  --zen-success-green: #4ec784;
+  --zen-success-emerald: #1d7e4a;
+  --zen-success-glow: rgba(78, 199, 132, 0.3);
 
-  /* Danger palette */
-  --zen-danger-red: #ff4d4f;
-  --zen-danger-crimson: #e74c3c;
-  --zen-danger-glow: rgba(255, 77, 79, 0.30);
+  /* Hot / danger — tonal red */
+  --zen-danger-red: #eb6b5e;
+  --zen-danger-crimson: #b93b31;
+  --zen-danger-glow: rgba(235, 107, 94, 0.3);
 
   /* Typography and separators */
-  --zen-text-primary: #f0f6fc;
-  --zen-text-secondary: #8b9bb4;
-  --zen-text-tertiary: #70869e;
-  --zen-text-muted: rgba(240, 246, 252, 0.55);
-  --zen-divider: rgba(255, 255, 255, 0.08);
+  --zen-text-primary: #edf2e9;
+  --zen-text-secondary: #c6d1c6;
+  --zen-text-tertiary: #9aa79b;
+  --zen-text-muted: rgba(237, 242, 233, 0.55);
+  --zen-divider: rgba(255, 255, 255, 0.07);
 
-  /* Frosted glassmorphism */
+  /* Frosted glassmorphism (Verdigrís-tinted seats) */
   --zen-glass-blur: blur(16px);
   --zen-glass-blur-deep: blur(24px) saturate(180%);
-  --zen-bg-glass: rgba(255, 255, 255, 0.05);
+  --zen-bg-glass: rgba(26, 27, 35, 0.55);
   --zen-glass-fill: rgba(255, 255, 255, 0.05);
   --zen-glass-fill-elevated: rgba(255, 255, 255, 0.08);
   --zen-glass-fill-subtle: rgba(255, 255, 255, 0.03);
 
-  --zen-border-glass: rgba(255, 255, 255, 0.12);
-  --zen-glass-border: rgba(255, 255, 255, 0.12);
+  --zen-border-glass: rgba(255, 255, 255, 0.1);
+  --zen-glass-border: rgba(255, 255, 255, 0.1);
   --zen-glass-border-subtle: rgba(255, 255, 255, 0.06);
-  --zen-glass-border-top: rgba(255, 255, 255, 0.22);
+  --zen-glass-border-top: rgba(255, 255, 255, 0.18);
 
-  --zen-border-luminous: rgba(0, 240, 255, 0.25);
-  --zen-border-luminous-cyan: rgba(0, 240, 255, 0.25);
-  --zen-border-luminous-amber: rgba(255, 122, 0, 0.25);
-  --zen-border-luminous-green: rgba(46, 204, 113, 0.25);
+  --zen-border-luminous: rgba(165, 212, 139, 0.25);
+  --zen-border-luminous-cyan: rgba(59, 200, 223, 0.25);
+  --zen-border-luminous-amber: rgba(242, 165, 65, 0.25);
+  --zen-border-luminous-green: rgba(78, 199, 132, 0.25);
 
   --zen-glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.16);
   --zen-glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --zen-glass-shadow-elevated: 0 16px 40px -8px rgba(0, 0, 0, 0.65);
-  --zen-glass-shadow-glow-cyan: 0 0 25px rgba(0, 240, 255, 0.22);
-  --zen-glass-shadow-glow-amber: 0 0 25px rgba(255, 122, 0, 0.22);
+  --zen-glass-shadow-glow-cyan: 0 0 25px rgba(59, 200, 223, 0.22);
+  --zen-glass-shadow-glow-amber: 0 0 25px rgba(242, 165, 65, 0.22);
+
+  /* Canonical house tokens (dark) */
+  --zen-verdigris: #a5d48b;
+  --zen-verdigris-deep: #224434;
+  --zen-verdigris-on: #c4eeb2;
+  --zen-verdigris-hover: #2a523f;
+  --zen-verdigris-soft: #295017;
+  --zen-verdigris-on-soft: #c0f0a5;
+  --zen-mint: #85d7ae;
+  --zen-mint-bg: #1a332c;
+  --zen-amber: #ffb86a;
+  --zen-amber-bg: #2f2318;
+  --zen-amber-fg: #ffe0bc;
+  --zen-error: #f07a70;
+  --zen-error-bg: #2e1d21;
+  --zen-error-fg: #f7aba4;
+
+  /* Phase palettes (canonical; gradients theme-invariant) */
+  --zen-phase-breath-1: #f2a541;
+  --zen-phase-breath-2: #d46c22;
+  --zen-phase-breath-bg: #2b2017;
+  --zen-phase-breath-fg: #ffe2bf;
+  --zen-phase-breath-line: #ffb86a;
+  --zen-phase-last-1: #f4ba3b;
+  --zen-phase-last-2: #dc5828;
+  --zen-phase-last-bg: #321f16;
+  --zen-phase-last-line: #ffd26e;
+  --zen-phase-apnea-1: #3bc8df;
+  --zen-phase-apnea-2: #1b72b4;
+  --zen-phase-apnea-bg: #142530;
+  --zen-phase-apnea-fg: #c8f3fb;
+  --zen-phase-apnea-line: #76e1f2;
+  --zen-phase-rec-1: #4ec784;
+  --zen-phase-rec-2: #1d7e4a;
+  --zen-phase-rec-bg: #152a21;
+  --zen-phase-rec-fg: #c9f3d8;
+  --zen-phase-rec-line: #8be0ae;
+  --zen-phase-hot-1: #eb6b5e;
+  --zen-phase-hot-2: #b93b31;
+  --zen-phase-hot-bg: #2e1b1d;
+  --zen-phase-hot-fg: #ffd8d4;
+  --zen-phase-hot-line: #f6948a;
+  --zen-phase-cold-1: #6caef2;
+  --zen-phase-cold-2: #2d6cb8;
+  --zen-phase-cold-bg: #152333;
+  --zen-phase-cold-fg: #d5e9ff;
+  --zen-phase-cold-line: #9ac9fa;
 
   /* Squircle curvature tokens */
   --zen-radius-squircle-sm: 12px;
@@ -207,13 +289,14 @@ html[data-theme="light"],
   --zen-radius-bubble: 50%;
 
   /* Typography and scaling tokens */
-  --zen-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --zen-font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --zen-font-display: 'Syne', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --zen-font-weight-normal: 400;
   --zen-font-weight-medium: 500;
   --zen-font-weight-semibold: 600;
   --zen-font-weight-bold: 700;
 
-  /* Type scale (frontend refresh): sizes paired with line-heights */
+  /* Type scale: sizes paired with line-heights */
   --zen-text-xs: 0.75rem;
   --zen-text-sm: 0.875rem;
   --zen-text-base: 1rem;
@@ -229,7 +312,7 @@ html[data-theme="light"],
   --zen-leading-2xl: 1.2;
   --zen-leading-3xl: 1.15;
 
-  /* Spacing scale (frontend refresh): 0.25rem base step */
+  /* Spacing scale: 0.25rem base step */
   --zen-space-1: 0.25rem;
   --zen-space-2: 0.5rem;
   --zen-space-3: 0.75rem;
@@ -239,13 +322,12 @@ html[data-theme="light"],
   --zen-space-7: 2rem;
   --zen-space-8: 2.5rem;
 
-  /* Ambient app backdrop (frontend refresh): static glacier/teal radial
-     washes over the base color, painted once on the app root container.
-     No animation: it is a background layer, not a layout property. */
+  /* Ambient app backdrop: Verdigrís washes over the Nocturno canvas,
+     painted once on the app root container. No animation. */
   --zen-bg-ambient:
-    radial-gradient(120% 90% at 85% -10%, rgba(0, 240, 255, 0.07) 0%, rgba(0, 240, 255, 0) 55%),
-    radial-gradient(110% 85% at -10% 105%, rgba(0, 168, 150, 0.09) 0%, rgba(0, 168, 150, 0) 55%),
-    linear-gradient(180deg, var(--zen-bg-base, #0a0e13), var(--zen-bg-base, #0a0e13));
+    radial-gradient(120% 90% at 85% -10%, rgba(165, 212, 139, 0.06) 0%, rgba(165, 212, 139, 0) 55%),
+    radial-gradient(110% 85% at -10% 105%, rgba(133, 215, 174, 0.05) 0%, rgba(133, 215, 174, 0) 55%),
+    linear-gradient(180deg, var(--zen-bg-base, #11131a), var(--zen-bg-base, #11131a));
 
   /* UI scale applied to root html font-size */
   --ui-scale: 1;
@@ -286,14 +368,14 @@ html[data-theme="light"],
   --color-glass-shadow: var(--zen-glass-shadow);
 
   --color-bg-start: var(--zen-bg-base);
-  --color-bg-mid: #101720;
-  --color-bg-end: #16222f;
+  --color-bg-mid: #1a1b23;
+  --color-bg-end: #22242f;
 
-  --color-dropdown-bg: rgba(16, 26, 38, 0.95);
+  --color-dropdown-bg: rgba(26, 27, 35, 0.95);
   --color-dropdown-shadow: var(--zen-glass-shadow-elevated);
   --color-dropdown-option-hover: rgba(255, 255, 255, 0.08);
-  --color-dropdown-option-active: rgba(0, 240, 255, 0.15);
+  --color-dropdown-option-active: rgba(165, 212, 139, 0.15);
   --color-dropdown-scrollbar-track: rgba(255, 255, 255, 0.05);
   --color-dropdown-scrollbar-thumb: rgba(255, 255, 255, 0.2);
-  --color-dropdown-scrollbar-thumb-hover: rgba(0, 240, 255, 0.4);
+  --color-dropdown-scrollbar-thumb-hover: rgba(165, 212, 139, 0.4);
 }
