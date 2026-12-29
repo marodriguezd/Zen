@@ -103,7 +103,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     sensation_euphoria: 'Euforia',
     coldSensationTitle: 'Respuesta al frío (opcional)',
     sensation_no_shivering: 'Sin temblores',
-    sensation_core_control: 'Control del core',
+    sensation_core_control: 'Control del núcleo',
     sensation_energized: 'Vigor total',
     sensation_quiet_mind: 'Mente en silencio',
     heatmapTitle: 'Calendario de Vitalidad',
