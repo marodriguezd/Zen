@@ -31,6 +31,7 @@ import {
 } from '../services/zenStore';
 import type { ZenPauseSessionDetail, ZenSessionStateDetail } from '../types/events';
 import { BreathingSphere } from './BreathingSphere';
+import { HexagonEmblem } from './HexagonEmblem';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -159,26 +160,33 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const completedCount = storeData.challengeDays.filter((d) => d.completed).length;
   const progressPercent = Math.round((completedCount / 20) * 100);
 
+  // Week header color code from the approved Neon preview (screen 12):
+  // week 1 mint, week 2 glacier, weeks 3–4 neutral subtext. Semantic
+  // tokens only — each resolves per theme in src/styles/tokens.css.
   const weeks = [
     {
       number: 1,
       title: langDict.week1Title || 'Semana 1: Adaptación (15s)',
       days: storeData.challengeDays.slice(0, 5),
+      toneClass: 'text-[var(--zen-mint)]',
     },
     {
       number: 2,
       title: langDict.week2Title || 'Semana 2: Resiliencia (30s)',
       days: storeData.challengeDays.slice(5, 10),
+      toneClass: 'text-[var(--zen-phase-cold-line)]',
     },
     {
       number: 3,
       title: langDict.week3Title || 'Semana 3: Fortaleza (45s)',
       days: storeData.challengeDays.slice(10, 15),
+      toneClass: 'text-muted-foreground',
     },
     {
       number: 4,
       title: langDict.week4Title || 'Semana 4: Maestría (60s)',
       days: storeData.challengeDays.slice(15, 20),
+      toneClass: 'text-muted-foreground',
     },
   ];
 
@@ -491,16 +499,14 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               <Mountain size={14} className="shrink-0" />
               {langDict.activeChallengeLabel || 'Desafío activo'}
             </span>
-            <Badge className="h-6 shrink-0 border border-primary/25 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container">
+            <Badge className="h-6 shrink-0 rounded-[0.55rem] corner-squircle border border-primary/25 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container">
               {completedCount}/20 ({progressPercent}%)
             </Badge>
           </div>
 
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3.5">
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-foreground/10 bg-foreground/[0.06] text-secondary">
-                <Snowflake size={30} />
-              </div>
+              <HexagonEmblem phase="cold" size={52} value={`${currentDayItem.targetSec}s`} progress={progressPercent} />
               <div className="min-w-0">
                 <h3 className="truncate font-heading text-[1.45rem] leading-tight font-bold">
                   {langDict.coldPhase || 'Ducha Fría'}
@@ -508,13 +514,13 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                 <p className="mt-0.5 truncate text-[0.85rem] text-foreground/85">
                   {langDict.challengeTitle || 'Reto de 20 Días de Ducha Fría'}
                 </p>
-                <p className="truncate text-[0.82rem] text-muted-foreground">
+                <p className="text-[0.82rem] text-muted-foreground">
                   {langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría'}
                 </p>
               </div>
             </div>
             <Badge
-              className={`mt-1 shrink-0 gap-1 font-semibold ${
+              className={`mt-1 shrink-0 gap-1 rounded-[0.55rem] corner-squircle font-semibold ${
                 currentDayItem.completed
                   ? 'border border-primary/40 bg-primary/10 text-primary hover:bg-primary/10'
                   : 'border border-tertiary/50 bg-tertiary/10 text-tertiary hover:bg-tertiary/10'
@@ -529,7 +535,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
           <div className="mb-1.5 flex items-center gap-2">
             <Sparkles size={19} className="shrink-0 text-tertiary" />
-            <h4 className="text-[1.08rem] font-bold">
+            <h4 className="font-heading text-[1.08rem] font-bold">
               {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
               {currentDayItem.targetSec}s)
             </h4>
@@ -557,7 +563,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           <Button
             type="button"
             size="lg-pill-bold"
-            className="w-full"
+            className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
             onClick={() => requestStartDaySession(currentDayItem)}
           >
             <Play size={18} fill="currentColor" />
@@ -568,9 +574,9 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
 
       <div className="mb-6 flex w-full flex-col gap-3.5">
         {weeks.map((w) => (
-          <Card key={w.number} className="w-full glass-elevated [--card-spacing:--spacing(3.5)]">
+          <Card key={w.number} className="w-full corner-squircle glass-elevated [--card-spacing:--spacing(3.5)]">
             <CardContent>
-              <h4 className="mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold text-primary">
+              <h4 className={`mb-3 flex items-center gap-1.5 text-[0.92rem] font-semibold ${w.toneClass}`}>
                 <Snowflake size={16} />
                 <span>{w.title}</span>
               </h4>
