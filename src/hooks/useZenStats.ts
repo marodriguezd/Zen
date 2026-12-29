@@ -29,10 +29,15 @@ function isSameDay(d1: Date, d2: Date) {
 }
 
 export function formatTimeSeconds(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)}s`;
+  // These figures render in Syne (the display face), whose wide
+  // lowercase «s» makes a bare «0s» read as «OS»: under a minute the
+  // unit takes a thin space («0 s»), and once minutes appear the
+  // seconds are zero-padded to the approved preview's «65m 05s»
+  // shape (Neon audit A9).
+  if (seconds < 60) return `${Math.round(seconds)}\u2009s`;
   const m = Math.floor(seconds / 60);
   const s = Math.round(seconds % 60);
-  return s > 0 ? `${m}m ${s}s` : `${m}m`;
+  return s > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${m}m`;
 }
 
 // The recent-activity summaries are user-facing count labels, so the hook

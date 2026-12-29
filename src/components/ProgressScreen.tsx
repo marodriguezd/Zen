@@ -320,28 +320,35 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
     e.target.value = '';
   };
 
+  // KPI figures carry the preview's domain code (screen 14): sessions
+  // in the default text tone, total apnea in the apnea cyan line,
+  // best apnea in verdigrís, cold total in the cold line.
   const metrics = [
     {
       icon: Wind,
       tone: 'bg-secondary-container text-secondary-container-foreground',
+      valueTone: '',
       value: totalBreathing,
       label: langDict.totalBreathingSessions || 'Sesiones respiración',
     },
     {
       icon: Timer,
       tone: 'bg-tertiary-container text-tertiary-container-foreground',
+      valueTone: 'text-[var(--zen-phase-apnea-line)]',
       value: formatTimeSeconds(totalRetentionSec),
       label: langDict.totalRetentionTime || 'Total apnea',
     },
     {
       icon: Flame,
       tone: 'bg-tertiary-container text-tertiary-container-foreground',
+      valueTone: 'text-primary',
       value: formatTimeSeconds(maxRetentionSec),
       label: langDict.bestRetentionLabel || 'Récord de apnea',
     },
     {
       icon: Snowflake,
       tone: 'bg-primary-container text-primary-container-foreground',
+      valueTone: 'text-[var(--zen-phase-cold-line)]',
       value: formatTimeSeconds(totalColdSec),
       label: langDict.totalColdTime || 'Total en frío',
     },
@@ -368,7 +375,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
           </div>
           <Badge
             variant="outline"
-            className="h-7 shrink-0 gap-1.5 border-primary/50 bg-primary/10 px-3 text-primary hover:bg-primary/10"
+            className="h-7 shrink-0 gap-1.5 rounded-[0.55rem] corner-squircle border-primary/50 bg-primary/10 px-3 text-primary hover:bg-primary/10"
           >
             <Hexagon size={12} />
             {unlockedBadges}/{storeData.badges.length} {langDict.badgesTitle || 'Insignias Hexagonales'}
@@ -382,7 +389,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               <span>{langDict.yourProgressLabel || 'Tu progreso'}</span>
             </p>
             <div className="flex items-center gap-4">
-              <span className="text-[2.9rem] leading-none font-extrabold tabular-nums">
+              <span className="font-heading text-[2.9rem] leading-none font-extrabold tabular-nums">
                 {unlockedBadges}/{storeData.badges.length}
               </span>
               <div className="min-w-0 border-l border-foreground/10 pl-4">
@@ -404,16 +411,12 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
         <Card className={glassCardClass}>
           <CardContent>
-            <h4 className="mb-[0.85rem] flex items-center justify-between gap-2 text-[0.95rem] font-semibold">
+            <h4 className="mb-[0.85rem] flex items-center gap-2 text-[0.95rem] font-semibold">
               <span className="flex min-w-0 items-center gap-1.5">
                 <Calendar size={18} className="shrink-0 text-primary" />
                 <span className="truncate">
                   {langDict.heatmapTitle || 'Calendario de Vitalidad (Últimas 4 semanas)'}
                 </span>
-              </span>
-              <span className="shrink-0 text-[0.74rem] font-semibold text-muted-foreground">
-                {monthlyAdherence.activeCount}/{monthlyAdherence.totalCount} {langDict.daysUnit || 'días'} (
-                {monthlyAdherence.pct}%)
               </span>
             </h4>
 
@@ -438,21 +441,24 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
             <div className="grid grid-cols-7 gap-[0.35rem]">
               {heatmapDays.map((d) => {
-                const tone = d.isFuture
-                  ? 'bg-foreground/[0.015] font-semibold text-muted-foreground/60'
-                  : d.level === 2
-                    ? 'bg-secondary font-semibold text-secondary-foreground'
-                    : d.level === 1
-                      ? d.hasBreath
-                        ? 'bg-primary-container font-semibold text-primary-container-foreground'
-                        : 'bg-primary font-semibold text-primary-foreground'
-                      : 'bg-foreground/[0.04] font-semibold text-muted-foreground';
+                // Cell code from the approved preview (screen 14), via
+                // the --zen-heat-* tokens: breath verdigrís, cold
+                // glacier blue, both solid deep green — squircle
+                // cells, never circles (Neon audit A2).
+                const heatTone = d.level === 2 ? 'both' : d.hasBreath ? 'breath' : d.hasCold ? 'cold' : 'none';
 
                 return (
                   <div
                     key={d.date.toISOString()}
                     title={`${d.date.toLocaleDateString(activeLocale)}: ${d.level === 2 ? langDict.heatmapBothLabel || 'Respiración + Frío' : d.hasBreath ? (langDict.heatmapBreathLabel || 'Respiración') : d.hasCold ? langDict.heatmapColdLabel || 'Frío' : langDict.heatmapNoneLabel || 'Sin sesión'}`}
-                    className={`flex aspect-square items-center justify-center rounded-full text-[0.72rem] ${tone} ${
+                    style={{
+                      backgroundColor: `var(--zen-heat-${heatTone}-bg)`,
+                      color: `var(--zen-heat-${heatTone}-fg)`,
+                      borderColor: `var(--zen-heat-${heatTone}-border)`,
+                    }}
+                    className={`flex aspect-square items-center justify-center rounded-[0.55rem] corner-squircle border text-[0.72rem] font-semibold ${
+                      d.isFuture ? 'opacity-50' : ''
+                    } ${
                       d.isToday ? 'font-extrabold shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--primary)]' : ''
                     }`}
                   >
@@ -464,15 +470,33 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
 
             <div className="mt-[0.85rem] flex justify-center gap-[1.2rem] text-[0.72rem] text-muted-foreground">
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-full bg-primary-container" />
+                <span
+                  className="size-2.5 rounded-[0.2rem] corner-squircle border"
+                  style={{
+                    backgroundColor: 'var(--zen-heat-breath-bg)',
+                    borderColor: 'var(--zen-heat-breath-border)',
+                  }}
+                />
                 {langDict.heatmapBreathLabel || 'Respiración'}
               </span>
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-full bg-primary" />
+                <span
+                  className="size-2.5 rounded-[0.2rem] corner-squircle border"
+                  style={{
+                    backgroundColor: 'var(--zen-heat-cold-bg)',
+                    borderColor: 'var(--zen-heat-cold-border)',
+                  }}
+                />
                 {langDict.heatmapColdLabel || 'Frío'}
               </span>
               <span className="flex items-center gap-[0.3rem]">
-                <span className="size-2.5 rounded-full bg-secondary" />
+                <span
+                  className="size-2.5 rounded-[0.2rem] corner-squircle border"
+                  style={{
+                    backgroundColor: 'var(--zen-heat-both-bg)',
+                    borderColor: 'var(--zen-heat-both-border)',
+                  }}
+                />
                 {langDict.heatmapLegendBothLabel || 'Ambos (100%)'}
               </span>
             </div>
@@ -480,16 +504,20 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
         </Card>
 
         <div className="grid grid-cols-2 gap-3">
-          {metrics.map(({ icon: Icon, tone, value, label }) => (
+          {metrics.map(({ icon: Icon, tone, valueTone, value, label }) => (
             <div
               key={label}
-              className="flex min-w-0 items-center gap-3 rounded-3xl border border-foreground/10 glass-elevated px-4 py-3.5"
+              className="flex min-w-0 items-center gap-3 rounded-3xl corner-squircle border border-foreground/10 glass-elevated px-4 py-3.5"
             >
-              <div className={`flex size-[2.5rem] shrink-0 items-center justify-center rounded-full ${tone}`}>
+              <div
+                className={`flex size-[2.5rem] shrink-0 items-center justify-center rounded-[0.8rem] corner-squircle ${tone}`}
+              >
                 <Icon size={18} />
               </div>
               <div className="min-w-0 flex-1 overflow-hidden">
-                <h5 className="truncate text-[1.3rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
+                <h5 className={`truncate font-heading text-[1.3rem] leading-[1.1] font-bold tabular-nums ${valueTone}`}>
+                  {value}
+                </h5>
                 <p className="mt-[0.2rem] line-clamp-2 text-[0.73rem] leading-[1.25] text-muted-foreground">{label}</p>
               </div>
             </div>
@@ -520,7 +548,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
                 {recentBreathingSessions.map((session, sIdx) => {
                   const isExpanded = expandedSessionIds[session.id] ?? sIdx === 0;
                   const sessionDate = new Date(session.date);
-                  const dateStr = sessionDate.toLocaleDateString(undefined, {
+                  const dateStr = sessionDate.toLocaleDateString(activeLocale, {
                     month: 'short',
                     day: 'numeric',
                     hour: '2-digit',

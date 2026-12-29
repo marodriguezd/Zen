@@ -109,6 +109,22 @@ html[data-theme="light"],
   --zen-error-bg: #f9dfdd;
   --zen-error-fg: #8c2b25;
 
+  /* Activity heatmap, light (Progress screen): the approved preview's
+     Mineral cell code — breath pastel verdigrís, cold glacier blue,
+     both deep verdigrís. */
+  --zen-heat-none-bg: #e9efea;
+  --zen-heat-none-fg: #7c8d84;
+  --zen-heat-none-border: rgba(21, 32, 27, 0.06);
+  --zen-heat-breath-bg: #cbe8be;
+  --zen-heat-breath-fg: #193c1e;
+  --zen-heat-breath-border: rgba(38, 89, 60, 0.24);
+  --zen-heat-cold-bg: #c8e1fa;
+  --zen-heat-cold-fg: #123760;
+  --zen-heat-cold-border: rgba(45, 108, 184, 0.3);
+  --zen-heat-both-bg: #26593c;
+  --zen-heat-both-fg: #f1faf4;
+  --zen-heat-both-border: #1c452e;
+
   /* Phase containers (light): the phase gradients are theme-invariant;
      only their tonal containers lighten. */
   --zen-phase-breath-bg: #f7e8d4;
@@ -275,6 +291,23 @@ html[data-theme="light"],
   --zen-phase-cold-bg: #152333;
   --zen-phase-cold-fg: #d5e9ff;
   --zen-phase-cold-line: #9ac9fa;
+
+  /* Activity heatmap, dark (Progress screen): the approved preview's
+     cell code — breath verdigrís wash, cold glacier blue wash (never
+     green: the phase code survives the summary screen), both solid
+     deep green. */
+  --zen-heat-none-bg: #141720;
+  --zen-heat-none-fg: #67736c;
+  --zen-heat-none-border: rgba(255, 255, 255, 0.04);
+  --zen-heat-breath-bg: rgba(165, 212, 139, 0.3);
+  --zen-heat-breath-fg: #dcf4cc;
+  --zen-heat-breath-border: rgba(165, 212, 139, 0.36);
+  --zen-heat-cold-bg: rgba(108, 174, 242, 0.32);
+  --zen-heat-cold-fg: #d5e9ff;
+  --zen-heat-cold-border: rgba(108, 174, 242, 0.42);
+  --zen-heat-both-bg: #2d6e4e;
+  --zen-heat-both-fg: #e4fbe9;
+  --zen-heat-both-border: rgba(133, 215, 174, 0.55);
 
   /* Squircle curvature tokens */
   --zen-radius-squircle-sm: 12px;
