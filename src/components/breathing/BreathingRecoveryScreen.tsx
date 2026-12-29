@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { BreathingSphere } from '../BreathingSphere';
 import { BreathingPhasePills } from './BreathingPhasePills';
+import { BreathingRecoverySteps } from './BreathingRecoverySteps';
 import { BreathingSessionControls } from './BreathingSessionControls';
 import { tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
@@ -53,17 +54,25 @@ export function BreathingRecoveryScreen({
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-4">
         {/* Phase kicker + Syne instruction (Neon parity, P6), same
             two-line header as the exercise screen in the recovery
-            palette. */}
+            palette. The kicker carries the preview 05 literal
+            («Respiración de recuperación», static key) and the
+            sub-steps row of the same preview rides under the
+            instruction (Neon re-audit fix, P6). */}
         <div className="flex flex-col items-center gap-1.5 text-center">
           <div
             className="text-[0.72rem] font-bold tracking-[0.22em] uppercase"
             style={{ color: 'var(--zen-phase-rec-line)' }}
           >
-            {tr(langDict, 'phaseRecovery')}
+            {tr(langDict, 'kickerRecoveryBreathing')}
           </div>
           <div className="flex min-h-12 items-center justify-center text-center font-heading text-[1.3rem] leading-snug font-bold text-foreground">
             {instruction}
           </div>
+          <BreathingRecoverySteps
+            recoverySubPhase={recoverySubPhase}
+            seconds={config.recoveryDurationSec || 15}
+            langDict={langDict}
+          />
         </div>
 
         {/* The hexagon component is untouched in behavior; its text

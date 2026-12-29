@@ -35,6 +35,16 @@ export function BreathingExerciseScreen({
   const isLastBreath = currentBreath === config.breaths;
   const progressPercent = Math.min(100, Math.max(0, (currentBreath / config.breaths) * 100));
 
+  // Kicker literal of the approved preview (Neon re-audit fix, P6):
+  // «Fase 1 · Inhalación profunda», switching to «Fase 1 · Preparando
+  // apnea» on the last breath — the same state that already switches
+  // the kicker color to the last-breath line tone below. Composed
+  // from the phase-number key and the subphase key, per language.
+  const kicker = `${tr(langDict, 'kickerPhaseNumber', { n: 1 })} · ${tr(
+    langDict,
+    isLastBreath ? 'kickerSubPreparingApnea' : 'kickerSubDeepInhalation',
+  )}`;
+
   const instruction = isLastBreath
     ? tr(langDict, breathSubPhase === 'inhale' ? 'lastBreathInhale' : 'lastBreathExhale')
     : breathSubPhase === 'inhale'
@@ -63,15 +73,16 @@ export function BreathingExerciseScreen({
     <div className="flex h-full flex-col items-center px-4 pt-2 pb-6">
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-4">
         {/* Phase kicker + Syne instruction (Neon parity, P6): the
-            preview's two-line header — the phase name as a letterspaced
-            kicker in the phase line color (last breath: its own line
-            tone) over the instruction set as a Syne headline. */}
+            preview's two-line header — the composed phase/subphase
+            literal as a letterspaced kicker in the phase line color
+            (last breath: its own line tone) over the instruction set
+            as a Syne headline. */}
         <div className="flex flex-col items-center gap-1.5 text-center">
           <div
             className="text-[0.72rem] font-bold tracking-[0.22em] uppercase"
             style={{ color: isLastBreath ? 'var(--zen-phase-last-line)' : 'var(--zen-phase-breath-line)' }}
           >
-            {tr(langDict, 'phaseBreathing')}
+            {kicker}
           </div>
           <div
             aria-live="polite"
