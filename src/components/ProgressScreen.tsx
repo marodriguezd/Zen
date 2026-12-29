@@ -359,7 +359,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
               <img src="/assets/zen-icon.svg" alt="Zen" />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-[1.3rem] font-bold">{langDict.tabProgress || 'Progreso'}</h3>
+              <h3 className="truncate font-heading text-[1.3rem] font-bold">{langDict.tabProgress || 'Progreso'}</h3>
               <p className="mt-[0.15rem] truncate text-[0.82rem] text-muted-foreground">
                 {langDict.combinedStreak || 'Racha Activa'}: {combinedStreak}{' '}
                 {combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}

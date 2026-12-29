@@ -437,7 +437,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           </button>
           <button
             type="button"
-            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-primary text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-primary-container text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
             onClick={handleTogglePlayPause}
             title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
             aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
@@ -455,7 +455,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         <div className="zen-hex-badge">
           <img src="/assets/zen-icon.svg" alt="Zen" />
         </div>
-        <h2 className="truncate text-[1.35rem] font-bold">{langDict.tabChallenges || 'Desafíos'}</h2>
+        <h2 className="truncate font-heading text-[1.35rem] font-bold">{langDict.tabChallenges || 'Desafíos'}</h2>
       </header>
 
       {pendingSafetyDay && (
@@ -502,7 +502,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
                 <Snowflake size={30} />
               </div>
               <div className="min-w-0">
-                <h3 className="truncate text-[1.45rem] leading-tight font-bold">
+                <h3 className="truncate font-heading text-[1.45rem] leading-tight font-bold">
                   {langDict.coldPhase || 'Ducha Fría'}
                 </h3>
                 <p className="mt-0.5 truncate text-[0.85rem] text-foreground/85">
