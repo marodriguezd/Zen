@@ -89,6 +89,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   }, []);
 
   const activeLang = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+  // Dates print in the app's active language, never the system locale
+  // (the same pattern ProgressScreen follows; audit A9).
+  const activeLocale = currentLang || 'es';
 
   const heroRetention =
     breathingConfig.targetRetentionSec > 0
@@ -119,11 +122,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
       icon: Droplets,
       // Cold tonal seat (Neon preview): HydroCycle is the second daily
       // ritual and dresses in the cold phase palette, not the primary.
+      // The card wash itself rides a per-theme token: the cold gradient
+      // in the dark theme, pure white in Mineral (audit A3).
       cardTone: '',
       cardStyle: {
         borderColor: 'color-mix(in srgb, var(--zen-phase-cold-line) 45%, transparent)',
-        background:
-          'linear-gradient(135deg, color-mix(in srgb, var(--zen-phase-cold-1) 16%, transparent), transparent)',
+        background: 'var(--zen-hub-hydro-card-bg)',
       },
       iconTone: '',
       iconStyle: { background: 'var(--zen-phase-cold-bg)', color: 'var(--zen-phase-cold-fg)' },
@@ -136,7 +140,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     },
     {
       icon: Award,
-      cardTone: 'border-tertiary/40 bg-gradient-to-br from-tertiary/15 to-tertiary/5',
+      cardTone: '',
+      cardStyle: { background: 'var(--zen-hub-warm-card-bg)', borderColor: 'var(--zen-hub-warm-card-border)' },
       iconTone: 'bg-tertiary-container text-tertiary-container-foreground',
       title: langDict.challengeTitle || 'Reto de 20 Días',
       desc: langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría.',
@@ -147,7 +152,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     },
     {
       icon: Flame,
-      cardTone: 'border-tertiary/40 bg-gradient-to-br from-tertiary/15 to-tertiary/5',
+      cardTone: '',
+      cardStyle: { background: 'var(--zen-hub-warm-card-bg)', borderColor: 'var(--zen-hub-warm-card-border)' },
       iconTone: 'bg-tertiary-container text-tertiary-container-foreground',
       title: langDict.pushUpTitle || 'Test de Flexiones',
       desc: langDict.pushUpDesc || 'Flexiones en apnea sin aire en los pulmones.',
@@ -308,10 +314,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </>
             )}
           </p>
+          {/* The protagonist and the active filter chip wear the deep
+              Verdigrís pair from the canonical tokens, not
+              primary-container: that container is the deep pair in the
+              dark theme but the soft pastel seat in Mineral, where the
+              preview keeps both of these deep (audit A3). */}
           <button
             type="button"
             onClick={() => onNavigate('breathing')}
-            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-primary-container px-6 text-base font-bold text-primary-container-foreground shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
+            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-base font-bold text-[var(--zen-verdigris-on)] shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
           >
             <span>{langDict.heroStartBtn || 'Empezar'}</span>
             <ArrowRight size={18} />
@@ -333,7 +344,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <ToggleGroupItem
             key={id}
             value={id}
-            className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-primary-container data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container"
+            className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-[var(--zen-verdigris-deep)] data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-deep)]"
           >
             {label}
           </ToggleGroupItem>
@@ -431,7 +442,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <div className="min-w-0">
                           <div className="truncate text-[0.88rem] font-medium">{act.title}</div>
                           <div className="mt-[0.1rem] text-[0.72rem] text-muted-foreground">
-                            {new Date(act.date).toLocaleDateString(undefined, {
+                            {new Date(act.date).toLocaleDateString(activeLocale, {
                               month: 'short',
                               day: 'numeric',
                               hour: '2-digit',
