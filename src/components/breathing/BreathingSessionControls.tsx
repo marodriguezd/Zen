@@ -36,7 +36,7 @@ export function BreathingSessionControls({
           title={pauseLabel}
           aria-label={pauseLabel}
           onClick={onTogglePause}
-          className="inline-flex items-center gap-2.5 rounded-[1.1rem] corner-squircle bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95"
+          className="inline-flex items-center gap-2.5 rounded-[1.1rem] corner-squircle bg-primary-container px-8 py-3.5 text-base font-semibold text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
         >
           {isPaused ? <Play size={24} fill="currentColor" /> : <Pause size={24} fill="currentColor" />}
           {pauseLabel}

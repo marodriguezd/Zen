@@ -56,13 +56,13 @@ export function BreathingStatsScreen({
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-2.5 py-6">
-        <h2 className="text-center text-2xl font-bold text-foreground">{tr(langDict, 'statsTitle')}</h2>
+        <h2 className="text-center font-heading text-2xl font-bold text-foreground">{tr(langDict, 'statsTitle')}</h2>
 
         <div className="grid grid-cols-2 gap-3">
           {statCards.map((card) => (
             <Card key={card.label} className="rounded-3xl glass">
               <CardContent className="flex flex-col items-center gap-1 pt-6">
-                <span className="text-3xl font-bold text-primary">{card.value}</span>
+                <span className="font-heading text-3xl font-bold text-primary">{card.value}</span>
                 <span className="text-sm text-muted-foreground">{card.label}</span>
               </CardContent>
             </Card>

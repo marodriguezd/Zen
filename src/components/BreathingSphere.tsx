@@ -40,46 +40,50 @@ const PHASE_THEMES: Record<
     borderColor: string;
   }
 > = {
+  // M3E tonal phase palettes (Neon pass, 29 Dec 2026): the phase color
+  // semantics are Miguel's and unchanged; the values are the house tonal
+  // pairs of the approved preview (same values as the --zen-phase-*
+  // tokens in tokens.css — SVG stops cannot read CSS variables).
   breathing: {
     gradId: 'wimHofGradBreathing',
-    startColor: '#ff9d00',
-    endColor: '#ff6b00',
-    glowColor: 'rgba(255, 157, 0, 0.45)',
-    borderColor: 'rgba(255, 180, 0, 0.75)',
+    startColor: '#f2a541',
+    endColor: '#d46c22',
+    glowColor: 'rgba(242, 165, 65, 0.45)',
+    borderColor: 'rgba(255, 184, 106, 0.75)',
   },
   retention: {
     gradId: 'wimHofGradRetention',
-    startColor: '#00f0ff',
-    endColor: '#0066cc',
-    glowColor: 'rgba(0, 240, 255, 0.5)',
-    borderColor: 'rgba(0, 240, 255, 0.9)',
+    startColor: '#3bc8df',
+    endColor: '#1b72b4',
+    glowColor: 'rgba(59, 200, 223, 0.5)',
+    borderColor: 'rgba(118, 225, 242, 0.9)',
   },
   recovery: {
     gradId: 'wimHofGradRecovery',
-    startColor: '#2ecc71',
-    endColor: '#107c41',
-    glowColor: 'rgba(46, 204, 113, 0.5)',
-    borderColor: 'rgba(46, 204, 113, 0.85)',
+    startColor: '#4ec784',
+    endColor: '#1d7e4a',
+    glowColor: 'rgba(78, 199, 132, 0.5)',
+    borderColor: 'rgba(139, 224, 174, 0.85)',
   },
   hot: {
     gradId: 'wimHofGradHot',
-    startColor: '#ff7a00',
-    endColor: '#d32f2f',
-    glowColor: 'rgba(255, 122, 0, 0.5)',
-    borderColor: 'rgba(255, 157, 0, 0.8)',
+    startColor: '#eb6b5e',
+    endColor: '#b93b31',
+    glowColor: 'rgba(235, 107, 94, 0.5)',
+    borderColor: 'rgba(246, 148, 138, 0.8)',
   },
   cold: {
     gradId: 'wimHofGradCold',
-    startColor: '#00d2ff',
-    endColor: '#004499',
-    glowColor: 'rgba(0, 210, 255, 0.5)',
-    borderColor: 'rgba(0, 240, 255, 0.85)',
+    startColor: '#6caef2',
+    endColor: '#2d6cb8',
+    glowColor: 'rgba(108, 174, 242, 0.5)',
+    borderColor: 'rgba(154, 201, 250, 0.85)',
   },
   idle: {
     gradId: 'wimHofGradIdle',
-    startColor: '#3a506b',
-    endColor: '#101720',
-    glowColor: 'rgba(76, 161, 175, 0.25)',
+    startColor: '#282b38',
+    endColor: '#141720',
+    glowColor: 'rgba(165, 212, 139, 0.18)',
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 };
@@ -183,8 +187,8 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
         >
           <defs>
             <linearGradient id={theme.gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={isLastBreath ? '#ffc107' : theme.startColor} />
-              <stop offset="100%" stopColor={isLastBreath ? '#ff5722' : theme.endColor} />
+              <stop offset="0%" stopColor={isLastBreath ? '#f4ba3b' : theme.startColor} />
+              <stop offset="100%" stopColor={isLastBreath ? '#dc5828' : theme.endColor} />
             </linearGradient>
 
             <linearGradient id="wimHofGlassSheen" x1="15%" y1="0%" x2="85%" y2="100%">
@@ -291,6 +295,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
           <div
             className={`breath-counter${isLastBreath ? ' last-breath' : ''}${isTimeCounter ? ' is-timer' : ''}`}
             style={{
+              fontFamily: 'var(--zen-font-display)',
               fontWeight: 700,
               fontSize: isTimeCounter ? '2.1rem' : undefined,
               fontVariantNumeric: 'tabular-nums',
