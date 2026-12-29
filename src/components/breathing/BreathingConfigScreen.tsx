@@ -49,13 +49,13 @@ const SOUNDSCAPES = [
 // on, translucent bordered squircle when off — over the shadcn primitive.
 // Radius 0.8rem ≈ 1/3 of the chip's height (capsule revocation, 21 Dec 2026).
 const chipItemClass =
-  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
+  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container aria-pressed:bg-primary-container aria-pressed:text-primary-container-foreground';
 
 // Soundscape cards: same grammar, icon over label. Radius 1.6rem ≈ 1/3 of
 // the card's height — at the previous 4xl step the used radius clamped to
 // half the height and the ends rendered as a capsule (revocation, 21 Dec).
 const soundscapeItemClass =
-  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground';
+  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container aria-pressed:bg-primary-container aria-pressed:text-primary-container-foreground';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -375,7 +375,13 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </Button>
         </div>
 
-        <Button type="button" size="cta" className="w-full" onClick={handleStart} disabled={!safetyAcked}>
+        <Button
+          type="button"
+          size="cta"
+          className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={handleStart}
+          disabled={!safetyAcked}
+        >
           <Play size={18} fill="currentColor" /> {t('startBtn')}
         </Button>
 

@@ -1,5 +1,5 @@
+import { Clock, TrendingUp, Trophy } from 'lucide-react';
 import type React from 'react';
-import { Trophy, Clock, TrendingUp } from 'lucide-react';
 
 export function formatTimeDigital(seconds: number): string {
   const safeSec = Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds) : 0;
@@ -103,7 +103,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
                   {/* Theme-token text: the value sits at the track's right
                       end, past short bars — fixed white vanished on the
                       light theme's pale track (device QA, 1.1.2 defect 8). */}
-                  {isAllTimeBest && <Trophy size={11} color="#ffd700" />}
+                  {isAllTimeBest && <Trophy size={11} color="#f4ba3b" />}
                   {formatTimeDigital(sec)}
                 </span>
               </div>
@@ -124,7 +124,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             <strong className="text-foreground">{validTimes.length}</strong>
           </span>
           <span className="flex items-center gap-1">
-            <Trophy size={13} color="var(--zen-warm-amber, #ff7a00)" />
+            <Trophy size={13} color="var(--zen-warm-amber, #f2a541)" />
             {langDict.maxLabel || 'Max'}:{' '}
             <strong className="text-(--zen-warm-amber)">{formatTimeDigital(maxInSession)}</strong>
           </span>
