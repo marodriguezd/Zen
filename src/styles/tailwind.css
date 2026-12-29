@@ -174,6 +174,93 @@ html[data-theme="dark"] {
     }
 }
 
+/* House slider skin (Neon parity pass, P4): the approved preview's range
+   control — an 8px well track and a 16px SQUIRCLE thumb in the deep
+   Verdigrís pair — over the shadcn/Radix slider parts. The pair rides
+   the canonical --zen-verdigris-deep / --zen-verdigris-on tokens, which
+   hold #224434 / #C4EEB2 in the dark theme (and the deep green in the
+   light one), so the skin is exact in both themes from one rule set.
+   Opt-in per screen via the `slider-deep` class on the Slider root:
+   ui/slider.tsx keeps the fleet default for screens that have not
+   adopted the skin. The thumb's own ring utilities repaint its
+   box-shadow on hover/focus/active, so those states are restated here
+   after the base rule (higher specificity, same shadow). */
+@utility slider-deep {
+  & [data-slot="slider-track"][data-orientation="horizontal"] {
+    height: 0.5rem;
+    background-color: var(--surface-container-low);
+    border: 1px solid var(--zen-divider);
+  }
+
+  & [data-slot="slider-thumb"] {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.375rem;
+    corner-shape: squircle;
+    background-color: var(--zen-verdigris-deep);
+    border: 2px solid var(--zen-verdigris-on);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  }
+
+  & [data-slot="slider-thumb"]:hover,
+  & [data-slot="slider-thumb"]:focus-visible,
+  & [data-slot="slider-thumb"]:active {
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* Light track: --surface-container-low is pure white in «Verdigrís
+   Mineral», which would vanish on the white cards; the preview's light
+   track is a pale green-grey, matched here by the surface-3 token. */
+html[data-theme="light"] .slider-deep [data-slot="slider-track"] {
+  background-color: var(--zen-bg-surface-3);
+}
+
+/* Amber safety card (Neon parity pass, P4): the breath-phase container
+   tokens are its exact approved dark seat (#2B2017 / #FFE2BF); the
+   phase fg token carries no light value of its own, so the light theme
+   re-seats the text on the amber pair — whose fg is the dark brown the
+   preview's light card draws (#4F2A04 on #F7E8D4). The !important
+   follows the glass utilities' precedent: these colours must beat the
+   Card/Button base classes they sit on. */
+@utility safety-amber {
+  background-color: var(--zen-phase-breath-bg) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--zen-phase-breath-line) 34%,
+    transparent
+  );
+  color: var(--zen-phase-breath-fg) !important;
+}
+
+@utility safety-amber-btn {
+  background-color: color-mix(
+    in srgb,
+    var(--zen-phase-breath-line) 16%,
+    var(--zen-phase-breath-bg)
+  ) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--zen-phase-breath-line) 42%,
+    transparent
+  );
+  color: var(--zen-phase-breath-fg) !important;
+}
+
+html[data-theme="light"] .safety-amber {
+  color: var(--zen-amber-fg) !important;
+}
+
+html[data-theme="light"] .safety-amber-btn {
+  background-color: color-mix(
+    in srgb,
+    var(--zen-amber) 22%,
+    var(--zen-amber-bg)
+  ) !important;
+  border-color: color-mix(in srgb, var(--zen-amber) 45%, transparent);
+  color: var(--zen-amber-fg) !important;
+}
+
 /* Wim Hof hexagon halo and ripple (moved from animations.css when that
    sheet was retired in pass 6 of 1.2.0): the only legacy animation
    utilities with live consumers — BreathingSphere renders these classes

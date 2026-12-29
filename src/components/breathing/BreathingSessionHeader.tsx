@@ -24,7 +24,7 @@ export function BreathingSessionHeader({
           <div className="zen-hex-badge">
             <img src="/assets/zen-icon.svg" alt="Zen" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">{tr(langDict, 'tabBreathing')}</h1>
+          <h1 className="font-heading text-[1.35rem] font-bold text-foreground">{tr(langDict, 'tabBreathing')}</h1>
         </div>
       </div>
     );
