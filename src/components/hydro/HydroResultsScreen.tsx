@@ -79,7 +79,7 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 px-2.5 py-6">
-        <h2 className="text-2xl font-bold text-foreground">{tr(langDict, 'hydroResultsTitle')}</h2>
+        <h2 className="font-heading text-2xl font-bold text-foreground">{tr(langDict, 'hydroResultsTitle')}</h2>
 
         <div className="w-full text-center">
           <p className="mb-1 text-lg text-foreground">

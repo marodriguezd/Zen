@@ -10,9 +10,12 @@ const PACING_KEY = 'zen_cold_pacing';
 // the phase label/icon tint — go red in the hot phase and blue in the cold
 // phase; controls stay Verdigrís. Hues sampled from the approved 1.2.2
 // prototypes (hot variant 1d74b62e, cold variant bf52f4c6): the arc core
-// measured #F75849 (hue 5°) and #72B7F9 (hue 209°).
-const HOT_COLOR = '#F75849';
-const COLD_COLOR = '#72B7F9';
+// measured #F75849 (hue 5°) and #72B7F9 (hue 209°). Neon pass (29 Dec
+// 2026): the hues are kept exactly; the values move to the M3E tonal
+// steps of the approved preview (the --zen-phase-hot-1 /
+// --zen-phase-cold-1 tokens).
+const HOT_COLOR = '#EB6B5E';
+const COLD_COLOR = '#6CAEF2';
 
 const RING_RADIUS = 84;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -145,7 +148,7 @@ export function HydroShowerScreen({
             </button>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-8 text-center">
               <PhaseIcon size={40} style={{ color: phaseColor }} />
-              <div className="text-7xl font-bold tabular-nums text-foreground" aria-live="polite">
+              <div className="font-heading text-7xl font-bold tabular-nums text-foreground" aria-live="polite">
                 {formatTimeDigital(timeLeft)}
               </div>
               <div className="text-2xl font-bold" style={{ color: phaseColor }} aria-live="polite">
@@ -205,7 +208,7 @@ export function HydroShowerScreen({
 
         <button
           type="button"
-          className="flex w-full max-w-sm items-center justify-center gap-2 rounded-[1.25rem] corner-squircle bg-primary py-4 text-lg font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-95"
+          className="flex w-full max-w-sm items-center justify-center gap-2 rounded-[1.25rem] corner-squircle bg-primary-container py-4 text-lg font-bold text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
           onClick={session.togglePlaying}
           title={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
           aria-label={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}

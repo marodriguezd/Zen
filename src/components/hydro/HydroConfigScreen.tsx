@@ -91,7 +91,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
               <Mountain size={14} />
               {t('hydroFocusLabel')}
             </p>
-            <p className="text-2xl font-bold text-foreground">{presetName}</p>
+            <p className="font-heading text-2xl font-bold text-foreground">{presetName}</p>
             <p className="text-sm text-muted-foreground">{summary}</p>
           </CardContent>
         </Card>
@@ -236,7 +236,13 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
             {t('hydroStatsBtn')}
           </Button>
         </div>
-        <Button type="button" size="cta-semibold" className="w-full" onClick={handleStart} disabled={!safetyAcked}>
+        <Button
+          type="button"
+          size="cta-semibold"
+          className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={handleStart}
+          disabled={!safetyAcked}
+        >
           <Play size={18} fill="currentColor" /> {t('hydroStartBtn')}
         </Button>
 

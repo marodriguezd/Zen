@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { dispatchHydroSync } from './history';
 import { HydroConfigScreen } from './HydroConfigScreen';
 import { HydroResultsScreen } from './HydroResultsScreen';
 import { HydroShowerScreen } from './HydroShowerScreen';
 import { HydroStatsScreen } from './HydroStatsScreen';
+import { dispatchHydroSync } from './history';
 import { useHydroSession } from './useHydroSession';
 
 export default function HydroApp({
