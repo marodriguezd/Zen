@@ -289,7 +289,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <p className="text-[0.72rem] font-bold tracking-[0.18em] text-primary uppercase">
             {langDict.todayBreathingLabel || 'Respiración de hoy'}
           </p>
-          <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">Bubble Breathing</h2>
+          <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
+            Bubble Breathing
+          </h2>
           <p className="mt-2 text-[0.85rem] text-muted-foreground">
             {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
           </p>
@@ -342,35 +344,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div className="grid w-full grid-cols-2 items-stretch gap-3">
           {quickCards
             .filter((card) => card.filters.includes(hubFilter))
-            .map(({ icon: Icon, cardTone, cardStyle, iconTone, iconStyle, title, desc, action, actionTone, onOpen }) => (
-              <button
-                type="button"
-                key={title}
-                onClick={onOpen}
-                style={cardStyle}
-                className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-4xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
-              >
-                <span className="mb-1.5 flex items-start justify-between">
-                  <span
-                    style={iconStyle}
-                    className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${iconTone}`}
-                  >
-                    <Icon size={22} />
+            .map(
+              ({ icon: Icon, cardTone, cardStyle, iconTone, iconStyle, title, desc, action, actionTone, onOpen }) => (
+                <button
+                  type="button"
+                  key={title}
+                  onClick={onOpen}
+                  style={cardStyle}
+                  className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-4xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
+                >
+                  <span className="mb-1.5 flex items-start justify-between">
+                    <span
+                      style={iconStyle}
+                      className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${iconTone}`}
+                    >
+                      <Icon size={22} />
+                    </span>
+                    <ChevronRight size={18} className="text-muted-foreground" />
                   </span>
-                  <ChevronRight size={18} className="text-muted-foreground" />
-                </span>
-                <span>
-                  <span className="block font-heading text-[0.98rem] leading-[1.2] font-semibold">{title}</span>
-                  <span className="mt-1 mb-2 line-clamp-3 block text-[0.74rem] leading-[1.35] text-muted-foreground">
-                    {desc}
+                  <span>
+                    <span className="block font-heading text-[0.98rem] leading-[1.2] font-semibold">{title}</span>
+                    <span className="mt-1 mb-2 line-clamp-3 block text-[0.74rem] leading-[1.35] text-muted-foreground">
+                      {desc}
+                    </span>
                   </span>
-                </span>
-                <span className={`mt-auto flex items-center gap-1 text-[0.78rem] font-semibold ${actionTone}`}>
-                  <span>{action}</span>
-                  <ChevronRight size={14} />
-                </span>
-              </button>
-            ))}
+                  <span className={`mt-auto flex items-center gap-1 text-[0.78rem] font-semibold ${actionTone}`}>
+                    <span>{action}</span>
+                    <ChevronRight size={14} />
+                  </span>
+                </button>
+              ),
+            )}
 
           {hubFilter === 'today' && (
             <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 glass-elevated p-3.5">
@@ -380,7 +384,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <Icon size={18} />
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden">
-                    <h5 className="truncate font-heading text-[1.05rem] leading-[1.1] font-bold tabular-nums">{value}</h5>
+                    <h5 className="truncate font-heading text-[1.05rem] leading-[1.1] font-bold tabular-nums">
+                      {value}
+                    </h5>
                     <p className="truncate text-[0.7rem] leading-[1.25] text-muted-foreground">{label}</p>
                   </div>
                 </div>
