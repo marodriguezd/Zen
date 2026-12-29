@@ -1,7 +1,7 @@
 import {
+  Check,
   ChevronDown,
   CloudRain,
-  Hexagon,
   Mountain,
   Play,
   Settings2,
@@ -15,11 +15,12 @@ import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../../platform/storage';
 import { ConfigDetails, configSummaryClass } from '../ConfigDetails';
+import { HexagonEmblem } from '../HexagonEmblem';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Slider } from '../ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
-import { estimateSessionTime, SAFETY_ACK_KEY } from './config';
+import { estimateSessionTime, SAFETY_ACK_KEY, SPEED_SETTINGS } from './config';
 import { useBreathingConfig } from './useBreathingConfig';
 
 interface BreathingConfigScreenProps {
@@ -62,22 +63,12 @@ function SliderGroup({ label, value, children }: { label: string; value: string;
     <div className="w-full">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
         <span className="text-foreground">{label}</span>
-        <span className="font-semibold text-primary">{value}</span>
+        {/* Slider values are protagonist figures: Syne, like every
+            headline figure in the house system (Neon parity pass, P4). */}
+        <span className="font-heading text-[15px] font-bold tabular-nums text-primary">{value}</span>
       </div>
       {children}
     </div>
-  );
-}
-
-function SliderCard({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
-  return (
-    <Card className="w-full rounded-3xl glass">
-      <CardContent className="pt-6">
-        <SliderGroup label={label} value={value}>
-          {children}
-        </SliderGroup>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -149,27 +140,47 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
     config.rounds === 1 ? t('roundSingular') : t('roundsPlural')
   } · ${targetSummary}`;
 
+  // Speed chips carry their cadence (approved preview, screen 02): the
+  // seconds are the real cycle totals from SPEED_SETTINGS (inhale +
+  // exhale), formatted with the app language's decimal separator —
+  // never a rounded figure invented for the label.
+  const cadenceFormat = new Intl.NumberFormat(config.language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const speedLabel = (speed: string) => {
+    const timing = SPEED_SETTINGS[speed];
+    if (!timing) return t(SPEED_KEYS[speed]);
+    return `${t(SPEED_KEYS[speed])} · ${cadenceFormat.format((timing.inhale + timing.exhale) / 1000)} s`;
+  };
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-2.5 py-6">
         <Card className="w-full rounded-3xl glass">
-          <CardContent className="flex flex-col gap-2 pt-6">
-            <div className="flex items-center justify-between gap-3">
+          <CardContent className="flex items-center gap-3.5">
+            {/* Plan emblem (approved preview, screen 02): the amber
+                hexagon at 56px with the configured breath count inside
+                and the ring complete — an emblem of the plan, not live
+                progress. Shared static component: HexagonEmblem. */}
+            <HexagonEmblem size={56} phase="breath" progress={100} value={String(config.breaths)} />
+            <div className="flex min-w-0 flex-col gap-1.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
                 <Mountain size={14} />
                 {t('yourSessionLabel')}
               </p>
-              <Hexagon size={20} className="shrink-0 text-primary" />
+              <p className="text-base font-semibold text-foreground">{sessionSummary}</p>
+              {/* Phase line in the phase code itself (breath / apnea /
+                  recovery line tokens), as the preview draws it. */}
+              <p className="flex items-center gap-1.5 text-xs font-bold tracking-[0.09em] uppercase">
+                <span style={{ color: 'var(--zen-phase-breath-line)' }}>{t('phaseBreathing')}</span>
+                <span className="text-muted-foreground/50">•</span>
+                <span style={{ color: 'var(--zen-phase-apnea-line)' }}>{t('phaseRetention')}</span>
+                <span className="text-muted-foreground/50">•</span>
+                <span style={{ color: 'var(--zen-phase-rec-line)' }}>{t('phaseRecovery')}</span>
+              </p>
+              <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
             </div>
-            <p className="text-base font-semibold text-foreground">{sessionSummary}</p>
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.09em] uppercase">
-              <span className="font-extrabold text-primary">{t('phaseBreathing')}</span>
-              <span className="text-muted-foreground/50">•</span>
-              <span className="text-muted-foreground">{t('phaseRetention')}</span>
-              <span className="text-muted-foreground/50">•</span>
-              <span className="text-muted-foreground">{t('phaseRecovery')}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
           </CardContent>
         </Card>
 
@@ -181,46 +192,56 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
             if (v) updateConfig({ speed: v });
           }}
           aria-label={t('speedCustom')}
-          className="grid w-full grid-cols-4 gap-2"
+          className="grid w-full grid-cols-2 gap-2"
         >
           {SPEEDS.map((s) => (
             <ToggleGroupItem key={s} value={s} className={chipItemClass}>
-              {t(SPEED_KEYS[s])}
+              {speedLabel(s)}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
 
         {config.speed === 'custom' && (
-          <SliderCard label={t('customSpeedLabel')} value={`${config.customTime.toFixed(1)}s`}>
-            <Slider
-              min={1.5}
-              max={6.0}
-              step={0.1}
-              value={[config.customTime]}
-              onValueChange={([v]) => updateConfig({ customTime: v })}
-            />
-          </SliderCard>
+          <div className="w-full rounded-[0.8rem] corner-squircle border border-primary/25 bg-surface-container-low px-3.5 py-3">
+            <SliderGroup label={t('customSpeedLabel')} value={`${cadenceFormat.format(config.customTime)} s`}>
+              <Slider
+                className="slider-deep"
+                min={1.5}
+                max={6.0}
+                step={0.1}
+                value={[config.customTime]}
+                onValueChange={([v]) => updateConfig({ customTime: v })}
+              />
+            </SliderGroup>
+          </div>
         )}
 
-        <SliderCard label={t('roundsLabel')} value={config.rounds === 11 ? '∞' : String(config.rounds)}>
-          <Slider
-            min={1}
-            max={11}
-            step={1}
-            value={[config.rounds]}
-            onValueChange={([v]) => updateConfig({ rounds: v })}
-          />
-        </SliderCard>
-
-        <SliderCard label={t('breathsLabel')} value={String(config.breaths)}>
-          <Slider
-            min={5}
-            max={60}
-            step={5}
-            value={[config.breaths]}
-            onValueChange={([v]) => updateConfig({ breaths: v })}
-          />
-        </SliderCard>
+        {/* Rounds + breaths share one monolith squircle block, as the
+            preview draws them — not two separate glass cards. */}
+        <Card className="w-full rounded-lg corner-squircle">
+          <CardContent className="flex flex-col gap-5">
+            <SliderGroup label={t('roundsLabel')} value={config.rounds === 11 ? '∞' : String(config.rounds)}>
+              <Slider
+                className="slider-deep"
+                min={1}
+                max={11}
+                step={1}
+                value={[config.rounds]}
+                onValueChange={([v]) => updateConfig({ rounds: v })}
+              />
+            </SliderGroup>
+            <SliderGroup label={t('breathsLabel')} value={String(config.breaths)}>
+              <Slider
+                className="slider-deep"
+                min={5}
+                max={60}
+                step={5}
+                value={[config.breaths]}
+                onValueChange={([v]) => updateConfig({ breaths: v })}
+              />
+            </SliderGroup>
+          </CardContent>
+        </Card>
 
         <Card className="w-full rounded-3xl glass">
           <CardContent className="pt-6">
@@ -328,6 +349,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
 
             <SliderGroup label={t('volumeLabel')} value={`${Math.round(config.volume * 100)}%`}>
               <Slider
+                className="slider-deep"
                 min={0}
                 max={100}
                 step={5}
@@ -342,30 +364,34 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           {t('estimated_time')}: <span className="font-semibold text-foreground">{estimateSessionTime(config)}</span>
         </p>
 
+        {/* Safety card in the preview's seat and colours (screen 02):
+            the breath-phase amber container above the action row. Same
+            texts, same ack gate — only presentation and disposition
+            change; it replaces the duplicated grey accordion that used
+            to repeat this same warning below the start button. */}
         {!safetyAcked && (
-          <Card role="alert" className="w-full rounded-3xl border-tertiary/40 glass-tertiary">
-            <CardContent className="flex flex-col gap-3 pt-6">
-              <p className="flex items-center gap-2 font-semibold text-tertiary-container-foreground">
+          <Card role="alert" className="w-full rounded-lg corner-squircle border safety-amber">
+            <CardContent className="flex flex-col gap-2.5">
+              <p className="flex items-center gap-2 font-semibold">
                 <ShieldAlert size={20} />
                 {t('safetyTitle')}
               </p>
-              <p className="text-sm leading-relaxed text-foreground/85">{t('safetyText')}</p>
-              <Button type="button" size="pill" onClick={handleSafetyAck}>
-                {t('safetyAckBtn')}
+              <p className="text-sm leading-relaxed opacity-90">{t('safetyText')}</p>
+              <Button type="button" size="pill" className="self-end border safety-amber-btn" onClick={handleSafetyAck}>
+                <Check size={14} /> {t('safetyAckBtn')}
               </Button>
             </CardContent>
           </Card>
         )}
 
         <div className="flex w-full items-center gap-2">
-          <Button type="button" variant="outline" size="pill" className="flex-1" onClick={handleReset}>
+          <Button type="button" variant="outline" size="pill" onClick={handleReset}>
             {t('resetConfigBtn')}
           </Button>
           <Button
             type="button"
             variant="outline"
             size="pill"
-            className="flex-1"
             onClick={() => {
               setTestingSoundscape(false);
               onShowStats?.();
@@ -373,28 +399,16 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           >
             {t('statsBtn')}
           </Button>
+          <Button
+            type="button"
+            size="pill"
+            className="flex-1 bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+            onClick={handleStart}
+            disabled={!safetyAcked}
+          >
+            <Play size={16} fill="currentColor" /> {t('startBtn')}
+          </Button>
         </div>
-
-        <Button
-          type="button"
-          size="cta"
-          className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
-          onClick={handleStart}
-          disabled={!safetyAcked}
-        >
-          <Play size={18} fill="currentColor" /> {t('startBtn')}
-        </Button>
-
-        <ConfigDetails
-          summary={
-            <span className="flex items-center gap-2">
-              <ShieldAlert size={16} />
-              {t('safetyTitle')}
-            </span>
-          }
-        >
-          <p className="px-4 pb-5 text-sm leading-relaxed text-foreground/85">{t('safetyText')}</p>
-        </ConfigDetails>
       </div>
     </div>
   );
