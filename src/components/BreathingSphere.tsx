@@ -12,6 +12,7 @@ export interface BreathingSphereProps {
   isLastBreath?: boolean;
   isPulsing?: boolean;
   counter?: number | string | React.ReactNode;
+  sub?: string; // small caption under the counter (the preview's hex-slot sub-label)
   icon?: React.ReactNode;
   onClick?: () => void;
   ariaLabel?: string;
@@ -38,6 +39,15 @@ const PHASE_THEMES: Record<
     endColor: string;
     glowColor: string;
     borderColor: string;
+    // Perimeter progress ring + in-hexagon sub-label tones: the phase
+    // `line` / `fg` values of the same tonal palettes (tokens.css
+    // --zen-phase-*-line / --zen-phase-*-fg), with the ring track the
+    // line color at the preview's low alpha. Literals for the same
+    // reason as the gradient stops above: SVG paint servers cannot
+    // read CSS variables.
+    lineColor: string;
+    trackColor: string;
+    subColor: string;
   }
 > = {
   // M3E tonal phase palettes (Neon pass, 29 Dec 2026): the phase color
@@ -50,6 +60,9 @@ const PHASE_THEMES: Record<
     endColor: '#d46c22',
     glowColor: 'rgba(242, 165, 65, 0.45)',
     borderColor: 'rgba(255, 184, 106, 0.75)',
+    lineColor: '#ffb86a',
+    trackColor: 'rgba(255, 184, 106, 0.16)',
+    subColor: '#ffe2bf',
   },
   retention: {
     gradId: 'wimHofGradRetention',
@@ -57,6 +70,9 @@ const PHASE_THEMES: Record<
     endColor: '#1b72b4',
     glowColor: 'rgba(59, 200, 223, 0.5)',
     borderColor: 'rgba(118, 225, 242, 0.9)',
+    lineColor: '#76e1f2',
+    trackColor: 'rgba(118, 225, 242, 0.17)',
+    subColor: '#c8f3fb',
   },
   recovery: {
     gradId: 'wimHofGradRecovery',
@@ -64,6 +80,9 @@ const PHASE_THEMES: Record<
     endColor: '#1d7e4a',
     glowColor: 'rgba(78, 199, 132, 0.5)',
     borderColor: 'rgba(139, 224, 174, 0.85)',
+    lineColor: '#8be0ae',
+    trackColor: 'rgba(139, 224, 174, 0.17)',
+    subColor: '#c9f3d8',
   },
   hot: {
     gradId: 'wimHofGradHot',
@@ -71,6 +90,9 @@ const PHASE_THEMES: Record<
     endColor: '#b93b31',
     glowColor: 'rgba(235, 107, 94, 0.5)',
     borderColor: 'rgba(246, 148, 138, 0.8)',
+    lineColor: '#f6948a',
+    trackColor: 'rgba(246, 148, 138, 0.16)',
+    subColor: '#ffd8d4',
   },
   cold: {
     gradId: 'wimHofGradCold',
@@ -78,6 +100,9 @@ const PHASE_THEMES: Record<
     endColor: '#2d6cb8',
     glowColor: 'rgba(108, 174, 242, 0.5)',
     borderColor: 'rgba(154, 201, 250, 0.85)',
+    lineColor: '#9ac9fa',
+    trackColor: 'rgba(154, 201, 250, 0.18)',
+    subColor: '#d5e9ff',
   },
   idle: {
     gradId: 'wimHofGradIdle',
@@ -85,8 +110,17 @@ const PHASE_THEMES: Record<
     endColor: '#141720',
     glowColor: 'rgba(165, 212, 139, 0.18)',
     borderColor: 'rgba(255, 255, 255, 0.2)',
+    lineColor: '#9aa79b',
+    trackColor: 'rgba(255, 255, 255, 0.12)',
+    subColor: '#c6d1c6',
   },
 };
+
+// Last-breath overrides for the ring and sub-label (the preview's `last`
+// palette: --zen-phase-last-line with its track alpha and warm sub tone).
+const LAST_BREATH_LINE = '#ffd26e';
+const LAST_BREATH_TRACK = 'rgba(255, 210, 110, 0.20)';
+const LAST_BREATH_SUB = '#ffe8b8';
 
 /** Rounded hexagon breathing geometry with concentric halos and perimeter progress ring. */
 export const BreathingSphere: React.FC<BreathingSphereProps> = ({
@@ -98,6 +132,7 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
   isLastBreath = false,
   isPulsing = false,
   counter,
+  sub,
   icon,
   onClick,
   ariaLabel,
@@ -252,29 +287,34 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
 
           {clampedProgress !== undefined && (
             <>
+              {/* Perimeter progress ring (Neon parity, P6): the ring rides
+                  the outer halo path, separated from the body like the
+                  approved preview's hex-slot, and speaks the CURRENT
+                  PHASE's tonal palette — track in the phase line color at
+                  low alpha, arc in the full line color (last breath swaps
+                  to its own line tone). The old all-phases Verdigrís arc
+                  painted green over the amber body and broke the phase
+                  code (audit A7). */}
               <path
-                d={ROUNDED_HEX_PATH}
+                d={ROUNDED_HEX_HALO_PATH}
                 pathLength="100"
                 fill="none"
-                stroke="rgba(255, 255, 255, 0.15)"
+                stroke={isLastBreath ? LAST_BREATH_TRACK : theme.trackColor}
                 strokeWidth="4"
                 strokeLinecap="round"
               />
-              {/* The progress arc is the house primary token in every phase
-                  (Verdigrís close, pass 6); the per-phase cyan/orange arc
-                  literals inherited from the vendored apps are gone. */}
               <path
-                d={ROUNDED_HEX_PATH}
+                d={ROUNDED_HEX_HALO_PATH}
                 pathLength="100"
                 fill="none"
+                stroke={isLastBreath ? LAST_BREATH_LINE : theme.lineColor}
                 strokeWidth="4"
                 strokeDasharray="100"
                 strokeDashoffset={100 - clampedProgress}
                 strokeLinecap="round"
                 style={{
-                  stroke: 'var(--primary)',
                   transition: 'stroke-dashoffset 0.25s linear',
-                  filter: 'drop-shadow(0 0 6px var(--primary))',
+                  filter: `drop-shadow(0 0 6px ${isLastBreath ? LAST_BREATH_LINE : theme.lineColor})`,
                 }}
               />
             </>
@@ -308,6 +348,22 @@ export const BreathingSphere: React.FC<BreathingSphereProps> = ({
           >
             {icon !== undefined ? icon : counter}
           </div>
+
+          {sub !== undefined && (
+            <div
+              className="breath-sub"
+              style={{
+                marginTop: '0.2rem',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                letterSpacing: '0.02em',
+                color: isLastBreath ? LAST_BREATH_SUB : theme.subColor,
+                textShadow: '0 1px 6px rgba(0, 0, 0, 0.5)',
+              }}
+            >
+              {sub}
+            </div>
+          )}
 
           {(phase === 'hot' || phase === 'cold') && (
             <div

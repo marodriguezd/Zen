@@ -171,6 +171,35 @@ body {
   max-height: 40vh;
 }
 
+/* Session giant hexagon (Neon parity, P6): in the three live session
+   screens the hexagon is the protagonist the approved preview drew —
+   64 % of the screen width (214 px in the preview's 334 px frame),
+   height-capped so the session column (instruction, pills, controls)
+   always fits, and absolutely capped for desktop windows. The scale
+   animation is untouched: the transform peaks at ×1.35 on a 64 vw box
+   whose painted body spans ~86 % of the box, so the inhale peak keeps
+   air on every side (the 1.3.1 criterion, re-based on the new size).
+   The counter scales with the same vw base (the preview's value is
+   ~24 % of the hexagon; its clock ~20 %). */
+.zen-view.view-bubble .session-hex-stage .breathing-sphere {
+  width: min(64vw, 58vh, 36rem);
+  height: min(64vw, 58vh, 36rem);
+  max-width: min(64vw, 58vh, 36rem);
+  max-height: min(64vw, 58vh, 36rem);
+}
+
+.zen-view.view-bubble .session-hex-stage .breath-counter {
+  font-size: min(15.5vw, 4.3rem) !important;
+}
+
+.zen-view.view-bubble .session-hex-stage .breath-counter.is-timer {
+  font-size: min(12.8vw, 3.5rem) !important;
+}
+
+.zen-view.view-bubble .session-hex-stage .breath-sub {
+  font-size: min(4.4vw, 1.1rem) !important;
+}
+
 .zen-view .breathing-sphere::before,
 .zen-view .hexagon::before,
 .zen-view .breathing-sphere::after,
