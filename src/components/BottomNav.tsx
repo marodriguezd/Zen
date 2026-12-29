@@ -23,8 +23,9 @@ const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string 
 // knows Zen: its five tabs, its dictionary and its theme tokens, which it
 // hands to the module through the module's own --fleetnav-* variables so
 // both Zen themes keep painting the navigation with the semantic tokens
-// (in the dark theme --primary-container IS the house #295017 / #C0F0A5
-// pair). The theme object is exported for the rail adapter
+// (in the dark theme --primary-container IS the house deep affirmative
+// pair #224434 / #C4EEB2 since the Neon pass). The theme object is
+// exported for the rail adapter
 // (NavigationRail.tsx), which drives the module's rail variant with the
 // same tokens. The bar overlays the views; the shell reserves the
 // clearance for it in App.tsx (bottom padding on the view frame). No FAB:
