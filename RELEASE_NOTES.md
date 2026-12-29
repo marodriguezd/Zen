@@ -1,3 +1,13 @@
+## Zen v1.4.0
+
+Zen 1.4.0 is the Neon release: a full visual redesign of every screen, with no change to how anything works.
+
+The interface now speaks the house language end to end. Dark mode settles into Verdigrís Nocturno — deep green-tinted surfaces with a soft pistachio accent — and light mode gains a proper palette of its own, Verdigrís Mineral, instead of the generic grays it shipped with before. Headlines and figures are set in Syne, body text in Inter, both bundled with the app so they render identically offline.
+
+Each practice keeps its color meaning, re-tuned as tonal palettes: amber for breathing, cyan for apnea, green for recovery, red and blue for the hot and cold phases of the shower. The actions that start a practice — Begin on the hub, Start in the breathing and cold setups, Pause inside a session — share one deep green treatment, and the floating navigation bar's selector is a true squircle, matching the geometry of the rest of the interface.
+
+Sessions, timings, sounds, settings and histories are untouched: everything recorded with earlier versions carries over exactly as it was.
+
 ## Zen v1.3.1
 
 Zen 1.3.1 is a one-detail visual fix on the 1.3.0 finura release, spotted in daily use on a real device.
