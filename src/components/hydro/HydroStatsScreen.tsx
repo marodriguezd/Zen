@@ -13,8 +13,8 @@ import { formatTime, tr } from './text';
 import type { HydroSession } from './useHydroSession';
 
 function statusFor(totalColdTime: number) {
-  if (totalColdTime >= 180) return { Icon: Snowflake, color: '#1abc9c' };
-  if (totalColdTime >= 60) return { Icon: Droplet, color: '#3498db' };
+  if (totalColdTime >= 180) return { Icon: Snowflake, color: '#4ec784' };
+  if (totalColdTime >= 60) return { Icon: Droplet, color: '#6caef2' };
   return { Icon: Timer, color: 'var(--color-accent)' };
 }
 
@@ -50,7 +50,9 @@ export function HydroStatsScreen({ session, langDict }: { session: HydroSession;
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-2.5 py-6">
-        <h2 className="text-center text-2xl font-bold text-foreground">{tr(langDict, 'hydroStatsTitle')}</h2>
+        <h2 className="text-center font-heading text-2xl font-bold text-foreground">
+          {tr(langDict, 'hydroStatsTitle')}
+        </h2>
 
         <div className="grid grid-cols-2 gap-3">
           {statCards.map((card) => (
