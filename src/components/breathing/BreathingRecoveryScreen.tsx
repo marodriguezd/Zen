@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { BreathingSphere } from '../BreathingSphere';
 import { BreathingPhasePills } from './BreathingPhasePills';
+import { BreathingRecoverySteps } from './BreathingRecoverySteps';
 import { BreathingSessionControls } from './BreathingSessionControls';
 import { tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
@@ -12,7 +13,7 @@ export function BreathingRecoveryScreen({
   session: BreathingSession;
   langDict: Record<string, string>;
 }) {
-  const { config, currentRound, recoverySubPhase, recoveryDisplay, recoveryProgress, isPaused } = session;
+  const { config, recoverySubPhase, recoveryDisplay, recoveryProgress, isPaused } = session;
 
   const instruction =
     recoverySubPhase === 'inhaling'
@@ -45,23 +46,41 @@ export function BreathingRecoveryScreen({
   return (
     // Ritmo vertical de sesión (la misma escala declarada en
     // BreathingExerciseScreen): grupo central centrado en el espacio
-    // flexible con huecos internos de 1rem y grupo de controles anclado
-    // abajo (1rem entre controles y botón de salto, 1,5rem de aire
-    // inferior). Fuera justify-evenly.
+    // flexible con huecos internos de 1rem y grupo de controles
+    // anclado abajo (botón de salto sobre la fila de controles, 1rem
+    // entre ellos, 1,5rem de aire inferior). La ronda vive en el badge
+    // de la cabecera. Fuera justify-evenly.
     <div className="flex h-full flex-col items-center px-4 pt-2 pb-6">
-      <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <div className="text-sm font-semibold tracking-wide text-muted-foreground">
-          {tr(langDict, 'roundInfo', { current: currentRound, total: config.rounds === 11 ? '∞' : config.rounds })}
+      <div className="flex w-full flex-1 flex-col items-center justify-center gap-4">
+        {/* Phase kicker + Syne instruction (Neon parity, P6), same
+            two-line header as the exercise screen in the recovery
+            palette. The kicker carries the preview 05 literal
+            («Respiración de recuperación», static key) and the
+            sub-steps row of the same preview rides under the
+            instruction (Neon re-audit fix, P6). */}
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          <div
+            className="text-[0.72rem] font-bold tracking-[0.22em] uppercase"
+            style={{ color: 'var(--zen-phase-rec-line)' }}
+          >
+            {tr(langDict, 'kickerRecoveryBreathing')}
+          </div>
+          <div className="flex min-h-12 items-center justify-center text-center font-heading text-[1.3rem] leading-snug font-bold text-foreground">
+            {instruction}
+          </div>
+          <BreathingRecoverySteps
+            recoverySubPhase={recoverySubPhase}
+            seconds={config.recoveryDurationSec || 15}
+            langDict={langDict}
+          />
         </div>
 
-        <div className="flex min-h-12 items-center justify-center text-center text-lg font-medium text-primary">
-          {instruction}
-        </div>
-
-        {/* The hexagon component is untouched; its text phase indicator is
-            hidden here (same scoped suppression the exercise screen uses)
-            because the pills row below replaces it in this chrome. */}
-        <div className="my-4 [&_.sphere-phase-indicator]:[display:none]!">
+        {/* The hexagon component is untouched in behavior; its text
+            phase indicator is hidden here (same scoped suppression the
+            exercise screen uses) because the pills row below replaces
+            it in this chrome. The stage class opts into the giant
+            session size (hub.css). */}
+        <div className="session-hex-stage my-6 [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="recovery"
             scale={sphereScale}
@@ -69,6 +88,7 @@ export function BreathingRecoveryScreen({
             easing={easing}
             progress={recoveryProgress}
             counter={recoveryDisplay}
+            sub={tr(langDict, 'hexSubSeconds')}
             isPulsing={recoverySubPhase === 'holding' && !isPaused}
           />
         </div>
@@ -76,7 +96,19 @@ export function BreathingRecoveryScreen({
         <BreathingPhasePills active="phaseRecovery" langDict={langDict} />
       </div>
 
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex w-full max-w-[26rem] flex-col items-center gap-4">
+        {/* Skip-recovery rides ABOVE the control row in the preview's
+            grammar, as a full-width elevated neutral button. */}
+        <button
+          type="button"
+          onClick={session.finishRecovery}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[1rem] corner-squircle border border-foreground/10 px-6 py-3 text-base font-semibold text-foreground transition-all active:scale-95"
+          style={{ backgroundColor: 'var(--zen-bg-surface-3)' }}
+        >
+          {tr(langDict, 'skipRecoveryBtn')}
+          <ArrowRight size={20} />
+        </button>
+
         <BreathingSessionControls
           isPaused={isPaused}
           onTogglePause={session.togglePause}
@@ -84,15 +116,6 @@ export function BreathingRecoveryScreen({
           onFinish={session.finishEarly}
           langDict={langDict}
         />
-
-        <button
-          type="button"
-          onClick={session.finishRecovery}
-          className="inline-flex items-center gap-2 rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 px-6 py-3 text-base font-semibold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-        >
-          {tr(langDict, 'skipRecoveryBtn')}
-          <ArrowRight size={20} />
-        </button>
       </div>
     </div>
   );
