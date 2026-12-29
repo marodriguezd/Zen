@@ -211,13 +211,16 @@ describe('Tier 5: hydro history parity (vendored <-> native)', () => {
     assert.strictEqual(streaks.longestStreak, 3);
   });
 
-  it('T5.Z6: time formatting and placeholder substitution match the vendored helpers verbatim', () => {
+  it('T5.Z6: time formatting and placeholder substitution match the house helpers', () => {
     assert.strictEqual(text.formatTime(45), '45s');
     assert.strictEqual(text.formatTime(120), '120s (2m)');
     assert.strictEqual(text.formatTime(150), '150s (2m 30s)');
-    assert.strictEqual(text.formatTimeDigital(60), '1:00');
+    // Neon parity pass (29 Dec 2026): hydro clocks pad the minutes too
+    // (mm:ss), as the approved preview draws them and as the breathing
+    // formatter already did — no longer the vendored unpadded form.
+    assert.strictEqual(text.formatTimeDigital(60), '01:00');
     assert.strictEqual(text.formatTimeDigital(605), '10:05');
-    assert.strictEqual(text.formatTimeDigital(9), '0:09');
+    assert.strictEqual(text.formatTimeDigital(9), '00:09');
     assert.strictEqual(
       text.tr({ hydroRoundInfo: 'Ronda {current} / {total}' }, 'hydroRoundInfo', { current: 2, total: 3 }),
       'Ronda 2 / 3',

@@ -29,10 +29,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Fase caliente de la ducha de contraste: quedan 1:35. */
+/** Fase caliente de la ducha de contraste: quedan 01:35. */
 export const FaseCaliente: Story = {};
 
-/** Fase fría: quedan 0:42 de exposición al frío. */
+/** Fase fría: quedan 00:42 de exposición al frío. */
 export const FaseFria: Story = {
   parameters: { phase: 'cold' },
 };

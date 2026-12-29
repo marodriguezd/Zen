@@ -71,33 +71,50 @@ export function HydroShowerScreen({
     }
   }
 
-  const instructionText = isHot
-    ? tr(langDict, 'hydroHotPhase')
-    : isPacingActive && isPlaying
+  // Inside the ring the approved preview carries only the clock and, when
+  // the app has one, the breathing guide. With the tinted header bar now
+  // naming the phase, the old phase-name line and the water label inside
+  // the ring merely repeated it («Ducha Fría / AGUA FRÍA»). The app's real
+  // guide is the 4s/6s pacing text, shown while pacing is active; the
+  // preview's always-on hints are not app copy in any language, so nothing
+  // is invented for the pacing-off state.
+  const pacingGuide =
+    !isHot && isPacingActive && isPlaying
       ? isPacingInhale
         ? tr(langDict, 'pacingInhale')
         : tr(langDict, 'pacingExhale')
-      : tr(langDict, 'hydroColdPhase');
+      : null;
 
   const PhaseIcon = isHot ? Flame : Snowflake;
 
   return (
     <div className="flex h-full flex-col px-4 pt-4 pb-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2" style={{ color: phaseColor }}>
-          <PhaseIcon size={20} />
-          <span className="text-sm font-bold tracking-[0.25em] uppercase">
-            {tr(langDict, isHot ? 'hotPhase' : 'coldPhase')}
-          </span>
+      {/* Tinted phase header bar (approved preview, screen 09): the phase
+          container token with its line color as border, the phase name in
+          Syne, and the exit button seated inside the bar. The preview's
+          subtitle («Fase térmica de preparación» / «Exposición activa ·
+          Respira profundo») is not app copy in any language, so it is not
+          invented here — see the P8 delivery note. */}
+      <div
+        className="flex items-center justify-between rounded-[0.95rem] corner-squircle border px-3 py-2.5"
+        style={{
+          backgroundColor: `var(--zen-phase-${isHot ? 'hot' : 'cold'}-bg)`,
+          borderColor: `color-mix(in srgb, var(--zen-phase-${isHot ? 'hot' : 'cold'}-line) 41%, transparent)`,
+        }}
+      >
+        <div className="flex items-center gap-2" style={{ color: `var(--zen-phase-${isHot ? 'hot' : 'cold'}-fg)` }}>
+          <PhaseIcon size={18} />
+          <span className="font-heading text-[15px] font-bold">{tr(langDict, isHot ? 'hotPhase' : 'coldPhase')}</span>
         </div>
         <button
           type="button"
           onClick={onExitRequest}
           aria-label={tr(langDict, 'confirmExitBtn')}
           title={tr(langDict, 'confirmExitBtn')}
-          className="flex h-11 w-11 items-center justify-center rounded-[0.9rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+          className="flex h-[30px] w-[30px] items-center justify-center rounded-[0.65rem] corner-squircle transition-all hover:brightness-125 active:scale-95"
+          style={{ backgroundColor: 'rgb(17 19 26 / 0.55)', color: '#EDF2E9' }}
         >
-          <X size={20} />
+          <X size={14} />
         </button>
       </div>
 
@@ -151,20 +168,23 @@ export function HydroShowerScreen({
               <div className="font-heading text-7xl font-bold tabular-nums text-foreground" aria-live="polite">
                 {formatTimeDigital(timeLeft)}
               </div>
-              <div className="text-2xl font-bold" style={{ color: phaseColor }} aria-live="polite">
-                {instructionText}
-              </div>
-              <div className="text-[11px] font-semibold tracking-[0.35em] text-foreground/60 uppercase">
-                {tr(langDict, isHot ? 'hydroHotWaterLabel' : 'hydroColdWaterLabel')}
-              </div>
+              {pacingGuide && (
+                <div className="text-2xl font-bold" style={{ color: phaseColor }} aria-live="polite">
+                  {pacingGuide}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
       <div className="flex flex-col items-center gap-4">
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <span className="flex items-center gap-2 rounded-full border border-foreground/10 glass px-4 py-2 text-sm font-semibold text-foreground">
+        {/* Round + pacing chips share one geometry (approved preview,
+            screen 09): squircle, monolith surface, the same height — the
+            round chip was a full capsule next to a squircle toggle. The
+            pacing ON state takes the deep Verdigrís pair. */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="flex h-10 items-center gap-2 rounded-[0.8rem] corner-squircle border border-foreground/10 bg-card px-4 text-sm font-semibold text-foreground">
             <RefreshCw size={15} className="text-primary" />
             {tr(langDict, 'hydroRoundInfo', { current: currentRound, total: config.rounds })}
           </span>
@@ -172,10 +192,10 @@ export function HydroShowerScreen({
             type="button"
             onClick={togglePacing}
             title={tr(langDict, 'pacingActiveDesc')}
-            className={`flex items-center gap-2 rounded-[0.8rem] corner-squircle border px-4 py-2 text-sm font-semibold backdrop-blur-xl transition-all ${
+            className={`flex h-10 items-center gap-2 rounded-[0.8rem] corner-squircle border px-4 text-sm font-semibold transition-all ${
               isPacingActive
-                ? 'border-secondary bg-secondary/20 text-secondary'
-                : 'border-foreground/10 bg-card/70 text-muted-foreground'
+                ? 'border-primary/40 bg-primary-container text-primary-container-foreground'
+                : 'border-foreground/10 bg-card text-muted-foreground'
             }`}
           >
             <Waves size={15} />
@@ -185,10 +205,17 @@ export function HydroShowerScreen({
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-4">
+        {/* Unified session deck (approved preview, screen 09): one row —
+            secondary, protagonist pause, secondary — with Finalizar
+            full-width below in the coral tonal pair. The left secondary
+            keeps the app's real «Reiniciar sesión» action (stopSession)
+            and its restart glyph: the preview's ■ is a stop the app does
+            not have as an action separate from Finalizar. Skip carries
+            the cold tint, as drawn. Handlers are untouched. */}
+        <div className="flex items-center justify-center gap-3">
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex h-[54px] w-[54px] items-center justify-center rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card text-foreground transition-all hover:bg-foreground/10 active:scale-95"
             title={tr(langDict, 'resetSessionLabel')}
             onClick={session.stopSession}
             aria-label={tr(langDict, 'resetSessionLabel')}
@@ -197,7 +224,21 @@ export function HydroShowerScreen({
           </button>
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+            className="flex h-[54px] w-[68px] items-center justify-center rounded-[1.125rem] corner-squircle bg-primary-container text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+            onClick={session.togglePlaying}
+            title={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
+            aria-label={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
+          >
+            {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
+          </button>
+          <button
+            type="button"
+            className="flex h-[54px] w-[54px] items-center justify-center rounded-[0.95rem] corner-squircle border transition-all hover:brightness-125 active:scale-95"
+            style={{
+              backgroundColor: 'var(--zen-phase-cold-bg)',
+              borderColor: 'color-mix(in srgb, var(--zen-phase-cold-line) 38%, transparent)',
+              color: 'var(--zen-phase-cold-line)',
+            }}
             title={tr(langDict, 'hydroSkipPhaseLabel')}
             onClick={session.skipPhase}
             aria-label={tr(langDict, 'hydroSkipPhaseLabel')}
@@ -208,18 +249,12 @@ export function HydroShowerScreen({
 
         <button
           type="button"
-          className="flex w-full max-w-sm items-center justify-center gap-2 rounded-[1.25rem] corner-squircle bg-primary-container py-4 text-lg font-bold text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
-          onClick={session.togglePlaying}
-          title={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
-          aria-label={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
-        >
-          {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
-          {isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
-        </button>
-
-        <button
-          type="button"
-          className="w-full max-w-sm rounded-[1.1rem] corner-squircle border border-foreground/20 py-3.5 text-base font-semibold text-foreground transition-all hover:bg-foreground/5 active:scale-95"
+          className="w-full max-w-sm rounded-[0.9rem] corner-squircle border py-3.5 text-base font-semibold transition-all hover:brightness-110 active:scale-95"
+          style={{
+            backgroundColor: 'var(--zen-error-bg)',
+            color: 'var(--zen-error-fg)',
+            borderColor: 'color-mix(in srgb, var(--zen-error) 34%, transparent)',
+          }}
           onClick={session.finishEarly}
         >
           {tr(langDict, 'hydroFinishBtn')}
