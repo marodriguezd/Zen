@@ -1,10 +1,10 @@
-import type React from 'react';
-import { useState, useEffect, useRef } from 'react';
 import { Award, ShieldAlert } from 'lucide-react';
-import { recordPushUpSession } from '../services/zenStore';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { platformStorage } from '../platform/storage';
-import { playRetentionMinuteCue, playCompletionFanfare } from '../services/zenAudioService';
-import { enableKeepAwake, disableKeepAwake, triggerHaptic } from '../services/nativeService';
+import { disableKeepAwake, enableKeepAwake, triggerHaptic } from '../services/nativeService';
+import { playCompletionFanfare, playRetentionMinuteCue } from '../services/zenAudioService';
+import { recordPushUpSession } from '../services/zenStore';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
@@ -149,7 +149,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
         // add Escape-to-close, so it is explicitly kept off.
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
-        <DialogTitle className="flex items-center justify-center gap-2 text-xl font-semibold text-tertiary">
+        <DialogTitle className="flex items-center justify-center gap-2 font-heading text-xl font-semibold text-tertiary">
           <Award size={22} />
           <span>{langDict.pushUpTitle || 'Test de Flexiones en Apnea'}</span>
         </DialogTitle>
@@ -178,7 +178,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
         {safetyAcked && phase === 'idle' && (
           <div>
             <div className="my-8">
-              <div className="text-[3.5rem] leading-none font-extrabold text-tertiary">0</div>
+              <div className="font-heading text-[3.5rem] leading-none font-extrabold text-tertiary">0</div>
               <div className="mt-2 text-[0.85rem] text-muted-foreground">
                 {langDict.pushUpCountLabel || 'Flexiones'}
               </div>
@@ -211,7 +211,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               }}
               className="mx-auto my-4 flex size-[180px] cursor-pointer flex-col items-center justify-center rounded-[60px] corner-squircle border-[3px] border-tertiary bg-tertiary/15 shadow-[0_0_25px_color-mix(in_srgb,var(--tertiary)_35%,transparent)] transition-transform duration-100 select-none"
             >
-              <div className="text-[3.6rem] leading-none font-black text-white">{pushUps}</div>
+              <div className="font-heading text-[3.6rem] leading-none font-black text-white">{pushUps}</div>
               <div className="text-[0.75rem] font-semibold text-tertiary">
                 {langDict.pushUpTapPerRep || '¡TOCA POR CADA FLEXIÓN!'}
               </div>

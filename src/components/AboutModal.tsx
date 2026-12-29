@@ -63,7 +63,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <DialogTitle className="text-xl font-bold">{langDict.zenTitle || 'Zen'}</DialogTitle>
+            <DialogTitle className="font-heading text-xl font-bold">{langDict.zenTitle || 'Zen'}</DialogTitle>
             <Badge variant="secondary">v{APP_VERSION}</Badge>
           </div>
           <DialogDescription className="mt-0.5 text-[0.82rem]">

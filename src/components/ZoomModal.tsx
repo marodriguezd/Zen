@@ -38,7 +38,9 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
             <ZoomIn size={22} />
           </div>
           <div>
-            <DialogTitle className="text-xl font-semibold">{langDict.zoomLabel || 'Escala / Zoom'}</DialogTitle>
+            <DialogTitle className="font-heading text-xl font-semibold">
+              {langDict.zoomLabel || 'Escala / Zoom'}
+            </DialogTitle>
             <DialogDescription className="mt-1 text-[0.8rem]">
               {langDict.zoomDesc || 'Ajusta el tamaño visual de la aplicación.'}
             </DialogDescription>
@@ -46,7 +48,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
         </div>
 
         <div className="rounded-2xl border border-border bg-muted/50 px-4 py-3 text-center">
-          <span className="text-4xl font-bold tracking-tight text-primary">{currentZoom}%</span>
+          <span className="font-heading text-4xl font-bold tracking-tight text-primary">{currentZoom}%</span>
         </div>
 
         <div className="flex items-center gap-3">
