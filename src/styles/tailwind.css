@@ -5,8 +5,8 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-heading: 'Syne', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -55,86 +55,91 @@
 }
 
 :root {
-    --background: #F2F4F7;
-    --foreground: #111827;
-    --card: #FFFFFF;
-    --card-foreground: #111827;
+    /* Light «Verdigrís Mineral» (Neon pass): the M3 layer speaks the
+       house system in both themes, same as the --zen-* layer. */
+    --background: #F2F5F0;
+    --foreground: #15201B;
+    --card: #F9FBF8;
+    --card-foreground: #15201B;
     --popover: #FFFFFF;
-    --popover-foreground: #111827;
-    --primary: #374151;
+    --popover-foreground: #15201B;
+    --primary: #26593C;
     --primary-foreground: #FFFFFF;
-    --secondary: #0D9488;
+    --secondary: #156B57;
     --secondary-foreground: #FFFFFF;
-    --muted: #E9EDF2;
-    --muted-foreground: #555A65;
-    --accent: #E5E7EB;
-    --accent-foreground: #1F2937;
-    --destructive: #DC2626;
+    --muted: #EBF1EC;
+    --muted-foreground: #586960;
+    --accent: #EBF1EC;
+    --accent-foreground: #15201B;
+    --destructive: #B2352E;
     --destructive-foreground: #FFFFFF;
-    --border: #D5DCE4;
-    --input: #D5DCE4;
-    --ring: #374151;
-    --tertiary: #6366F1;
+    --border: #D9E4DA;
+    --input: #D9E4DA;
+    --ring: #26593C;
+    --tertiary: #9A5510;
     --tertiary-foreground: #FFFFFF;
-    --tertiary-container: #E0E7FF;
-    --tertiary-container-foreground: #312E81;
-    --primary-container: #E5E7EB;
-    --primary-container-foreground: #1F2937;
-    --secondary-container: #CCFBF1;
-    --secondary-container-foreground: #134E4A;
-    --error-container: #FEE2E2;
-    --error-container-foreground: #991B1B;
+    --tertiary-container: #F7E8D4;
+    --tertiary-container-foreground: #4F2A04;
+    --primary-container: #D7ECDF;
+    --primary-container-foreground: #153827;
+    --secondary-container: #D5EFE4;
+    --secondary-container-foreground: #153827;
+    --error-container: #F9DFDD;
+    --error-container-foreground: #8C2B25;
     --surface-container-low: #FFFFFF;
-    --surface-container: #E9EDF2;
-    --surface-container-high: #E1E6ED;
-    --surface-container-highest: #D9DFE8;
-    --outline: #9CA3AF;
-    --outline-variant: #D5DCE4;
-    --inverse-surface: #1F2937;
-    --inverse-foreground: #F9FAFB;
-    --inverse-primary: #5EEAD4;
+    --surface-container: #F9FBF8;
+    --surface-container-high: #EBF1EC;
+    --surface-container-highest: #E8EFEA;
+    --outline: #8A9A8E;
+    --outline-variant: #D9E4DA;
+    --inverse-surface: #15201B;
+    --inverse-foreground: #F2F5F0;
+    --inverse-primary: #A5D48B;
     --radius: 1rem;
 }
 
 html[data-theme="dark"] {
+    /* Dark «Verdigrís Nocturno», aligned to the approved preview's
+       ladder: well #141720, card #1A1B23, elev #22242F, elev-2 #282B38,
+       deep affirmative container #224434 / #C4EEB2. */
     --background: #11131A;
-    --foreground: #FFFFFF;
+    --foreground: #EDF2E9;
     --card: #1A1B23;
-    --card-foreground: #FFFFFF;
-    --popover: #232629;
-    --popover-foreground: #FFFFFF;
+    --card-foreground: #EDF2E9;
+    --popover: #22242F;
+    --popover-foreground: #EDF2E9;
     --primary: #A5D48B;
     --primary-foreground: #123802;
     --secondary: #85D7AE;
     --secondary-foreground: #08301C;
     --muted: #1E1F27;
-    --muted-foreground: #C4C5D6;
-    --accent: #295017;
-    --accent-foreground: #C0F0A5;
-    --destructive: #FFB4AB;
-    --destructive-foreground: #3D0700;
+    --muted-foreground: #C6D1C6;
+    --accent: #224434;
+    --accent-foreground: #C4EEB2;
+    --destructive: #F07A70;
+    --destructive-foreground: #2E1D21;
     --border: #33343D;
-    --input: #33343C;
+    --input: #33343D;
     --ring: #A5D48B;
     --tertiary: #FFB86A;
     --tertiary-foreground: #381D00;
-    --tertiary-container: #503227;
+    --tertiary-container: #2F2318;
     --tertiary-container-foreground: #FFB86A;
-    --primary-container: #295017;
-    --primary-container-foreground: #C0F0A5;
-    --secondary-container: #404E40;
+    --primary-container: #224434;
+    --primary-container-foreground: #C4EEB2;
+    --secondary-container: #1A332C;
     --secondary-container-foreground: #C0EDD6;
-    --error-container: #560D16;
-    --error-container-foreground: #FFDAD6;
-    --surface-container-low: #1A1B23;
+    --error-container: #2E1D21;
+    --error-container-foreground: #F7ABA4;
+    --surface-container-low: #141720;
     --surface-container: #1E1F27;
-    --surface-container-high: #24282B;
-    --surface-container-highest: #33343C;
+    --surface-container-high: #22242F;
+    --surface-container-highest: #282B38;
     --outline: #545560;
     --outline-variant: #33343D;
     --inverse-surface: #DDE0E9;
     --inverse-foreground: #11131A;
-    --inverse-primary: #295017;
+    --inverse-primary: #26593C;
 }
 
 @layer base {

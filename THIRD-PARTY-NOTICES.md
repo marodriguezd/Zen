@@ -27,7 +27,7 @@ are **based on** those two upstream projects, credited below.
 - Everything else redistributed with Zen is GPL-3.0 compatible: the
   npm dependencies (MIT, ISC, 0BSD, Apache-2.0/MIT dual), the Android
   native dependencies (Apache-2.0), the Tauri shell crates
-  (MIT OR Apache-2.0), the Outfit typeface (OFL 1.1, bundled content)
+  (MIT OR Apache-2.0), the Syne and Inter typefaces (OFL 1.1, bundled content)
   and the soundscapes (CC0 recordings and project-generated audio).
   The per-layer dependency map is in `fdroid/AUDIT.md`.
 
@@ -62,15 +62,20 @@ are **based on** those two upstream projects, credited below.
   License.
 - Its `package.json` declares `"license": "Apache-2.0"`.
 
-## Outfit typeface (bundled font files)
+## Syne and Inter typefaces (bundled font files)
 
-- Files: `src/assets/fonts/outfit-latin.woff2`,
-  `src/assets/fonts/outfit-latin-ext.woff2` (self-hosted, bundled into the
-  app; no network fetch at runtime).
-- Per the in-repo comment in `src/styles/fonts.css`: source is Google Fonts,
-  Outfit v15, under the **SIL Open Font License 1.1**.
-- The full OFL 1.1 license text is bundled next to the font files in
-  `src/assets/fonts/OFL.txt` and reproduced in the appendix below.
+- Files: `src/assets/fonts/syne-latin.woff2`,
+  `src/assets/fonts/syne-latin-ext.woff2`,
+  `src/assets/fonts/inter-latin.woff2`,
+  `src/assets/fonts/inter-latin-ext.woff2` (self-hosted variable fonts,
+  bundled into the app; no network fetch at runtime). Syne is the house
+  display face (headlines and hero figures); Inter is the body face.
+  They replaced the Outfit typeface in the Neon pass (29 Dec 2026).
+- Per the in-repo comment in `src/styles/fonts.css`: source is Google
+  Fonts, under the **SIL Open Font License 1.1**.
+- The full OFL 1.1 license texts are bundled next to the font files in
+  `src/assets/fonts/OFL-Syne.txt` and `src/assets/fonts/OFL-Inter.txt`
+  and reproduced in the appendix below.
 
 ## lucide-react (icon glyphs compiled into the app bundle)
 
@@ -111,10 +116,11 @@ Tauri v2 since the Dec 2026 migration; Electron is no longer used.)
   `whitenoise.mp3` had undocumented provenance. All three were
   replaced; see `fdroid/AUDIT.md` §5.
 
-## Appendix — SIL Open Font License 1.1 (Outfit typeface)
+## Appendix — SIL Open Font License 1.1 (Syne and Inter typefaces)
 
 ```
-Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit)
+Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
