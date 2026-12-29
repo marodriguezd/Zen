@@ -183,8 +183,10 @@ html[data-theme="dark"] {
    Opt-in per screen via the `slider-deep` class on the Slider root:
    ui/slider.tsx keeps the fleet default for screens that have not
    adopted the skin. The thumb's own ring utilities repaint its
-   box-shadow on hover/focus/active, so those states are restated here
-   after the base rule (higher specificity, same shadow). */
+   box-shadow on hover/active, so those states are restated here
+   after the base rule (higher specificity, same shadow);
+   focus-visible is deliberately NOT restated, so keyboard focus
+   keeps the fleet ring from ui/slider.tsx. */
 @utility slider-deep {
   & [data-slot="slider-track"][data-orientation="horizontal"] {
     height: 0.5rem;
@@ -203,7 +205,6 @@ html[data-theme="dark"] {
   }
 
   & [data-slot="slider-thumb"]:hover,
-  & [data-slot="slider-thumb"]:focus-visible,
   & [data-slot="slider-thumb"]:active {
     box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
   }
@@ -214,6 +215,15 @@ html[data-theme="dark"] {
    track is a pale green-grey, matched here by the surface-3 token. */
 html[data-theme="light"] .slider-deep [data-slot="slider-track"] {
   background-color: var(--zen-bg-surface-3);
+}
+
+/* Light thumb: the preview draws its own deliberate light variant —
+   the mid Verdigrís green, a white border and a soft shadow — instead
+   of the dark theme's deep pair. */
+html[data-theme="light"] .slider-deep [data-slot="slider-thumb"] {
+  background-color: var(--zen-verdigris);   /* #26593C en claro */
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgb(21 32 27 / 0.22);
 }
 
 /* Amber safety card (Neon parity pass, P4): the breath-phase container
