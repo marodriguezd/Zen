@@ -161,18 +161,22 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
 
         {!safetyAcked && (
           <div role="alert" className="text-left">
-            <div className="mb-2.5 flex items-center gap-2 text-destructive">
-              <ShieldAlert size={20} className="shrink-0" />
-              <strong className="text-[0.95rem]">{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
+            <div className="mb-4 rounded-[0.7rem] corner-squircle border safety-amber p-3.5">
+              <div className="mb-2 flex items-center gap-2">
+                <ShieldAlert size={20} className="shrink-0" />
+                <strong className="text-[0.95rem]">
+                  {langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}
+                </strong>
+              </div>
+              <p className="text-[0.84rem] leading-relaxed">
+                {langDict.safetyWarningShort ||
+                  'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
+              </p>
             </div>
-            <p className="mb-4 text-[0.84rem] leading-relaxed">
-              {langDict.safetyWarningShort ||
-                'Nunca practiques apnea ni hiperventilación dentro del agua, conduciendo o de pie: podrías perder el conocimiento. Consulta a un médico antes de practicar si tienes problemas cardiovasculares, epilepsia o estás en embarazo.'}
-            </p>
             <Button
               type="button"
               size="lg-bold"
-              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              className="w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
               onClick={acknowledgeSafety}
             >
               {langDict.safetyAckBtn || 'Entendido'}
@@ -192,7 +196,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             <Button
               type="button"
               size="lg-bold"
-              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              className="w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
               onClick={startTest}
             >
               {langDict.startPushUpBtn || 'Comenzar Test en Apnea'}
@@ -221,7 +225,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
               }}
               className="mx-auto my-4 flex size-[180px] cursor-pointer flex-col items-center justify-center rounded-[60px] corner-squircle border-[3px] border-tertiary bg-tertiary/15 shadow-[0_0_25px_color-mix(in_srgb,var(--tertiary)_35%,transparent)] transition-transform duration-100 select-none"
             >
-              <div className="font-heading text-[3.6rem] leading-none font-black text-white">{pushUps}</div>
+              <div className="font-heading text-[3.6rem] leading-none font-black text-foreground">{pushUps}</div>
               <div className="text-[0.75rem] font-semibold text-tertiary">
                 {langDict.pushUpTapPerRep || '¡TOCA POR CADA FLEXIÓN!'}
               </div>
@@ -230,7 +234,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             <Button
               type="button"
               size="lg-bold"
-              className="mt-4 w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              className="mt-4 w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
               onClick={finishTest}
             >
               {langDict.recordPushUpBtn || 'Terminar y Registrar Récord'}
@@ -259,7 +263,7 @@ export const PushUpModal: React.FC<PushUpModalProps> = ({ isOpen, onClose, langD
             <Button
               type="button"
               size="lg-bold"
-              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              className="w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
               onClick={onClose}
             >
               {langDict.pushUpCloseBtn || 'Cerrar y Ver Progreso'}
