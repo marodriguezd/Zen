@@ -34,7 +34,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
     >
       <DialogContent showCloseButton={false} className="rounded-3xl glass-overlay p-6">
         <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-container text-primary-container-foreground">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle bg-primary-container text-primary-container-foreground">
             <ZoomIn size={22} />
           </div>
           <div>
@@ -47,7 +47,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-muted/50 px-4 py-3 text-center">
+        <div className="rounded-2xl corner-squircle border border-border bg-muted/50 px-4 py-3 text-center">
           <span className="font-heading text-4xl font-bold tracking-tight text-primary">{currentZoom}%</span>
         </div>
 
@@ -70,7 +70,7 @@ export const ZoomModal: React.FC<ZoomModalProps> = ({ isOpen, currentZoom, onZoo
             min={80}
             max={220}
             step={5}
-            className="flex-1"
+            className="slider-deep flex-1"
           />
 
           <Button
