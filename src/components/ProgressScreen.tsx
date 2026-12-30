@@ -30,6 +30,7 @@ import {
   type WimHofStoreData,
 } from '../services/zenStore';
 import { RoundRetentionBarChart } from './RoundRetentionBarChart';
+import { TimeFigure } from './TimeFigure';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -335,21 +336,21 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ langDict, combin
       icon: Timer,
       tone: 'bg-tertiary-container text-tertiary-container-foreground',
       valueTone: 'text-[var(--zen-phase-apnea-line)]',
-      value: formatTimeSeconds(totalRetentionSec),
+      value: <TimeFigure seconds={totalRetentionSec} />,
       label: langDict.totalRetentionTime || 'Total apnea',
     },
     {
       icon: Flame,
       tone: 'bg-tertiary-container text-tertiary-container-foreground',
       valueTone: 'text-primary',
-      value: formatTimeSeconds(maxRetentionSec),
+      value: <TimeFigure seconds={maxRetentionSec} />,
       label: langDict.bestRetentionLabel || 'Récord de apnea',
     },
     {
       icon: Snowflake,
       tone: 'bg-primary-container text-primary-container-foreground',
       valueTone: 'text-[var(--zen-phase-cold-line)]',
-      value: formatTimeSeconds(totalColdSec),
+      value: <TimeFigure seconds={totalColdSec} />,
       label: langDict.totalColdTime || 'Total en frío',
     },
   ];

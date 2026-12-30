@@ -18,12 +18,13 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import { formatTimeSeconds, useZenStats } from '../hooks/useZenStats';
+import { useZenStats } from '../hooks/useZenStats';
 import { AboutModal } from './AboutModal';
 import type { TabType } from './BottomNav';
 import { type BreathingConfig, loadBreathingConfig } from './breathing/config';
 import { HexagonEmblem } from './HexagonEmblem';
 import { PushUpModal } from './PushUpModal';
+import { TimeFigure } from './TimeFigure';
 import { Card, CardContent } from './ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
@@ -180,7 +181,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     {
       icon: Timer,
       tone: 'bg-tertiary-container text-tertiary-container-foreground',
-      value: formatTimeSeconds(stats.totalRetentionSeconds),
+      value: <TimeFigure seconds={stats.totalRetentionSeconds} />,
       label: langDict.totalRetentionTime || 'Total apnea',
     },
     {
@@ -192,7 +193,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     {
       icon: Clock,
       tone: 'bg-secondary-container text-secondary-container-foreground',
-      value: formatTimeSeconds(stats.totalColdSeconds),
+      value: <TimeFigure seconds={stats.totalColdSeconds} />,
       label: langDict.totalColdTime || 'Total en frío',
     },
   ];
