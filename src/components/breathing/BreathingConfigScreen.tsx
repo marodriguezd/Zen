@@ -46,17 +46,22 @@ const SOUNDSCAPES = [
 ] as const;
 
 // Shared ToggleGroupItem theming for the option sets (speed, retention
-// target, recovery): reproduces the house chip grammar — primary fill when
-// on, translucent bordered squircle when off — over the shadcn primitive.
+// target, recovery): reproduces the house chip grammar — deep-pair fill
+// when on, translucent bordered squircle when off — over the shadcn
+// primitive. The on state paints with the canonical verdigris deep pair
+// tokens, not primary-container: in Mineral that container is the soft
+// pastel, and the approved preview seats the active chip on the deep
+// pair in both themes (the P1/F2 pattern; in the dark theme the values
+// coincide, so only the light rendering moves).
 // Radius 0.8rem ≈ 1/3 of the chip's height (capsule revocation, 21 Dec 2026).
 const chipItemClass =
-  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container aria-pressed:bg-primary-container aria-pressed:text-primary-container-foreground';
+  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
 
 // Soundscape cards: same grammar, icon over label. Radius 1.6rem ≈ 1/3 of
 // the card's height — at the previous 4xl step the used radius clamped to
 // half the height and the ends rendered as a capsule (revocation, 21 Dec).
 const soundscapeItemClass =
-  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-primary-container data-[state=on]:text-primary-container-foreground data-[state=on]:hover:bg-primary-container aria-pressed:bg-primary-container aria-pressed:text-primary-container-foreground';
+  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -157,32 +162,44 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 px-2.5 py-6">
-        <Card className="w-full rounded-3xl glass">
-          <CardContent className="flex items-center gap-3.5">
-            {/* Plan emblem (approved preview, screen 02): the amber
+        {/* «Tu sesión» summary hero (approved preview, screen 02):
+            seat #4 of the house glass, like the hub and challenge
+            heroes — the amber halo bleeds behind the card and the
+            card itself wears glass-hero with the specular top
+            hairline, in both themes (re-audit D4: this card was left
+            on the flat glass recipe when P9 seated the other two). */}
+        <div className="relative w-full">
+          <div
+            aria-hidden="true"
+            className="hero-halo-amber pointer-events-none absolute inset-x-6 inset-y-1.5 rounded-2xl"
+          />
+          <Card className="relative w-full rounded-3xl glass-hero shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)]">
+            <CardContent className="flex items-center gap-3.5">
+              {/* Plan emblem (approved preview, screen 02): the amber
                 hexagon at 56px with the configured breath count inside
                 and the ring complete — an emblem of the plan, not live
                 progress. Shared static component: HexagonEmblem. */}
-            <HexagonEmblem size={56} phase="breath" progress={100} value={String(config.breaths)} />
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-                <Mountain size={14} />
-                {t('yourSessionLabel')}
-              </p>
-              <p className="text-base font-semibold text-foreground">{sessionSummary}</p>
-              {/* Phase line in the phase code itself (breath / apnea /
+              <HexagonEmblem size={56} phase="breath" progress={100} value={String(config.breaths)} />
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+                  <Mountain size={14} />
+                  {t('yourSessionLabel')}
+                </p>
+                <p className="text-base font-semibold text-foreground">{sessionSummary}</p>
+                {/* Phase line in the phase code itself (breath / apnea /
                   recovery line tokens), as the preview draws it. */}
-              <p className="flex items-center gap-1.5 text-xs font-bold tracking-[0.09em] uppercase">
-                <span style={{ color: 'var(--zen-phase-breath-line)' }}>{t('phaseBreathing')}</span>
-                <span className="text-muted-foreground/50">•</span>
-                <span style={{ color: 'var(--zen-phase-apnea-line)' }}>{t('phaseRetention')}</span>
-                <span className="text-muted-foreground/50">•</span>
-                <span style={{ color: 'var(--zen-phase-rec-line)' }}>{t('phaseRecovery')}</span>
-              </p>
-              <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
-            </div>
-          </CardContent>
-        </Card>
+                <p className="flex items-center gap-1.5 text-xs font-bold tracking-[0.09em] uppercase">
+                  <span style={{ color: 'var(--zen-phase-breath-line)' }}>{t('phaseBreathing')}</span>
+                  <span className="text-muted-foreground/50">•</span>
+                  <span style={{ color: 'var(--zen-phase-apnea-line)' }}>{t('phaseRetention')}</span>
+                  <span className="text-muted-foreground/50">•</span>
+                  <span style={{ color: 'var(--zen-phase-rec-line)' }}>{t('phaseRecovery')}</span>
+                </p>
+                <p className="text-sm text-muted-foreground">{t('previewLabel')}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <ToggleGroup
           type="single"
@@ -243,31 +260,35 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           </CardContent>
         </Card>
 
-        <Card className="w-full rounded-3xl glass">
-          <CardContent className="pt-6">
-            <SliderGroup
-              label={t('targetRetentionLabel')}
-              value={config.targetRetentionSec === 0 ? t('targetRetentionFree') : `${config.targetRetentionSec}s`}
+        {/* Apnea target (approved preview, screen 02): the preview
+            draws this section bare — the label/value row and the chips
+            straight on the canvas, no card around them. The glass card
+            it used to wear stacked its own vertical padding with the
+            content's pt-6 into the empty top band the re-audit
+            measured at double the sliders block's inset (D6). */}
+        <div className="w-full">
+          <SliderGroup
+            label={t('targetRetentionLabel')}
+            value={config.targetRetentionSec === 0 ? t('targetRetentionFree') : `${config.targetRetentionSec}s`}
+          >
+            <ToggleGroup
+              type="single"
+              spacing={2}
+              value={String(config.targetRetentionSec)}
+              onValueChange={(v) => {
+                if (v) updateConfig({ targetRetentionSec: Number(v) });
+              }}
+              aria-label={t('targetRetentionLabel')}
+              className="grid w-full grid-cols-5 gap-2"
             >
-              <ToggleGroup
-                type="single"
-                spacing={2}
-                value={String(config.targetRetentionSec)}
-                onValueChange={(v) => {
-                  if (v) updateConfig({ targetRetentionSec: Number(v) });
-                }}
-                aria-label={t('targetRetentionLabel')}
-                className="grid w-full grid-cols-5 gap-2"
-              >
-                {RETENTION_OPTIONS.map((sec) => (
-                  <ToggleGroupItem key={sec} value={String(sec)} className={chipItemClass}>
-                    {sec === 0 ? t('targetRetentionFree') : `${sec}s`}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </SliderGroup>
-          </CardContent>
-        </Card>
+              {RETENTION_OPTIONS.map((sec) => (
+                <ToggleGroupItem key={sec} value={String(sec)} className={chipItemClass}>
+                  {sec === 0 ? t('targetRetentionFree') : `${sec}s`}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </SliderGroup>
+        </div>
 
         <ConfigDetails
           summary={

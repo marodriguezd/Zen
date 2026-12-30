@@ -192,6 +192,7 @@ html[data-theme="light"],
     radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.28), transparent 58%),
     radial-gradient(circle at 82% 24%, rgba(38, 89, 60, 0.16), transparent 56%);
   --zen-hero-halo-cold: radial-gradient(circle at 86% 35%, rgba(45, 108, 184, 0.2), transparent 60%);
+  --zen-hero-halo-amber: radial-gradient(circle at 18% 50%, rgba(242, 165, 65, 0.24), transparent 60%);
 
   /* FleetNav dock surface (light, P9): the Mineral average of the
      preview's --l-glass-nav gradient, near-white and translucent. */
@@ -392,6 +393,12 @@ html[data-theme="light"],
     radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.34), transparent 58%),
     radial-gradient(circle at 82% 24%, rgba(165, 212, 139, 0.22), transparent 56%);
   --zen-hero-halo-cold: radial-gradient(circle at 86% 35%, rgba(108, 174, 242, 0.28), transparent 60%);
+
+  /* Ambient halo of the «Tu sesión» summary hero (screen 02): a
+     single amber wash seated at the hexagon, as its preview frame
+     draws it — the breath phase's own colour, not the hub hero's
+     two-wash composition. */
+  --zen-hero-halo-amber: radial-gradient(circle at 18% 50%, rgba(242, 165, 65, 0.28), transparent 60%);
 
   /* FleetNav dock surface (adapter-fed, P9): the shared module
      paints --fleetnav-surface through backgroundColor, so the
