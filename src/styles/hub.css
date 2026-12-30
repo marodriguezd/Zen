@@ -220,6 +220,43 @@ body {
   font-size: min(4.4vw, 1.1rem) !important;
 }
 
+/* Challenge live session (Neon re-audit 2, N1): screen 13 joins the
+   same giant-hexagon stage system in the challenges view — same box,
+   same reserved air, same counter scale as the breathing stage above.
+   The generic non-bubble adaptation clamps the sphere's container to a
+   small fixed box with !important, so the stage rules here carry
+   !important too and free the container before sizing the sphere. */
+.zen-view.view-challenges .session-hex-stage {
+  margin-block: calc(min(64vw, 58vh, 36rem) * 0.24);
+}
+
+.zen-view.view-challenges .session-hex-stage .breathing-sphere-container {
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+}
+
+.zen-view.view-challenges .session-hex-stage .breathing-sphere {
+  width: min(64vw, 58vh, 36rem) !important;
+  height: min(64vw, 58vh, 36rem) !important;
+  max-width: min(64vw, 58vh, 36rem) !important;
+  max-height: min(64vw, 58vh, 36rem) !important;
+}
+
+.zen-view.view-challenges .session-hex-stage .breath-counter {
+  font-size: min(15.5vw, 4.3rem) !important;
+}
+
+.zen-view.view-challenges .session-hex-stage .breath-counter.is-timer {
+  font-size: min(12.8vw, 3.5rem) !important;
+}
+
+.zen-view.view-challenges .session-hex-stage .breath-sub {
+  font-size: min(4.4vw, 1.1rem) !important;
+}
+
 .zen-view .breathing-sphere::before,
 .zen-view .hexagon::before,
 .zen-view .breathing-sphere::after,
