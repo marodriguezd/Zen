@@ -1,4 +1,4 @@
-import { Flame, Pause, Play, RefreshCw, RotateCcw, SkipForward, Snowflake, Waves, X } from 'lucide-react';
+import { Flame, Pause, Play, RefreshCw, SkipForward, Snowflake, Square, Waves, X } from 'lucide-react';
 import { useState } from 'react';
 import { platformStorage } from '../../platform/storage';
 import { formatTimeDigital, tr } from './text';
@@ -71,19 +71,22 @@ export function HydroShowerScreen({
     }
   }
 
-  // Inside the ring the approved preview carries only the clock and, when
-  // the app has one, the breathing guide. With the tinted header bar now
-  // naming the phase, the old phase-name line and the water label inside
-  // the ring merely repeated it («Ducha Fría / AGUA FRÍA»). The app's real
-  // guide is the 4s/6s pacing text, shown while pacing is active; the
-  // preview's always-on hints are not app copy in any language, so nothing
-  // is invented for the pacing-off state.
+  // Inside the ring the approved preview carries the clock and one line
+  // under it: its per-phase hint («Relaja hombros · Respira suave» /
+  // «Controla la exhalación · 6 s»), adopted as app copy in the six
+  // languages by Miguel's decision of 30 Dec 2026 (piece K2). The app's
+  // live 4s/6s pacing guide is dynamic where the hint is static, so while
+  // it runs (cold, pacing on, playing) it takes that same line; the hint
+  // shows in every other state. With the tinted header bar naming the
+  // phase, the old phase-name line and the water label inside the ring
+  // merely repeated it («Ducha Fría / AGUA FRÍA»).
   const pacingGuide =
     !isHot && isPacingActive && isPlaying
       ? isPacingInhale
         ? tr(langDict, 'pacingInhale')
         : tr(langDict, 'pacingExhale')
       : null;
+  const ringHint = tr(langDict, isHot ? 'hydroHintHot' : 'hydroHintCold');
 
   const PhaseIcon = isHot ? Flame : Snowflake;
 
@@ -91,10 +94,10 @@ export function HydroShowerScreen({
     <div className="flex h-full flex-col px-4 pt-4 pb-6">
       {/* Tinted phase header bar (approved preview, screen 09): the phase
           container token with its line color as border, the phase name in
-          Syne, and the exit button seated inside the bar. The preview's
-          subtitle («Fase térmica de preparación» / «Exposición activa ·
-          Respira profundo») is not app copy in any language, so it is not
-          invented here — see the P8 delivery note. */}
+          Syne over its per-phase subtitle in the muted -sub tone, and the
+          exit button seated inside the bar. The subtitle was preview-only
+          copy through the Neon pass; Miguel adopted it in the six
+          languages on 30 Dec 2026 (piece K2). */}
       <div
         className="flex items-center justify-between rounded-[0.95rem] corner-squircle border px-3 py-2.5"
         style={{
@@ -104,7 +107,15 @@ export function HydroShowerScreen({
       >
         <div className="flex items-center gap-2" style={{ color: `var(--zen-phase-${isHot ? 'hot' : 'cold'}-fg)` }}>
           <PhaseIcon size={18} />
-          <span className="font-heading text-[15px] font-bold">{tr(langDict, isHot ? 'hotPhase' : 'coldPhase')}</span>
+          <div className="flex flex-col">
+            <span className="font-heading text-[15px] font-bold">{tr(langDict, isHot ? 'hotPhase' : 'coldPhase')}</span>
+            <span
+              className="text-[9.5px] leading-[1.2] font-medium"
+              style={{ color: `var(--zen-phase-${isHot ? 'hot' : 'cold'}-sub)` }}
+            >
+              {tr(langDict, isHot ? 'hydroHeaderSubHot' : 'hydroHeaderSubCold')}
+            </span>
+          </div>
         </div>
         <button
           type="button"
@@ -168,9 +179,16 @@ export function HydroShowerScreen({
               <div className="font-heading text-7xl font-bold tabular-nums text-foreground" aria-live="polite">
                 {formatTimeDigital(timeLeft)}
               </div>
-              {pacingGuide && (
+              {pacingGuide ? (
                 <div className="text-2xl font-bold" style={{ color: phaseColor }} aria-live="polite">
                   {pacingGuide}
+                </div>
+              ) : (
+                <div
+                  className="text-xs font-semibold"
+                  style={{ color: `var(--zen-phase-${isHot ? 'hot' : 'cold'}-fg)` }}
+                >
+                  {ringHint}
                 </div>
               )}
             </div>
@@ -208,19 +226,26 @@ export function HydroShowerScreen({
         {/* Unified session deck (approved preview, screen 09): one row —
             secondary, protagonist pause, secondary — with Finalizar
             full-width below in the coral tonal pair. The left secondary
-            keeps the app's real «Reiniciar sesión» action (stopSession)
-            and its restart glyph: the preview's ■ is a stop the app does
-            not have as an action separate from Finalizar. Skip carries
-            the cold tint, as drawn. Handlers are untouched. */}
+            wears the preview's ■ «Parar» (stop glyph in the error fg;
+            Miguel's decision of 30 Dec 2026, piece K2) over the action
+            that was always behind this slot: stopSession — it halts the
+            timer, discards the session's progress (nothing is saved;
+            saving is Finalizar's and natural completion's) and returns
+            to the config screen, immediately and unguarded, where the
+            ✕ above asks first. The old «Reiniciar sesión» label was a
+            legacy misnomer for that action (it restarts nothing); its
+            key lives on for Breathing's reset button. Skip carries the
+            cold tint, as drawn. Handlers are untouched. */}
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
-            className="flex h-[54px] w-[54px] items-center justify-center rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-            title={tr(langDict, 'resetSessionLabel')}
+            className="flex h-[54px] w-[54px] items-center justify-center rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card transition-all hover:bg-foreground/10 active:scale-95"
+            style={{ color: 'var(--zen-error-fg)' }}
+            title={tr(langDict, 'hydroStopLabel')}
             onClick={session.stopSession}
-            aria-label={tr(langDict, 'resetSessionLabel')}
+            aria-label={tr(langDict, 'hydroStopLabel')}
           >
-            <RotateCcw size={22} />
+            <Square size={16} fill="currentColor" />
           </button>
           <button
             type="button"
