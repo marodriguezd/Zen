@@ -1,10 +1,11 @@
-import { Flame, Sparkles, Trophy } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { updateBreathingSession as updateStoreSession } from '../../services/zenStore';
+import { HexagonEmblem } from '../HexagonEmblem';
 import { RoundRetentionBarChart } from '../RoundRetentionBarChart';
 import { Button } from '../ui/button';
 import { breathingStreaks, loadBreathingHistory, updateBreathingSession } from './history';
-import { formatTime, tr } from './text';
+import { formatTimeDigital, tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
 
 const SENSATION_OPTIONS = [
@@ -47,73 +48,109 @@ export function BreathingResultsScreen({
     }
   };
 
+  const dayWord = (count: number) => (count === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días');
+
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 px-2.5 py-6">
-        <h2 className="font-heading text-2xl font-bold text-foreground">{tr(langDict, 'resultsTitle')}</h2>
-
-        <div className="w-full text-center">
-          <p className="mb-1 text-lg text-foreground">
-            {tr(langDict, 'totalSessionLabel')}: <strong>{formatTime(totalSessionTime)}</strong>
-          </p>
-          <p className="mb-1 text-base text-foreground/90">
-            {tr(langDict, 'totalRetentionLabel')}: <strong>{formatTime(totalRetentionTime)}</strong>
-          </p>
-          <p className="mb-2 text-base text-foreground/80">
-            {tr(langDict, 'averageRetentionLabel')}: <strong>{formatTime(averageRetentionTime)}</strong>
-          </p>
-
-          {roundResults.length > 0 && (
-            <div className="mx-auto my-4 w-full max-w-[340px]">
-              <RoundRetentionBarChart
-                retentionTimes={roundResults.map((r) => r.retentionTime)}
-                compact={false}
-                langDict={{
-                  retentionGraphTitle: tr(langDict, 'retentionGraphTitle'),
-                  avgRetentionLabel: tr(langDict, 'averageRetentionLabel'),
-                  roundUnit: tr(langDict, 'roundSingular'),
-                  roundsUnit: tr(langDict, 'roundsPlural'),
-                }}
-              />
-            </div>
-          )}
-
-          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
-            <div className="mb-2.5 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
-              <Sparkles size={16} />
-              <span>{tr(langDict, 'sensationTitle')}</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {SENSATION_OPTIONS.map((opt) => {
-                const active = selectedSensations.includes(opt.id);
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => toggleSensation(opt.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle px-2.5 py-1 text-xs transition-all ${
-                      active
-                        ? 'border border-primary bg-primary/20 font-bold text-primary'
-                        : 'border border-foreground/10 bg-foreground/5 font-medium text-muted-foreground'
-                    }`}
-                  >
-                    <span>{opt.icon}</span>
-                    <span>{tr(langDict, `sensation_${opt.id}`)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <p className="my-1 flex items-center justify-center gap-2 text-base text-primary">
-            <Flame size={18} /> {tr(langDict, 'currentStreak')}: {streaks.currentStreak}
-          </p>
-          <p className="my-1 flex items-center justify-center gap-2 text-sm text-foreground">
-            <Trophy size={16} /> {tr(langDict, 'bestStreak')}: {streaks.longestStreak}
-          </p>
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-3 px-2.5 py-6">
+        {/* Header and cards follow the approved preview (screen 06):
+            left-aligned Syne title with the recovery hexagon, KPI
+            clocks in Syne on monolith squircle cards — the apnea card
+            on its phase container — and the deep-pair CTA full width. */}
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-heading text-[1.35rem] leading-tight font-bold text-foreground">
+            {tr(langDict, 'resultsTitle')}
+          </h2>
+          <HexagonEmblem size={40} phase="recovery" progress={100} value="✓" className="shrink-0" />
         </div>
 
-        <Button type="button" size="pill" onClick={session.resetSession}>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-foreground">
+              {formatTimeDigital(totalSessionTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-muted-foreground">
+              {tr(langDict, 'totalSessionLabel')}
+            </div>
+          </div>
+          <div className="rounded-[0.95rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-apnea-line)_30%,transparent)] bg-(--zen-phase-apnea-bg) px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-(--zen-phase-apnea-line)">
+              {formatTimeDigital(totalRetentionTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-(--zen-phase-apnea-fg)">
+              {tr(langDict, 'totalRetentionLabel')}
+            </div>
+          </div>
+          <div className="rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-primary">
+              {formatTimeDigital(averageRetentionTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-muted-foreground">
+              {tr(langDict, 'averageRetentionLabel')}
+            </div>
+          </div>
+        </div>
+
+        {roundResults.length > 0 && (
+          <RoundRetentionBarChart
+            retentionTimes={roundResults.map((r) => r.retentionTime)}
+            compact={false}
+            langDict={{
+              retentionGraphTitle: tr(langDict, 'retentionGraphTitle'),
+              avgRetentionLabel: tr(langDict, 'averageRetentionLabel'),
+              roundUnit: tr(langDict, 'roundSingular'),
+              roundsUnit: tr(langDict, 'roundsPlural'),
+            }}
+          />
+        )}
+
+        <div className="w-full rounded-[1.05rem] corner-squircle border border-foreground/10 bg-card p-3">
+          <div className="mb-2 text-[0.88rem] font-bold text-foreground">{tr(langDict, 'sensationTitle')}</div>
+          <div className="flex flex-wrap gap-1.5">
+            {SENSATION_OPTIONS.map((opt) => {
+              const active = selectedSensations.includes(opt.id);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => toggleSensation(opt.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-[0.6rem] corner-squircle border px-2.5 py-1.5 text-xs transition-all active:scale-95 ${
+                    active
+                      ? 'border-transparent bg-[var(--zen-verdigris-deep)] font-bold text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]'
+                      : 'border-foreground/15 bg-foreground/5 font-medium text-foreground hover:bg-foreground/10'
+                  }`}
+                >
+                  {active && <span aria-hidden="true">✓</span>}
+                  <span>{opt.icon}</span>
+                  <span>{tr(langDict, `sensation_${opt.id}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center justify-between gap-2 rounded-[0.9rem] corner-squircle border border-foreground/10 bg-card px-3 py-2.5">
+            <span className="text-[0.7rem] text-muted-foreground">{tr(langDict, 'currentStreak')}</span>
+            <span className="flex items-center gap-1 font-heading text-[0.95rem] font-bold whitespace-nowrap text-(--zen-amber)">
+              <Flame size={14} />
+              {streaks.currentStreak} {dayWord(streaks.currentStreak)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-[0.9rem] corner-squircle border border-foreground/10 bg-card px-3 py-2.5">
+            <span className="text-[0.7rem] text-muted-foreground">{tr(langDict, 'bestStreak')}</span>
+            <span className="font-heading text-[0.95rem] font-bold whitespace-nowrap text-primary">
+              {streaks.longestStreak} {dayWord(streaks.longestStreak)}
+            </span>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          size="lg-pill-bold"
+          className="mt-auto w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={session.resetSession}
+        >
           {tr(langDict, 'newSessionBtn')}
         </Button>
       </div>
