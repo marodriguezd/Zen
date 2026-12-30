@@ -153,8 +153,13 @@ html[data-theme="light"],
   --zen-phase-rec-line: #1f6e43;
   --zen-phase-hot-fg: #b93b31;
   --zen-phase-hot-line: #b93b31;
+  /* Phase subtitle tones (light): no Mineral screen prints them;
+     derived like the dark pair — each phase's fg seated 82% toward
+     its bg, the dark pair's own proportion. */
+  --zen-phase-hot-sub: #c55950;
   --zen-phase-cold-fg: #1e5ca8;
   --zen-phase-cold-line: #2d6cb8;
+  --zen-phase-cold-sub: #4176b7;
 
   /* Hub quick-card seats (light): the preview's Mineral quick cards
      are pure white on the neutral Mineral border; the tinted washes
@@ -368,11 +373,16 @@ html[data-theme="light"],
   --zen-phase-hot-bg: #2e1b1d;
   --zen-phase-hot-fg: #ffd8d4;
   --zen-phase-hot-line: #f6948a;
+  /* Phase subtitle tones (dark): the muted fg derivatives the
+     approved preview prints under the shower header's phase name
+     (screen 09: #E5B2AD hot, #A3C8F0 cold) and inside its ring. */
+  --zen-phase-hot-sub: #e5b2ad;
   --zen-phase-cold-1: #6caef2;
   --zen-phase-cold-2: #2d6cb8;
   --zen-phase-cold-bg: #152333;
   --zen-phase-cold-fg: #d5e9ff;
   --zen-phase-cold-line: #9ac9fa;
+  --zen-phase-cold-sub: #a3c8f0;
 
   /* Hub quick-card seats (dark): the preview fixes the quick cards
      as opaque monolith #1A1B23 (its own comment: «Monolito Opaco»);
