@@ -1,7 +1,8 @@
 import {
+  ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
-  Flame,
   Mountain,
   Pause,
   Play,
@@ -9,7 +10,9 @@ import {
   ShieldAlert,
   Snowflake,
   Sparkles,
+  Square,
   Wind,
+  X,
 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -29,9 +32,11 @@ import {
   resetChallenge,
   updateChallengeDay,
 } from '../services/zenStore';
-import type { ZenPauseSessionDetail, ZenSessionStateDetail } from '../types/events';
+import type { ZenPauseSessionDetail, ZenSessionActiveDetail, ZenSessionStateDetail } from '../types/events';
 import { BreathingSphere } from './BreathingSphere';
+import { ExitConfirmModal } from './ExitConfirmModal';
 import { HexagonEmblem } from './HexagonEmblem';
+import { formatTimeDigital } from './hydro/text';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
@@ -64,6 +69,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
   const [isPacingActive, setIsPacingActive] = useState<boolean>(() => {
     return platformStorage.getItem('zen_cold_pacing') === 'true';
   });
+  // Guarded exit (the session ✕ grammar of the house): the live view's
+  // ✕ and stop control pause the runner and ask through the shared
+  // ExitConfirmModal before discarding the session.
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const exitWasPlayingRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   // Monotonic timer state (Block 2, audit findings 19 & 24; AGENTS.md §2.4):
   // elapsed time is accumulated in *milliseconds* from performance.now()
@@ -156,6 +166,25 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     );
   }, [isSessionActive]);
 
+  // Immersive shell signal (the 1.2.2 mechanism, as in BreathingApp and
+  // HydroApp): while the live session runs, the shell hides the nav
+  // capsule and the rail. This screen never raised it, so the dock
+  // stayed over the session (Neon re-audit 2, N1). The unmount cleanup
+  // guarantees the nav cannot stick hidden.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent<ZenSessionActiveDetail>('zen-session-active', { detail: { active: isSessionActive } }),
+    );
+  }, [isSessionActive]);
+
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent<ZenSessionActiveDetail>('zen-session-active', { detail: { active: false } }),
+      );
+    };
+  }, []);
+
   const currentDayItem = storeData.challengeDays.find((d) => d.day === selectedDay) || storeData.challengeDays[0];
   const completedCount = storeData.challengeDays.filter((d) => d.completed).length;
   const progressPercent = Math.round((completedCount / 20) * 100);
@@ -242,6 +271,32 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
     stageRef.current = 'cold';
     setSessionStage('cold');
     disableKeepAwake();
+  };
+
+  // Guarded exit flow (mirrors BreathingSessionHeader): fold the running
+  // segment and pause while the modal is up; confirming discards the
+  // session through stopDaySession, cancelling resumes exactly where
+  // the countdown stopped.
+  const requestExit = () => {
+    exitWasPlayingRef.current = isPlaying;
+    if (isPlaying) {
+      foldSegment();
+      setIsPlaying(false);
+    }
+    setShowExitConfirm(true);
+  };
+
+  const confirmExit = () => {
+    setShowExitConfirm(false);
+    stopDaySession();
+  };
+
+  const cancelExit = () => {
+    setShowExitConfirm(false);
+    if (exitWasPlayingRef.current) {
+      startSegment();
+      setIsPlaying(true);
+    }
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: el bucle se rearma solo con isSessionActive/isPlaying; el objetivo se captura al armar (la sesión es de un día fijo) y el resto vive en refs
@@ -368,91 +423,216 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
             : langDict.pacingExhale || 'Exhala despacio y relaja (6s)'
           : `${langDict.coldPhase || 'Agua Fría'} (${targetSec}s)`;
 
-    return (
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col items-center justify-evenly px-[calc(0.625rem_+_var(--safe-area-inset-left,_env(safe-area-inset-left,0px)))] pt-[calc(1.2rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[calc(0.625rem_+_var(--safe-area-inset-right,_env(safe-area-inset-right,0px)))] pb-[calc(1.5rem_+_var(--safe-area-inset-bottom,_env(safe-area-inset-bottom,0px)))]">
-        <div className="shrink-0 text-base font-bold text-tertiary">
-          {langDict.challengeTitle || 'Reto de 20 Días'} •{' '}
-          {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))}
-        </div>
+    // Live-session chrome (Neon re-audit 2, N1 — the approved preview's
+    // screen 13, in the grammar of the breathing session's screen 05):
+    // immersive shell (the zen-session-active signal above), a cold-tonal
+    // day badge and a guarded ✕ on top, a phase kicker over the Syne
+    // instruction, the giant hexagon carrying the clock inside, the
+    // two-phase step indicator, and the unified deck — coral stop and
+    // deep-pair pause protagonist. The preview's headline literals
+    // («Mantén la calma», «Gira al agua fría») are not app copy in any
+    // language, so the headline keeps the app's real instruction texts,
+    // as the Hydro screen kept its own (P8 precedent); the kicker, the
+    // step labels and the in-hexagon sub-labels are the preview's
+    // structural literals and live in the dictionary like P6's did.
+    const isPrep = sessionStage === 'prep';
+    const kicker = isPrep
+      ? (langDict.challengeKickerPrep || 'Preparación · {seconds} segundos').replace('{seconds}', '5')
+      : (langDict.challengeKickerCold || 'Exposición fría · Objetivo {seconds}s').replace(
+          '{seconds}',
+          String(targetSec),
+        );
+    const subtitle = isPrep
+      ? langDict.prepCountdownSubtitle || 'Deja el móvil en un lugar seco y seguro. El agua fría comienza pronto.'
+      : langDict.horseStanceGuide || 'Respira hondo y calmado, relaja los hombros y abraza el frío.';
+    const stepLabel = (key: 'challengeStepPrep' | 'challengeStepCold', seconds: number, fallback: string) =>
+      (langDict[key] || fallback).replace('{seconds}', String(seconds));
 
-        <div
-          className={`min-h-8 shrink-0 text-center text-[1.3rem] font-bold ${
-            sessionStage === 'prep' ? 'text-tertiary' : 'text-secondary'
-          }`}
-          aria-live="polite"
-        >
-          {instructionTitle}
-        </div>
-
-        {sessionStage === 'cold' && (
-          <button
-            type="button"
-            onClick={togglePacing}
-            className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle border px-3 py-1 text-xs font-semibold transition-all ${
-              isPacingActive
-                ? 'border-secondary bg-secondary/20 text-secondary'
-                : 'border-foreground/15 bg-foreground/5 text-muted-foreground'
-            }`}
-            title={langDict.pacingActiveDesc || 'Ritmo 4s/6s activo para calmar el reflejo de jadeo'}
+    const stepChipBase =
+      'flex items-center justify-center gap-1.5 rounded-[0.65rem] corner-squircle border px-2 py-1.5 text-[0.68rem] font-bold';
+    const stepChip = (stage: 'prep' | 'cold') => {
+      const label =
+        stage === 'prep'
+          ? stepLabel('challengeStepPrep', 5, 'Preparación · {seconds} s')
+          : stepLabel('challengeStepCold', targetSec, 'Frío · {seconds} s');
+      if (stage === sessionStage) {
+        const phaseName = stage === 'prep' ? 'breath' : 'cold';
+        return (
+          <span
+            className={stepChipBase}
+            style={{
+              backgroundColor: `var(--zen-phase-${phaseName}-bg)`,
+              color: `var(--zen-phase-${phaseName}-fg)`,
+              borderColor: `color-mix(in srgb, var(--zen-phase-${phaseName}-line) 46%, transparent)`,
+            }}
           >
-            <Wind size={13} />
-            <span>
-              {langDict.pacingToggleLabel || 'Ritmo 4s/6s'}: {isPacingActive ? 'ON' : 'OFF'}
-            </span>
-          </button>
-        )}
+            <span className="size-1.5 shrink-0 rounded-full bg-current" />
+            {label}
+          </span>
+        );
+      }
+      if (stage === 'prep') {
+        // Preparation already done: neutral seat, Verdigrís check.
+        return (
+          <span className={`${stepChipBase} border-foreground/10 bg-card`} style={{ color: 'var(--zen-verdigris)' }}>
+            <Check size={13} strokeWidth={3} />
+            {label}
+          </span>
+        );
+      }
+      // Cold still pending while preparing: neutral seat, muted label.
+      return <span className={`${stepChipBase} border-foreground/10 bg-card text-muted-foreground`}>{label}</span>;
+    };
 
-        <BreathingSphere
-          phase={sessionStage === 'prep' ? 'hot' : 'cold'}
-          scale={sphereScale}
-          durationMs={durationMs}
-          easing={easing}
-          isPulsing={isPlaying && !isPacingActive}
-          progress={sessionStage === 'prep' ? Math.min(100, Math.max(0, ((5 - prepCountdown) / 5) * 100)) : ringPercent}
-          icon={sessionStage === 'prep' ? <Flame size={52} color="white" /> : <Snowflake size={52} color="white" />}
-          onClick={handleTogglePlayPause}
-          ariaLabel={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
+    return (
+      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-xl flex-col px-[calc(0.625rem_+_var(--safe-area-inset-left,_env(safe-area-inset-left,0px)))] pt-[calc(1rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[calc(0.625rem_+_var(--safe-area-inset-right,_env(safe-area-inset-right,0px)))] pb-[calc(1.5rem_+_var(--safe-area-inset-bottom,_env(safe-area-inset-bottom,0px)))]">
+        {/* Ambient phase glow (the preview's screen-13 phone backdrop):
+            the phase line tone at the preview's 16 % wash — the line
+            token is the one defined for both themes. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse 90% 48% at 50% 42%, color-mix(in srgb, var(--zen-phase-${isPrep ? 'breath' : 'cold'}-line) 16%, transparent) 0%, transparent 72%)`,
+          }}
         />
 
-        <div
-          className="my-1 shrink-0 text-[3.4rem] leading-none font-extrabold tabular-nums text-foreground"
-          aria-live="polite"
-        >
-          {sessionStage === 'prep' ? `${prepCountdown}s` : `${timeLeft}s`}
-        </div>
-
-        <div className="text-center text-[0.85rem] text-muted-foreground">
-          {sessionStage === 'prep'
-            ? langDict.prepCountdownSubtitle || 'Deja el móvil en un lugar seco y seguro. El agua fría comienza pronto.'
-            : langDict.horseStanceGuide || 'Respira hondo y calmado, relaja los hombros y abraza el frío.'}
-        </div>
-
-        {sessionStage === 'prep' && (
-          <Button type="button" size="pill-wide" onClick={skipPrep}>
-            {langDict.skipPrepBtn || 'Entrar ya'}
-          </Button>
-        )}
-
-        <div className="mt-2 flex shrink-0 items-center justify-center gap-4">
+        <div className="relative flex shrink-0 items-center justify-between gap-3">
+          <span
+            className="inline-flex items-center rounded-[0.65rem] corner-squircle border px-2.5 py-1.5 text-xs font-bold"
+            style={{
+              backgroundColor: 'var(--zen-phase-cold-bg)',
+              color: 'var(--zen-phase-cold-fg)',
+              borderColor: 'color-mix(in srgb, var(--zen-phase-cold-line) 38%, transparent)',
+            }}
+          >
+            {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} ·{' '}
+            {langDict.challengeShortTitle || 'Reto 20 Días'}
+          </span>
           <button
             type="button"
-            className="flex h-12 w-12 items-center justify-center rounded-[1rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
-            title={langDict.cancelBtn || 'Cancelar'}
-            aria-label={langDict.cancelBtn || 'Cancelar'}
-            onClick={stopDaySession}
+            title={langDict.confirmExitTitle || '¿Salir de la sesión activa?'}
+            aria-label={langDict.confirmExitTitle || '¿Salir de la sesión activa?'}
+            onClick={requestExit}
+            className="flex size-11 shrink-0 items-center justify-center rounded-[0.9rem] corner-squircle border border-foreground/15 bg-foreground/5 text-foreground transition-all hover:bg-foreground/10 active:scale-95"
           >
-            <RotateCcw size={22} />
-          </button>
-          <button
-            type="button"
-            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
-            onClick={handleTogglePlayPause}
-            title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
-            aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
-          >
-            {isPlaying ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" />}
+            <X size={20} />
           </button>
         </div>
+
+        <div className="relative flex w-full flex-1 flex-col items-center justify-center gap-4">
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <div
+              className="text-[0.72rem] font-bold tracking-[0.22em] uppercase"
+              style={{ color: isPrep ? 'var(--zen-phase-breath-line)' : 'var(--zen-phase-cold-line)' }}
+            >
+              {kicker}
+            </div>
+            <div
+              aria-live="polite"
+              className="flex min-h-10 items-center justify-center font-heading text-[1.55rem] leading-tight font-bold text-foreground"
+            >
+              {instructionTitle}
+            </div>
+            <div className="text-[0.85rem] text-muted-foreground">{subtitle}</div>
+          </div>
+
+          {/* The stage class opts into the giant session size (hub.css,
+              extended to this view alongside the breathing one); the
+              component's own phase indicator is suppressed because the
+              step row below replaces it in this chrome. Prep wears the
+              amber preparation palette, not the hot-shower red the audit
+              caught (N1). */}
+          <div className="session-hex-stage [&_.sphere-phase-indicator]:[display:none]!">
+            <BreathingSphere
+              phase={isPrep ? 'breathing' : 'cold'}
+              scale={sphereScale}
+              durationMs={durationMs}
+              easing={easing}
+              isPulsing={isPlaying && !isPacingActive}
+              progress={isPrep ? Math.min(100, Math.max(0, ((5 - prepCountdown) / 5) * 100)) : ringPercent}
+              counter={formatTimeDigital(isPrep ? prepCountdown : timeLeft)}
+              sub={isPrep ? langDict.hexSubPrep || 'prep.' : langDict.hexSubRemaining || 'restantes'}
+              onClick={handleTogglePlayPause}
+              ariaLabel={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
+            />
+          </div>
+
+          <div className="grid w-full grid-cols-2 gap-1.5">
+            {stepChip('prep')}
+            {stepChip('cold')}
+          </div>
+        </div>
+
+        <div className="relative flex w-full shrink-0 flex-col items-center gap-4">
+          {/* Context slot: «Entrar ya» while preparing (deep pair, the
+              A3-corrected protagonist tone), the pacing toggle in the
+              cold phase (cold tonal seat, as screen 13 draws it). The
+              slot keeps one height in both phases. */}
+          <div className="flex h-11 items-center justify-center">
+            {isPrep ? (
+              <button
+                type="button"
+                onClick={skipPrep}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[0.85rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-[0.95rem] font-semibold text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+              >
+                {langDict.skipPrepBtn || 'Entrar ya'}
+                <ArrowRight size={18} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={togglePacing}
+                className={`inline-flex h-10 items-center gap-2 rounded-[0.8rem] corner-squircle border px-4 text-sm font-semibold transition-all active:scale-95 ${
+                  isPacingActive ? '' : 'border-foreground/10 bg-card text-muted-foreground'
+                }`}
+                style={
+                  isPacingActive
+                    ? {
+                        backgroundColor: 'var(--zen-phase-cold-bg)',
+                        color: 'var(--zen-phase-cold-line)',
+                        borderColor: 'color-mix(in srgb, var(--zen-phase-cold-line) 34%, transparent)',
+                      }
+                    : undefined
+                }
+                title={langDict.pacingActiveDesc || 'Ritmo 4s/6s activo para calmar el reflejo de jadeo'}
+              >
+                <Wind size={15} />
+                <span>
+                  {langDict.pacingToggleLabel || 'Ritmo 4s/6s'}: {isPacingActive ? 'ON' : 'OFF'}
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              className="flex h-[54px] w-[54px] items-center justify-center rounded-[0.95rem] corner-squircle border transition-all hover:brightness-125 active:scale-95"
+              style={{
+                backgroundColor: 'var(--zen-error-bg)',
+                color: 'var(--zen-error-fg)',
+                borderColor: 'color-mix(in srgb, var(--zen-error) 34%, transparent)',
+              }}
+              title={langDict.cancelActionLabel || 'Cancelar'}
+              aria-label={langDict.cancelActionLabel || 'Cancelar'}
+              onClick={requestExit}
+            >
+              <Square size={17} fill="currentColor" />
+            </button>
+            <button
+              type="button"
+              className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+              onClick={handleTogglePlayPause}
+              title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
+              aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
+            >
+              {isPlaying ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" />}
+            </button>
+          </div>
+        </div>
+
+        <ExitConfirmModal isOpen={showExitConfirm} onConfirm={confirmExit} onCancel={cancelExit} langDict={langDict} />
       </div>
     );
   }
