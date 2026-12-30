@@ -82,14 +82,20 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-3 px-2.5 py-6">
         {/* Header and cards follow the approved preview (screen 10):
-            left-aligned Syne title with the cold squircle tile, KPI
-            clocks in Syne — the cold card on the glacier container,
-            never mint — round rows as wells with the thermal pair,
-            and the deep-pair CTA full width. */}
+            cold-line kicker over the left-aligned Syne title with the
+            cold squircle tile, KPI clocks in Syne — the cold card on
+            the glacier container, never mint — round rows as wells
+            with the thermal pair under their breakdown title, and the
+            deep-pair CTA full width. */}
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-heading text-[1.35rem] leading-tight font-bold text-foreground">
-            {tr(langDict, 'hydroResultsTitle')}
-          </h2>
+          <div>
+            <div className="text-[0.65rem] font-bold tracking-[0.11em] text-(--zen-phase-cold-line) uppercase">
+              {tr(langDict, 'hydroExposureCompletedKicker')}
+            </div>
+            <h2 className="mt-0.5 font-heading text-[1.35rem] leading-tight font-bold text-foreground">
+              {tr(langDict, 'hydroResultsTitle')}
+            </h2>
+          </div>
           <div className="flex size-[2.4rem] shrink-0 items-center justify-center rounded-[0.8rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-1)_38%,transparent)] bg-(--zen-phase-cold-bg)">
             <Snowflake size={18} className="text-(--zen-phase-cold-line)" />
           </div>
@@ -124,6 +130,9 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
 
         {roundResults.length > 0 && (
           <div className="w-full rounded-[1.05rem] corner-squircle border border-foreground/10 bg-card p-3">
+            <div className="mb-2 text-[0.88rem] font-bold text-foreground">
+              {tr(langDict, 'hydroRoundBreakdownTitle')}
+            </div>
             <div className="flex flex-col gap-1.5">
               {roundResults.map((r) => (
                 <div
