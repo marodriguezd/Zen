@@ -64,7 +64,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <DialogTitle className="font-heading text-xl font-bold">{langDict.zenTitle || 'Zen'}</DialogTitle>
-            <Badge variant="secondary">v{APP_VERSION}</Badge>
+            <Badge
+              variant="secondary"
+              className="rounded-[0.5rem] corner-squircle border-[var(--zen-hub-streak-border)] bg-[var(--zen-hub-streak-bg)] font-mono text-[0.625rem] font-bold text-[var(--zen-hub-streak-fg)]"
+            >
+              v{APP_VERSION}
+            </Badge>
           </div>
           <DialogDescription className="mt-0.5 text-[0.82rem]">
             {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
@@ -92,15 +97,15 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, langDic
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/10 p-3 text-[0.8rem] text-primary">
-          <ShieldCheck size={20} className="shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-[0.7rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-mint)_34%,transparent)] bg-[var(--zen-phase-rec-bg)] p-3 text-[0.8rem] text-[var(--zen-phase-rec-fg)]">
+          <ShieldCheck size={20} className="shrink-0 text-[var(--zen-mint)]" />
           <span>
             {langDict.aboutOfflineLabel || '100% Offline-first. Sin telemetría, sin cuentas requeridas y sin anuncios.'}
           </span>
         </div>
 
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5">
-          <div className="mb-1.5 flex items-center gap-2 text-destructive">
+        <div className="rounded-[0.7rem] corner-squircle border safety-amber p-3.5">
+          <div className="mb-1.5 flex items-center gap-2">
             <ShieldAlert size={17} className="shrink-0" />
             <strong className="text-[0.84rem]">{langDict.safetyWarningTitle || 'Aviso de salud y seguridad'}</strong>
           </div>
