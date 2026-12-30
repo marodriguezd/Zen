@@ -221,14 +221,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           below md (the rail's footer carries it on desktop) — one
           mark and one toggle per viewport. */}
       <header className="glass-header sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 mb-[1.15rem] flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:rounded-[1.125rem] md:px-4">
-        {/* Scroll bleed (preview 01/01·L): the preview's sticky wrap
-            carries a gradient fringe — amber → verdigris → glacier —
-            peeking behind the pinned header; the .hub-scroll-bleed
-            layer in hub.css carries the mock's exact gradient and
-            measure, seated behind this bar's content. Decorative
-            only. The desktop radius steps up to the preview 20
-            header's data-glass 18 (mobile keeps its 16). */}
-        <div aria-hidden="true" className="hub-scroll-bleed" />
         <div className="flex w-full flex-wrap items-center gap-x-[clamp(0.35rem,1.5vw,0.65rem)] gap-y-[0.3rem]">
           <div className="order-1 flex min-w-0 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
             <div className="md:hidden">
@@ -432,7 +424,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <ToggleGroupItem
                 key={id}
                 value={id}
-                className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-[var(--zen-hub-chip-on-bg)] data-[state=on]:bg-[var(--zen-hub-chip-on-bg)] data-[state=on]:text-[var(--zen-hub-chip-on-fg)] data-[state=on]:hover:bg-[var(--zen-hub-chip-on-bg)]"
+                className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-[var(--zen-chip-off-border)] data-[state=off]:bg-[var(--zen-chip-off-bg)] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-[var(--zen-chip-off-hover)] data-[state=off]:hover:text-foreground data-[state=on]:border-[var(--zen-hub-chip-on-bg)] data-[state=on]:bg-[var(--zen-hub-chip-on-bg)] data-[state=on]:text-[var(--zen-hub-chip-on-fg)] data-[state=on]:hover:bg-[var(--zen-hub-chip-on-bg)]"
               >
                 {label}
               </ToggleGroupItem>
