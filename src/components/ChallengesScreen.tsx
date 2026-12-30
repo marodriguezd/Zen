@@ -445,7 +445,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
           </button>
           <button
             type="button"
-            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-primary-container text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
             onClick={handleTogglePlayPause}
             title={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
             aria-label={isPlaying ? langDict.pauseLabel || 'Pausa' : langDict.resumeLabel || 'Reanudar'}
