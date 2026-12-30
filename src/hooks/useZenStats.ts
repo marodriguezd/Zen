@@ -28,16 +28,36 @@ function isSameDay(d1: Date, d2: Date) {
   return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 }
 
-export function formatTimeSeconds(seconds: number): string {
-  // These figures render in Syne (the display face), whose wide
-  // lowercase «s» makes a bare «0s» read as «OS»: under a minute the
-  // unit takes a thin space («0 s»), and once minutes appear the
-  // seconds are zero-padded to the approved preview's «65m 05s»
-  // shape (Neon audit A9).
-  if (seconds < 60) return `${Math.round(seconds)}\u2009s`;
+export interface TimeSecondPart {
+  text: string;
+  unit?: boolean;
+}
+
+// A duration splits into figure and unit parts. The figures render in
+// Syne (the display face), whose wide lowercase «s» makes a bare «0s»
+// read as «OS» — the thin space alone did not fix it (Neon audit
+// A9.3 / D9) — so display surfaces (TimeFigure) set each unit as a
+// small body-font sub-label, the way the approved preview sets the
+// hex-slot subs, while plain-text consumers join the parts through
+// formatTimeSeconds. Once minutes appear the seconds are zero-padded
+// to the preview's «65m 05s» shape (Neon audit A9).
+export function formatTimeSecondParts(seconds: number): TimeSecondPart[] {
+  if (seconds < 60) return [{ text: `${Math.round(seconds)}` }, { text: '\u2009s', unit: true }];
   const m = Math.floor(seconds / 60);
   const s = Math.round(seconds % 60);
-  return s > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${m}m`;
+  if (s === 0) return [{ text: `${m}` }, { text: 'm', unit: true }];
+  return [
+    { text: `${m}` },
+    { text: 'm', unit: true },
+    { text: ` ${String(s).padStart(2, '0')}` },
+    { text: 's', unit: true },
+  ];
+}
+
+export function formatTimeSeconds(seconds: number): string {
+  return formatTimeSecondParts(seconds)
+    .map((part) => part.text)
+    .join('');
 }
 
 // The recent-activity summaries are user-facing count labels, so the hook

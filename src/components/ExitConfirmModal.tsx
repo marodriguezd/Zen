@@ -32,7 +32,17 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({ isOpen, onCo
         >
           {langDict.cancelBtn || 'Continuar'}
         </Button>
-        <Button type="button" variant="destructive" size="lg" className="flex-1" onClick={onConfirm}>
+        <Button
+          type="button"
+          size="lg"
+          className="flex-1 hover:brightness-110"
+          style={{
+            backgroundColor: 'var(--zen-error-bg)',
+            color: 'var(--zen-error-fg)',
+            borderColor: 'color-mix(in srgb, var(--zen-error) 34%, transparent)',
+          }}
+          onClick={onConfirm}
+        >
           {langDict.confirmExitBtn || 'Salir al Hub'}
         </Button>
       </div>
