@@ -194,7 +194,7 @@ export function HydroShowerScreen({
             title={tr(langDict, 'pacingActiveDesc')}
             className={`flex h-10 items-center gap-2 rounded-[0.8rem] corner-squircle border px-4 text-sm font-semibold transition-all ${
               isPacingActive
-                ? 'border-primary/40 bg-primary-container text-primary-container-foreground'
+                ? 'border-primary/40 bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)]'
                 : 'border-foreground/10 bg-card text-muted-foreground'
             }`}
           >
@@ -224,7 +224,7 @@ export function HydroShowerScreen({
           </button>
           <button
             type="button"
-            className="flex h-[54px] w-[68px] items-center justify-center rounded-[1.125rem] corner-squircle bg-primary-container text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+            className="flex h-[54px] w-[68px] items-center justify-center rounded-[1.125rem] corner-squircle bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
             onClick={session.togglePlaying}
             title={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}
             aria-label={isPlaying ? tr(langDict, 'pauseLabel') : tr(langDict, 'resumeLabel')}

@@ -80,7 +80,7 @@ export function BreathingRetentionScreen({
         <button
           type="button"
           onClick={session.finishRetention}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[1rem] corner-squircle bg-primary-container px-6 py-3 text-base font-semibold text-primary-container-foreground transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[1rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 py-3 text-base font-semibold text-[var(--zen-verdigris-on)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-95"
         >
           {tr(langDict, 'inhaleAndRecoverBtn')}
           <ArrowRight size={20} />
