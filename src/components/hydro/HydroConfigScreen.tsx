@@ -102,7 +102,7 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
               {/* Hot + cold badge from the preview (screen 08): the
                   app's Lucide pair on the cold container, where the
                   mock draws its emoji glyphs. */}
-              <span className="flex items-center gap-1 rounded-[0.5rem] corner-squircle bg-[var(--zen-phase-cold-bg)] px-1.5 py-0.5 text-[var(--zen-phase-cold-fg)]">
+              <span className="flex items-center gap-1 rounded-[0.5rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-1)_34%,transparent)] bg-[var(--zen-phase-cold-bg)] px-1.5 py-0.5 text-[var(--zen-phase-cold-fg)]">
                 <Flame size={12} style={{ color: 'var(--zen-phase-hot-line)' }} />
                 <span className="text-[10px] font-bold">+</span>
                 <Snowflake size={12} style={{ color: 'var(--zen-phase-cold-line)' }} />
