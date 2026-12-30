@@ -437,7 +437,7 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
           <Button
             type="button"
             size="pill"
-            className="flex-1 bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+            className="flex-1 bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
             onClick={handleStart}
             disabled={!safetyAcked}
           >

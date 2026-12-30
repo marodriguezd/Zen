@@ -27,7 +27,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({ isOpen, onCo
         <Button
           type="button"
           size="lg"
-          className="flex-1 bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+          className="flex-1 bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
           onClick={onCancel}
         >
           {langDict.cancelBtn || 'Continuar'}

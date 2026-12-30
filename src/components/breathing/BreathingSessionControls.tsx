@@ -23,7 +23,7 @@ export function BreathingSessionControls({
   const pauseClasses =
     pauseTone === 'apnea'
       ? 'bg-[var(--zen-phase-apnea-bg)] text-[var(--zen-phase-apnea-fg)] hover:bg-[var(--zen-phase-apnea-bg)]'
-      : 'bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]';
+      : 'bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]';
   return (
     // Session control row (Neon parity, P6 — the preview's unified
     // grammar): [reset | pause protagonist | Finalizar], one row of
