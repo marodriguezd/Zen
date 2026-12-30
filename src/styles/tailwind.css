@@ -416,6 +416,32 @@ html[data-theme="light"] .safety-amber-btn {
   backdrop-filter: blur(18px) saturate(145%);
 }
 
+/* Header glass (Neon parity, re-audit 2 N2) — seat #3 of the house
+   glass: the hub header, pinned at the top of its scroller. The fill
+   is the preview's flat --d-glass-header / --l-glass-header colour
+   carried by the --zen-glass-header token (a single colour, no
+   gradient — that is how the preview paints this seat), read through
+   the same blur(18px) saturate(145%) as the hero glass. The
+   background is a flat colour here, so background-color with the
+   glass block's !important rationale. */
+@utility glass-header {
+  background-color: var(--zen-glass-header) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+/* Nav glass (Neon parity, re-audit 2 N5) — seat #1 of the house
+   glass in its desktop form: the surface of the navigation rail's
+   shell. The fleet module paints the mobile bar itself but leaves
+   the rail's surface to the adopter's shell (its own contract), so
+   the shell wears the dock's fill — the --zen-fleetnav-surface
+   token of P9 — with the preview rail's blur(18px) saturate(145%). */
+@utility glass-nav {
+  background-color: var(--zen-fleetnav-surface) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
 /* Ambient halo behind a hero card (P9): the caller positions this
    layer absolutely inside a relative wrapper, slightly inset from
    the card, and the blur lets the phase-tinted wash bleed past the

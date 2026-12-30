@@ -49,7 +49,7 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
   });
 
   it('T2.R3.4: Safe area insets boundary: dynamic calculation with 0px vs 60px notch', () => {
-    // The real mechanism is additive CSS: a fixed base padding plus the
+    // The real mechanism is additive CSS: a fixed base plus the
     // safe-area inset, so a 0px inset (desktop, no notch) leaves exactly
     // the base and any notch adds on top of it. Since the safe-area form
     // piece (20 Dec 2026, Miguel's decision on the vendored Capacitor
@@ -61,6 +61,14 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
     // declaration where the top bar lives now: the hub header in
     // Dashboard.tsx (the old `.zen-view .header` rule dressed the
     // retired vendored headers and was removed in pass 6 of 1.2.0).
+    // Re-pinned in the Neon parity correction round (re-audit 2, N2):
+    // the top bar is now the sticky glass header (seat #3), so the
+    // additive seat moved from its top padding to its pinned offset.
+    // The composition is still base + inset: the scroller's own
+    // padding is the fixed base and the header's sticky top is the
+    // inset alone (a sticky offset adds on top of the scroller's
+    // padding — measured on the built app), so a 0px inset leaves
+    // exactly the base and any notch adds on top of it, as before.
     const hubCss = readProjectFile('src/styles/hub.css') || '';
 
     assert.match(
@@ -71,8 +79,8 @@ describe('Tier 2: Boundary & Corner Cases - R3 Responsive & Adaptive Boundaries'
     const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
     assert.match(
       dashboard,
-      /calc\(0\.6rem_\+_var\(--safe-area-inset-top,_env\(safe-area-inset-top,0px\)\)\)/,
-      'The top bar padding must be base (0.6rem) + safe-area-inset-top, so the inset adds dynamically',
+      /top-\[var\(--safe-area-inset-top,env\(safe-area-inset-top,0px\)\)\]/,
+      'The top bar sticky top must be the safe-area inset alone, adding dynamically over the scroller padding base',
     );
   });
 });

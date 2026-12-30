@@ -264,3 +264,23 @@ body {
   object-fit: cover;
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
+
+/* Desktop rail label geometry (Neon parity, re-audit 2 N5): the
+   fleet module's rail items carry a fixed 4rem button whose label
+   sits at 0.68rem — at that size the house's long labels overflow
+   the button's content box and truncate («Respirac…»). The approved
+   preview draws its rail labels at 9.5px, where the same words fit
+   whole. The module file is the fleet's and is never edited from an
+   adopter, so the correction lives here, scoped to Zen's rail shell
+   (the .zen-rail-shell surface NavigationRail wraps the module in):
+   the label takes the preview's 9.5px and the button's inline
+   padding steps down so the content box matches the preview's
+   60px measure. Nothing else of the module is restyled — colours
+   keep crossing through the --fleetnav-* variables alone. */
+.zen-rail-shell nav button {
+  padding-inline: 0.125rem;
+}
+
+.zen-rail-shell nav button span {
+  font-size: 0.594rem;
+}

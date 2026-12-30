@@ -13,5 +13,5 @@
   --safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
   --safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --desktop-breakpoint: 768px;
-  --rail-nav-width: 80px;
+  --rail-nav-width: 92px;
 }

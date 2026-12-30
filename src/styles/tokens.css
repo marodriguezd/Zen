@@ -188,6 +188,12 @@ html[data-theme="light"],
      draws it in amber and deep green behind the card. */
   --zen-glass-hero: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(237, 244, 239, 0.82) 100%);
   --zen-glass-hero-hairline: rgba(255, 255, 255, 0.92);
+
+  /* Header glass (light, re-audit 2 N2): seat #3 of the house glass
+     — the preview's --l-glass-header, the Mineral counterpart of the
+     dark seat below: a near-white translucent fill the pinned hub
+     header wears over the scrolled content. */
+  --zen-glass-header: rgba(242, 245, 240, 0.78);
   --zen-hero-halo:
     radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.28), transparent 58%),
     radial-gradient(circle at 82% 24%, rgba(38, 89, 60, 0.16), transparent 56%);
@@ -389,6 +395,12 @@ html[data-theme="light"],
      hero is the cold wash of its preview frame. */
   --zen-glass-hero: linear-gradient(155deg, rgba(34, 47, 43, 0.62) 0%, rgba(24, 26, 34, 0.78) 100%);
   --zen-glass-hero-hairline: rgba(221, 244, 230, 0.28);
+
+  /* Header glass (dark, re-audit 2 N2): seat #3 of the house glass —
+     the preview's --d-glass-header, a flat translucent fill (the
+     header surface is a single colour in the preview, no gradient)
+     that the pinned hub header wears over the scrolled content. */
+  --zen-glass-header: rgba(19, 23, 30, 0.74);
   --zen-hero-halo:
     radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.34), transparent 58%),
     radial-gradient(circle at 82% 24%, rgba(165, 212, 139, 0.22), transparent 56%);
@@ -490,7 +502,7 @@ html[data-theme="light"],
   --zen-app-max-width-desktop: 1200px;
   --bottom-nav-base-height: 58px;
   --bottom-nav-height: calc(var(--bottom-nav-base-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-  --rail-nav-width: 80px;
+  --rail-nav-width: 92px;
 
   /* Motion and timing tokens */
   --zen-duration-instant: 100ms;
