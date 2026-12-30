@@ -17,6 +17,27 @@
   --bottom-nav-height: calc(var(--bottom-nav-base-height) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
+/* Hub header rest gap (L1, Miguel's decision 30 Dec 2026): the sticky
+   glass header's offset composes additively over the scroller's own
+   padding (the G2 measurement pinned in T2.R3), so at rest the bar is
+   displaced downward by exactly the safe-area inset while the hero
+   stays in flow — every inset pixel past the designed clearance
+   (margin + the hero card's own top padding, ≈31.5px at 390×844) eats
+   into the hero's first line, and on the A059 (inset ≈36px) the
+   «RESPIRACIÓN DE HOY» kicker was born with its top ≈4.5px under the
+   glass, dimmed through it (Android pass, 30 Dec 2026). The header's
+   bottom margin therefore returns the inset: the rest gap below the
+   glass is the designed 1.15rem in every environment, the kicker is
+   born fully visible at rest in both themes, and the pinned bar and
+   the content passing under it while scrolling are untouched (the
+   margin is in-flow space; it scrolls away with the content). With a
+   0px inset the calc is exactly the old 1.15rem. This rule is the
+   single source for the header's bottom margin: Dashboard.tsx wears
+   the class, not a margin utility. */
+.hub-header-gap {
+  margin-bottom: calc(1.15rem + var(--safe-area-top));
+}
+
 /* Legacy `--color-*` tokens. Until the native hydro switch (1.2.0 pass 4)
    these were defined by the vendored Hydrocicle stylesheet: its chunk
    loaded after the house CSS and won the cascade over the definitions in
