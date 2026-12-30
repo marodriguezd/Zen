@@ -317,6 +317,91 @@ html[data-theme="light"] .safety-amber-btn {
   color: var(--zen-amber-fg) !important;
 }
 
+/* Dock finish (K1 — D8, PILOT; Miguel's express decision, 30 Dec
+   2026). The approved preview paints the navigation glass with three
+   things the shared FleetNavBar module cannot express through its
+   adapter variables: a two-stop surface gradient, a specular rim
+   gradient and a gradient + glow on the traveling pill (the module
+   paints flat backgroundColor; the limit is recorded in the
+   BottomNav adapter). The fleet rule is that an adopter never edits
+   the module — and the module is NOT edited here. Miguel's decision
+   is the conscious exception on the other side: solve it in Zen
+   alone, outside the module, AS A PILOT — if the finish works well
+   in Zen it will be reimplemented for the rest of the fleet later;
+   the shared module is not touched in the meantime.
+   So this ruleset is deliberately self-contained and token-driven:
+   every value comes from the four --zen-dock-* tokens in tokens.css,
+   and the rules hang off two scopes Zen owns — the BottomNav
+   adapter's wrapper (.zen-dock-finish) and the rail shell class
+   (.zen-rail-shell). Reimplementing it in another app is copying the
+   tokens and retargeting those two scopes; nothing here reaches
+   into the module's internals beyond its rendered shape (the nav
+   element and its aria-hidden pill div).
+   The !important on the surfaces follows the glass block's rationale:
+   the module's inline backgroundColor would otherwise win over the
+   gradient on the bar; on the rail the shell is Zen's own surface
+   and this rule owns it outright, blur included (the preview's
+   18px/145% — the flat glass-nav utility that used to fill the shell
+   is retired by this piece: its opaque tint cannot sit under the
+   gradient without doubling it). On the bar the gradient layers over
+   the module's own backdrop-blur, which stays the module's. The rim is a masked 1.15px gradient ring (the
+   preview's stroke) following each surface's own radius — and its
+   squircle on the rail, whose shell is corner-squircle. Engines
+   without mask-composite drop the ring and keep the module's
+   uniform border: the same graceful floor as the module's own
+   corner-shape. No animation is added; the pill keeps travelling on
+   the module's transform spring.
+   Placement: this ruleset sits here, with the slider/safety finishes
+   BEFORE the @keyframes block, not beside the glass utilities below
+   — T1.R2.3's keyframe audit reads a keyframe body greedily to the
+   end of the sheet, so a box-shadow declared after the block (the
+   pill glow) would be read as animated inside it. */
+.zen-dock-finish > nav {
+  background: var(--zen-dock-gradient) !important;
+}
+
+.zen-dock-finish > nav > div[aria-hidden="true"] {
+  background-image: var(--zen-dock-pill-gradient);
+  box-shadow: var(--zen-dock-pill-glow);
+}
+
+.zen-rail-shell {
+  position: relative;
+  background: var(--zen-dock-gradient) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+.zen-rail-shell nav > div[aria-hidden="true"] {
+  background-image: var(--zen-dock-pill-gradient);
+  box-shadow: var(--zen-dock-pill-glow);
+}
+
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .zen-dock-finish > nav::after,
+  .zen-rail-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.15px;
+    background: var(--zen-dock-rim);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .zen-rail-shell::after {
+    corner-shape: squircle;
+  }
+}
+
 /* Wim Hof hexagon halo and ripple (moved from animations.css when that
    sheet was retired in pass 6 of 1.2.0): the only legacy animation
    utilities with live consumers — BreathingSphere renders these classes
@@ -472,18 +557,6 @@ html[data-theme="light"] .safety-amber-btn {
    glass block's !important rationale. */
 @utility glass-header {
   background-color: var(--zen-glass-header) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  backdrop-filter: blur(18px) saturate(145%);
-}
-
-/* Nav glass (Neon parity, re-audit 2 N5) — seat #1 of the house
-   glass in its desktop form: the surface of the navigation rail's
-   shell. The fleet module paints the mobile bar itself but leaves
-   the rail's surface to the adopter's shell (its own contract), so
-   the shell wears the dock's fill — the --zen-fleetnav-surface
-   token of P9 — with the preview rail's blur(18px) saturate(145%). */
-@utility glass-nav {
-  background-color: var(--zen-fleetnav-surface) !important;
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   backdrop-filter: blur(18px) saturate(145%);
 }
