@@ -1,9 +1,9 @@
-import { Flame, Snowflake, Sparkles, Thermometer, Trophy } from 'lucide-react';
+import { Flame, Snowflake, Thermometer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { updateColdSession } from '../../services/zenStore';
 import { Button } from '../ui/button';
 import { hydroStreaks, loadHydroHistory, updateHydroSession } from './history';
-import { formatTime, formatTimeDigital, tr } from './text';
+import { formatTimeDigital, tr } from './text';
 import type { HydroSession } from './useHydroSession';
 
 const SENSATION_OPTIONS = [
@@ -76,125 +76,173 @@ export function HydroResultsScreen({ session, langDict }: { session: HydroSessio
     }
   };
 
+  const dayWord = (count: number) => (count === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días');
+
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 px-2.5 py-6">
-        <h2 className="font-heading text-2xl font-bold text-foreground">{tr(langDict, 'hydroResultsTitle')}</h2>
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-3 px-2.5 py-6">
+        {/* Header and cards follow the approved preview (screen 10):
+            left-aligned Syne title with the cold squircle tile, KPI
+            clocks in Syne — the cold card on the glacier container,
+            never mint — round rows as wells with the thermal pair,
+            and the deep-pair CTA full width. */}
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-heading text-[1.35rem] leading-tight font-bold text-foreground">
+            {tr(langDict, 'hydroResultsTitle')}
+          </h2>
+          <div className="flex size-[2.4rem] shrink-0 items-center justify-center rounded-[0.8rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-1)_38%,transparent)] bg-(--zen-phase-cold-bg)">
+            <Snowflake size={18} className="text-(--zen-phase-cold-line)" />
+          </div>
+        </div>
 
-        <div className="w-full text-center">
-          <p className="mb-1 text-lg text-foreground">
-            {tr(langDict, 'hydroTotalTimeLabel')}: <strong>{formatTime(totalTime)}</strong>
-          </p>
-          <p className="mb-1 text-base text-secondary">
-            {tr(langDict, 'hydroTotalColdTimeLabel')}: <strong>{formatTime(totalColdTime)}</strong>
-          </p>
-          <p className="mb-2 text-base text-foreground/80">
-            {tr(langDict, 'hydroAverageLabel')}: <strong>{formatTime(averageColdTime)}</strong>
-          </p>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-foreground">
+              {formatTimeDigital(totalTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-muted-foreground">
+              {tr(langDict, 'hydroTotalTimeLabel')}
+            </div>
+          </div>
+          <div className="rounded-[0.95rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-line)_30%,transparent)] bg-(--zen-phase-cold-bg) px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-(--zen-phase-cold-line)">
+              {formatTimeDigital(totalColdTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-(--zen-phase-cold-fg)">
+              {tr(langDict, 'hydroTotalColdTimeLabel')}
+            </div>
+          </div>
+          <div className="rounded-[0.95rem] corner-squircle border border-foreground/10 bg-card px-2 py-2.5 text-center">
+            <div className="font-heading text-[1.05rem] font-bold tabular-nums text-primary">
+              {formatTimeDigital(averageColdTime)}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] leading-tight text-muted-foreground">
+              {tr(langDict, 'hydroAverageLabel')}
+            </div>
+          </div>
+        </div>
 
-          {roundResults.length > 0 && (
-            <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 glass p-4 text-left">
+        {roundResults.length > 0 && (
+          <div className="w-full rounded-[1.05rem] corner-squircle border border-foreground/10 bg-card p-3">
+            <div className="flex flex-col gap-1.5">
               {roundResults.map((r) => (
                 <div
                   key={r.round}
-                  className="flex items-center justify-between border-b border-foreground/10 py-1.5 last:border-b-0"
+                  className="flex items-center justify-between rounded-[0.7rem] corner-squircle bg-surface-container-low px-2.5 py-2"
                 >
-                  <span className="text-sm text-foreground/80">
-                    {tr(langDict, 'hydroRoundLabel', { round: r.round })}:
+                  <span className="text-[0.8rem] font-bold text-muted-foreground">
+                    {tr(langDict, 'hydroRoundLabel', { round: r.round })}
                   </span>
-                  <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                  <span className="flex items-center gap-2 text-[0.8rem] font-bold tabular-nums">
                     {config.hotDuration > 0 && (
                       <>
-                        <Flame size={14} className="text-tertiary" /> {formatTimeDigital(r.hotDuration)} |{' '}
+                        <span className="flex items-center gap-1 text-(--zen-phase-hot-line)">
+                          <Flame size={13} />
+                          {formatTimeDigital(r.hotDuration)}
+                        </span>
+                        <span className="text-foreground/30">|</span>
                       </>
                     )}
-                    <span className="flex items-center gap-1">
-                      <Snowflake size={14} className="text-secondary" /> {formatTimeDigital(r.coldDuration)}
+                    <span className="flex items-center gap-1 text-(--zen-phase-cold-line)">
+                      <Snowflake size={13} />
+                      {formatTimeDigital(r.coldDuration)}
                     </span>
                   </span>
                 </div>
               ))}
             </div>
-          )}
-
-          <div className="mx-auto my-5 w-full max-w-[360px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
-            <div className="mb-2.5 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
-              <Sparkles size={16} />
-              <span>{tr(langDict, 'coldSensationTitle')}</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {SENSATION_OPTIONS.map((opt) => {
-                const active = selectedSensations.includes(opt.id);
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => toggleSensation(opt.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-[0.55rem] corner-squircle px-2.5 py-1 text-xs transition-all ${
-                      active
-                        ? 'border border-secondary bg-secondary/20 font-bold text-secondary'
-                        : 'border border-foreground/10 bg-foreground/5 font-medium text-muted-foreground'
-                    }`}
-                  >
-                    <span>{opt.icon}</span>
-                    <span>{tr(langDict, opt.labelKey)}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
+        )}
 
-          <div className="mx-auto my-5 w-full max-w-[340px] rounded-3xl border border-foreground/10 glass p-3.5 text-center">
-            <div className="mb-2 flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
-              <Thermometer size={16} />
+        <div className="w-full rounded-[1.05rem] corner-squircle border border-foreground/10 bg-card p-3">
+          <div className="mb-2 text-[0.88rem] font-bold text-foreground">{tr(langDict, 'coldSensationTitle')}</div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SENSATION_OPTIONS.map((opt) => {
+              const active = selectedSensations.includes(opt.id);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => toggleSensation(opt.id)}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-[0.6rem] corner-squircle border px-2.5 py-1.5 text-xs transition-all active:scale-95 ${
+                    active
+                      ? 'border-transparent bg-[var(--zen-verdigris-deep)] font-bold text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]'
+                      : 'border-foreground/15 bg-foreground/5 font-medium text-foreground hover:bg-foreground/10'
+                  }`}
+                >
+                  {active && <span aria-hidden="true">✓</span>}
+                  <span>{opt.icon}</span>
+                  <span>{tr(langDict, opt.labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="w-full rounded-[1.05rem] corner-squircle border border-foreground/10 bg-card p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5 text-[0.88rem] font-bold text-foreground">
+              <Thermometer size={16} className="shrink-0 text-(--zen-phase-cold-line)" />
               <span>{tr(langDict, 'waterTempOptional')}</span>
             </div>
-            <div className="mt-1 flex items-center justify-center gap-3">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-[0.75rem] corner-squircle border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+                className="flex size-8 items-center justify-center rounded-[0.6rem] corner-squircle border border-foreground/15 bg-foreground/5 text-base font-bold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
                 onClick={handleDecreaseTemp}
               >
                 -
               </button>
-              <div className="flex min-w-20 items-center justify-center gap-1.5">
-                <span className="text-2xl font-extrabold text-foreground">{tempValue !== null ? tempValue : '--'}</span>
-                <button
-                  type="button"
-                  onClick={handleToggleUnit}
-                  className="rounded-lg corner-squircle border border-foreground/20 bg-foreground/10 px-1.5 py-1 text-xs font-bold text-secondary"
-                >
-                  °{tempUnit}
-                </button>
-              </div>
+              <span className="min-w-8 text-center font-heading text-[1.1rem] font-bold tabular-nums text-(--zen-phase-cold-line)">
+                {tempValue !== null ? tempValue : '--'}
+              </span>
               <button
                 type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-[0.75rem] corner-squircle border border-foreground/15 bg-foreground/5 text-lg text-foreground transition-all hover:bg-foreground/10 active:scale-95"
+                onClick={handleToggleUnit}
+                className="rounded-[0.5rem] corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-1)_34%,transparent)] bg-(--zen-phase-cold-bg) px-1.5 py-1 text-[0.7rem] font-bold text-(--zen-phase-cold-fg)"
+              >
+                °{tempUnit}
+              </button>
+              <button
+                type="button"
+                className="flex size-8 items-center justify-center rounded-[0.6rem] corner-squircle border border-foreground/15 bg-foreground/5 text-base font-bold text-foreground transition-all hover:bg-foreground/10 active:scale-95"
                 onClick={handleIncreaseTemp}
               >
                 +
               </button>
             </div>
-            {tempValue !== null && (
-              <button
-                type="button"
-                onClick={handleClearTemp}
-                className="mt-1.5 text-xs text-muted-foreground underline"
-              >
+          </div>
+          {tempValue !== null && (
+            <div className="mt-1 text-right">
+              <button type="button" onClick={handleClearTemp} className="text-xs text-muted-foreground underline">
                 {tr(langDict, 'clearTemp')}
               </button>
-            )}
-          </div>
-
-          <p className="my-1 flex items-center justify-center gap-2 text-base text-tertiary">
-            <Flame size={18} /> {tr(langDict, 'currentStreak')}: {streaks.currentStreak}
-          </p>
-          <p className="my-1 flex items-center justify-center gap-2 text-sm text-foreground">
-            <Trophy size={16} /> {tr(langDict, 'bestStreak')}: {streaks.longestStreak}
-          </p>
+            </div>
+          )}
         </div>
 
-        <Button type="button" size="pill" onClick={session.resetSession}>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center justify-between gap-2 rounded-[0.9rem] corner-squircle border border-foreground/10 bg-card px-3 py-2.5">
+            <span className="text-[0.7rem] text-muted-foreground">{tr(langDict, 'currentStreak')}</span>
+            <span className="flex items-center gap-1 font-heading text-[0.95rem] font-bold whitespace-nowrap text-(--zen-amber)">
+              <Flame size={14} />
+              {streaks.currentStreak} {dayWord(streaks.currentStreak)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-[0.9rem] corner-squircle border border-foreground/10 bg-card px-3 py-2.5">
+            <span className="text-[0.7rem] text-muted-foreground">{tr(langDict, 'bestStreak')}</span>
+            <span className="font-heading text-[0.95rem] font-bold whitespace-nowrap text-primary">
+              {streaks.longestStreak} {dayWord(streaks.longestStreak)}
+            </span>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          size="lg-pill-bold"
+          className="mt-auto w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
+          onClick={session.resetSession}
+        >
           {tr(langDict, 'hydroNewSessionBtn')}
         </Button>
       </div>
