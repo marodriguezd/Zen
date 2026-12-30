@@ -576,10 +576,15 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
               aria-label={langDict.challengeProgressLabel || 'Progreso del reto'}
             />
 
+            {/* The protagonist wears the deep Verdigrís pair from the
+              canonical tokens, not primary-container: that container is
+              the deep pair in the dark theme but the soft pastel seat in
+              Mineral, where the preview keeps this CTA deep (audit D2 —
+              the same A3 pattern the hub fixed in P1). */}
             <Button
               type="button"
               size="lg-pill-bold"
-              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              className="w-full bg-[var(--zen-verdigris-deep)] text-[var(--zen-verdigris-on)] hover:bg-[var(--zen-verdigris-hover)]"
               onClick={() => requestStartDaySession(currentDayItem)}
             >
               <Play size={18} fill="currentColor" />
