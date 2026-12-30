@@ -169,14 +169,16 @@ html[data-theme="light"],
   --zen-hub-chip-on-bg: #26593c;
   --zen-hub-chip-on-fg: #f2faf5;
 
-  /* Hero glass (light, P9): in Mineral the hero is NOT glass — the
-     preview's light hero surface (--l-glass-hero) renders as the
-     pure white card with its border, so the token seats the surface
-     on #FFFFFF and the specular hairline steps out (the border
-     carries the edge). The ambient halo stays: the preview's light
-     frame draws it in amber and deep green behind the card. */
-  --zen-glass-hero: #ffffff;
-  --zen-glass-hero-hairline: rgba(255, 255, 255, 0);
+  /* Hero glass (light, P9): the preview's light frame DOES glass
+     the hero (--l-glass-hero): a near-white translucent gradient
+     over the Mineral canvas, read through the same blur(18px)
+     saturate(145%) the glass-hero utility applies in both themes,
+     with the rim's top stop as a white specular shine at 0.92 (the
+     card border carries the rim where it steps down to deep
+     verdigris). The ambient halo stays: the preview's light frame
+     draws it in amber and deep green behind the card. */
+  --zen-glass-hero: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(237, 244, 239, 0.82) 100%);
+  --zen-glass-hero-hairline: rgba(255, 255, 255, 0.92);
   --zen-hero-halo:
     radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.28), transparent 58%),
     radial-gradient(circle at 82% 24%, rgba(38, 89, 60, 0.16), transparent 56%);
