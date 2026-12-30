@@ -54,13 +54,19 @@ export function BreathingResultsScreen({
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-3 px-2.5 py-6">
         {/* Header and cards follow the approved preview (screen 06):
-            left-aligned Syne title with the recovery hexagon, KPI
-            clocks in Syne on monolith squircle cards — the apnea card
-            on its phase container — and the deep-pair CTA full width. */}
+            primary kicker over the left-aligned Syne title with the
+            recovery hexagon, KPI clocks in Syne on monolith squircle
+            cards — the apnea card on its phase container — and the
+            deep-pair CTA full width. */}
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-heading text-[1.35rem] leading-tight font-bold text-foreground">
-            {tr(langDict, 'resultsTitle')}
-          </h2>
+          <div>
+            <div className="text-[0.65rem] font-bold tracking-[0.11em] text-primary uppercase">
+              {tr(langDict, 'sessionCompletedKicker')}
+            </div>
+            <h2 className="mt-0.5 font-heading text-[1.35rem] leading-tight font-bold text-foreground">
+              {tr(langDict, 'resultsTitle')}
+            </h2>
+          </div>
           <HexagonEmblem size={40} phase="recovery" progress={100} value="✓" className="shrink-0" />
         </div>
 
