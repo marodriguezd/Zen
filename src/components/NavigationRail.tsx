@@ -27,9 +27,19 @@ const actionBtnClass =
 // 2, P4 — Miguel, 23 Dec 2026). The navigation itself — items, selection,
 // the traveling pill — is the module's rail variant (FleetNavBar), driven
 // with the same --fleetnav-* theme tokens as the mobile bar (fleetNavTheme
-// from the BottomNav adapter). What stays here is Zen's desktop chrome:
-// the frosted aside surface, the hex badge that returns to the hub, and
-// the zoom/theme actions stacked at the bottom.
+// from the BottomNav adapter). What stays here is Zen's desktop chrome.
+//
+// Neon parity, re-audit 2 N5: the shell is the preview's floating glass
+// rail (screen 20) — a detached squircle surface inset from the window
+// edges (the preview's 92px column, 14px/10px wrap) wearing seat #1 of
+// the house glass via glass-nav, not the flat edge-to-edge bar it was.
+// Inside it, the composition is the preview's: the hex mark alone at
+// the top (38px; the wordmark lives in the hub header, so the identity
+// is not duplicated), the items under it, and the theme action alone
+// at the bottom — the header drops its own theme button on desktop,
+// so the toggle exists exactly once per viewport. The label geometry
+// the preview prescribes (9.5px) is applied from hub.css, scoped to
+// this shell; the module file is not touched.
 export const NavigationRail: React.FC<NavigationRailProps> = ({
   activeTab,
   onSelectTab,
@@ -40,14 +50,14 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 }) => {
   return (
     <aside
-      className="z-[1000] hidden h-full w-20 min-w-20 shrink-0 flex-col items-center justify-between border-r border-border bg-surface-container-high/80 shadow-[4px_0_20px_rgba(0,0,0,0.06)] backdrop-blur-xl pt-[calc(0.85rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pr-2 pb-[calc(0.85rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] pl-[calc(0.5rem+var(--safe-area-inset-left,env(safe-area-inset-left,0px)))] md:flex dark:shadow-[4px_0_24px_rgba(0,0,0,0.35)]"
+      className="z-[1000] hidden h-full w-[92px] min-w-[92px] shrink-0 flex-col pt-[calc(0.875rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pr-[10px] pb-[calc(0.875rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] pl-[calc(10px+var(--safe-area-inset-left,env(safe-area-inset-left,0px)))] md:flex"
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
     >
-      <div className="mb-5 flex w-full flex-col items-center">
+      <div className="zen-rail-shell glass-nav flex w-full flex-1 flex-col items-center gap-2.5 rounded-[22px] corner-squircle border border-[var(--zen-fleetnav-border)] px-1 py-3.5 shadow-[var(--zen-glass-shadow)]">
         <div
           className="zen-hex-badge cursor-pointer transition-transform duration-200 select-none hover:scale-[1.06]"
-          style={{ width: '44px', height: '44px' }}
+          style={{ width: '38px', height: '38px' }}
           onClick={() => onSelectTab('hub')}
           title="Zen Hub"
           role="button"
@@ -60,46 +70,46 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         >
           <img src="/assets/zen-icon.svg" alt="Zen" />
         </div>
-      </div>
 
-      <div className="flex w-full flex-1 flex-col items-center justify-center" style={fleetNavTheme}>
-        <FleetNavBar
-          variant="rail"
-          items={TABS.map(({ id, icon, labelKey, fallback }) => ({
-            id,
-            icon,
-            label: langDict[labelKey] || fallback,
-          }))}
-          activeId={activeTab}
-          onSelect={(id) => onSelectTab(id as TabType)}
-          ariaLabel="Navegación principal"
-        />
-      </div>
+        <div className="flex w-full flex-1 flex-col items-center justify-start" style={fleetNavTheme}>
+          <FleetNavBar
+            variant="rail"
+            items={TABS.map(({ id, icon, labelKey, fallback }) => ({
+              id,
+              icon,
+              label: langDict[labelKey] || fallback,
+            }))}
+            activeId={activeTab}
+            onSelect={(id) => onSelectTab(id as TabType)}
+            ariaLabel="Navegación principal"
+          />
+        </div>
 
-      <div className="mt-auto flex w-full flex-col items-center gap-[0.6rem]">
-        {onZoomClick && (
-          <button
-            type="button"
-            className={actionBtnClass}
-            onClick={onZoomClick}
-            aria-label={langDict.zoomLabel || 'Escala / Zoom'}
-            title={langDict.zoomLabel || 'Escala / Zoom'}
-          >
-            <ZoomIn size={18} />
-          </button>
-        )}
+        <div className="mt-auto flex w-full flex-col items-center gap-[0.6rem]">
+          {onZoomClick && (
+            <button
+              type="button"
+              className={actionBtnClass}
+              onClick={onZoomClick}
+              aria-label={langDict.zoomLabel || 'Escala / Zoom'}
+              title={langDict.zoomLabel || 'Escala / Zoom'}
+            >
+              <ZoomIn size={18} />
+            </button>
+          )}
 
-        {onThemeToggle && (
-          <button
-            type="button"
-            className={actionBtnClass}
-            onClick={onThemeToggle}
-            aria-label="Cambiar tema"
-            title="Cambiar tema"
-          >
-            {currentTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-        )}
+          {onThemeToggle && (
+            <button
+              type="button"
+              className={actionBtnClass}
+              onClick={onThemeToggle}
+              aria-label="Cambiar tema"
+              title="Cambiar tema"
+            >
+              {currentTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          )}
+        </div>
       </div>
     </aside>
   );

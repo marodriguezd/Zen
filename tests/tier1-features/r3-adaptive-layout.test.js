@@ -50,11 +50,16 @@ describe('Tier 1: Feature Coverage - R3 Adaptive & Responsive Layout (<768px vs 
     // Since pass 2 of 1.2.0 the dashboard layout lives in Dashboard.tsx as
     // Tailwind utilities (md: variants are the >=768px media query), so the
     // grid and the relaxed cap are pinned there.
+    // Re-pinned in the Neon parity correction round (re-audit 2, N5):
+    // the >=768px composition is now the approved preview's screen-20
+    // two-column table — hero/filters/quick grid at 1.48fr, Recent
+    // Activity at 1fr full height — which supersedes the auto-fit
+    // minmax grid this test pinned before.
     const dashboard = readProjectFile('src/components/Dashboard.tsx') || '';
     assert.match(
       dashboard,
-      /md:grid-cols-\[repeat\(auto-fit,minmax\(320px,1fr\)\)\]/,
-      'Dashboard must switch to a multi-column auto-fit grid at >=768px',
+      /md:grid-cols-\[1\.48fr_1fr\]/,
+      'Dashboard must switch to the preview two-column grid (1.48fr/1fr) at >=768px',
     );
     assert.match(
       dashboard,

@@ -202,18 +202,57 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="mx-auto flex h-full max-h-full min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-[clamp(1.5rem,4vh,2.5rem)] md:max-w-[1440px] md:px-[clamp(1.5rem,3vw,3rem)] md:py-6">
-      <header className="mb-[1.15rem] flex w-full flex-col gap-[0.3rem] pt-[calc(0.6rem_+_var(--safe-area-inset-top,_env(safe-area-inset-top,0px)))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]">
-        <div className="flex w-full items-center justify-between gap-[clamp(0.25rem,1vw,0.5rem)]">
-          <div className="flex min-w-0 flex-1 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
-            <div className="zen-hex-badge">
-              <img src="/assets/zen-icon.svg" alt="Zen" />
+      {/* Hub header (Neon parity, re-audit 2 N2 + N5): seat #3 of the
+          house glass — the header pins at the top of the hub scroller
+          wearing glass-header, and bleeds to the scroller's edges
+          exactly as the preview's sticky wrap bleeds to the phone
+          frame, so the frosted bar spans the full width while its
+          content keeps the column's measure. The sticky top is ONLY
+          the safe-area inset: the scroller's own padding already
+          supplies the base inset, and a sticky offset adds on top of
+          it (measured on the built app: padding 24px + top 24px
+          rested the bar at 48px), so base + inset compose exactly
+          once and the bar pins where it rests. Composition per the
+          preview frames: on mobile the subtitle keeps its own
+          full-width row (escoba D4); on desktop it rides inline
+          beside the wordmark (preview 20). The identity is not
+          duplicated: the hex mark shows only below md (the rail
+          carries it on desktop), and the theme button shows only
+          below md (the rail's footer carries it on desktop) — one
+          mark and one toggle per viewport. */}
+      <header className="glass-header sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 mb-[1.15rem] flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:rounded-[1.125rem] md:px-4">
+        {/* Scroll bleed (preview 01/01·L): the preview's sticky wrap
+            carries a gradient fringe — amber → verdigris → glacier —
+            peeking behind the pinned header; the .hub-scroll-bleed
+            layer in hub.css carries the mock's exact gradient and
+            measure, seated behind this bar's content. Decorative
+            only. The desktop radius steps up to the preview 20
+            header's data-glass 18 (mobile keeps its 16). */}
+        <div aria-hidden="true" className="hub-scroll-bleed" />
+        <div className="flex w-full flex-wrap items-center gap-x-[clamp(0.35rem,1.5vw,0.65rem)] gap-y-[0.3rem]">
+          <div className="order-1 flex min-w-0 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
+            <div className="md:hidden">
+              <div className="zen-hex-badge">
+                <img src="/assets/zen-icon.svg" alt="Zen" />
+              </div>
             </div>
-            <h1 className="truncate font-heading text-[clamp(1.1rem,5vw,1.4rem)] leading-[1.1] font-bold tracking-[0.03em] text-foreground">
+            <h1 className="truncate font-heading text-[clamp(1.1rem,5vw,1.4rem)] leading-[1.1] font-bold tracking-[0.03em] text-foreground md:text-[1.5rem]">
               {langDict.zenTitle || 'Zen'}
             </h1>
           </div>
 
-          <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
+          {/* El subtítulo: en móvil va en su propia fila a todo ancho
+              (escoba D4, veredicto de Miguel 25 dic 2026): compartiendo
+              fila con la píldora de racha y los cuatro botones se
+              elipsaba («HUB DE BIENESTA…»); a fila completa cabe entero
+              en los seis idiomas. En escritorio la preview 20 lo dibuja
+              en línea junto al wordmark, y ahí sí cabe: order/w-full lo
+              colocan en cada viewport sin duplicar el elemento. */}
+          <p className="order-3 w-full text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase md:order-2 md:w-auto">
+            {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
+          </p>
+
+          <div className="relative z-50 order-2 ml-auto flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)] md:order-3">
             {/* Streak pill (preview screen 01): a squircle on the
                 verdigris seat the --zen-hub-streak-* tokens carry per
                 theme — deep #1D2C26 with the fraction in mint in the
@@ -283,7 +322,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             <button
               type="button"
-              className={iconBtnClass}
+              className={`${iconBtnClass} md:hidden`}
               onClick={onThemeToggle}
               title={langDict.toggleThemeLabel || 'Cambiar tema'}
             >
@@ -291,15 +330,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </button>
           </div>
         </div>
-
-        {/* El subtítulo va en su propia fila a todo ancho (escoba D4,
-            veredicto de Miguel 25 dic 2026): compartiendo fila con la
-            píldora de racha y los cuatro botones se elipsaba en el
-            móvil («HUB DE BIENESTA…»). A fila completa cabe entero en
-            los seis idiomas (el más largo es el ES, 28 caracteres). */}
-        <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-          {langDict.zenSubtitle || 'Hub de Bienestar y Vitalidad'}
-        </p>
       </header>
 
       {/* Hero (Neon parity pass, P9): seat #4 of the house glass. The
@@ -314,150 +344,160 @@ export const Dashboard: React.FC<DashboardProps> = ({
           live breathing visual stays in the session screens, where
           it belongs. In Mineral the glass-hero token seats the
           surface on pure white and the hairline steps out. */}
-      <div className="relative mb-[1.1rem] w-full">
-        <div
-          aria-hidden="true"
-          className="hero-halo pointer-events-none absolute inset-x-[18px] inset-y-2 rounded-[20px]"
-        />
-        <section className="relative flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-hero p-[clamp(1rem,4vw,1.75rem)] shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)]">
-          <div className="shrink-0">
-            <div className="md:hidden">
-              <HexagonEmblem
-                size={92}
-                phase="breath"
-                progress={heroGoalPercent}
-                value={String(breathingConfig.breaths)}
-                sub={langDict.hexSubBreaths || 'resp.'}
-              />
-            </div>
-            <div className="hidden md:block">
-              <HexagonEmblem
-                size={126}
-                phase="breath"
-                progress={heroGoalPercent}
-                value={String(breathingConfig.breaths)}
-                sub={langDict.hexSubBreaths || 'resp.'}
-              />
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col items-start">
-            <p className="text-[0.72rem] font-bold tracking-[0.18em] text-[var(--zen-amber)] uppercase">
-              {langDict.todayBreathingLabel || 'Respiración de hoy'}
-            </p>
-            <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
-              Bubble Breathing
-            </h2>
-            <p className="mt-2 text-[0.85rem] text-muted-foreground">
-              {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
-            </p>
-            <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium">
-              {stats.isBreathingDoneToday ? (
-                <>
-                  <CheckCircle2 size={15} className="shrink-0 text-primary" />
-                  <span>{langDict.breathingDone || 'Respiración completada hoy'}</span>
-                </>
-              ) : (
-                <>
-                  <Circle size={15} className="shrink-0 text-muted-foreground" />
-                  <span className="text-muted-foreground">{langDict.breathingPending || 'Sesión pendiente'}</span>
-                </>
-              )}
-            </p>
-            {/* The protagonist and the active filter chip wear the deep
-              Verdigrís pair from the canonical tokens, not
-              primary-container: that container is the deep pair in the
-              dark theme but the soft pastel seat in Mineral, where the
-              preview keeps both of these deep (audit A3). */}
-            <button
-              type="button"
-              onClick={() => onNavigate('breathing')}
-              className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-base font-bold text-[var(--zen-verdigris-on)] shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
-            >
-              <span>{langDict.heroStartBtn || 'Empezar'}</span>
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </section>
-      </div>
-
-      <ToggleGroup
-        type="single"
-        spacing={2}
-        value={hubFilter}
-        onValueChange={(v) => {
-          if (v) setHubFilter(v as HubFilter);
-        }}
-        aria-label={langDict.quickStartTitle || 'Acceso Rápido'}
-        className="mb-[1.1rem] flex flex-wrap items-center gap-2"
-      >
-        {chips.map(({ id, label }) => (
-          <ToggleGroupItem
-            key={id}
-            value={id}
-            className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-[var(--zen-hub-chip-on-bg)] data-[state=on]:bg-[var(--zen-hub-chip-on-bg)] data-[state=on]:text-[var(--zen-hub-chip-on-fg)] data-[state=on]:hover:bg-[var(--zen-hub-chip-on-bg)]"
-          >
-            {label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-
-      <div className="flex w-full flex-col md:grid md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] md:items-start md:gap-6">
-        <div className="grid w-full grid-cols-2 items-stretch gap-3">
-          {quickCards
-            .filter((card) => card.filters.includes(hubFilter))
-            .map(
-              ({ icon: Icon, cardTone, cardStyle, iconTone, iconStyle, title, desc, action, actionTone, onOpen }) => (
+      {/* Desktop composition (preview screen 20, re-audit 2 N5): a
+          two-column table — hero, filter chips and the quick grid in
+          the left column (1.48fr), Recent Activity in the right
+          column (1fr) stretched to the table's full height. On mobile
+          the same children stack in the same order. When a filter
+          hides Recent Activity, the left column spans both. */}
+      <div className="flex w-full flex-col md:grid md:grid-cols-[1.48fr_1fr] md:gap-[18px]">
+        <div className={`flex min-w-0 flex-col ${hubFilter === 'today' ? '' : 'md:col-span-2'}`}>
+          <div className="relative mb-[1.1rem] w-full">
+            <div
+              aria-hidden="true"
+              className="hero-halo pointer-events-none absolute inset-x-[18px] inset-y-2 rounded-[20px]"
+            />
+            <section className="relative flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-hero p-[clamp(1rem,4vw,1.75rem)] shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)]">
+              <div className="shrink-0">
+                <div className="md:hidden">
+                  <HexagonEmblem
+                    size={92}
+                    phase="breath"
+                    progress={heroGoalPercent}
+                    value={String(breathingConfig.breaths)}
+                    sub={langDict.hexSubBreaths || 'resp.'}
+                  />
+                </div>
+                <div className="hidden md:block">
+                  <HexagonEmblem
+                    size={126}
+                    phase="breath"
+                    progress={heroGoalPercent}
+                    value={String(breathingConfig.breaths)}
+                    sub={langDict.hexSubBreaths || 'resp.'}
+                  />
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col items-start">
+                <p className="text-[0.72rem] font-bold tracking-[0.18em] text-[var(--zen-amber)] uppercase">
+                  {langDict.todayBreathingLabel || 'Respiración de hoy'}
+                </p>
+                <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
+                  Bubble Breathing
+                </h2>
+                <p className="mt-2 text-[0.85rem] text-muted-foreground">
+                  {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
+                </p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium">
+                  {stats.isBreathingDoneToday ? (
+                    <>
+                      <CheckCircle2 size={15} className="shrink-0 text-primary" />
+                      <span>{langDict.breathingDone || 'Respiración completada hoy'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Circle size={15} className="shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">{langDict.breathingPending || 'Sesión pendiente'}</span>
+                    </>
+                  )}
+                </p>
+                {/* The protagonist and the active filter chip wear the deep
+                    Verdigrís pair from the canonical tokens, not
+                    primary-container: that container is the deep pair in the
+                    dark theme but the soft pastel seat in Mineral, where the
+                    preview keeps both of these deep (audit A3). */}
                 <button
                   type="button"
-                  key={title}
-                  onClick={onOpen}
-                  style={cardStyle}
-                  className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-4xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
+                  onClick={() => onNavigate('breathing')}
+                  className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-base font-bold text-[var(--zen-verdigris-on)] shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
                 >
-                  <span className="mb-1.5 flex items-start justify-between">
-                    <span
-                      style={iconStyle}
-                      className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${iconTone}`}
-                    >
-                      <Icon size={22} />
-                    </span>
-                    <ChevronRight size={18} className="text-muted-foreground" />
-                  </span>
-                  <span>
-                    <span className="block font-heading text-[0.98rem] leading-[1.2] font-semibold">{title}</span>
-                    <span className="mt-1 mb-2 line-clamp-3 block text-[0.74rem] leading-[1.35] text-muted-foreground">
-                      {desc}
-                    </span>
-                  </span>
-                  <span className={`mt-auto flex items-center gap-1 text-[0.78rem] font-semibold ${actionTone}`}>
-                    <span>{action}</span>
-                    <ChevronRight size={14} />
-                  </span>
+                  <span>{langDict.heroStartBtn || 'Empezar'}</span>
+                  <ArrowRight size={18} />
                 </button>
-              ),
-            )}
+              </div>
+            </section>
+          </div>
 
-          {hubFilter === 'today' && (
-            <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 glass-elevated p-3.5">
-              {metrics.map(({ icon: Icon, tone, value, label }) => (
-                <div key={label} className="flex min-w-0 items-center gap-2.5 py-1">
-                  <div className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}>
-                    <Icon size={18} />
+          <ToggleGroup
+            type="single"
+            spacing={2}
+            value={hubFilter}
+            onValueChange={(v) => {
+              if (v) setHubFilter(v as HubFilter);
+            }}
+            aria-label={langDict.quickStartTitle || 'Acceso Rápido'}
+            className="mb-[1.1rem] flex flex-wrap items-center gap-2"
+          >
+            {chips.map(({ id, label }) => (
+              <ToggleGroupItem
+                key={id}
+                value={id}
+                className="h-auto cursor-pointer rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-semibold transition-all active:scale-[0.97] data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/[0.03] data-[state=off]:text-muted-foreground data-[state=off]:hover:bg-foreground/[0.07] data-[state=off]:hover:text-foreground data-[state=on]:border-[var(--zen-hub-chip-on-bg)] data-[state=on]:bg-[var(--zen-hub-chip-on-bg)] data-[state=on]:text-[var(--zen-hub-chip-on-fg)] data-[state=on]:hover:bg-[var(--zen-hub-chip-on-bg)]"
+              >
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+
+          <div className="grid w-full grid-cols-2 items-stretch gap-3">
+            {quickCards
+              .filter((card) => card.filters.includes(hubFilter))
+              .map(
+                ({ icon: Icon, cardTone, cardStyle, iconTone, iconStyle, title, desc, action, actionTone, onOpen }) => (
+                  <button
+                    type="button"
+                    key={title}
+                    onClick={onOpen}
+                    style={cardStyle}
+                    className={`flex min-h-[8.5rem] cursor-pointer flex-col justify-between overflow-hidden rounded-4xl corner-squircle border p-3.5 text-left backdrop-blur-xl transition-transform active:scale-[0.98] ${cardTone}`}
+                  >
+                    <span className="mb-1.5 flex items-start justify-between">
+                      <span
+                        style={iconStyle}
+                        className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${iconTone}`}
+                      >
+                        <Icon size={22} />
+                      </span>
+                      <ChevronRight size={18} className="text-muted-foreground" />
+                    </span>
+                    <span>
+                      <span className="block font-heading text-[0.98rem] leading-[1.2] font-semibold">{title}</span>
+                      <span className="mt-1 mb-2 line-clamp-3 block text-[0.74rem] leading-[1.35] text-muted-foreground">
+                        {desc}
+                      </span>
+                    </span>
+                    <span className={`mt-auto flex items-center gap-1 text-[0.78rem] font-semibold ${actionTone}`}>
+                      <span>{action}</span>
+                      <ChevronRight size={14} />
+                    </span>
+                  </button>
+                ),
+              )}
+
+            {hubFilter === 'today' && (
+              <div className="flex flex-col justify-between gap-1 rounded-3xl border border-foreground/10 glass-elevated p-3.5">
+                {metrics.map(({ icon: Icon, tone, value, label }) => (
+                  <div key={label} className="flex min-w-0 items-center gap-2.5 py-1">
+                    <div
+                      className={`flex size-[2.1rem] shrink-0 items-center justify-center rounded-[0.65rem] ${tone}`}
+                    >
+                      <Icon size={18} />
+                    </div>
+                    <div className="min-w-0 flex-1 overflow-hidden">
+                      <h5 className="truncate font-heading text-[1.05rem] leading-[1.1] font-bold tabular-nums">
+                        {value}
+                      </h5>
+                      <p className="truncate text-[0.7rem] leading-[1.25] text-muted-foreground">{label}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1 overflow-hidden">
-                    <h5 className="truncate font-heading text-[1.05rem] leading-[1.1] font-bold tabular-nums">
-                      {value}
-                    </h5>
-                    <p className="truncate text-[0.7rem] leading-[1.25] text-muted-foreground">{label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {hubFilter === 'today' && (
-          <Card className="mt-[1.15rem] w-full glass-elevated [--card-spacing:--spacing(5)] md:mt-0">
+          <Card className="mt-[1.15rem] w-full glass-elevated [--card-spacing:--spacing(5)] md:mt-0 md:h-full">
             <CardContent>
               <h3 className="mb-3 font-heading text-lg leading-[1.4] font-semibold tracking-[0.01em]">
                 {langDict.recentActivityTitle || 'Actividad Reciente'}
