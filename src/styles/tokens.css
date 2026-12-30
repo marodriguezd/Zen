@@ -134,6 +134,41 @@ html[data-theme="light"],
   --zen-phase-hot-bg: #f9dfdd;
   --zen-phase-cold-bg: #e3eefb;
 
+  /* Phase foregrounds and lines (light): the base block's fg/line
+     values are pale tints mixed for the dark containers; left without
+     a Mineral value they leaked into the light theme and every phase
+     icon or label rendered pale-on-pale (the hub's HydroCycle droplet
+     measured 1.06:1 on its box). Mineral re-seats fg and line on each
+     phase's deep domain tone — the hues the approved preview's light
+     screens print their phase text in (amber #9A5510, apnea #11648A,
+     recovery #1F6E43, cold fg #1E5CA8, the hot/last deep stops).
+     Cold-line alone stays on the canonical #2D6CB8 stop: it also
+     feeds borders and rings, where that stop is the designed one. */
+  --zen-phase-breath-fg: #9a5510;
+  --zen-phase-breath-line: #9a5510;
+  --zen-phase-last-line: #dc5828;
+  --zen-phase-apnea-fg: #11648a;
+  --zen-phase-apnea-line: #11648a;
+  --zen-phase-rec-fg: #1f6e43;
+  --zen-phase-rec-line: #1f6e43;
+  --zen-phase-hot-fg: #b93b31;
+  --zen-phase-hot-line: #b93b31;
+  --zen-phase-cold-fg: #1e5ca8;
+  --zen-phase-cold-line: #2d6cb8;
+
+  /* Hub quick-card seats (light): the preview's Mineral quick cards
+     are pure white on the neutral Mineral border; the tinted washes
+     are the dark seats below. */
+  --zen-hub-hydro-card-bg: #ffffff;
+  --zen-hub-warm-card-bg: #ffffff;
+  --zen-hub-warm-card-border: #cfdcd4;
+
+  /* Hub filter chip, selected seat (light): the preview prints the
+     selected chip («Hoy») on #26593C / #F2FAF5 — a step lighter than
+     the hero's deep pair it sits under. */
+  --zen-hub-chip-on-bg: #26593c;
+  --zen-hub-chip-on-fg: #f2faf5;
+
   /* Backward compatibility aliases */
   --color-primary: var(--zen-primary-cyan);
   --color-secondary: var(--zen-primary-water);
@@ -291,6 +326,27 @@ html[data-theme="light"],
   --zen-phase-cold-bg: #152333;
   --zen-phase-cold-fg: #d5e9ff;
   --zen-phase-cold-line: #9ac9fa;
+
+  /* Hub quick-card seats (dark): HydroCycle wears its cold wash and
+     the challenge/test cards their warm tertiary wash; the Mineral
+     block above re-seats both on pure white. */
+  --zen-hub-hydro-card-bg: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--zen-phase-cold-1) 16%, transparent),
+    transparent
+  );
+  --zen-hub-warm-card-bg: linear-gradient(
+    to bottom right,
+    color-mix(in oklab, var(--tertiary) 15%, transparent),
+    color-mix(in oklab, var(--tertiary) 5%, transparent)
+  );
+  --zen-hub-warm-card-border: color-mix(in oklab, var(--tertiary) 40%, transparent);
+
+  /* Hub filter chip, selected seat (dark): the hero's deep pair,
+     unchanged — the token exists so the Mineral block above can
+     step the selected chip one tone lighter, as its preview does. */
+  --zen-hub-chip-on-bg: #224434;
+  --zen-hub-chip-on-fg: #c4eeb2;
 
   /* Activity heatmap, dark (Progress screen): the approved preview's
      cell code — breath verdigrís wash, cold glacier blue wash (never
