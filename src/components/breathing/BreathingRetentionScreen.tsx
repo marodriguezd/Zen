@@ -56,7 +56,7 @@ export function BreathingRetentionScreen({
             exercise screen uses) because the pills row below replaces
             it in this chrome. The stage class opts into the giant
             session size (hub.css). */}
-        <div aria-live="polite" className="session-hex-stage my-6 [&_.sphere-phase-indicator]:[display:none]!">
+        <div aria-live="polite" className="session-hex-stage [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="retention"
             scale={isPaused ? 1.0 : 1.05}

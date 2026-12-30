@@ -80,7 +80,7 @@ export function BreathingRecoveryScreen({
             exercise screen uses) because the pills row below replaces
             it in this chrome. The stage class opts into the giant
             session size (hub.css). */}
-        <div className="session-hex-stage my-6 [&_.sphere-phase-indicator]:[display:none]!">
+        <div className="session-hex-stage [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="recovery"
             scale={sphereScale}

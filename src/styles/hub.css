@@ -181,6 +181,26 @@ body {
    air on every side (the 1.3.1 criterion, re-based on the new size).
    The counter scales with the same vw base (the preview's value is
    ~24 % of the hexagon; its clock ~20 %). */
+
+/* Reserved air around the giant hexagon (Neon re-audit D1): the
+   painted figure is wider than its layout box — the halo spans ~94 %
+   of the box, the outer ripple ~100 %, and the halo glow and the
+   ring's drop-shadow bleed past the box edge; at the ×1.35 inhale
+   peak the painted extent reaches ~0.74 of the box size from the
+   centre, i.e. ~0.24 of the box beyond each edge (measured on the
+   built app at 390×844: ~61 px past the box, against the ~33 px the
+   old my-6 margin + group gap offered, so the ring and its shadow
+   settled on the phase pills and the top vertex brushed the
+   instruction). The stage therefore reserves that overflow as its
+   own vertical margin, proportional to the same min() that sizes
+   the box, so the peak always lands inside the reserve with air to
+   spare and the rest state simply breathes within it. The three
+   session screens no longer carry a margin utility on the stage:
+   this rule is the single source for the stage's vertical air. */
+.zen-view.view-bubble .session-hex-stage {
+  margin-block: calc(min(64vw, 58vh, 36rem) * 0.24);
+}
+
 .zen-view.view-bubble .session-hex-stage .breathing-sphere {
   width: min(64vw, 58vh, 36rem);
   height: min(64vw, 58vh, 36rem);
