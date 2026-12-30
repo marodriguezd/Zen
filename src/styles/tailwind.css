@@ -226,6 +226,52 @@ html[data-theme="light"] .slider-deep [data-slot="slider-thumb"] {
   box-shadow: 0 2px 6px rgb(21 32 27 / 0.22);
 }
 
+/* Thermal slider skins (re-audit N9): the cold config's custom
+   sliders are coded by phase, as the approved preview draws them
+   (screen 08) — the fill runs the phase gradient (deep stop →
+   light stop: coral #B93B31→#EB6B5E, glacier #2D6CB8→#6CAEF2) and
+   the thumb sits on the deep stop rimmed with the phase fg. They
+   compose with slider-deep on the same Slider root: slider-deep
+   owns the track, the thumb geometry and its shadow; these own
+   only the range and the thumb colours. The gradient stops are
+   theme-invariant; the light restatement below exists because
+   slider-deep's own light thumb rule outranks these utilities —
+   it keeps the phase deep stop and takes the white rim and soft
+   shadow of the house light thumb. */
+@utility slider-hot {
+  & [data-slot="slider-range"] {
+    background: linear-gradient(90deg, var(--zen-phase-hot-2), var(--zen-phase-hot-1));
+  }
+
+  & [data-slot="slider-thumb"] {
+    background-color: var(--zen-phase-hot-2);
+    border-color: var(--zen-phase-hot-fg);
+  }
+}
+
+@utility slider-cold {
+  & [data-slot="slider-range"] {
+    background: linear-gradient(90deg, var(--zen-phase-cold-2), var(--zen-phase-cold-1));
+  }
+
+  & [data-slot="slider-thumb"] {
+    background-color: var(--zen-phase-cold-2);
+    border-color: var(--zen-phase-cold-fg);
+  }
+}
+
+html[data-theme="light"] .slider-hot [data-slot="slider-thumb"] {
+  background-color: var(--zen-phase-hot-2);
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgb(21 32 27 / 0.22);
+}
+
+html[data-theme="light"] .slider-cold [data-slot="slider-thumb"] {
+  background-color: var(--zen-phase-cold-2);
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgb(21 32 27 / 0.22);
+}
+
 /* Amber safety card (Neon parity pass, P4): the breath-phase container
    tokens are its exact approved dark seat (#2B2017 / #FFE2BF); the
    phase fg token carries no light value of its own, so the light theme

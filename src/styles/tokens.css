@@ -169,6 +169,17 @@ html[data-theme="light"],
   --zen-hub-chip-on-bg: #26593c;
   --zen-hub-chip-on-fg: #f2faf5;
 
+  /* Config option chips, unselected seat (light): the preview's
+     Mineral chips sit on pure white with the #CFDCD4 border
+     (screen 02·L) — NOT on a grey wash: the translucent foreground
+     wash the chips inherit from the dark grammar composites over
+     the Mineral canvas to a grey #E6EAE4 that reads darker than
+     the canvas itself (re-audit N11). The dark block below keeps
+     the wash, named. */
+  --zen-chip-off-bg: #ffffff;
+  --zen-chip-off-border: #cfdcd4;
+  --zen-chip-off-hover: #f9fbf8;
+
   /* Hub streak pill (light): the preview's Mineral pill is a
      squircle on the soft verdigris seat #D7ECDF with the deep
      on-soft ink throughout (fraction included); the dark seat below
@@ -379,6 +390,15 @@ html[data-theme="light"],
   --zen-hub-streak-border: rgba(165, 212, 139, 0.34);
   --zen-hub-streak-fg: #c4eeb2;
   --zen-hub-streak-accent: #85d7ae;
+
+  /* Config option chips, unselected seat (dark): the translucent
+     foreground wash the config chips have always worn in the dark
+     theme (5 % seat, 15 % border, 10 % hover), named so the
+     Mineral block above can re-seat the same state on pure white
+     without moving the dark rendering a single value. */
+  --zen-chip-off-bg: rgb(237 242 233 / 0.05);
+  --zen-chip-off-border: rgb(237 242 233 / 0.15);
+  --zen-chip-off-hover: rgb(237 242 233 / 0.1);
 
   /* Hero glass (Neon parity pass, P9): seat #4 of the house glass —
      the hero cards are the one content surface that wears the full

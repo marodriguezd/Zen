@@ -52,16 +52,20 @@ const SOUNDSCAPES = [
 // tokens, not primary-container: in Mineral that container is the soft
 // pastel, and the approved preview seats the active chip on the deep
 // pair in both themes (the P1/F2 pattern; in the dark theme the values
-// coincide, so only the light rendering moves).
+// coincide, so only the light rendering moves). The off state rides
+// the --zen-chip-off-* tokens: the same translucent wash in the dark
+// theme, the preview's pure white with its Mineral border in light —
+// the raw wash composited to a grey darker than the canvas there
+// (re-audit N11).
 // Radius 0.8rem ≈ 1/3 of the chip's height (capsule revocation, 21 Dec 2026).
 const chipItemClass =
-  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
+  'h-auto rounded-[0.8rem] corner-squircle border px-3 py-2 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-[var(--zen-chip-off-border)] data-[state=off]:bg-[var(--zen-chip-off-bg)] data-[state=off]:text-foreground data-[state=off]:hover:bg-[var(--zen-chip-off-hover)] data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
 
 // Soundscape cards: same grammar, icon over label. Radius 1.6rem ≈ 1/3 of
 // the card's height — at the previous 4xl step the used radius clamped to
 // half the height and the ends rendered as a capsule (revocation, 21 Dec).
 const soundscapeItemClass =
-  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
+  'flex h-auto flex-col items-center gap-1.5 rounded-[1.6rem] corner-squircle border px-2 py-3 text-sm font-medium transition-all active:scale-95 data-[state=off]:border-[var(--zen-chip-off-border)] data-[state=off]:bg-[var(--zen-chip-off-bg)] data-[state=off]:text-foreground data-[state=off]:hover:bg-[var(--zen-chip-off-hover)] data-[state=on]:border-transparent data-[state=on]:bg-[var(--zen-verdigris-deep)] data-[state=on]:text-[var(--zen-verdigris-on)] data-[state=on]:hover:bg-[var(--zen-verdigris-hover)] aria-pressed:bg-[var(--zen-verdigris-deep)] aria-pressed:text-[var(--zen-verdigris-on)]';
 
 function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
   return (
@@ -181,7 +185,13 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
                 progress. Shared static component: HexagonEmblem. */}
               <HexagonEmblem size={56} phase="breath" progress={100} value={String(config.breaths)} />
               <div className="flex min-w-0 flex-col gap-1.5">
-                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+                {/* Kicker in amber, as the preview draws it in both
+                    themes (screen 02 / 02·L, c-amber) and the hub
+                    hero already wears it since F4 — this card still
+                    printed it in the verdigrís primary (re-audit
+                    N11). --zen-amber carries both stops (#FFB86A /
+                    #9A5510). */}
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-[var(--zen-amber)] uppercase">
                   <Mountain size={14} />
                   {t('yourSessionLabel')}
                 </p>
@@ -318,7 +328,11 @@ export const BreathingConfigScreen: React.FC<BreathingConfigScreenProps> = ({ la
               </ToggleGroup>
             </SliderGroup>
 
-            <details className="group/sound w-full rounded-2xl border border-foreground/10 bg-foreground/[0.03]">
+            {/* Nested block on the same 0.8rem squircle rung as its
+                sibling (the custom-speed box): at rounded-2xl its
+                corner out-curved the ConfigDetails block containing
+                it (re-audit N11, neighbouring radii). */}
+            <details className="group/sound w-full rounded-[0.8rem] corner-squircle border border-foreground/10 bg-foreground/[0.03]">
               <summary className={configSummaryClass}>
                 <span>
                   <span className="text-muted-foreground">{t('soundscapeLabel')}</span>{' '}

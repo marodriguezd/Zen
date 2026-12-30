@@ -26,15 +26,31 @@ const PRESETS = [
 
 const cardClass = 'w-full rounded-3xl glass';
 
-function SliderGroup({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
+function SliderGroup({
+  label,
+  value,
+  labelClassName,
+  valueClassName,
+  children,
+}: {
+  label: string;
+  value: string;
+  labelClassName?: string;
+  valueClassName?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="w-full">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-foreground">{label}</span>
+        <span className={labelClassName ?? 'text-foreground'}>{label}</span>
         {/* Slider values are protagonist figures: Syne, like every
             headline figure in the house system (Neon parity pass, P4 —
-            replicated here by F3). */}
-        <span className="font-heading text-[15px] font-bold tabular-nums text-primary">{value}</span>
+            replicated here by F3). The thermal groups of the custom
+            block override label and value with their phase code
+            (preview, screen 08 — re-audit N9). */}
+        <span className={`font-heading text-[15px] font-bold tabular-nums ${valueClassName ?? 'text-primary'}`}>
+          {value}
+        </span>
       </div>
       {children}
     </div>
@@ -164,8 +180,10 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
                   // container of the preview (screen 08), not the
                   // verdigrís primary container (re-audit D3): cold
                   // container bg, cold fg, and a border of the cold
-                  // gradient stop at the preview's 48%.
-                  className="flex h-auto w-full flex-col items-center gap-0.5 rounded-[1.35rem] corner-squircle border px-3 py-3 font-normal transition-all active:scale-95 data-[state=off]:border-foreground/15 data-[state=off]:bg-foreground/5 data-[state=off]:text-foreground data-[state=off]:hover:bg-foreground/10 data-[state=on]:border-[color-mix(in_srgb,var(--zen-phase-cold-1)_48%,transparent)] data-[state=on]:bg-[var(--zen-phase-cold-bg)] data-[state=on]:text-[var(--zen-phase-cold-fg)] data-[state=on]:hover:bg-[var(--zen-phase-cold-bg)]"
+                  // gradient stop at the preview's 48%. The off seat
+                  // rides the --zen-chip-off-* tokens: the dark wash
+                  // unchanged, pure white in Mineral (re-audit N11).
+                  className="flex h-auto w-full flex-col items-center gap-0.5 rounded-[1.35rem] corner-squircle border px-3 py-3 font-normal transition-all active:scale-95 data-[state=off]:border-[var(--zen-chip-off-border)] data-[state=off]:bg-[var(--zen-chip-off-bg)] data-[state=off]:text-foreground data-[state=off]:hover:bg-[var(--zen-chip-off-hover)] data-[state=on]:border-[color-mix(in_srgb,var(--zen-phase-cold-1)_48%,transparent)] data-[state=on]:bg-[var(--zen-phase-cold-bg)] data-[state=on]:text-[var(--zen-phase-cold-fg)] data-[state=on]:hover:bg-[var(--zen-phase-cold-bg)]"
                 >
                   <span className="text-sm font-semibold">{t(p.nameKey)}</span>
                   <span className="text-xs text-muted-foreground group-data-[state=on]/toggle:text-[var(--zen-phase-cold-line)]">
@@ -177,60 +195,73 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
           </CardContent>
         </Card>
 
+        {/* Custom sliders in ONE compact block, as the preview
+            draws them (screen 08): the well surface rimmed with the
+            cold stop at 24 %, the hot and cold groups coded by
+            phase (fg label, line value, gradient fill, deep-stop
+            thumb — the slider-hot / slider-cold skins) and rounds
+            neutral. They used to live in three tall glass cards
+            whose stacked padding opened an empty band over each
+            label and pushed the block off the fold (re-audit N9). */}
         {config.preset === 'custom' && (
-          <>
-            <Card className={cardClass}>
-              <CardContent className="pt-6">
-                <SliderGroup label={t('hotDurationLabel')} value={formatTimeDigital(config.hotDuration)}>
-                  <Slider
-                    className="slider-deep"
-                    min={0}
-                    max={600}
-                    step={30}
-                    value={[config.hotDuration]}
-                    onValueChange={([v]) => updateConfig({ hotDuration: v, preset: 'custom' })}
-                  />
-                </SliderGroup>
-              </CardContent>
-            </Card>
-            <Card className={cardClass}>
-              <CardContent className="pt-6">
-                <SliderGroup label={t('coldDurationLabel')} value={formatTimeDigital(config.coldDuration)}>
-                  <Slider
-                    className="slider-deep"
-                    min={15}
-                    max={600}
-                    step={15}
-                    value={[config.coldDuration]}
-                    onValueChange={([v]) => updateConfig({ coldDuration: v, preset: 'custom' })}
-                  />
-                </SliderGroup>
-              </CardContent>
-            </Card>
-            <Card className={cardClass}>
-              <CardContent className="pt-6">
-                <SliderGroup label={t('hydroRoundsLabel')} value={String(config.rounds)}>
-                  <Slider
-                    className="slider-deep"
-                    min={1}
-                    max={10}
-                    step={1}
-                    value={[config.rounds]}
-                    onValueChange={([v]) => updateConfig({ rounds: v, preset: 'custom' })}
-                  />
-                </SliderGroup>
-                <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
-                  <span>1</span>
-                  <span>5</span>
-                  <span>10</span>
-                </div>
-              </CardContent>
-            </Card>
-          </>
+          <div className="flex w-full flex-col gap-4 rounded-lg corner-squircle border border-[color-mix(in_srgb,var(--zen-phase-cold-1)_24%,transparent)] bg-surface-container-low px-4 py-4">
+            <SliderGroup
+              label={t('hotDurationLabel')}
+              value={formatTimeDigital(config.hotDuration)}
+              labelClassName="text-[var(--zen-phase-hot-fg)]"
+              valueClassName="text-[var(--zen-phase-hot-line)]"
+            >
+              <Slider
+                className="slider-deep slider-hot"
+                min={0}
+                max={600}
+                step={30}
+                value={[config.hotDuration]}
+                onValueChange={([v]) => updateConfig({ hotDuration: v, preset: 'custom' })}
+              />
+            </SliderGroup>
+            <SliderGroup
+              label={t('coldDurationLabel')}
+              value={formatTimeDigital(config.coldDuration)}
+              labelClassName="text-[var(--zen-phase-cold-fg)]"
+              valueClassName="text-[var(--zen-phase-cold-line)]"
+            >
+              <Slider
+                className="slider-deep slider-cold"
+                min={15}
+                max={600}
+                step={15}
+                value={[config.coldDuration]}
+                onValueChange={([v]) => updateConfig({ coldDuration: v, preset: 'custom' })}
+              />
+            </SliderGroup>
+            <div>
+              <SliderGroup label={t('hydroRoundsLabel')} value={String(config.rounds)}>
+                <Slider
+                  className="slider-deep"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={[config.rounds]}
+                  onValueChange={([v]) => updateConfig({ rounds: v, preset: 'custom' })}
+                />
+              </SliderGroup>
+              <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
+                <span>1</span>
+                <span>5</span>
+                <span>10</span>
+              </div>
+            </div>
+          </div>
         )}
 
-        <Card className={cardClass}>
-          <CardContent className="pt-6">
+        {/* Volume in the preview's compact monolith seat (screen
+            08): one squircle block at the house radius holding the
+            slider, the estimated time and the test tone — not a
+            tall glass card with the two rows floating loose below
+            it (re-audit N9). */}
+        <Card className="w-full rounded-lg corner-squircle">
+          <CardContent className="flex flex-col gap-3">
             <SliderGroup label={t('hydroVolumeLabel')} value={`${Math.round(config.volume * 100)}%`}>
               <Slider
                 className="slider-deep"
@@ -241,22 +272,22 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
                 onValueChange={([v]) => updateConfig({ volume: v / 100 })}
               />
             </SliderGroup>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                {t('estimated_time')}:{' '}
+                <span className="font-semibold text-foreground">{estimateHydroTime(config)}</span>
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="pill"
+                onClick={() => playTone(440, 400, config.volume, 'sine')}
+              >
+                {t('test_tone')}
+              </Button>
+            </div>
           </CardContent>
         </Card>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="pill"
-          className="self-center"
-          onClick={() => playTone(440, 400, config.volume, 'sine')}
-        >
-          {t('test_tone')}
-        </Button>
-
-        <p className="self-center text-sm text-muted-foreground">
-          {t('estimated_time')}: <span className="font-semibold text-foreground">{estimateHydroTime(config)}</span>
-        </p>
 
         {/* Safety card in the preview's seat and colours (screen 08):
             the amber container above the action row, replicating the
