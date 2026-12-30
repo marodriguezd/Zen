@@ -95,7 +95,7 @@ export const RoundRetentionBarChart: React.FC<RoundRetentionBarChartProps> = ({
             narrow results card (device QA, 1.1.2 defect 9). */}
         <span className="flex items-center gap-[0.35rem] text-[0.88rem] font-bold whitespace-nowrap text-foreground">
           <TrendingUp size={16} className="text-(--zen-phase-apnea-line)" />
-          {langDict.retentionGraphTitle || 'Retención por Ronda'}
+          {langDict.retentionGraphTitle || 'Apnea por ronda'}
         </span>
         <span className="text-[0.75rem] whitespace-nowrap text-muted-foreground">
           {langDict.avgRetentionLabel || 'Promedio'}: {formatTimeDigital(avgRetention)}
