@@ -1,5 +1,6 @@
 import { Droplet, Snowflake, Timer, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { formatTimeSeconds } from '../../hooks/useZenStats';
 import { platformStorage } from '../../platform/storage';
 import { normalizeLanguage } from '../../translations';
 import { TimeFigure } from '../TimeFigure';
@@ -12,7 +13,7 @@ import {
   loadHydroHistory,
   removeHydroSession,
 } from './history';
-import { formatTime, tr } from './text';
+import { tr } from './text';
 import type { HydroSession } from './useHydroSession';
 
 function statusFor(totalColdTime: number) {
@@ -105,17 +106,19 @@ export function HydroStatsScreen({ session, langDict }: { session: HydroSession;
                       <span style={{ color }}>
                         <Icon size={20} />
                       </span>
-                      <div className="flex flex-col">
-                        <span className="text-sm text-foreground">{date.toLocaleDateString(activeLocale)}</span>
-                        <span className="text-xs text-foreground/70">
-                          {date.toLocaleTimeString(activeLocale, { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
+                      <span className="text-sm text-foreground">
+                        {date.toLocaleDateString(activeLocale, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
                     </div>
                     <strong className="flex items-center gap-2 text-sm text-foreground">
-                      <span>
-                        {formatTime(entry.totalColdTime)} ({entry.rounds}{' '}
-                        {entry.rounds === 1 ? tr(langDict, 'hydroRoundSingular') : tr(langDict, 'hydroRoundsPlural')})
+                      <span className="text-[var(--zen-phase-cold-fg)]">
+                        {formatTimeSeconds(entry.totalColdTime)} · {entry.rounds}{' '}
+                        {entry.rounds === 1 ? tr(langDict, 'hydroRoundSingular') : tr(langDict, 'hydroRoundsPlural')}
                       </span>
                       <button
                         type="button"

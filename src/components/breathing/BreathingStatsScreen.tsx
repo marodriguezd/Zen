@@ -1,5 +1,6 @@
 import { Timer, Wind, X, Zap } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { formatTimeSeconds } from '../../hooks/useZenStats';
 import { platformStorage } from '../../platform/storage';
 import { normalizeLanguage } from '../../translations';
 import { TimeFigure } from '../TimeFigure';
@@ -12,7 +13,7 @@ import {
   loadBreathingHistory,
   removeBreathingSession,
 } from './history';
-import { formatTime, tr } from './text';
+import { tr } from './text';
 import type { BreathingSession } from './useBreathingSession';
 
 function statusFor(retentionSeconds: number) {
@@ -107,17 +108,19 @@ export function BreathingStatsScreen({
                     <div className="flex items-center gap-2.5">
                       <span className={`h-2.5 w-2.5 rounded-full bg-current ${className}`} />
                       <Icon size={20} className={className} />
-                      <div className="flex flex-col">
-                        <span className="text-sm text-foreground">{date.toLocaleDateString(activeLocale)}</span>
-                        <span className="text-xs text-foreground/70">
-                          {date.toLocaleTimeString(activeLocale, { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
+                      <span className="text-sm text-foreground">
+                        {date.toLocaleDateString(activeLocale, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
                     </div>
                     <strong className="flex items-center gap-2 text-sm text-foreground">
                       <span>
-                        {formatTime(entry.retentionSeconds)} ({entry.rounds}{' '}
-                        {entry.rounds === 1 ? tr(langDict, 'roundSingular') : tr(langDict, 'roundsPlural')})
+                        {formatTimeSeconds(entry.retentionSeconds)} · {entry.rounds}{' '}
+                        {entry.rounds === 1 ? tr(langDict, 'roundSingular') : tr(langDict, 'roundsPlural')}
                       </span>
                       <button
                         type="button"
