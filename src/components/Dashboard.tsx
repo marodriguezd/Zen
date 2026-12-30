@@ -220,7 +220,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           carries it on desktop), and the theme button shows only
           below md (the rail's footer carries it on desktop) — one
           mark and one toggle per viewport. */}
-      <header className="glass-header sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 mb-[1.15rem] flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:px-4">
+      <header className="glass-header sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 mb-[1.15rem] flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:rounded-[1.125rem] md:px-4">
+        {/* Scroll bleed (preview 01/01·L): the preview's sticky wrap
+            carries a gradient fringe — amber → verdigris → glacier —
+            peeking behind the pinned header; the .hub-scroll-bleed
+            layer in hub.css carries the mock's exact gradient and
+            measure, seated behind this bar's content. Decorative
+            only. The desktop radius steps up to the preview 20
+            header's data-glass 18 (mobile keeps its 16). */}
+        <div aria-hidden="true" className="hub-scroll-bleed" />
         <div className="flex w-full flex-wrap items-center gap-x-[clamp(0.35rem,1.5vw,0.65rem)] gap-y-[0.3rem]">
           <div className="order-1 flex min-w-0 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
             <div className="md:hidden">
