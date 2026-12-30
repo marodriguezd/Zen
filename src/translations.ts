@@ -1484,7 +1484,7 @@ export const HUB_TRANSLATIONS: Record<string, Record<string, string>> = {
     sensation_euphoria: 'Euforia',
     coldSensationTitle: 'Risposta al freddo (opzionale)',
     sensation_no_shivering: 'Senza brividi',
-    sensation_core_control: 'Controllo del core',
+    sensation_core_control: 'Controllo del nucleo',
     sensation_energized: 'Piena energia',
     sensation_quiet_mind: 'Mente silenziosa',
     heatmapTitle: 'Calendario di Vitalità',
