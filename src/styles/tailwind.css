@@ -432,6 +432,11 @@ html[data-theme="light"] .safety-amber-btn {
   filter: blur(10px);
 }
 
+@utility hero-halo-amber {
+  background: var(--zen-hero-halo-amber);
+  filter: blur(10px);
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
