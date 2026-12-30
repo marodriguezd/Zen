@@ -32,7 +32,8 @@ const actionBtnClass =
 // Neon parity, re-audit 2 N5: the shell is the preview's floating glass
 // rail (screen 20) — a detached squircle surface inset from the window
 // edges (the preview's 92px column, 14px/10px wrap) wearing seat #1 of
-// the house glass via glass-nav, not the flat edge-to-edge bar it was.
+// the house glass — since K1 with that seat's full dock finish (see
+// the last paragraph) — not the flat edge-to-edge bar it was.
 // Inside it, the composition is the preview's: the hex mark alone at
 // the top (38px; the wordmark lives in the hub header, so the identity
 // is not duplicated), the items under it, and the theme action alone
@@ -40,6 +41,13 @@ const actionBtnClass =
 // so the toggle exists exactly once per viewport. The label geometry
 // the preview prescribes (9.5px) is applied from hub.css, scoped to
 // this shell; the module file is not touched.
+//
+// Dock finish (K1 — D8 pilot, Miguel's decision, 30 Dec 2026): this
+// shell also wears the preview's surface gradient and specular rim,
+// applied from src/styles/tailwind.css over the --zen-dock-* tokens
+// and scoped to .zen-rail-shell — the desktop half of the Zen-only
+// finish whose mobile half hangs off the BottomNav adapter (see the
+// ruleset there). The module file is, again, not touched.
 export const NavigationRail: React.FC<NavigationRailProps> = ({
   activeTab,
   onSelectTab,
@@ -54,7 +62,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
       aria-label="Desktop Navigation Rail"
       data-testid="navigation-rail"
     >
-      <div className="zen-rail-shell glass-nav flex w-full flex-1 flex-col items-center gap-2.5 rounded-[22px] corner-squircle border border-[var(--zen-fleetnav-border)] px-1 py-3.5 shadow-[var(--zen-glass-shadow)]">
+      <div className="zen-rail-shell flex w-full flex-1 flex-col items-center gap-2.5 rounded-[22px] corner-squircle border border-[var(--zen-fleetnav-border)] px-1 py-3.5 shadow-[var(--zen-glass-shadow)]">
         <div
           className="zen-hex-badge cursor-pointer transition-transform duration-200 select-none hover:scale-[1.06]"
           style={{ width: '38px', height: '38px' }}

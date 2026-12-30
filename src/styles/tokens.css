@@ -216,6 +216,16 @@ html[data-theme="light"],
   --zen-fleetnav-surface: rgba(244, 248, 245, 0.82);
   --zen-fleetnav-border: rgba(21, 32, 27, 0.1);
 
+  /* Dock finish (light, K1 pilot — D8): the preview's own values,
+     un-averaged: the --l-glass-nav surface gradient, the glass rim
+     gradient (white at the top, Mineral deep at the foot) and the
+     traveling pill's gradient + glow. The finish rules that consume
+     these live in tailwind.css, with the other finishes. */
+  --zen-dock-gradient: linear-gradient(180deg, rgba(251, 253, 250, 0.78) 0%, rgba(236, 243, 238, 0.86) 100%);
+  --zen-dock-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(38, 89, 60, 0.16) 55%, rgba(38, 89, 60, 0.1) 100%);
+  --zen-dock-pill-gradient: linear-gradient(180deg, #dcf0e3 0%, #cee8d8 100%);
+  --zen-dock-pill-glow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(38, 89, 60, 0.14);
+
   /* Backward compatibility aliases */
   --color-primary: var(--zen-primary-cyan);
   --color-secondary: var(--zen-primary-water);
@@ -442,6 +452,17 @@ html[data-theme="light"],
      is a gradient stroke, brightest at the top). */
   --zen-fleetnav-surface: rgba(25, 34, 33, 0.78);
   --zen-fleetnav-border: rgba(221, 244, 230, 0.14);
+
+  /* Dock finish (dark, K1 pilot — D8): the preview's own values,
+     un-averaged: the --d-glass-nav surface gradient, the glass rim
+     gradient (brightest at the top, fading down) and the traveling
+     pill's gradient + glow. Miguel's decision (30 Dec 2026): the
+     finish is applied from Zen's own layer, outside the shared
+     FleetNavBar module — see the ruleset in tailwind.css. */
+  --zen-dock-gradient: linear-gradient(180deg, rgba(30, 40, 40, 0.72) 0%, rgba(19, 22, 29, 0.84) 100%);
+  --zen-dock-rim: linear-gradient(180deg, rgba(221, 244, 230, 0.28) 0%, rgba(165, 212, 139, 0.12) 52%, rgba(255, 255, 255, 0.07) 100%);
+  --zen-dock-pill-gradient: linear-gradient(180deg, rgba(44, 86, 66, 0.92) 0%, rgba(34, 68, 52, 0.96) 100%);
+  --zen-dock-pill-glow: inset 0 1px 0 rgba(196, 238, 178, 0.34), 0 4px 12px rgba(7, 15, 11, 0.4);
 
   /* Activity heatmap, dark (Progress screen): the approved preview's
      cell code — breath verdigrís wash, cold glacier blue wash (never

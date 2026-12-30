@@ -39,8 +39,16 @@ const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string 
 // --fleetnav-surface through backgroundColor, so the preview's two-stop
 // gradient, its specular rim gradient and the pill's inner top glow
 // cannot be expressed through the variables — only the tint, the alpha
-// and a uniform border colour cross. Those three stay unimplemented
-// until the shared module itself grows a surface channel for them.
+// and a uniform border colour cross.
+//
+// D8 EXCEPTION (K1, Miguel's express decision, 30 Dec 2026): those
+// three now ARE implemented, but from Zen's own layer, outside the
+// module — the module file is not edited. The wrapper below carries
+// the .zen-dock-finish scope and the finish rules live in
+// src/styles/tailwind.css over the --zen-dock-* tokens (tokens.css).
+// It is a PILOT: if the finish works well in Zen, it gets
+// reimplemented for the rest of the fleet later; the shared module
+// stays untouched in the meantime.
 export const fleetNavTheme = {
   '--fleetnav-surface': 'var(--zen-fleetnav-surface)',
   '--fleetnav-border': 'var(--zen-fleetnav-border)',
@@ -51,7 +59,7 @@ export const fleetNavTheme = {
 
 export function BottomNav({ activeTab, onSelectTab, langDict }: BottomNavProps): ReactElement {
   return (
-    <div style={fleetNavTheme}>
+    <div className="zen-dock-finish" style={fleetNavTheme}>
       <FleetNavBar
         items={TABS.map(({ id, icon, labelKey, fallback }) => ({
           id,
