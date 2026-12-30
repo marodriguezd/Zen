@@ -30,9 +30,20 @@ const TABS: { id: TabType; icon: LucideIcon; labelKey: string; fallback: string 
 // same tokens. The bar overlays the views; the shell reserves the
 // clearance for it in App.tsx (bottom padding on the view frame). No FAB:
 // Miguel decided this app does not need one (17 Dec 2026).
+//
+// Dock glass (Neon parity pass, P9): the surface token is the preview's
+// --d-glass-nav / --l-glass-nav averaged into a single translucent,
+// Verdigrís-tinted colour, so the module's fixed backdrop-blur reads
+// through it (before, an 80 % neutral fill sat almost opaque on top of
+// the blur). MODULE LIMIT, recorded for the re-audit: the module paints
+// --fleetnav-surface through backgroundColor, so the preview's two-stop
+// gradient, its specular rim gradient and the pill's inner top glow
+// cannot be expressed through the variables — only the tint, the alpha
+// and a uniform border colour cross. Those three stay unimplemented
+// until the shared module itself grows a surface channel for them.
 export const fleetNavTheme = {
-  '--fleetnav-surface': 'color-mix(in srgb, var(--surface-container-high) 80%, transparent)',
-  '--fleetnav-border': 'var(--border)',
+  '--fleetnav-surface': 'var(--zen-fleetnav-surface)',
+  '--fleetnav-border': 'var(--zen-fleetnav-border)',
   '--fleetnav-selected-bg': 'var(--primary-container)',
   '--fleetnav-selected-fg': 'var(--primary-container-foreground)',
   '--fleetnav-fg': 'var(--muted-foreground)',

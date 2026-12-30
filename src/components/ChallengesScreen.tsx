@@ -492,85 +492,102 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ langDict }) 
         </Card>
       )}
 
-      <Card className="mb-5 w-full shrink-0 glass-elevated [--card-spacing:--spacing(5)]">
-        <CardContent>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <span className="flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.16em] text-primary uppercase">
-              <Mountain size={14} className="shrink-0" />
-              {langDict.activeChallengeLabel || 'Desafío activo'}
-            </span>
-            <Badge className="h-6 shrink-0 rounded-[0.55rem] corner-squircle border border-primary/25 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container">
-              {completedCount}/20 ({progressPercent}%)
-            </Badge>
-          </div>
-
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3.5">
-              <HexagonEmblem phase="cold" size={52} value={`${currentDayItem.targetSec}s`} progress={progressPercent} />
-              <div className="min-w-0">
-                <h3 className="truncate font-heading text-[1.45rem] leading-tight font-bold">
-                  {langDict.coldPhase || 'Ducha Fría'}
-                </h3>
-                <p className="mt-0.5 truncate text-[0.85rem] text-foreground/85">
-                  {langDict.challengeTitle || 'Reto de 20 Días de Ducha Fría'}
-                </p>
-                <p className="text-[0.82rem] text-muted-foreground">
-                  {langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría'}
-                </p>
-              </div>
+      {/* Challenge hero (Neon parity pass, P9): the second hero card
+          wears the same seat #4 glass as the hub hero — glass-hero
+          gradient wash and specular hairline — with the cold ambient
+          halo bleeding behind it, as its preview frame draws. The
+          week cards below stay on the flat glass-elevated recipe:
+          glass has fixed seats, it is not spread around. */}
+      <div className="relative mb-5 w-full shrink-0">
+        <div
+          aria-hidden="true"
+          className="hero-halo-cold pointer-events-none absolute inset-x-5 inset-y-2 rounded-[18px]"
+        />
+        <Card className="relative w-full glass-hero shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)] [--card-spacing:--spacing(5)]">
+          <CardContent>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.16em] text-primary uppercase">
+                <Mountain size={14} className="shrink-0" />
+                {langDict.activeChallengeLabel || 'Desafío activo'}
+              </span>
+              <Badge className="h-6 shrink-0 rounded-[0.55rem] corner-squircle border border-primary/25 bg-primary-container px-2.5 text-primary-container-foreground hover:bg-primary-container">
+                {completedCount}/20 ({progressPercent}%)
+              </Badge>
             </div>
-            <Badge
-              className={`mt-1 shrink-0 gap-1 rounded-[0.55rem] corner-squircle font-semibold ${
-                currentDayItem.completed
-                  ? 'border border-primary/40 bg-primary/10 text-primary hover:bg-primary/10'
-                  : 'border border-tertiary/50 bg-tertiary/10 text-tertiary hover:bg-tertiary/10'
-              }`}
+
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <HexagonEmblem
+                  phase="cold"
+                  size={52}
+                  value={`${currentDayItem.targetSec}s`}
+                  progress={progressPercent}
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate font-heading text-[1.45rem] leading-tight font-bold">
+                    {langDict.coldPhase || 'Ducha Fría'}
+                  </h3>
+                  <p className="mt-0.5 truncate text-[0.85rem] text-foreground/85">
+                    {langDict.challengeTitle || 'Reto de 20 Días de Ducha Fría'}
+                  </p>
+                  <p className="text-[0.82rem] text-muted-foreground">
+                    {langDict.challengeSubtitle || '4 semanas de adaptación progresiva al agua fría'}
+                  </p>
+                </div>
+              </div>
+              <Badge
+                className={`mt-1 shrink-0 gap-1 rounded-[0.55rem] corner-squircle font-semibold ${
+                  currentDayItem.completed
+                    ? 'border border-primary/40 bg-primary/10 text-primary hover:bg-primary/10'
+                    : 'border border-tertiary/50 bg-tertiary/10 text-tertiary hover:bg-tertiary/10'
+                }`}
+              >
+                {currentDayItem.completed ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+                {currentDayItem.completed
+                  ? langDict.completedBadge || 'Completado'
+                  : langDict.pendingBadge || 'Pendiente'}
+              </Badge>
+            </div>
+
+            <div className="mb-1.5 flex items-center gap-2">
+              <Sparkles size={19} className="shrink-0 text-tertiary" />
+              <h4 className="font-heading text-[1.08rem] font-bold">
+                {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
+                {currentDayItem.targetSec}s)
+              </h4>
+            </div>
+
+            <p className="mb-4 text-[0.88rem] leading-relaxed text-muted-foreground">
+              {(
+                langDict.challengeDayInstruction ||
+                'Dúchate con agua caliente normalmente. Al terminar, gira al agua fría y mantén la calma durante {seconds} segundos.'
+              ).replace('{seconds}', String(currentDayItem.targetSec))}
+            </p>
+
+            <div className="mb-2 flex items-center justify-between text-[0.82rem]">
+              <span className="text-muted-foreground">{langDict.challengeProgressLabel || 'Progreso del reto'}</span>
+              <span className="font-semibold text-primary">
+                {completedCount}/20 ({progressPercent}%)
+              </span>
+            </div>
+            <Progress
+              value={progressPercent}
+              className="mb-5 h-2.5 bg-foreground/10"
+              aria-label={langDict.challengeProgressLabel || 'Progreso del reto'}
+            />
+
+            <Button
+              type="button"
+              size="lg-pill-bold"
+              className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
+              onClick={() => requestStartDaySession(currentDayItem)}
             >
-              {currentDayItem.completed ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-              {currentDayItem.completed
-                ? langDict.completedBadge || 'Completado'
-                : langDict.pendingBadge || 'Pendiente'}
-            </Badge>
-          </div>
-
-          <div className="mb-1.5 flex items-center gap-2">
-            <Sparkles size={19} className="shrink-0 text-tertiary" />
-            <h4 className="font-heading text-[1.08rem] font-bold">
-              {(langDict.challengeDayName || 'Día {day}').replace('{day}', String(currentDayItem.day))} (
-              {currentDayItem.targetSec}s)
-            </h4>
-          </div>
-
-          <p className="mb-4 text-[0.88rem] leading-relaxed text-muted-foreground">
-            {(
-              langDict.challengeDayInstruction ||
-              'Dúchate con agua caliente normalmente. Al terminar, gira al agua fría y mantén la calma durante {seconds} segundos.'
-            ).replace('{seconds}', String(currentDayItem.targetSec))}
-          </p>
-
-          <div className="mb-2 flex items-center justify-between text-[0.82rem]">
-            <span className="text-muted-foreground">{langDict.challengeProgressLabel || 'Progreso del reto'}</span>
-            <span className="font-semibold text-primary">
-              {completedCount}/20 ({progressPercent}%)
-            </span>
-          </div>
-          <Progress
-            value={progressPercent}
-            className="mb-5 h-2.5 bg-foreground/10"
-            aria-label={langDict.challengeProgressLabel || 'Progreso del reto'}
-          />
-
-          <Button
-            type="button"
-            size="lg-pill-bold"
-            className="w-full bg-primary-container text-primary-container-foreground hover:bg-[var(--zen-verdigris-hover)]"
-            onClick={() => requestStartDaySession(currentDayItem)}
-          >
-            <Play size={18} fill="currentColor" />
-            <span>{langDict.continueChallengeBtn || 'Continuar'}</span>
-          </Button>
-        </CardContent>
-      </Card>
+              <Play size={18} fill="currentColor" />
+              <span>{langDict.continueChallengeBtn || 'Continuar'}</span>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="mb-6 flex w-full flex-col gap-3.5">
         {weeks.map((w) => (

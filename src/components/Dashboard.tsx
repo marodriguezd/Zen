@@ -21,8 +21,8 @@ import { useEffect, useState } from 'react';
 import { formatTimeSeconds, useZenStats } from '../hooks/useZenStats';
 import { AboutModal } from './AboutModal';
 import type { TabType } from './BottomNav';
-import { BreathingSphere } from './BreathingSphere';
 import { type BreathingConfig, loadBreathingConfig } from './breathing/config';
+import { HexagonEmblem } from './HexagonEmblem';
 import { PushUpModal } from './PushUpModal';
 import { Card, CardContent } from './ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
@@ -97,6 +97,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
     breathingConfig.targetRetentionSec > 0
       ? `${breathingConfig.targetRetentionSec}s`
       : langDict.phaseRetention || 'Apnea';
+
+  // The hero emblem's ring is the daily goal the header chip already
+  // counts (habitsCompletedToday of 2: breathing + cold), expressed as
+  // a percent — the same datum, no second source (Neon parity pass,
+  // P9; the mapping the pass board fixed for the hub hex-slot).
+  const heroGoalPercent = Math.min(100, Math.max(0, Math.round((stats.habitsCompletedToday / 2) * 100)));
 
   const chips: { id: HubFilter; label: string }[] = [
     { id: 'today', label: langDict.chipToday || 'Hoy' },
@@ -287,48 +293,83 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </p>
       </header>
 
-      <section className="mb-[1.1rem] flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-elevated p-[clamp(1rem,4vw,1.75rem)]">
-        <div className="shrink-0 [&_.sphere-phase-indicator]:[display:none]!">
-          <BreathingSphere phase="breathing" size="clamp(7rem,30vw,10.5rem)" />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col items-start">
-          <p className="text-[0.72rem] font-bold tracking-[0.18em] text-primary uppercase">
-            {langDict.todayBreathingLabel || 'Respiración de hoy'}
-          </p>
-          <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
-            Bubble Breathing
-          </h2>
-          <p className="mt-2 text-[0.85rem] text-muted-foreground">
-            {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
-          </p>
-          <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium">
-            {stats.isBreathingDoneToday ? (
-              <>
-                <CheckCircle2 size={15} className="shrink-0 text-primary" />
-                <span>{langDict.breathingDone || 'Respiración completada hoy'}</span>
-              </>
-            ) : (
-              <>
-                <Circle size={15} className="shrink-0 text-muted-foreground" />
-                <span className="text-muted-foreground">{langDict.breathingPending || 'Sesión pendiente'}</span>
-              </>
-            )}
-          </p>
-          {/* The protagonist and the active filter chip wear the deep
+      {/* Hero (Neon parity pass, P9): seat #4 of the house glass. The
+          ambient halo bleeds behind the card (hero-halo layer, inset
+          as the preview frames draw it) and the card itself wears
+          glass-hero — the Verdigrís gradient wash with the specular
+          top hairline — instead of the flat glass-elevated fill. The
+          hexagon is the static HexagonEmblem of the preview's
+          hex-slot (92px on the phone frame, 126px on the desktop
+          frame): today's configured breaths as the figure, «resp.»
+          as the sub, and the daily-goal percent as the ring. The
+          live breathing visual stays in the session screens, where
+          it belongs. In Mineral the glass-hero token seats the
+          surface on pure white and the hairline steps out. */}
+      <div className="relative mb-[1.1rem] w-full">
+        <div
+          aria-hidden="true"
+          className="hero-halo pointer-events-none absolute inset-x-[18px] inset-y-2 rounded-[20px]"
+        />
+        <section className="relative flex w-full items-center gap-[clamp(0.75rem,3vw,1.5rem)] rounded-[2rem] border border-foreground/10 glass-hero p-[clamp(1rem,4vw,1.75rem)] shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)]">
+          <div className="shrink-0">
+            <div className="md:hidden">
+              <HexagonEmblem
+                size={92}
+                phase="breath"
+                progress={heroGoalPercent}
+                value={String(breathingConfig.breaths)}
+                sub={langDict.hexSubBreaths || 'resp.'}
+              />
+            </div>
+            <div className="hidden md:block">
+              <HexagonEmblem
+                size={126}
+                phase="breath"
+                progress={heroGoalPercent}
+                value={String(breathingConfig.breaths)}
+                sub={langDict.hexSubBreaths || 'resp.'}
+              />
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col items-start">
+            <p className="text-[0.72rem] font-bold tracking-[0.18em] text-primary uppercase">
+              {langDict.todayBreathingLabel || 'Respiración de hoy'}
+            </p>
+            <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
+              Bubble Breathing
+            </h2>
+            <p className="mt-2 text-[0.85rem] text-muted-foreground">
+              {breathingConfig.breaths} {langDict.breathsUnit || 'respiraciones'} · {heroRetention}
+            </p>
+            <p className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium">
+              {stats.isBreathingDoneToday ? (
+                <>
+                  <CheckCircle2 size={15} className="shrink-0 text-primary" />
+                  <span>{langDict.breathingDone || 'Respiración completada hoy'}</span>
+                </>
+              ) : (
+                <>
+                  <Circle size={15} className="shrink-0 text-muted-foreground" />
+                  <span className="text-muted-foreground">{langDict.breathingPending || 'Sesión pendiente'}</span>
+                </>
+              )}
+            </p>
+            {/* The protagonist and the active filter chip wear the deep
               Verdigrís pair from the canonical tokens, not
               primary-container: that container is the deep pair in the
               dark theme but the soft pastel seat in Mineral, where the
               preview keeps both of these deep (audit A3). */}
-          <button
-            type="button"
-            onClick={() => onNavigate('breathing')}
-            className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-base font-bold text-[var(--zen-verdigris-on)] shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
-          >
-            <span>{langDict.heroStartBtn || 'Empezar'}</span>
-            <ArrowRight size={18} />
-          </button>
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={() => onNavigate('breathing')}
+              className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-[1.15rem] corner-squircle bg-[var(--zen-verdigris-deep)] px-6 text-base font-bold text-[var(--zen-verdigris-on)] shadow-[0_8px_24px_rgba(34,68,52,0.45)] transition-all hover:bg-[var(--zen-verdigris-hover)] active:scale-[0.97]"
+            >
+              <span>{langDict.heroStartBtn || 'Empezar'}</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </section>
+      </div>
 
       <ToggleGroup
         type="single"

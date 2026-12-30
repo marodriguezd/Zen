@@ -394,6 +394,44 @@ html[data-theme="light"] .safety-amber-btn {
   backdrop-filter: blur(24px);
 }
 
+/* Hero glass (Neon parity pass, P9) — seat #4 of the house glass and
+   the one deliberate exception to the flat recipe above: the hero
+   cards (hub breathing hero, challenge hero) wear the approved
+   preview's full frosted treatment. The fill is the Verdigrís
+   gradient wash of the --zen-glass-hero token (NOT a flat color-mix)
+   and the blur is the preview's 18px at 145% saturation. The
+   specular top hairline is NOT declared here: a raw box-shadow in
+   this utility would fight the ring the ui/card base carries, so
+   the call sites add it as a Tailwind shadow utility
+   (shadow-[inset_0_1px_0_var(--zen-glass-hero-hairline)]), which
+   composes with the ring through the shared shadow variables. In
+   the light theme the same token seats the surface on pure white
+   and the hairline steps out: Mineral's hero is a white card, not
+   glass. The background is a shorthand (the token holds a
+   gradient), with the same !important rationale as the glass block
+   above. */
+@utility glass-hero {
+  background: var(--zen-glass-hero) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+/* Ambient halo behind a hero card (P9): the caller positions this
+   layer absolutely inside a relative wrapper, slightly inset from
+   the card, and the blur lets the phase-tinted wash bleed past the
+   card's edges, exactly as the preview frames draw it. Decorative
+   and static — no animation, so the transform/opacity motion rule
+   is untouched. */
+@utility hero-halo {
+  background: var(--zen-hero-halo);
+  filter: blur(12px);
+}
+
+@utility hero-halo-cold {
+  background: var(--zen-hero-halo-cold);
+  filter: blur(10px);
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;

@@ -169,6 +169,26 @@ html[data-theme="light"],
   --zen-hub-chip-on-bg: #26593c;
   --zen-hub-chip-on-fg: #f2faf5;
 
+  /* Hero glass (light, P9): the preview's light frame DOES glass
+     the hero (--l-glass-hero): a near-white translucent gradient
+     over the Mineral canvas, read through the same blur(18px)
+     saturate(145%) the glass-hero utility applies in both themes,
+     with the rim's top stop as a white specular shine at 0.92 (the
+     card border carries the rim where it steps down to deep
+     verdigris). The ambient halo stays: the preview's light frame
+     draws it in amber and deep green behind the card. */
+  --zen-glass-hero: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(237, 244, 239, 0.82) 100%);
+  --zen-glass-hero-hairline: rgba(255, 255, 255, 0.92);
+  --zen-hero-halo:
+    radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.28), transparent 58%),
+    radial-gradient(circle at 82% 24%, rgba(38, 89, 60, 0.16), transparent 56%);
+  --zen-hero-halo-cold: radial-gradient(circle at 86% 35%, rgba(45, 108, 184, 0.2), transparent 60%);
+
+  /* FleetNav dock surface (light, P9): the Mineral average of the
+     preview's --l-glass-nav gradient, near-white and translucent. */
+  --zen-fleetnav-surface: rgba(244, 248, 245, 0.82);
+  --zen-fleetnav-border: rgba(21, 32, 27, 0.1);
+
   /* Backward compatibility aliases */
   --color-primary: var(--zen-primary-cyan);
   --color-secondary: var(--zen-primary-water);
@@ -347,6 +367,31 @@ html[data-theme="light"],
      step the selected chip one tone lighter, as its preview does. */
   --zen-hub-chip-on-bg: #224434;
   --zen-hub-chip-on-fg: #c4eeb2;
+
+  /* Hero glass (Neon parity pass, P9): seat #4 of the house glass —
+     the hero cards are the one content surface that wears the full
+     frosted recipe of the approved preview (--d-glass-hero): a
+     Verdigrís gradient wash instead of the flat glass-* fill, the
+     specular top hairline (#DDF4E6 at 28 %) and the warm ambient
+     halo that bleeds behind the card. The halo over the challenge
+     hero is the cold wash of its preview frame. */
+  --zen-glass-hero: linear-gradient(155deg, rgba(34, 47, 43, 0.62) 0%, rgba(24, 26, 34, 0.78) 100%);
+  --zen-glass-hero-hairline: rgba(221, 244, 230, 0.28);
+  --zen-hero-halo:
+    radial-gradient(circle at 22% 52%, rgba(242, 165, 65, 0.34), transparent 58%),
+    radial-gradient(circle at 82% 24%, rgba(165, 212, 139, 0.22), transparent 56%);
+  --zen-hero-halo-cold: radial-gradient(circle at 86% 35%, rgba(108, 174, 242, 0.28), transparent 60%);
+
+  /* FleetNav dock surface (adapter-fed, P9): the shared module
+     paints --fleetnav-surface through backgroundColor, so the
+     preview's two-stop gradient (--d-glass-nav) cannot cross into
+     it; this token is its single-colour average — the same
+     Verdigrís tint at the gradient's mean alpha, translucent
+     enough for the module's backdrop-blur to read through. The
+     border token is the rim's sober uniform step (the preview rim
+     is a gradient stroke, brightest at the top). */
+  --zen-fleetnav-surface: rgba(25, 34, 33, 0.78);
+  --zen-fleetnav-border: rgba(221, 244, 230, 0.14);
 
   /* Activity heatmap, dark (Progress screen): the approved preview's
      cell code — breath verdigrís wash, cold glacier blue wash (never
