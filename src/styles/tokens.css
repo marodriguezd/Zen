@@ -169,6 +169,15 @@ html[data-theme="light"],
   --zen-hub-chip-on-bg: #26593c;
   --zen-hub-chip-on-fg: #f2faf5;
 
+  /* Hub streak pill (light): the preview's Mineral pill is a
+     squircle on the soft verdigris seat #D7ECDF with the deep
+     on-soft ink throughout (fraction included); the dark seat below
+     is the deep #1D2C26 with the fraction in mint. */
+  --zen-hub-streak-bg: #d7ecdf;
+  --zen-hub-streak-border: rgba(38, 89, 60, 0.28);
+  --zen-hub-streak-fg: #153827;
+  --zen-hub-streak-accent: #153827;
+
   /* Hero glass (light, P9): the preview's light frame DOES glass
      the hero (--l-glass-hero): a near-white translucent gradient
      over the Mineral canvas, read through the same blur(18px)
@@ -347,19 +356,12 @@ html[data-theme="light"],
   --zen-phase-cold-fg: #d5e9ff;
   --zen-phase-cold-line: #9ac9fa;
 
-  /* Hub quick-card seats (dark): HydroCycle wears its cold wash and
-     the challenge/test cards their warm tertiary wash; the Mineral
-     block above re-seats both on pure white. */
-  --zen-hub-hydro-card-bg: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--zen-phase-cold-1) 16%, transparent),
-    transparent
-  );
-  --zen-hub-warm-card-bg: linear-gradient(
-    to bottom right,
-    color-mix(in oklab, var(--tertiary) 15%, transparent),
-    color-mix(in oklab, var(--tertiary) 5%, transparent)
-  );
+  /* Hub quick-card seats (dark): the preview fixes the quick cards
+     as opaque monolith #1A1B23 (its own comment: «Monolito Opaco»);
+     the phase tint survives only in the icon boxes and the borders.
+     The Mineral block above re-seats both on pure white. */
+  --zen-hub-hydro-card-bg: #1a1b23;
+  --zen-hub-warm-card-bg: #1a1b23;
   --zen-hub-warm-card-border: color-mix(in oklab, var(--tertiary) 40%, transparent);
 
   /* Hub filter chip, selected seat (dark): the hero's deep pair,
@@ -367,6 +369,15 @@ html[data-theme="light"],
      step the selected chip one tone lighter, as its preview does. */
   --zen-hub-chip-on-bg: #224434;
   --zen-hub-chip-on-fg: #c4eeb2;
+
+  /* Hub streak pill (dark): a squircle on the deep verdigris seat
+     #1D2C26 with a luminous verdigris border and pale verdigris
+     ink; the completed fraction prints in mint, as the preview
+     draws it. */
+  --zen-hub-streak-bg: #1d2c26;
+  --zen-hub-streak-border: rgba(165, 212, 139, 0.34);
+  --zen-hub-streak-fg: #c4eeb2;
+  --zen-hub-streak-accent: #85d7ae;
 
   /* Hero glass (Neon parity pass, P9): seat #4 of the house glass —
      the hero cards are the one content surface that wears the full

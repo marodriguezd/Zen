@@ -128,8 +128,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
       icon: Droplets,
       // Cold tonal seat (Neon preview): HydroCycle is the second daily
       // ritual and dresses in the cold phase palette, not the primary.
-      // The card wash itself rides a per-theme token: the cold gradient
-      // in the dark theme, pure white in Mineral (audit A3).
+      // The card seat itself rides a per-theme token: the opaque
+      // monolith #1A1B23 in the dark theme (the preview's own
+      // «Monolito Opaco» note, re-audit D10), pure white in Mineral
+      // (audit A3); the cold survives in the icon box and the border.
       cardTone: '',
       cardStyle: {
         borderColor: 'color-mix(in srgb, var(--zen-phase-cold-line) 45%, transparent)',
@@ -211,7 +213,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           <div className="relative z-50 flex shrink-0 items-center gap-[clamp(0.25rem,1vw,0.5rem)]">
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 glass-subtle py-1.5 pr-3 pl-2.5">
+            {/* Streak pill (preview screen 01): a squircle on the
+                verdigris seat the --zen-hub-streak-* tokens carry per
+                theme — deep #1D2C26 with the fraction in mint in the
+                dark theme, soft #D7ECDF in Mineral — not the grey
+                glass capsule it wore before (re-audit D10). */}
+            <div className="flex shrink-0 items-center gap-1.5 rounded-[0.7rem] corner-squircle border border-[var(--zen-hub-streak-border)] bg-[var(--zen-hub-streak-bg)] py-1.5 pr-3 pl-2.5 text-[var(--zen-hub-streak-fg)]">
               <span className="animate-[flameBounce_2s_ease-in-out_infinite] text-[1rem] [will-change:transform]">
                 🔥
               </span>
@@ -219,8 +226,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {stats.combinedStreak}{' '}
                 {stats.combinedStreak === 1 ? langDict.dayUnit || 'día' : langDict.daysUnit || 'días'}
               </span>
-              <span className="hidden text-[0.72rem] font-medium whitespace-nowrap text-muted-foreground min-[420px]:inline">
-                {stats.habitsCompletedToday}/2 {langDict.habitsCompleted || 'completado'}
+              <span className="hidden text-[0.72rem] font-medium whitespace-nowrap min-[420px]:inline">
+                <span className="font-bold text-[var(--zen-hub-streak-accent)]">{stats.habitsCompletedToday}/2</span>{' '}
+                {langDict.habitsCompleted || 'completado'}
               </span>
             </div>
 
@@ -332,7 +340,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-start">
-            <p className="text-[0.72rem] font-bold tracking-[0.18em] text-primary uppercase">
+            <p className="text-[0.72rem] font-bold tracking-[0.18em] text-[var(--zen-amber)] uppercase">
               {langDict.todayBreathingLabel || 'Respiración de hoy'}
             </p>
             <h2 className="mt-1.5 font-heading text-[clamp(1.5rem,6.5vw,2.1rem)] leading-[1.08] font-bold">
