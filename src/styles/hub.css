@@ -272,6 +272,38 @@ body {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
+/* Luminous figure on the phase body in the light theme (Neon
+   re-audit 3, R3): the hexagon body paints the same saturated phase
+   gradient in both themes and the preview's HEX_PALETTES keep the
+   figure near-white on it in both, but the counter inherited the app
+   text color — in the light theme that is the dark mineral ink
+   #15201B, which clashed with its own luminous sub-label (the phase
+   fg literal BreathingSphere paints). Scoped to the light theme
+   only: the dark rendering (figure in the inherited #EDF2E9) is the
+   audited one and stays untouched. The values are the preview's
+   per-phase text tones — the same literals HexagonEmblem paints its
+   figure with — and the last-breath rule rides last so it wins over
+   the breathing phase it temporarily replaces. */
+html[data-theme="light"] .breathing-sphere.phase-breathing .breath-counter {
+  color: #fffbf5;
+}
+
+html[data-theme="light"] .breathing-sphere.phase-retention .breath-counter {
+  color: #f4fdff;
+}
+
+html[data-theme="light"] .breathing-sphere.phase-recovery .breath-counter {
+  color: #f5fff8;
+}
+
+html[data-theme="light"] .breathing-sphere.phase-cold .breath-counter {
+  color: #f4f9ff;
+}
+
+html[data-theme="light"] .breathing-sphere.last-breath .breath-counter {
+  color: #fffdf7;
+}
+
 /* Semantic colors: HydroCycle exclusive cold cyan/ice palette */
 .view-hydro {
   --color-accent: var(--zen-primary-cyan, #00f0ff) !important;
