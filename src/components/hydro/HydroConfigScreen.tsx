@@ -236,7 +236,11 @@ export const HydroConfigScreen: React.FC<HydroConfigScreenProps> = ({ langDict, 
               />
             </SliderGroup>
             <div>
-              <SliderGroup label={t('hydroRoundsLabel')} value={String(config.rounds)}>
+              <SliderGroup
+                label={t('hydroRoundsLabel')}
+                value={String(config.rounds)}
+                labelClassName="text-muted-foreground"
+              >
                 <Slider
                   className="slider-deep"
                   min={1}
