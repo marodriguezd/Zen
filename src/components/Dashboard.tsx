@@ -219,8 +219,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
           duplicated: the hex mark shows only below md (the rail
           carries it on desktop), and the theme button shows only
           below md (the rail's footer carries it on desktop) — one
-          mark and one toggle per viewport. */}
-      <header className="glass-header sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 mb-[1.15rem] flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:rounded-[1.125rem] md:px-4">
+          mark and one toggle per viewport. The bottom margin is the
+          .hub-header-gap rule in hub.css (L1): it returns the inset
+          the sticky displacement steals at rest, so the hero's first
+          line is born fully visible below the glass. */}
+      <header className="glass-header hub-header-gap sticky top-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] z-40 -mx-2.5 flex w-full flex-col rounded-[1rem] corner-squircle border border-foreground/10 px-3 py-2.5 md:-mx-[clamp(1.5rem,3vw,3rem)] md:rounded-[1.125rem] md:px-4">
         <div className="flex w-full flex-wrap items-center gap-x-[clamp(0.35rem,1.5vw,0.65rem)] gap-y-[0.3rem]">
           <div className="order-1 flex min-w-0 items-center gap-[clamp(0.35rem,1.5vw,0.65rem)]">
             <div className="md:hidden">
