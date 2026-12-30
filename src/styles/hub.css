@@ -321,37 +321,3 @@ body {
 .zen-rail-shell nav button span {
   font-size: 0.594rem;
 }
-
-/* Hub header scroll bleed (Neon parity, re-audit 2 LOW-3): the
-   preview's sticky wrap (screens 01 / 01·L) carries a gradient fringe
-   — amber → verdigris → glacier — peeking out behind the pinned
-   header. The app's header is the sticky element itself (no wrap),
-   so the fringe rides as its first child: the mock's measure is
-   wrap-relative (left/right 22px, top 4px, height 22px, radius 10px,
-   opacity 0.72), which seats it 4px above the bar's own top edge
-   here. Its negative z-index paints it over the bar's glass fill but
-   behind its content, so the fringe tints the top of the bar and
-   peeks above it exactly as drawn. The Mineral frame softens it to
-   0.42. Decorative only: pointer-events none, aria-hidden in the
-   markup. */
-.hub-scroll-bleed {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  top: -4px;
-  height: 22px;
-  border-radius: 10px;
-  background: linear-gradient(
-    90deg,
-    rgba(242, 165, 65, 0.34) 0%,
-    rgba(165, 212, 139, 0.28) 55%,
-    rgba(108, 174, 242, 0.24) 100%
-  );
-  opacity: 0.72;
-  pointer-events: none;
-  z-index: -1;
-}
-
-html[data-theme="light"] .hub-scroll-bleed {
-  opacity: 0.42;
-}
