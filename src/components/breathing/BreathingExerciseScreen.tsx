@@ -59,12 +59,14 @@ export function BreathingExerciseScreen({
     // dos grupos, nunca en un reparto del alto disponible (fuera
     // justify-evenly). Grupo central — instrucción, visual y pastillas
     // de fase — centrado en el espacio flexible con huecos internos de
-    // 1rem; la visual lleva además 1,5rem de margen vertical propio
-    // (my-6): el hexágono gigante de la paridad Neon (64 % del ancho)
-    // se hincha hasta ×1,35 al inspirar y el transform no reserva
-    // sitio, así que ese margen es el colchón que impide que el
-    // hinchado se coma la instrucción o las pastillas de fase (criterio
-    // de la 1.3.1, con el margen crecido al paso del nuevo tamaño).
+    // 1rem; la visual reserva además su aire vertical en hub.css
+    // (.session-hex-stage): el hexágono gigante de la paridad Neon
+    // (64 % del ancho) se hincha hasta ×1,35 al inspirar, el anillo y
+    // su sombra pintan más allá de la caja y el transform no reserva
+    // sitio, así que ese margen proporcional a la caja es el colchón
+    // que impide que lo pintado se coma la instrucción o las pastillas
+    // de fase (criterio de la 1.3.1, con el margen crecido al paso del
+    // nuevo tamaño; medido en la re-auditoría Neon, D1).
     // La ronda vive ahora en el badge de la cabecera (gramática de la
     // preview). Grupo de controles — botón de salto y fila de controles,
     // 1rem entre ellos — anclado abajo con 1,5rem de aire inferior. El
@@ -97,7 +99,7 @@ export function BreathingExerciseScreen({
             hub hero uses) because the pills row below replaces it in
             this chrome. The stage class opts into the giant session
             size (hub.css). */}
-        <div className="session-hex-stage my-6 [&_.sphere-phase-indicator]:[display:none]!">
+        <div className="session-hex-stage [&_.sphere-phase-indicator]:[display:none]!">
           <BreathingSphere
             phase="breathing"
             scale={scale}
