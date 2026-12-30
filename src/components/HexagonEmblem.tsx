@@ -81,7 +81,17 @@ export function HexagonEmblem({ size, phase = 'breath', progress, value, sub, cl
   // smaller, small emblems relatively larger.
   const isClock = typeof value === 'string' && value.includes(':');
   const isLong = typeof value === 'string' && value.length >= 4;
-  const fontSize = isClock ? 44 : isLong ? 38 : size < 65 ? 58 : 54;
+  const baseFontSize = isClock ? 44 : isLong ? 38 : size < 65 ? 58 : 54;
+  // Fit cap (audit D5): Syne ExtraBold digits advance ≈1em each, so from
+  // three glyphs up the figure outgrows the body — flat-to-flat ≈135
+  // units, inner rim ≈123 — and spills over the bevel: «30s» at 58
+  // measures ≈166 units inside the 52px challenge emblem. Cap the size
+  // so the widest expected figure stays within ≈118 units and breathes;
+  // one- and two-glyph figures keep the preview's sizes untouched (the
+  // 92/126 hub hero and the 56 «Tu sesión» emblem render as before).
+  const glyphs = typeof value === 'string' ? value.length : 0;
+  const fitCap = glyphs >= 3 ? Math.floor(118 / glyphs) : Number.POSITIVE_INFINITY;
+  const fontSize = Math.min(baseFontSize, fitCap);
 
   return (
     <svg
