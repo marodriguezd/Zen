@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react';
 import type React from 'react';
 
-// Collapsible section shared by the two module config screens (breathing
-// and hydro): a native <details> wearing the house monolith squircle
+// Collapsible section consumed today only by the breathing config
+// screen: a native <details> wearing the house monolith squircle
 // block — the sliders-card grammar (bg-card on the squircle radius), not
 // the old rounded-3xl glass shell, whose radius clamped to half the
 // closed height and rendered the bar as a capsule (re-audit D6; the

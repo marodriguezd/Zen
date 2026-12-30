@@ -437,6 +437,12 @@ html[data-theme="light"] .safety-amber-btn {
   filter: blur(10px);
 }
 
+/* Light halo: the approved light preview (02·L) blurs the amber halo
+   at 9px, one step softer than the dark frame's 10px. */
+html[data-theme="light"] .hero-halo-amber {
+  filter: blur(9px);
+}
+
 @utility wimhof-halo-ring {
   animation: wimHofHaloPulse 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
